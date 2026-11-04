@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     if (user) {
       // Authenticated: reject only when no save capacity remains.
-      // Multiple source images can still merge into a single saved capture.
+      // The client blocks saving when the independent results exceed the remaining capacity.
       const remaining = await getRemainingCapacity(user.id);
       if (remaining === 0) {
         return NextResponse.json(
