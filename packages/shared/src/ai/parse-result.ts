@@ -165,7 +165,7 @@ export function parseAnalysisResult(content: string): AnalysisResult {
   return parseSingleResult(result);
 }
 
-/** Parse batch analysis response — may return single merged result or multiple separate results */
+/** Parse batch analysis response. The current prompt requires one separate result per image. */
 export function parseBatchAnalysisResult(content: string): AnalysisResult[] {
   const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
   const parsed = tryParseJSON(cleaned);

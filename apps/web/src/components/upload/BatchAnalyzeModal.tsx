@@ -9,12 +9,12 @@ import {
   CircleX,
   ClipboardList,
   FileText,
-  Link2,
   MapPin,
 } from 'lucide-react';
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { createJpegUploadFile, fileToBase64 } from '@/lib/image-utils';
-import { prepareBatchAnalysis, batchAnalysisError } from '@/lib/batch-analysis-request';
+import { prepareBatchAnalysisRequests, batchAnalysisError } from '@/lib/batch-analysis-request';
+import { remapBatchAnalysisResults } from '@/lib/batch-analysis-results';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { getBatchResultImageSourceIndices } from '@/lib/batch-save-mapper';
 import {
@@ -49,6 +49,8 @@ export function BatchAnalyzeModal({
   const [error, setError] = useState('');
   const [errorTitle, setErrorTitle] = useState(BATCH_ANALYSIS_ERROR_TITLE);
   const [canRetryAnalysis, setCanRetryAnalysis] = useState(true);
+  const [failedSourceIndices, setFailedSourceIndices] = useState<number[]>([]);
+  const [analysisWarning, setAnalysisWarning] = useState('');
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [previews] = useState(() => files.map((f) => URL.createObjectURL(f)));
@@ -57,29 +59,74 @@ export function BatchAnalyzeModal({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    runBatchAnalysis();
+    void runBatchAnalysis();
   }, []);
 
-  async function runBatchAnalysis() {
+  async function runBatchAnalysis(retrySourceIndices?: number[]) {
+    const requestedSourceIndices = retrySourceIndices?.length
+      ? retrySourceIndices
+      : files.map((_, index) => index);
+    const requestedSet = new Set(requestedSourceIndices);
+    const retainedResults = retrySourceIndices?.length
+      ? results.filter(result => !requestedSet.has(result.sourceIndices?.[0] ?? -1))
+      : [];
+
     try {
       setStatus('analyzing');
       setError('');
       setErrorTitle(BATCH_ANALYSIS_ERROR_TITLE);
       setCanRetryAnalysis(true);
-      const body = await prepareBatchAnalysis(files);
+      setAnalysisWarning('');
 
-      const analyzeRes = await fetch('/api/analyze-batch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      });
-      if (!analyzeRes.ok) {
-        throw new Error(await batchAnalysisError(analyzeRes));
+      const requestedFiles = requestedSourceIndices.map(index => files[index]);
+      const requests = await prepareBatchAnalysisRequests(
+        requestedFiles,
+        undefined,
+        requestedSourceIndices
+      );
+      const nextResults = [...retainedResults];
+      const failedIndices: number[] = [];
+      let firstFailureMessage = '';
+
+      for (const request of requests) {
+        try {
+          const analyzeRes = await fetch('/api/analyze-batch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: request.body,
+          });
+          if (!analyzeRes.ok) {
+            throw new Error(await batchAnalysisError(analyzeRes));
+          }
+
+          const data: unknown = await analyzeRes.json();
+          const analysisResults = (
+            typeof data === 'object'
+            && data !== null
+            && Array.isArray((data as { results?: unknown }).results)
+          ) ? (data as { results: AnalysisResult[] }).results : [];
+          nextResults.push(...remapBatchAnalysisResults(analysisResults, request.sourceIndices));
+        } catch (requestError) {
+          failedIndices.push(...request.sourceIndices);
+          if (!firstFailureMessage) {
+            firstFailureMessage = requestError instanceof Error
+              ? requestError.message
+              : '사진 분석 중 오류가 발생했습니다.';
+          }
+        }
       }
-      const { results: analysisResults } = await analyzeRes.json();
+
+      nextResults.sort((left, right) => (
+        (left.sourceIndices?.[0] ?? Number.MAX_SAFE_INTEGER)
+        - (right.sourceIndices?.[0] ?? Number.MAX_SAFE_INTEGER)
+      ));
+
+      if (nextResults.length === 0) {
+        throw new Error(firstFailureMessage || '사진 분석 결과를 받지 못했습니다.');
+      }
 
       if (isGuest) {
-        const sourceIndices = getBatchResultImageSourceIndices(analysisResults, files.length);
+        const sourceIndices = getBatchResultImageSourceIndices(nextResults, files.length);
         const guestImageUrls = await Promise.all(
           sourceIndices.map((sourceIndex) => fileToBase64(files[sourceIndex]))
         );
@@ -88,13 +135,20 @@ export function BatchAnalyzeModal({
         setImageUrls([]);
       }
 
-      setResults(analysisResults);
+      setResults(nextResults);
+      setFailedSourceIndices(failedIndices);
+      if (failedIndices.length > 0) {
+        setAnalysisWarning(
+          `${nextResults.length}장은 분석됐고 ${failedIndices.length}장은 완료하지 못했습니다. 성공한 결과는 그대로 두고 실패한 사진만 다시 분석할 수 있습니다.`
+        );
+      }
       setExpandedIdx(0); // auto-expand first result
       setStatus('done');
     } catch (err) {
       setError(err instanceof Error ? err.message : '알 수 없는 오류');
       setErrorTitle(BATCH_ANALYSIS_ERROR_TITLE);
       setCanRetryAnalysis(true);
+      setFailedSourceIndices(requestedSourceIndices);
       setStatus('error');
     }
   }
@@ -181,15 +235,13 @@ export function BatchAnalyzeModal({
     }
   }
 
-  const isMerged = results.length === 1 && files.length > 1;
-
   return (
     <div
       ref={containerRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="통합 분석 결과"
+      aria-label="사진별 분석 결과"
     >
       <div className="bg-surface rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-border">
         {/* Image strip — show all uploaded images */}
@@ -215,9 +267,9 @@ export function BatchAnalyzeModal({
           {status === 'analyzing' && (
             <div className="text-center py-8">
               <Bot size={40} className="text-ai-accent mx-auto mb-4 animate-bounce" aria-hidden="true" />
-              <p className="text-text-primary font-semibold">AI가 통합 분석 중...</p>
+              <p className="text-text-primary font-semibold">AI가 사진별로 분석 중...</p>
               <p className="text-text-tertiary text-sm mt-1">
-                연결된 내용을 자동으로 합칩니다
+                사진마다 내용을 따로 정리합니다
               </p>
               {/* Progress bar */}
               <div className="mt-4 mx-auto max-w-xs h-1.5 rounded-full bg-surface-elevated overflow-hidden">
@@ -226,7 +278,7 @@ export function BatchAnalyzeModal({
                   style={{ width: '100%' }}
                 />
               </div>
-              <p className="text-text-tertiary text-xs mt-2">{files.length}장 통합 분석 중</p>
+              <p className="text-text-tertiary text-xs mt-2">최대 {files.length}장 순서대로 분석 중</p>
             </div>
           )}
 
@@ -241,7 +293,7 @@ export function BatchAnalyzeModal({
                   닫기
                 </button>
                 {canRetryAnalysis && (
-                  <button onClick={runBatchAnalysis} className="px-6 py-2.5 rounded-xl bg-primary text-black font-semibold">
+                  <button onClick={() => void runBatchAnalysis()} className="px-6 py-2.5 rounded-xl bg-primary text-black font-semibold">
                     재시도
                   </button>
                 )}
@@ -252,21 +304,23 @@ export function BatchAnalyzeModal({
           {/* Results */}
           {status === 'done' && results.length > 0 && (
             <>
-              {/* Merge indicator */}
-              {isMerged && (
-                <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-ai-surface">
-                  <Link2 size={14} className="text-ai-accent" aria-hidden="true" />
-                  <span className="text-xs font-medium text-ai-accent">
-                    {files.length}장이 하나의 콘텐츠로 합쳐졌습니다
-                  </span>
-                </div>
-              )}
-              {!isMerged && results.length > 1 && (
-                <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-surface-elevated">
-                  <ClipboardList size={14} className="text-text-secondary" aria-hidden="true" />
-                  <span className="text-xs font-medium text-text-secondary">
-                    {results.length}개의 다른 콘텐츠로 분리되었습니다
-                  </span>
+              <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-surface-elevated">
+                <ClipboardList size={14} className="text-text-secondary" aria-hidden="true" />
+                <span className="text-xs font-medium text-text-secondary">
+                  사진별 분석 {results.length}개 완료
+                </span>
+              </div>
+
+              {analysisWarning && (
+                <div className="mb-3 rounded-xl border border-border bg-surface-elevated p-3" role="alert">
+                  <p className="text-xs leading-relaxed text-text-secondary">{analysisWarning}</p>
+                  <button
+                    type="button"
+                    onClick={() => void runBatchAnalysis(failedSourceIndices)}
+                    className="mt-2 min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-black"
+                  >
+                    실패한 {failedSourceIndices.length}장 다시 분석
+                  </button>
                 </div>
               )}
 

@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 
     // Build Gemini request with multiple images
     const parts = [
-      { text: `${BATCH_ANALYSIS_INSTRUCTION}\n\nI'm uploading ${images.length} screenshots. Analyze them together.` },
+      { text: `${BATCH_ANALYSIS_INSTRUCTION}\n\nI'm uploading ${images.length} screenshots. Analyze each screenshot independently.` },
       ...imageParts,
     ];
 

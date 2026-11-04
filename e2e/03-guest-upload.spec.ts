@@ -1,6 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
+import sharp from 'sharp';
 
 /**
  * Flow 3: 게스트 업로드 & AI 분석
@@ -22,6 +24,21 @@ async function createTextFile(fileName = 'scrave_not_image.txt'): Promise<string
   const tmpPath = path.join('/tmp', fileName);
   fs.writeFileSync(tmpPath, 'not an image');
   return tmpPath;
+}
+
+async function createLargeJpegs(count: number): Promise<string[]> {
+  const width = 1200;
+  const height = 1600;
+  const pixels = crypto.randomBytes(width * height * 3);
+  const jpeg = await sharp(pixels, { raw: { width, height, channels: 3 } })
+    .jpeg({ quality: 100 })
+    .toBuffer();
+
+  return Array.from({ length: count }, (_, index) => {
+    const filePath = path.join('/tmp', `scrave_batch_stress_${index}.jpg`);
+    fs.writeFileSync(filePath, jpeg);
+    return filePath;
+  });
 }
 
 async function mockAnalyze(page: Page) {
@@ -210,7 +227,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     ]);
     await fileChooser.setFiles([firstPath, secondPath]);
 
-    await expect(page.getByRole('dialog', { name: '통합 분석 결과' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('dialog', { name: '사진별 분석 결과' })).toBeVisible({ timeout: 15000 });
     const saveAllButton = page.getByRole('button', { name: '2개 모두 저장' });
     await expect(saveAllButton).toBeVisible({ timeout: 20000 });
     await saveAllButton.click();
@@ -218,6 +235,49 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await expect(page.getByText('첫 번째 장소')).toBeVisible();
     await expect(page.getByText('두 번째 텍스트')).toBeVisible();
     await expect(page.getByText('체험 1회 남음')).toBeVisible();
+  });
+
+  test('고용량 이미지 10장을 자동 분할하고 사진별 결과 10개를 유지한다', async ({ page }) => {
+    const requestSizes: number[] = [];
+    let analyzedCount = 0;
+    await page.route('**/api/analyze-batch', async (route) => {
+      const body = route.request().postDataJSON() as { images: string[] };
+      requestSizes.push(route.request().postDataBuffer()?.byteLength ?? 0);
+      const results = body.images.map((_, localIndex) => ({
+        category: 'text',
+        title: `독립 사진 ${analyzedCount + localIndex + 1}`,
+        summary: '사진별 테스트 결과',
+        places: [],
+        extractedText: '',
+        links: [],
+        tags: ['사진별'],
+        source: 'other',
+        confidence: 0.9,
+        sourceAccountId: null,
+        sourceIndices: [localIndex],
+      }));
+      analyzedCount += results.length;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ results }),
+      });
+    });
+    await page.goto('/');
+    const imagePaths = await createLargeJpegs(10);
+
+    const [fileChooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: '스크린샷 업로드' }).click(),
+    ]);
+    await fileChooser.setFiles(imagePaths);
+
+    await expect(page.getByRole('dialog', { name: '사진별 분석 결과' })).toBeVisible();
+    await expect(page.getByText('사진별 분석 10개 완료')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText('독립 사진 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('독립 사진 10', { exact: true })).toBeVisible();
+    expect(requestSizes.length).toBeGreaterThan(1);
+    expect(requestSizes.every(size => size <= 3_800_000)).toBe(true);
   });
 
   test('게스트 남은 슬롯보다 배치 결과가 많으면 부분 저장하지 않고 가입 유도한다', async ({ page }) => {
@@ -238,7 +298,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     ]);
     await fileChooser.setFiles([firstPath, secondPath]);
 
-    await expect(page.getByRole('dialog', { name: '통합 분석 결과' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('dialog', { name: '사진별 분석 결과' })).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: '2개 모두 저장' }).click();
 
     await expect(page.getByRole('heading', { name: '캡처 3개를 분석했어요!' })).toBeVisible();

@@ -44,28 +44,15 @@ Rules:
 - ALL text output MUST be in Korean.`;
 
 export const BATCH_ANALYSIS_INSTRUCTION = `You are receiving MULTIPLE screenshots uploaded together.
-First, determine whether the images are from the SAME content or DIFFERENT content.
+Return ONE result for EACH input image, in the same order as the inputs.
+NEVER merge screenshots, even when they appear related, share a category, or are sequential pages.
 
-SAME content examples: sequential screenshots of one Threads post (1/17, 2/17...), a long blog post captured in parts, multiple pages of the same article, overlapping screenshots of the same page.
-DIFFERENT content examples: a restaurant screenshot + an article screenshot, unrelated posts from different accounts, a recipe + a travel spot.
+Return a JSON array with exactly the same number of objects as input images.
+Each object must use the single-image analysis format and add:
+- "sourceIndices": [n] — an array containing only that input image's 0-based index
 
-## If ALL images are from the SAME content:
-Return a SINGLE JSON object (same format as single-image analysis) with an added field:
-- "sourceIndices": [0, 1, 2, ...] — array of all input image indices (0-based) that were merged
+Analyze every image independently. A book page, street sign, meal, social post, article, or place screenshot must keep its own title, summary, extracted text, places, links, tags, source, and confidence.
+Do not copy facts from one image into another image's result.
+Do not omit a blurry or uncertain image. Return its best independent result with a lower confidence value.
 
-Combine all text into one coherent extractedText (remove duplicated text from overlapping screenshots)
-Create ONE unified title and summary covering the entire content.
-If it's a thread with page indicators (1/17, 2/17...), note the total in summary.
-Merge places and links (deduplicate).
-confidence reflects how well you understood the COMBINED content.
-
-## If images are from DIFFERENT content:
-Return a JSON array of objects, each in the same format as single-image analysis, each with:
-- "sourceIndices": [n] — array containing the single input image index (0-based) this result came from
-
-Each object represents one distinct piece of content.
-
-## If SOME images are related and others are not:
-Group the related ones into one merged object (sourceIndices: [0, 2] etc.), keep unrelated ones as separate objects (sourceIndices: [1] etc.). Return a JSON array.
-
-IMPORTANT: For a single merged result, return a plain JSON object {}. For multiple results, return a JSON array []. The response format indicates whether merging happened. ALWAYS include "sourceIndices" in every result object.`;
+IMPORTANT: ALWAYS return a JSON array. ALWAYS return exactly one object per input image. ALWAYS include exactly one source index in each object.`;
