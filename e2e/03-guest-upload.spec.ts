@@ -232,8 +232,12 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await expect(saveAllButton).toBeVisible({ timeout: 20000 });
     await saveAllButton.click();
 
-    await expect(page.getByText('첫 번째 장소')).toBeVisible();
-    await expect(page.getByText('두 번째 텍스트')).toBeVisible();
+    await expect(
+      page.getByRole('article').getByRole('heading', { name: '첫 번째 장소', exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('article').getByRole('heading', { name: '두 번째 텍스트', exact: true })
+    ).toBeVisible();
     await expect(page.getByText('체험 1회 남음')).toBeVisible();
   });
 
