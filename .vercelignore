@@ -4,6 +4,17 @@ apps/mobile/ios/build
 apps/mobile/android/.gradle
 apps/mobile/android/app/build
 apps/mobile/.expo
+# Local dependency, build, cache, and test artifacts are rebuilt by Vercel.
+node_modules
+**/node_modules
+.next
+**/.next
+.turbo
+**/.turbo
+packages/*/dist
+e2e-report
+playwright-report
+test-results
 # Runtime secrets are provided by the existing Vercel project settings.
 .env
 .env.*
