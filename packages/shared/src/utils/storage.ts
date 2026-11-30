@@ -1,5 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+export const LOCAL_ASSET_PREFIX = 'scrave-local-asset://';
+
+export function toLocalAssetRef(assetId: string): string {
+  if (!assetId) throw new Error('Photo library asset ID is required.');
+  return LOCAL_ASSET_PREFIX + assetId;
+}
+
+export function isLocalAssetRef(ref: string | null | undefined): boolean {
+  return ref?.startsWith(LOCAL_ASSET_PREFIX) ?? false;
+}
+
+export function parseLocalAssetRef(ref: string | null | undefined): string | null {
+  if (!ref || !isLocalAssetRef(ref)) return null;
+  return ref.slice(LOCAL_ASSET_PREFIX.length) || null;
+}
+
 const SUPABASE_STORAGE_PREFIXES = [
   '/storage/v1/object/public/captures/',
   '/storage/v1/object/sign/captures/',
@@ -28,7 +44,7 @@ export async function getSignedImageUrl(
   pathOrUrl: string | null | undefined,
   options: { bucket?: string; expirySeconds?: number } = {}
 ): Promise<string | null> {
-  if (!pathOrUrl) return null;
+  if (!pathOrUrl || isLocalAssetRef(pathOrUrl)) return null;
   if (pathOrUrl.startsWith('data:')) return pathOrUrl;
   if (pathOrUrl.startsWith('file://')) return pathOrUrl;
   if (pathOrUrl.startsWith('http')) return pathOrUrl;

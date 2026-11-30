@@ -98,7 +98,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (!imageUrl || imageUrl.startsWith('file://') || imageUrl.startsWith('/')) {
-        throw new Error('saveCapture requires an uploaded storage path, not a local file URI.');
+        throw new Error('saveCapture requires a storage path or photo library reference.');
       }
 
       const saved = await supaSave(supabase, analysis, imageUrl, session.user.id);

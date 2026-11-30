@@ -45,7 +45,7 @@ function ScreenshotImportStatus() {
         : (result || progress > 0) && button(state === 'paused' ? '다시 시작' : '일시정지',
           () => act(state === 'paused' ? 'resume' : 'pause'))}
     </View>
-    {optIn && !progress && <Text style={{color: colors.textSecondary, fontSize: 13}}>스크린샷만 가져오고, 분석을 위해 이미지를 Google Gemini로 보냅니다</Text>}
+    {optIn && !progress && <Text style={{color: colors.textSecondary, fontSize: 13}}>스크린샷만 가져오고, 분석을 위해 이미지를 Google Gemini로 보냅니다. 이미지는 저장하지 않고 분석 결과만 남깁니다</Text>}
     {limited && <Text style={{color: colors.textSecondary, fontSize: 13}}>전체 사진 허용 시 모든 새 스크린샷을 가져옵니다</Text>}
     {result && result.failed > 0 && button(`분석 실패 ${result.failed}장 · 다시 시도`, () => act('retry'))}
     {error && <View style={styles.importRow}><Text style={[styles.importMessage, {color: colors.error}]}>{error}</Text>{button('다시 시도', () => act('refresh'))}</View>}

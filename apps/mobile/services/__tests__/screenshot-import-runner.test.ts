@@ -70,9 +70,6 @@ it('paginates with a fixed cursor, deduplicates and counts a simultaneous run on
   });
   expect(deps.analyzeImage).toHaveBeenCalledTimes(2);
   expect(deps.analyzeImage).toHaveBeenCalledWith('file:///screenshot.png', deps.getToken);
-  const options = deps.saveAnalyzedCapture.mock.calls[0][0];
-  await options.uploadImage();
-  expect(deps.uploadImage).toHaveBeenCalledWith('file:///screenshot.png', 'user-a');
   expect((await deps.store.readMeta()).dailyCount).toBe(2);
   const other = await openScreenshotImportStore('user-b');
   expect(await other.readMeta()).toMatchObject({enabled: false, cursor: null, dailyCount: 0});
@@ -119,12 +116,13 @@ it('finishes the last available save and stops before analyzing another image', 
   await deps.store.setFlag('enabled', true);
   deps.saveOptions.countServerCaptures.mockResolvedValue(99);
   deps.media.getAssetsAsync.mockResolvedValue({assets: [asset('a'), asset('b')], hasNextPage: false});
-  deps.uploadImage.mockResolvedValue('user-a/screenshot.jpg');
+
   deps.saveAnalyzedCapture.mockImplementation(saveAnalyzedCapture);
   const result = await runScreenshotImport(deps);
   expect(result).toMatchObject({state: 'save_limit', analyzed: 1, pending: 1});
   expect(deps.analyzeImage).toHaveBeenCalledTimes(1);
-  expect(deps.saveOptions.saveCapture).toHaveBeenCalledWith({}, 'user-a/screenshot.jpg');
+  expect(deps.saveOptions.saveCapture).toHaveBeenCalledWith({}, 'scrave-local-asset://a');
+  expect(deps.uploadImage).not.toHaveBeenCalled();
 });
 it('keeps the cursor unchanged after a page error and resumes without losing tied timestamps', async () => {
   const deps = await setup();
@@ -137,4 +135,15 @@ it('keeps the cursor unchanged after a page error and resumes without losing tie
   deps.media.getAssetsAsync.mockResolvedValueOnce(first)
     .mockResolvedValueOnce({assets: [asset('b')], hasNextPage: false});
   expect(await runScreenshotImport(deps)).toMatchObject({imported: 2, analyzed: 2});
+});
+
+it('does not upload or remove an object when saving the analysis fails', async () => {
+  const deps = await setup();
+  await deps.store.setFlag('enabled', true);
+  deps.saveAnalyzedCapture.mockImplementation(saveAnalyzedCapture);
+  deps.saveOptions.saveCapture.mockRejectedValue(new Error('save failed'));
+  expect(await runScreenshotImport(deps)).toMatchObject({analyzed: 0, pending: 1});
+  expect(deps.saveOptions.saveCapture).toHaveBeenCalledWith({}, 'scrave-local-asset://a');
+  expect(deps.uploadImage).not.toHaveBeenCalled();
+  expect(deps.saveOptions.deleteUploadedImage).not.toHaveBeenCalled();
 });

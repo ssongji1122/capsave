@@ -9,6 +9,8 @@ export type CaptureActionKind =
   | 'search_naver'
   | 'search_google';
 
+export const SEARCH_ACTION_KINDS: ReadonlySet<CaptureActionKind> = new Set(['search_naver', 'search_google']);
+
 export interface CaptureActionItem {
   id: string;
   kind: CaptureActionKind;

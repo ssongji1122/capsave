@@ -44,9 +44,19 @@ export class ServerAnalyzer implements ImageAnalyzer {
     const token = await this.getToken();
 
     // Server expects JSON with base64 image
-    const base64Image = await FileSystem.readAsStringAsync(manipulated.uri, {
-      encoding: 'base64',
-    });
+    let base64Image: string;
+    try {
+      base64Image = await FileSystem.readAsStringAsync(manipulated.uri, {
+        encoding: 'base64',
+      });
+    } finally {
+      // 분석용 임시 사본은 기기에 남기지 않습니다. 원본은 사진첩에만 둡니다.
+      await Promise.all(
+        [probe.uri, manipulated.uri].map((uri) =>
+          FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined),
+        ),
+      );
+    }
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',

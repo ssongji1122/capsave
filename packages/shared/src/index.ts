@@ -41,6 +41,7 @@ export type { ColorScheme, ThemeColors } from './tokens/colors';
 // Utilities
 export { isUrlSafe, sanitizeUrl, MOBILE_DEEP_LINK_SCHEMES } from './utils/url-validator';
 export { getMapLinks, getReviewLinks, getMobileMapLinks } from './utils/map-linker';
+export { buildCaptureShareText, MAX_SHARED_PLACES, type ShareableCapture, type ShareablePlace } from './utils/capture-share';
 export type {
   MapProvider,
   MapLink,
@@ -64,7 +65,7 @@ export {
 export type { GuestCapture } from './utils/guest-captures';
 export { base64ToBlob, buildMigrationPayload } from './utils/guest-migration';
 export type { MigrationPayload } from './utils/guest-migration';
-export { extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
+export { LOCAL_ASSET_PREFIX, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRef, extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
 
 // AI
 export { AI_MODEL, AI_MODEL_ENDPOINT } from './ai/config';

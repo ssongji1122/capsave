@@ -1,10 +1,12 @@
 import {
   buildCaptureReviewTopic,
+  buildCaptureShareText,
+  isLocalAssetRef,
   extractCaptureActions,
   type CaptureActionItem,
 } from '@scrave/shared';
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform, Clipboard, StatusBar, Modal } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform, Clipboard, StatusBar, Modal, Share } from 'react-native';
 import { Text } from '@/components/ScraveText';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,7 +22,7 @@ import { PlaceQuickSearch } from '@/components/PlaceQuickSearch';
 import { ArchiveSources } from '@/components/ArchiveSources';
 import { PlaceReviews } from '@/components/PlaceReviews';
 import { runCaptureDetailDeleteFlow } from '@/services/capture-delete-flow';
-import { useSignedImage } from '@/hooks/useSignedImage';
+import { useSignedImage, MISSING_LOCAL_PHOTO } from '@/hooks/useSignedImage';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 
 export default function CaptureDetailScreen() {
@@ -40,6 +42,7 @@ export default function CaptureDetailScreen() {
 
   const isPlace = item?.category === 'place';
   const resolvedImageUri = useSignedImage(item?.imageUri);
+  const missingPhoto = resolvedImageUri === null && isLocalAssetRef(item?.imageUri);
   const accentColor = isPlace ? colors.placeAccent : colors.textAccent;
   const surfaceColor = isPlace ? colors.placeSurface : colors.textSurface;
   const borderColor = isPlace ? colors.placeBorder : colors.textBorder;
@@ -82,6 +85,21 @@ export default function CaptureDetailScreen() {
     Clipboard.setString(item.extractedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }, [item]);
+
+  const handleShare = useCallback(async () => {
+    if (!item) return;
+    const message = buildCaptureShareText({
+      title: item.title,
+      summary: item.summary ?? '',
+      places: item.places.map((place) => ({ name: place.name, address: place.address ?? null })),
+      links: item.links ?? [],
+    });
+    try {
+      await Share.share({ message, title: item.title });
+    } catch {
+      Alert.alert('공유 실패', '공유 창을 열지 못했습니다.');
+    }
   }, [item]);
 
   const handleCopyActionValue = useCallback((action: CaptureActionItem) => {
@@ -154,6 +172,9 @@ export default function CaptureDetailScreen() {
         <Text style={[styles.navTitle, { color: colors.text }]} numberOfLines={1}>
           {isPlace ? '장소 상세' : '텍스트 상세'}
         </Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="공유" onPress={handleShare} style={styles.navIconBtn}>
+          <Ionicons name="share-outline" size={20} color={colors.textSecondary} />
+        </TouchableOpacity>
         <TouchableOpacity onPress={handleDelete} style={styles.deleteBtn}>
           <Ionicons name="trash-outline" size={20} color={colors.textTertiary} />
         </TouchableOpacity>
@@ -177,7 +198,7 @@ export default function CaptureDetailScreen() {
               cachePolicy="memory-disk"
             />
           </TouchableOpacity>
-        ) : null}
+        ) : missingPhoto ? <Text style={{color: colors.textSecondary}}>{MISSING_LOCAL_PHOTO}</Text> : null}
 
         <View style={styles.body}>
           {/* Category badge + date */}
@@ -482,6 +503,12 @@ const styles = StyleSheet.create({
     padding: 8,
     width: 40,
     alignItems: 'flex-end',
+  },
+  navIconBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scroll: {
     flex: 1,

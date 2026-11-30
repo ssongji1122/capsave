@@ -198,6 +198,10 @@ describe('deleteCapture', () => {
     await deleteCapture(external.client as never, 3);
     expect(external.remove).not.toHaveBeenCalled();
 
+    const localAsset = makeStorageClient({ data: [{ image_url: 'scrave-local-asset://photo/L0/001' }] });
+    await deleteCapture(localAsset.client as never, 4);
+    expect(localAsset.remove).not.toHaveBeenCalled();
+
     const localFile = makeStorageClient({ data: [{ image_url: 'file:///var/mobile/img.jpg' }] });
     await deleteCapture(localFile.client as never, 4);
     expect(localFile.remove).not.toHaveBeenCalled();

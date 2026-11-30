@@ -1,3 +1,4 @@
+import { toLocalAssetRef } from '@scrave/shared';
 import type { AssetsOptions } from 'expo-media-library';
 import type { analyzeImage } from './ai-analyzer';
 import { CaptureSaveLimitError, type saveAnalyzedCapture } from './analyze-save-flow';
@@ -100,7 +101,7 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
   const queue = await store.openItems();
   const allowance = remainingToday(meta, localDay(now()));
   const batch = pickBatch(queue, allowance);
-  // Check before sending the first image. The existing save flow checks again before uploading.
+  // Check before sending the first image. The existing save flow checks again before saving.
   let captureCount = saveOptions.localCaptureCount;
   if (batch.length && captureCount < saveOptions.maxCaptures) {
     captureCount = Math.max(captureCount, await saveOptions.countServerCaptures(saveOptions.userId));
@@ -118,7 +119,7 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
       const result = await deps.analyzeImage(uri, deps.getToken);
       if (!isActive()) return finish('paused');
       const saved = await deps.saveAnalyzedCapture({
-        ...saveOptions, result, imageUri: uri, existingStoragePath: null, uploadStatus: 'idle',
+        ...saveOptions, result, imageUri: null, existingStoragePath: toLocalAssetRef(item.id), uploadStatus: 'idle',
         uploadImage: () => deps.uploadImage(uri, saveOptions.userId),
       });
       updated = applyResult(item, saved.saved ? 'success' : 'failure');
