@@ -49,3 +49,14 @@ it('uses the injected platform action without changing completion state', async 
  expect(update).not.toHaveBeenCalled();
  await act(async()=>tree.unmount());
 });
+it('opens a search from its named accessibility button', async () => {
+  const execute = jest.fn();
+  let tree: any;
+  await act(async () => {
+    tree = renderer.create(<CaptureWorkflow capture={capture} meta={EMPTY_CAPTURE_META} ready onUpdate={jest.fn()} onExecute={execute}/>);
+  });
+  const button = tree.root.findAllByType(TouchableOpacity).find((node: any) => node.props.accessibilityLabel === '네이버에서 검색');
+  await act(async () => button.props.onPress());
+  expect(execute).toHaveBeenCalledWith(expect.objectContaining({kind: 'search_naver', value: capture.title}));
+  await act(async () => tree.unmount());
+});

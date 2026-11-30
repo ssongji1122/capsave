@@ -5,10 +5,23 @@ const capture = { id: 1, title: '예약', summary: '', extractedText: '예약번
 describe('shared capture workflow for web and native', () => {
   it('keeps native captures without web-only fields usable and only marks explicit completion', () => {
     const actions = extractCaptureActions(capture);
-    expect(actions.map(a => a.kind)).toEqual(['phone', 'reservation_code']);
+    expect(actions.map(a => a.kind)).toEqual(['phone', 'reservation_code', 'search_naver', 'search_google']);
     expect(filterCapturesByLens([capture], {}, 'action-pending')).toEqual([capture]);
     const meta = { ...EMPTY_CAPTURE_META, completedActions: actions.map(a => a.id) };
     expect(filterCapturesByLens([capture], {1: meta}, 'action-pending')).toEqual([]);
+  });
+  it('appends encoded search links for the first place, then falls back to the title', () => {
+    const name = '서울 & 카페';
+    const actions = extractCaptureActions({...capture, places: [{name: ` ${name} `}, {name: '부산'}]});
+    expect(actions.slice(-2)).toEqual([
+      {kind: 'search_naver', id: `search_naver:${name}`, value: name, label: '네이버에서 검색',
+        href: `https://search.naver.com/search.naver?query=${encodeURIComponent(name)}`},
+      {kind: 'search_google', id: `search_google:${name}`, value: name, label: '구글에서 검색',
+        href: `https://www.google.com/search?q=${encodeURIComponent(name)}`},
+    ]);
+    expect(extractCaptureActions({...capture, places: [{name:' '}]}).slice(-2).map(a => a.value))
+      .toEqual([capture.title, capture.title]);
+    expect(extractCaptureActions({...capture, title:' '}).map(a => a.kind)).toEqual(['phone', 'reservation_code']);
   });
   it('round-trips metadata with the existing web storage contract', () => {
     const entries = new Map<string,string>();

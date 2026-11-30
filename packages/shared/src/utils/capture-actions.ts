@@ -5,7 +5,9 @@ export type CaptureActionKind =
   | 'reservation_code'
   | 'date'
   | 'address'
-  | 'link';
+  | 'link'
+  | 'search_naver'
+  | 'search_google';
 
 export interface CaptureActionItem {
   id: string;
@@ -183,6 +185,19 @@ export function extractCaptureActions(item: ActionableCaptureInput): CaptureActi
         href: clean,
       });
     }
+  }
+
+  const query = item.places[0]?.name?.trim() || item.title?.trim();
+  if (query) {
+    const encoded = encodeURIComponent(query);
+    pushUnique({
+      id: `search_naver:${query}`, kind: 'search_naver', label: '네이버에서 검색',
+      value: query, href: `https://search.naver.com/search.naver?query=${encoded}`,
+    });
+    pushUnique({
+      id: `search_google:${query}`, kind: 'search_google', label: '구글에서 검색',
+      value: query, href: `https://www.google.com/search?q=${encoded}`,
+    });
   }
 
   return actions;

@@ -54,7 +54,8 @@ export function CaptureWorkflowView({ capture, meta, ready, onUpdate, onExecute,
           <Text style={styles.label}>{action.label}</Text>
           <Text selectable style={styles.secondary}>{action.value}</Text>
           <View style={styles.row}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${action.kind === 'link' ? '원문 링크' : action.label} ${action.href ? '열기' : '복사'}`} onPress={() => execute(action)} style={styles.button}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={action.kind === 'search_naver' || action.kind === 'search_google'
+              ? action.label : `${action.kind === 'link' ? '원문 링크' : action.label} ${action.href ? '열기' : '복사'}`} onPress={() => execute(action)} style={styles.button}>
               <Text style={styles.buttonText}>{action.href ? '열기' : '복사'}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${action.label} ${done ? '처리 전으로 되돌리기' : '처리 완료 표시'}`} accessibilityState={{selected:done,disabled}} disabled={disabled}
