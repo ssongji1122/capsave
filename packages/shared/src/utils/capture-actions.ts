@@ -9,6 +9,8 @@ export type CaptureActionKind =
   | 'search_naver'
   | 'search_google';
 
+const SEARCH_LINK_HOSTS = ['search.naver.com', 'www.google.com/search'];
+
 export const SEARCH_ACTION_KINDS: ReadonlySet<CaptureActionKind> = new Set(['search_naver', 'search_google']);
 
 export interface CaptureActionItem {
@@ -193,6 +195,21 @@ export function extractCaptureActions(item: ActionableCaptureInput): CaptureActi
         id: `link:${clean}`,
         kind: 'link',
         label: '원문 링크 열기',
+        value: clean,
+        href: clean,
+      });
+    }
+  }
+
+  // 예약·매장 페이지처럼 장소 안에만 들어온 링크도 바로 열 수 있게 꺼냅니다. 서버가 만든 검색 링크는 아래 검색 행동과 겹쳐서 뺍니다.
+  for (const place of item.places) {
+    for (const link of place.links ?? []) {
+      const clean = link?.trim();
+      if (!clean || !/^https?:\/\//i.test(clean) || SEARCH_LINK_HOSTS.some((host) => clean.includes(host))) continue;
+      pushUnique({
+        id: `link:${clean}`,
+        kind: 'link',
+        label: `${place.name} 링크 열기`,
         value: clean,
         href: clean,
       });
