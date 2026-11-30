@@ -14,11 +14,12 @@ type Command = 'enable' | 'pause' | 'resume' | 'retry' | 'refresh';
 interface ImportView {
   result: ScreenshotImportResult | null;
   progress: number;
+  progressTotal: number;
   limited: boolean;
   changing: boolean;
   error: string;
 }
-const initial: ImportView = {result: null, progress: 0, limited: false, changing: false, error: ''};
+const initial: ImportView = {result: null, progress: 0, progressTotal: 0, limited: false, changing: false, error: ''};
 const Context = createContext<(ImportView & {
   enable: () => Promise<void>;
   act: (command: Command) => Promise<void>;
@@ -80,15 +81,15 @@ export function ScreenshotImportProvider({userId, children}: {userId: string | n
             },
             deleteUploadedImage: deleteImageFromStorage,
           },
-          onProgress: (progress, limited) => {
-            if (isActive()) setView(v => ({...v, progress, limited, error: ''}));
+          onProgress: (progress, limited, progressTotal) => {
+            if (isActive()) setView(v => ({...v, progress, progressTotal, limited, error: ''}));
           },
         });
         if (!disposed && (result.analyzed > 0 || result.state === 'ready' ||
             result.state === 'daily_limit' || result.state === 'save_limit')) await refresh();
-        if (isActive()) setView(v => ({...v, result, limited: result.limited, progress: 0, error: ''}));
+        if (isActive()) setView(v => ({...v, result, limited: result.limited, progress: 0, progressTotal: 0, error: ''}));
       })().catch(() => {
-        if (isActive()) setView(v => ({...v, progress: 0, error: '스크린샷 가져오기를 마치지 못했습니다.'}));
+        if (isActive()) setView(v => ({...v, progress: 0, progressTotal: 0, error: '스크린샷 가져오기를 마치지 못했습니다.'}));
       }).finally(() => { inFlight = undefined; });
       return inFlight;
     }
@@ -97,7 +98,7 @@ export function ScreenshotImportProvider({userId, children}: {userId: string | n
       if (changing || disposed) return;
       changing = true;
       generation++;
-      setView(v => ({...v, changing: true, progress: 0, error: ''}));
+      setView(v => ({...v, changing: true, progress: 0, progressTotal: 0, error: ''}));
       try {
         const db = await store();
         if (disposed) return;

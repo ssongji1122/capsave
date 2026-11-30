@@ -36,7 +36,7 @@ async function setup() {
     getAssetInfoAsync: jest.fn().mockResolvedValue({localUri: 'file:///screenshot.png'}),
   };
   const deps = {
-    store, media, platform: 'ios' as 'ios' | 'android', now: () => now,
+    store, media, onProgress: jest.fn(), platform: 'ios' as 'ios' | 'android', now: () => now,
     analyzeImage: jest.fn().mockResolvedValue({}), getToken: jest.fn(),
     saveAnalyzedCapture: jest.fn().mockResolvedValue({saved: true}), uploadImage: jest.fn(),
     saveOptions: {userId: 'user-a', localCaptureCount: 0, maxCaptures: 100,
@@ -68,6 +68,7 @@ it('paginates with a fixed cursor, deduplicates and counts a simultaneous run on
     after: 'page1', createdAfter: deps.media.getAssetsAsync.mock.calls[0][0].createdAfter,
     first: 200, mediaType: 'photo', mediaSubtypes: ['screenshot'], sortBy: [['creationTime', true]],
   });
+  expect(deps.onProgress.mock.calls).toEqual([[2, false, 2], [1, false, 2]]);
   expect(deps.analyzeImage).toHaveBeenCalledTimes(2);
   expect(deps.analyzeImage).toHaveBeenCalledWith('file:///screenshot.png', deps.getToken);
   expect((await deps.store.readMeta()).dailyCount).toBe(2);

@@ -19,6 +19,16 @@ export interface CaptureActionItem {
   href?: string;
 }
 
+const PRIMARY_ACTION_PRIORITY: readonly CaptureActionKind[] = ['link', 'phone', 'date', 'search_naver'];
+
+export function pickPrimaryAction(actions: CaptureActionItem[]): CaptureActionItem | null {
+  for (const kind of PRIMARY_ACTION_PRIORITY) {
+    const action = actions.find(item => item.kind === kind && item.href?.trim());
+    if (action) return action;
+  }
+  return null;
+}
+
 export interface ActionableCaptureInput {
   title: string;
   summary: string;

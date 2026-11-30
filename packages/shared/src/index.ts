@@ -131,6 +131,7 @@ export { canonicalInstagramPost, groupCapturePosts, captureImages, savedImagePat
 
 export {
   extractCaptureActions,
+  pickPrimaryAction,
   isTravelPackCandidate,
   buildGoogleCalendarUrl,
 } from './utils/capture-actions';

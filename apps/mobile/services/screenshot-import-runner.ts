@@ -32,7 +32,7 @@ interface ImportDeps {
   saveOptions: Pick<SaveOptions, 'userId' | 'localCaptureCount' | 'maxCaptures' | 'countServerCaptures' | 'saveCapture' | 'deleteUploadedImage'>;
   now?: () => number;
   isActive?: () => boolean;
-  onProgress?: (remaining: number, limited: boolean) => void;
+  onProgress?: (remaining: number, limited: boolean, total: number) => void;
 }
 type State = 'disabled' | 'paused' | 'needs_permission' | 'ready' | 'save_limit' | 'daily_limit';
 export interface ScreenshotImportResult {
@@ -109,7 +109,7 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
   for (const [index, item] of batch.entries()) {
     if (!isActive()) return finish('paused');
     if (captureCount + analyzed >= saveOptions.maxCaptures) return finish('save_limit');
-    deps.onProgress?.(batch.length - index, limited);
+    deps.onProgress?.(batch.length - index, limited, batch.length);
     let updated: ImportItem;
     try {
       const info = await media.getAssetInfoAsync(item.id);
