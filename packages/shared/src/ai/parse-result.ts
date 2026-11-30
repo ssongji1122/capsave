@@ -1,3 +1,4 @@
+import { PENDING_ANALYSIS_TAG } from './pending-analysis';
 import { AnalysisResult, CaptureCategory, PlaceInfo, SourceApp } from '../types/capture';
 import { sanitizeUrl } from '../utils/url-validator';
 
@@ -101,7 +102,8 @@ function parseSingleResult(result: Record<string, unknown>): AnalysisResult {
     places,
     extractedText: (result.extractedText as string) || '',
     links: sanitizeLinks(result.links),
-    tags: Array.isArray(result.tags) ? result.tags : [],
+    // 분석 대기 태그는 서버가 한도 때 붙이는 예약어라, 모델이 낸 실제 결과에서는 지웁니다.
+    tags: Array.isArray(result.tags) ? result.tags.filter((tag: unknown) => tag !== PENDING_ANALYSIS_TAG) : [],
     source: validateSource(result.source),
     confidence,
     sourceAccountId: typeof result.sourceAccountId === 'string' ? result.sourceAccountId : null,

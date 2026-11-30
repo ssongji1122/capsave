@@ -2,6 +2,11 @@
 export const PENDING_ANALYSIS_TITLE = '분석 대기 캡처';
 export const PENDING_ANALYSIS_TAG = '분석대기';
 
-export function isPendingAnalysisResult(result: { tags?: readonly string[] | null } | null | undefined): boolean {
-  return Boolean(result?.tags?.includes(PENDING_ANALYSIS_TAG));
+// 태그만 보지 않고 서버 대기 결과의 세 표시(제목·태그·신뢰도 0)가 모두 맞을 때만 대기로 봅니다.
+export function isPendingAnalysisResult(
+  result: { title?: string | null; tags?: readonly string[] | null; confidence?: number | null } | null | undefined,
+): boolean {
+  return Boolean(
+    result?.title === PENDING_ANALYSIS_TITLE && result.tags?.includes(PENDING_ANALYSIS_TAG) && result.confidence === 0,
+  );
 }
