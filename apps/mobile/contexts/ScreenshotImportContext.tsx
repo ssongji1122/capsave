@@ -77,7 +77,7 @@ export function ScreenshotImportProvider({userId, children}: {userId: string | n
             countServerCaptures: id => countUserCaptures(supabase, id),
             saveCapture: (analysis, path) => {
               if (!isActive()) throw new Error('가져오기를 중단했습니다.');
-              return saveCapture(analysis, path);
+              return saveCapture(analysis, path, {quiet: true});
             },
             deleteUploadedImage: deleteImageFromStorage,
           },

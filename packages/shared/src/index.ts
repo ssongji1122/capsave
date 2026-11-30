@@ -70,6 +70,7 @@ export { LOCAL_ASSET_PREFIX, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRe
 // AI
 export { AI_MODEL, AI_MODEL_ENDPOINT } from './ai/config';
 export { SYSTEM_PROMPT, BATCH_ANALYSIS_INSTRUCTION } from './ai/prompts';
+export { PENDING_ANALYSIS_TITLE, PENDING_ANALYSIS_TAG, isPendingAnalysisResult } from './ai/pending-analysis';
 export {
   parseAnalysisResult,
   parseBatchAnalysisResult,

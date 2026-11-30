@@ -1,4 +1,4 @@
-import { toLocalAssetRef } from '@scrave/shared';
+import { isPendingAnalysisResult, toLocalAssetRef } from '@scrave/shared';
 import type { AssetsOptions } from 'expo-media-library';
 import type { analyzeImage } from './ai-analyzer';
 import { CaptureSaveLimitError, type saveAnalyzedCapture } from './analyze-save-flow';
@@ -118,6 +118,9 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
       if (!isActive()) return finish('paused');
       const result = await deps.analyzeImage(uri, deps.getToken);
       if (!isActive()) return finish('paused');
+      // AI 한도에 걸린 결과는 빈 카드로 저장하지 않습니다. 사진첩 참조만 남는 카드는 다시 분석할 수 없기 때문입니다.
+      // 이 항목은 시도 횟수를 쓰지 않은 채 대기로 두고, 같은 묶음의 나머지도 다음 실행으로 미룹니다.
+      if (isPendingAnalysisResult(result)) return finish('ready');
       const saved = await deps.saveAnalyzedCapture({
         ...saveOptions, result, imageUri: null, existingStoragePath: toLocalAssetRef(item.id), uploadStatus: 'idle',
         uploadImage: () => deps.uploadImage(uri, saveOptions.userId),

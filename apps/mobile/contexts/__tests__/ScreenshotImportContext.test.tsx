@@ -5,7 +5,7 @@ import { openScreenshotImportStore } from '../../services/screenshot-import-stor
 import { runScreenshotImport } from '../../services/screenshot-import-runner';
 import * as media from 'expo-media-library';
 
-jest.mock('../CapturesContext', () => ({useCaptures: () => ({captures: [], refresh: mockRefresh, saveCapture: jest.fn()})}));
+jest.mock('../CapturesContext', () => ({useCaptures: () => ({captures: [], refresh: mockRefresh, saveCapture: mockSaveCapture})}));
 jest.mock('../../services/ai-analyzer', () => ({analyzeImage: jest.fn()}));
 jest.mock('../../services/supabase', () => ({supabase: {}, uploadImageToStorage: jest.fn()}));
 jest.mock('../../services/screenshot-import-runner', () => ({runScreenshotImport: jest.fn()}));
@@ -14,6 +14,7 @@ jest.mock('@scrave/shared', () => ({MAX_FREE_CAPTURES: 100, countUserCaptures: j
 jest.mock('expo-media-library', () => ({requestPermissionsAsync: jest.fn()}));
 
 const mockRefresh = jest.fn();
+const mockSaveCapture = jest.fn();
 const renderer = require('react-test-renderer');
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -46,4 +47,20 @@ it('requests permission only on enable, refreshes after importing, and reruns on
   await renderer.act(async () => tree.unmount());
   AppState.currentState = previousState;
   jest.restoreAllMocks();
+});
+
+it('백그라운드 가져오기의 저장은 알림창을 띄우지 않는 조용한 저장으로 부릅니다', async () => {
+  (openScreenshotImportStore as jest.Mock).mockResolvedValue({setFlag: jest.fn(), readMeta: jest.fn()});
+  (runScreenshotImport as jest.Mock).mockReset().mockResolvedValue({imported: 0, analyzed: 0, pending: 0, failed: 0, limited: false, state: 'ready'});
+  const previousState = AppState.currentState;
+  AppState.currentState = 'active';
+  const listener = jest.spyOn(AppState, 'addEventListener').mockReturnValue({remove: jest.fn()});
+  let tree: any;
+  await renderer.act(async () => { tree = renderer.create(<ScreenshotImportProvider userId="u"><></></ScreenshotImportProvider>); });
+  const deps = (runScreenshotImport as jest.Mock).mock.calls[0][0];
+  await deps.saveOptions.saveCapture({title: 't'}, 'scrave-local-asset://a');
+  expect(mockSaveCapture).toHaveBeenCalledWith({title: 't'}, 'scrave-local-asset://a', {quiet: true});
+  await renderer.act(async () => tree.unmount());
+  listener.mockRestore();
+  AppState.currentState = previousState;
 });

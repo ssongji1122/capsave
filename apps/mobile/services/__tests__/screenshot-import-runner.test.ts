@@ -148,3 +148,15 @@ it('does not upload or remove an object when saving the analysis fails', async (
   expect(deps.uploadImage).not.toHaveBeenCalled();
   expect(deps.saveOptions.deleteUploadedImage).not.toHaveBeenCalled();
 });
+it('AI 한도로 받은 분석 대기 결과는 저장하지 않고, 시도 횟수도 쓰지 않은 채 다음 실행으로 넘깁니다', async () => {
+  const deps = await setup();
+  await deps.store.setFlag('enabled', true);
+  deps.media.getAssetsAsync.mockResolvedValue({assets: [asset('a', 2), asset('b', 1)], hasNextPage: false});
+  deps.analyzeImage.mockResolvedValue({title: '분석 대기 캡처', tags: ['분석대기'], confidence: 0});
+  const result = await runScreenshotImport(deps);
+  expect(deps.saveAnalyzedCapture).not.toHaveBeenCalled();
+  expect(deps.analyzeImage).toHaveBeenCalledTimes(1);
+  expect(result).toMatchObject({state: 'ready', analyzed: 0, pending: 2, failed: 0});
+  expect((await deps.store.readMeta()).dailyCount).toBe(0);
+  expect((await deps.store.openItems()).every(item => item.attempts === 0)).toBe(true);
+});
