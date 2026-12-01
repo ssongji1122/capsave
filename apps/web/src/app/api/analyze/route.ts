@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SYSTEM_PROMPT, parseAnalysisResult, AI_MODEL_ENDPOINT, countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
-import { extractGeminiText } from '@/lib/gemini';
+import { parseAnalysisResult, countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
+import { callGemini, extractGeminiText } from '@/lib/gemini';
 import { consumeGuestRateLimit } from '@/lib/rate-limit';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import { ANALYZE_IMAGE_SIZE_ERROR, validateAnalyzeImageInput } from '@/lib/analyze-input';
@@ -55,38 +55,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const response = await fetch(
-      `${AI_MODEL_ENDPOINT}?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }],
-          },
-          contents: [
-            {
-              parts: [
-                { text: 'Analyze this screenshot and extract structured information.' },
-                {
-                  inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: base64Image,
-                  },
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 4096,
-            thinkingConfig: {
-              thinkingBudget: 0,
-            },
-          },
-        }),
-      }
-    );
+    const response = await callGemini([
+      { text: 'Analyze this screenshot and extract structured information.' },
+      { inlineData: { mimeType: 'image/jpeg', data: base64Image } },
+    ]);
 
     if (!response.ok) {
       const errorText = await response.text();
