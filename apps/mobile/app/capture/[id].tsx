@@ -4,6 +4,7 @@ import {
   isLocalAssetRef,
   extractCaptureActions,
   pickPrimaryAction,
+  getSourceAccount,
   type CaptureActionItem,
 } from '@scrave/shared';
 import React, { useState, useCallback } from 'react';
@@ -40,6 +41,7 @@ const PRIMARY_LABELS: Partial<Record<CaptureActionItem['kind'], string>> = {
   link: '원문 열기',
   phone: '전화 걸기',
   date: '일정 추가',
+  address: '지도에서 보기',
   search_naver: '네이버에서 검색',
 };
 
@@ -172,6 +174,7 @@ export default function CaptureDetailScreen() {
   }
 
   const actions = extractCaptureActions(item);
+  const account = getSourceAccount(item.source, item.sourceAccountId);
   const primary = pickPrimaryAction(actions);
   const otherActions = actions.filter(action => action !== primary);
   const linkCount = actions.filter(action => action.kind === 'link').length;
@@ -244,6 +247,23 @@ export default function CaptureDetailScreen() {
               {formatDate(item.createdAt)}
             </Text>
           </View>
+
+          {account && (
+            <TouchableOpacity
+              accessibilityRole={account.profileUrl ? 'link' : 'text'}
+              accessibilityLabel={`${account.appLabel ?? '출처'} 계정 ${account.handle}${account.profileUrl ? ' 프로필 열기' : ''}`}
+              disabled={!account.profileUrl}
+              onPress={() => account.profileUrl && openUrl(account.profileUrl)}
+              style={styles.accountRow}
+            >
+              <Ionicons name="person-circle-outline" size={18} color={colors.textSecondary} />
+              <Text style={[styles.accountText, { color: colors.textSecondary }]} numberOfLines={1}>
+                {account.appLabel ? `${account.appLabel} · ` : ''}
+                <Text style={{ color: colors.text }}>{account.handle}</Text>
+              </Text>
+              {account.profileUrl && <Ionicons name="open-outline" size={14} color={colors.textTertiary} />}
+            </TouchableOpacity>
+          )}
 
           {/* Title */}
           <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
@@ -522,6 +542,17 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 16,
     paddingTop: 16,
+  },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    marginTop: -4,
+  },
+  accountText: {
+    flexShrink: 1,
+    fontSize: 13,
   },
   metaRow: {
     flexDirection: 'row',

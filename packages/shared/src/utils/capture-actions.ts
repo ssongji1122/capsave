@@ -21,7 +21,8 @@ export interface CaptureActionItem {
   href?: string;
 }
 
-const PRIMARY_ACTION_PRIORITY: readonly CaptureActionKind[] = ['link', 'phone', 'date', 'search_naver'];
+const PRIMARY_ACTION_PRIORITY: readonly CaptureActionKind[] = ['link', 'phone', 'date', 'address', 'search_naver'];
+const HANGUL = /[\uAC00-\uD7A3]/;
 
 export function pickPrimaryAction(actions: CaptureActionItem[]): CaptureActionItem | null {
   for (const kind of PRIMARY_ACTION_PRIORITY) {
@@ -38,6 +39,8 @@ export interface ActionableCaptureInput {
   places: PlaceInfo[];
   links: string[];
   tags: string[];
+  /** 저장한 시각. 이보다 앞선 날짜는 원글 작성일처럼 이미 지난 날짜라서 일정 행동으로 만들지 않습니다. */
+  createdAt?: string;
 }
 
 const PHONE_REGEX =
@@ -100,8 +103,30 @@ export function buildGoogleCalendarUrl(
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
+function localDay(value: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+}
+
+// 모바일 DB는 「2026-12-01 10:00:00」 같은 현지 시각을 그대로 쓰므로 앞 10자를 날짜로 씁니다.
+function savedDay(createdAt: string | undefined): string {
+  const value = createdAt?.trim();
+  if (value && /^\d{4}-\d{2}-\d{2}(?: |$)/.test(value)) return value.slice(0, 10);
+  const parsed = value ? new Date(value) : new Date();
+  return localDay(Number.isNaN(parsed.getTime()) ? new Date() : parsed);
+}
+
+// 한글 주소는 네이버 지도, 그 밖의 주소는 해외 장소로 보고 구글 지도로 엽니다.
+export function buildPlaceMapUrl(name: string, address: string): string {
+  const query = encodeURIComponent(`${name} ${address}`.trim());
+  return HANGUL.test(address)
+    ? `https://map.naver.com/v5/search/${query}`
+    : `https://www.google.com/maps/search/?api=1&query=${query}`;
+}
+
 export function extractCaptureActions(item: ActionableCaptureInput): CaptureActionItem[] {
   const actions: CaptureActionItem[] = [];
+  const earliestDay = savedDay(item.createdAt);
   const seen = new Set<string>();
   const textPool = [item.extractedText, item.summary, item.title]
     .filter(Boolean)
@@ -150,7 +175,7 @@ export function extractCaptureActions(item: ActionableCaptureInput): CaptureActi
   }
 
   for (const place of item.places) {
-    if (place.date && /^\d{4}-\d{2}-\d{2}$/.test(place.date)) {
+    if (place.date && /^\d{4}-\d{2}-\d{2}$/.test(place.date) && place.date >= earliestDay) {
       pushUnique({
         id: `date:${place.date}`,
         kind: 'date',
@@ -167,6 +192,7 @@ export function extractCaptureActions(item: ActionableCaptureInput): CaptureActi
 
   for (const match of textPool.matchAll(ISO_DATE_REGEX)) {
     const iso = `${match[1]}-${match[2]}-${match[3]}`;
+    if (iso < earliestDay) continue;
     pushUnique({
       id: `date:${iso}`,
       kind: 'date',
@@ -184,6 +210,7 @@ export function extractCaptureActions(item: ActionableCaptureInput): CaptureActi
         kind: 'address',
         label: `주소 · ${place.name}`,
         value: addr,
+        href: buildPlaceMapUrl(place.name, addr),
       });
     }
   }
