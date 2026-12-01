@@ -5,9 +5,10 @@ import {
   extractCaptureActions,
   pickPrimaryAction,
   getSourceAccount,
+  cleanBodyText,
   type CaptureActionItem,
 } from '@scrave/shared';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform, Clipboard, StatusBar, Modal, Share } from 'react-native';
 import { Text } from '@/components/ScraveText';
 import { Image } from 'expo-image';
@@ -36,6 +37,10 @@ const ACTION_ICONS = {
   reservation_code: 'ticket-outline',
   address: 'location-outline',
 } as const;
+
+// 본문이 이 줄 수나 글자 수를 넘으면 처음에는 앞부분만 보여 주고 「전체 보기」를 둡니다.
+const BODY_PREVIEW_LINES = 8;
+const BODY_PREVIEW_CHARS = 400;
 
 const PRIMARY_LABELS: Partial<Record<CaptureActionItem['kind'], string>> = {
   link: '원문 열기',
@@ -100,12 +105,15 @@ export default function CaptureDetailScreen() {
     }
   }, [item, preferredNavApp]);
 
+  const bodyText = useMemo(() => cleanBodyText(item?.extractedText), [item?.extractedText]);
+  const bodyIsLong = bodyText.split('\n').length > BODY_PREVIEW_LINES || bodyText.length > BODY_PREVIEW_CHARS;
+
   const handleCopyText = useCallback(() => {
-    if (!item?.extractedText) return;
-    Clipboard.setString(item.extractedText);
+    if (!bodyText) return;
+    Clipboard.setString(bodyText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  }, [item]);
+  }, [bodyText]);
 
   const handleShare = useCallback(async () => {
     if (!item) return;
@@ -389,40 +397,46 @@ export default function CaptureDetailScreen() {
             </View>
           )}
 
-          {/* Extracted Text */}
-          {item.extractedText ? (
+          {/* Body text: readable and copyable */}
+          {bodyText ? (
             <View style={[styles.section, { borderTopColor: colors.border }]}>
-              <Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>추출된 텍스트</Text>
-              <TouchableOpacity
-                style={[styles.fullTextToggle, { backgroundColor: surfaceColor, borderColor }]}
-                onPress={() => setShowFullText((v) => !v)}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.fullTextToggleText, { color: accentColor }]}>
-                  {showFullText ? '전문 접기' : '전문보기'}
+              <Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>본문</Text>
+              <View style={[styles.fullTextBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text
+                  selectable
+                  style={[styles.fullText, { color: colors.text }]}
+                  numberOfLines={bodyIsLong && !showFullText ? BODY_PREVIEW_LINES : undefined}
+                >
+                  {bodyText}
                 </Text>
-                <Ionicons
-                  name={showFullText ? 'chevron-up' : 'chevron-down'}
-                  size={14}
-                  color={accentColor}
-                />
-              </TouchableOpacity>
-              {showFullText && (
-                <View style={[styles.fullTextBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Text style={[styles.fullText, { color: colors.text }]}>
-                    {item.extractedText}
-                  </Text>
+              </View>
+              <View style={styles.bodyActions}>
+                {bodyIsLong ? (
                   <TouchableOpacity
-                    style={[styles.copyBtn, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}
-                    onPress={handleCopyText}
+                    style={styles.bodyActionBtn}
+                    onPress={() => setShowFullText((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={showFullText ? '본문 접기' : '본문 전체 보기'}
                   >
-                    <Ionicons name="copy-outline" size={14} color={colors.textSecondary} />
-                    <Text style={[styles.copyBtnText, { color: colors.textSecondary }]}>
-                      {copied ? '복사됨!' : '복사'}
+                    <Text style={[styles.bodyActionText, { color: accentColor }]}>
+                      {showFullText ? '접기' : '전체 보기'}
                     </Text>
+                    <Ionicons name={showFullText ? 'chevron-up' : 'chevron-down'} size={14} color={accentColor} />
                   </TouchableOpacity>
-                </View>
-              )}
+                ) : <View />}
+                <TouchableOpacity
+                  style={[styles.copyBtn, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}
+                  onPress={handleCopyText}
+                  accessibilityRole="button"
+                  accessibilityLabel="본문 전체 복사"
+                >
+                  <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={colors.textSecondary} />
+                  <Text style={[styles.copyBtnText, { color: colors.textSecondary }]}>
+                    {copied ? '복사했습니다' : '전체 복사'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={[styles.bodyHint, { color: colors.textTertiary }]}>길게 누르면 일부만 골라 복사할 수 있습니다.</Text>
             </View>
           ) : null}
 
@@ -673,19 +687,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     flex: 1,
   },
-  fullTextToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 6,
-  },
-  fullTextToggleText: {
-    fontSize: 13,
-    fontFamily: 'SUIT-SemiBold',
-  },
   fullTextBox: {
     marginTop: 10,
     padding: 14,
@@ -693,23 +694,41 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   fullText: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontFamily: 'monospace' as never,
+    fontSize: 15,
+    lineHeight: 23,
+  },
+  bodyActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  bodyActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 44,
+    paddingRight: 12,
+    gap: 4,
+  },
+  bodyActionText: {
+    fontSize: 14,
+    fontFamily: 'SUIT-Medium',
+  },
+  bodyHint: {
+    fontSize: 12,
+    marginTop: 4,
   },
   copyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 10,
     borderWidth: 1,
-    gap: 4,
+    gap: 6,
   },
   copyBtnText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: 'SUIT-Medium',
   },
   searchRow: {
