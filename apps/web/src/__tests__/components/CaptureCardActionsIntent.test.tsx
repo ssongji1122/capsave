@@ -83,6 +83,16 @@ describe('CaptureCard post-capture actions, original zoom, and intent saving', (
     expect(onMetaChange).toHaveBeenCalled();
   });
 
+  it('shows analysis without a photo or zoom action for a phone-only original', () => {
+    const item = makeCapture({ imageUrl: 'scrave-local-asset://photo' });
+    const { container } = render(React.createElement(CaptureCard, { item, onDelete: vi.fn() }));
+    fireEvent.click(screen.getByRole('button', { name: '더 보기' }));
+    expect(screen.getByText(/예약·확인번호 · KX9482M/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: item.title + ' 삭제' })).toBeTruthy();
+    expect(container.querySelector('img[src*="scrave-local-asset"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: '원본 보기' })).toBeNull();
+  });
+
   it('opens and closes the uncropped original image zoom modal', () => {
     const item = makeCapture({ id: 503, title: '비자 원본 확인서' });
     render(React.createElement(CaptureCard, { item, onDelete: vi.fn() }));

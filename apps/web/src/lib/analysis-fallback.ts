@@ -1,9 +1,8 @@
-import type { AnalysisResult } from '@scrave/shared';
+import { PENDING_ANALYSIS_TAG, PENDING_ANALYSIS_TITLE, type AnalysisResult } from '@scrave/shared';
 
 const GEMINI_RATE_LIMIT_STATUS = 429;
 
-export const PENDING_ANALYSIS_TITLE = '분석 대기 캡처';
-export const PENDING_ANALYSIS_TAG = '분석대기';
+export { PENDING_ANALYSIS_TAG, PENDING_ANALYSIS_TITLE };
 
 export function shouldReturnPendingAnalysis(status: number): boolean {
   return status === GEMINI_RATE_LIMIT_STATUS;

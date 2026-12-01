@@ -1,3 +1,4 @@
+import { isLocalAssetRef } from '@scrave/shared';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import { buildGuideSlug, createGuideDraft, validateGuideDraftInput } from '@/lib/guide-draft';
@@ -76,7 +77,8 @@ export async function POST(request: NextRequest) {
       guide: result.guide,
       fallback: result.fallback,
       unresolved: result.unresolved,
-      coverImageUrl: captures[0]?.imageUrl ?? null,
+      // 사진첩에만 있는 자동 가져오기 캡처는 웹에서 그릴 수 없으므로 표지 후보에서 뺍니다.
+      coverImageUrl: captures.find((capture) => capture.imageUrl && !isLocalAssetRef(capture.imageUrl))?.imageUrl ?? null,
     });
   } catch (error) {
     console.error('Guide draft error:', error);

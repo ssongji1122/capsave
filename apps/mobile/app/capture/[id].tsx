@@ -1,10 +1,14 @@
 import {
   buildCaptureReviewTopic,
+  buildCaptureShareText,
+  isLocalAssetRef,
   extractCaptureActions,
+  pickPrimaryAction,
+  getSourceAccount,
   type CaptureActionItem,
 } from '@scrave/shared';
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform, Clipboard, StatusBar, Modal } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform, Clipboard, StatusBar, Modal, Share } from 'react-native';
 import { Text } from '@/components/ScraveText';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,8 +24,26 @@ import { PlaceQuickSearch } from '@/components/PlaceQuickSearch';
 import { ArchiveSources } from '@/components/ArchiveSources';
 import { PlaceReviews } from '@/components/PlaceReviews';
 import { runCaptureDetailDeleteFlow } from '@/services/capture-delete-flow';
-import { useSignedImage } from '@/hooks/useSignedImage';
+import { useSignedImage, MISSING_LOCAL_PHOTO } from '@/hooks/useSignedImage';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+
+const ACTION_ICONS = {
+  link: 'link-outline',
+  phone: 'call-outline',
+  date: 'calendar-outline',
+  search_naver: 'search-outline',
+  search_google: 'search-outline',
+  reservation_code: 'ticket-outline',
+  address: 'location-outline',
+} as const;
+
+const PRIMARY_LABELS: Partial<Record<CaptureActionItem['kind'], string>> = {
+  link: '원문 열기',
+  phone: '전화 걸기',
+  date: '일정 추가',
+  address: '지도에서 보기',
+  search_naver: '네이버에서 검색',
+};
 
 export default function CaptureDetailScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
@@ -40,6 +62,7 @@ export default function CaptureDetailScreen() {
 
   const isPlace = item?.category === 'place';
   const resolvedImageUri = useSignedImage(item?.imageUri);
+  const missingPhoto = resolvedImageUri === null && isLocalAssetRef(item?.imageUri);
   const accentColor = isPlace ? colors.placeAccent : colors.textAccent;
   const surfaceColor = isPlace ? colors.placeSurface : colors.textSurface;
   const borderColor = isPlace ? colors.placeBorder : colors.textBorder;
@@ -82,6 +105,21 @@ export default function CaptureDetailScreen() {
     Clipboard.setString(item.extractedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }, [item]);
+
+  const handleShare = useCallback(async () => {
+    if (!item) return;
+    const message = buildCaptureShareText({
+      title: item.title,
+      summary: item.summary ?? '',
+      places: item.places.map((place) => ({ name: place.name, address: place.address ?? null })),
+      links: item.links ?? [],
+    });
+    try {
+      await Share.share({ message, title: item.title });
+    } catch {
+      Alert.alert('공유 실패', '공유 창을 열지 못했습니다.');
+    }
   }, [item]);
 
   const handleCopyActionValue = useCallback((action: CaptureActionItem) => {
@@ -136,6 +174,11 @@ export default function CaptureDetailScreen() {
   }
 
   const actions = extractCaptureActions(item);
+  const account = getSourceAccount(item.source, item.sourceAccountId);
+  const primary = pickPrimaryAction(actions);
+  const otherActions = actions.filter(action => action !== primary);
+  const linkCount = actions.filter(action => action.kind === 'link').length;
+  const placeCount = item.places.length;
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -154,6 +197,9 @@ export default function CaptureDetailScreen() {
         <Text style={[styles.navTitle, { color: colors.text }]} numberOfLines={1}>
           {isPlace ? '장소 상세' : '텍스트 상세'}
         </Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="공유" onPress={handleShare} style={styles.navIconBtn}>
+          <Ionicons name="share-outline" size={20} color={colors.textSecondary} />
+        </TouchableOpacity>
         <TouchableOpacity onPress={handleDelete} style={styles.deleteBtn}>
           <Ionicons name="trash-outline" size={20} color={colors.textTertiary} />
         </TouchableOpacity>
@@ -177,7 +223,7 @@ export default function CaptureDetailScreen() {
               cachePolicy="memory-disk"
             />
           </TouchableOpacity>
-        ) : null}
+        ) : missingPhoto ? <Text style={{color: colors.textSecondary}}>{MISSING_LOCAL_PHOTO}</Text> : null}
 
         <View style={styles.body}>
           {/* Category badge + date */}
@@ -202,6 +248,23 @@ export default function CaptureDetailScreen() {
             </Text>
           </View>
 
+          {account && (
+            <TouchableOpacity
+              accessibilityRole={account.profileUrl ? 'link' : 'text'}
+              accessibilityLabel={`${account.appLabel ?? '출처'} 계정 ${account.handle}${account.profileUrl ? ' 프로필 열기' : ''}`}
+              disabled={!account.profileUrl}
+              onPress={() => account.profileUrl && openUrl(account.profileUrl)}
+              style={styles.accountRow}
+            >
+              <Ionicons name="person-circle-outline" size={18} color={colors.textSecondary} />
+              <Text style={[styles.accountText, { color: colors.textSecondary }]} numberOfLines={1}>
+                {account.appLabel ? `${account.appLabel} · ` : ''}
+                <Text style={{ color: colors.text }}>{account.handle}</Text>
+              </Text>
+              {account.profileUrl && <Ionicons name="open-outline" size={14} color={colors.textTertiary} />}
+            </TouchableOpacity>
+          )}
+
           {/* Title */}
           <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
 
@@ -210,75 +273,50 @@ export default function CaptureDetailScreen() {
             <Text style={[styles.summary, { color: colors.textSecondary }]}>{item.summary}</Text>
           ) : null}
 
-          {/* Post-Capture Extracted Actions Bar (Track 3 sync with web) */}
-          {actions.length > 0 && (
+          {(actions.length > 0 || placeCount > 0) && (
             <View style={[styles.section, { borderTopColor: colors.border }]}>
-              <Text style={[styles.sectionLabel, { color: colors.primary }]}>
-                발견한 행동 · 원본 대조
-              </Text>
-              <View style={styles.actionsList}>
-                {actions.map((action) => (
-                  <View
-                    key={action.id}
-                    style={[
-                      styles.actionRowItem,
-                      {
-                        backgroundColor: colors.surfaceElevated,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[styles.actionLabelText, { color: colors.text }]}
-                      numberOfLines={1}
-                    >
-                      {action.label}
+              <Text style={[styles.sectionLabel, { color: colors.primary }]}>바로 할 수 있는 일</Text>
+              {(placeCount > 0 || linkCount > 0) && (
+                <View style={styles.actionChips}>
+                  {placeCount > 0 && (
+                    <Text style={[styles.actionChip, { color: colors.placeAccent, borderColor: colors.placeBorder }]}>
+                      장소 {placeCount}곳
                     </Text>
-                    <View style={styles.actionBtnGroup}>
-                      <TouchableOpacity
-                        style={[
-                          styles.actionSmallBtn,
-                          { backgroundColor: colors.surface, borderColor: colors.border },
-                        ]}
-                        onPress={() => handleCopyActionValue(action)}
-                      >
-                        <Ionicons name="copy-outline" size={12} color={colors.textSecondary} />
-                        <Text style={[styles.actionSmallBtnText, { color: colors.textSecondary }]}>
-                          {copiedActionId === action.id ? '복사됨' : '복사'}
-                        </Text>
-                      </TouchableOpacity>
-                      {action.href ? (
-                        <TouchableOpacity
-                          style={[
-                            styles.actionSmallBtn,
-                            { backgroundColor: colors.primary, borderColor: colors.primary },
-                          ]}
-                          onPress={() => openUrl(action.href!)}
-                        >
-                          <Ionicons
-                            name={
-                              action.kind === 'phone'
-                                ? 'call-outline'
-                                : action.kind === 'date'
-                                  ? 'calendar-outline'
-                                  : 'open-outline'
-                            }
-                            size={12}
-                            color={colors.background}
-                          />
-                          <Text style={[styles.actionSmallBtnText, { color: colors.background }]}>
-                            {action.kind === 'phone'
-                              ? '전화'
-                              : action.kind === 'date'
-                                ? '일정 추가'
-                                : '열기'}
-                          </Text>
+                  )}
+                  {linkCount > 0 && (
+                    <Text style={[styles.actionChip, { color: colors.textSecondary, borderColor: colors.border }]}>
+                      링크 {linkCount}개
+                    </Text>
+                  )}
+                </View>
+              )}
+              {primary?.href && (
+                <TouchableOpacity accessibilityRole="button" style={[styles.primaryAction, { backgroundColor: colors.primary }]}
+                  onPress={() => openUrl(primary.href!)}>
+                  <Ionicons name={ACTION_ICONS[primary.kind]} size={18} color={colors.background} />
+                  <Text style={{ color: colors.background }}>{PRIMARY_LABELS[primary.kind] ?? primary.label}</Text>
+                </TouchableOpacity>
+              )}
+              {otherActions.length > 0 && (
+                <View style={[styles.actionsList, { borderColor: colors.border }]}>
+                  {otherActions.map((action, index) => (
+                    <View key={action.id} style={[styles.actionRow, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
+                      <Ionicons name={ACTION_ICONS[action.kind]} size={16} color={colors.textSecondary} />
+                      <Text numberOfLines={1} style={[styles.actionLabelText, { color: colors.text }]}>{action.label}</Text>
+                      {action.href && (
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${action.label} 열기`}
+                          style={styles.rowButton} onPress={() => openUrl(action.href!)}>
+                          <Ionicons name="open-outline" size={18} color={colors.primary} />
                         </TouchableOpacity>
-                      ) : null}
+                      )}
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${action.label} 복사`}
+                        style={styles.rowButton} onPress={() => handleCopyActionValue(action)}>
+                        <Text style={{ color: colors.textSecondary }}>{copiedActionId === action.id ? '복사됨' : '복사'}</Text>
+                      </TouchableOpacity>
                     </View>
-                  </View>
-                ))}
-              </View>
+                  ))}
+                </View>
+              )}
             </View>
           )}
 
@@ -483,6 +521,12 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: 'flex-end',
   },
+  navIconBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scroll: {
     flex: 1,
   },
@@ -498,6 +542,17 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 16,
     paddingTop: 16,
+  },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    marginTop: -4,
+  },
+  accountText: {
+    flexShrink: 1,
+    fontSize: 13,
   },
   metaRow: {
     flexDirection: 'row',
@@ -548,43 +603,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     marginBottom: 10,
   },
-  actionsList: {
-    gap: 8,
+  actionChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  actionChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, fontSize: 12 },
+  primaryAction: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    minHeight: 44, borderRadius: 8, padding: 8, marginBottom: 8,
   },
-  actionRowItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 8,
-  },
-  actionLabelText: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-    fontFamily: 'monospace' as never,
-  },
-  actionBtnGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  actionSmallBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    gap: 4,
-  },
-  actionSmallBtnText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
+  actionsList: { borderWidth: 1, borderRadius: 8 },
+  actionRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: 8, gap: 4 },
+  actionLabelText: { flex: 1, fontSize: 13 },
+  rowButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   placeRow: {
     flexDirection: 'row',
     alignItems: 'center',

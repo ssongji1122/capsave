@@ -26,7 +26,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { CaptureItem, PlaceInfo, buildCaptureReviewTopic, getReviewLinks, extractStoragePath } from '@scrave/shared';
+import { CaptureItem, PlaceInfo, buildCaptureReviewTopic, getReviewLinks, extractStoragePath, isLocalAssetRef } from '@scrave/shared';
 import { isDataUri } from '@/lib/image-utils';
 import { isSampleCapture } from '@/lib/sample-captures';
 import { extractCaptureActions, isTravelPackCandidate } from '@/lib/capture-actions';
@@ -68,7 +68,8 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
   const [sourceUpdate, setSourceUpdate] = useState<Partial<CaptureItem>>({});
   const [imageIndex, setImageIndex] = useState(0);
   const item = { ...initialItem, ...sourceUpdate };
-  const allImages = captureImages(item);
+  const captureImageUrl = isLocalAssetRef(item.imageUrl) ? null : item.imageUrl;
+  const allImages = captureImages(item).filter(image => !isLocalAssetRef(image.imageUrl));
   const sourceImages = allImages.filter(image => image.label === '게시물 원본');
   const images = sourceImages.length ? sourceImages : allImages;
   const originalPost = item.links.map(canonicalInstagramPost).find(Boolean);
@@ -203,7 +204,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
   const actions = extractCaptureActions(item);
   const pendingActionCount = actions.filter((a) => !meta.completedActions.includes(a.id)).length;
   const isTravelPack = meta.pinnedToTravelPack || isTravelPackCandidate(item);
-  const currentImageUrl = viewCapture ? item.imageUrl : displayedImage?.imageUrl ?? item.imageUrl;
+  const currentImageUrl = viewCapture ? captureImageUrl : displayedImage?.imageUrl ?? captureImageUrl;
   const resolvedImageSrc = currentImageUrl
     ? isDataUri(currentImageUrl)
       ? currentImageUrl
@@ -228,27 +229,26 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
   return (
     <article data-expanded={expanded} className={`rounded-3xl overflow-hidden border ${borderColor} bg-surface transition-all duration-200 hover:scale-[1.01] hover:border-border-light`}>
       {/* Image */}
-      {!item.imageUrl && <div className="relative w-full h-64 bg-surface-elevated"><p className="p-6 text-text-secondary">{item.title}</p><StickerDecoration target={"capture:"+item.id} label={item.title}/></div>}
-      {item.imageUrl && (
-        <div className="relative w-full h-64 bg-surface-elevated">
+      <div className="relative w-full h-64 bg-surface-elevated">
+        {displayedImage ? (
           <CaptureGallery images={images} title={item.title} onChange={setImageIndex} onOpen={index => { setViewCapture(false); setImageIndex(index); setShowOriginalModal(true); }} />
-          <StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageSrc} />
+        ) : <p className="p-6 text-text-secondary">{item.title}</p>}
+        <StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageSrc || undefined} />
 
-          {expanded && (isSample ? (
-            <div className="absolute top-3 right-3 rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-semibold text-primary backdrop-blur-sm">
-              샘플
-            </div>
-          ) : (
-            <button
-              onClick={handleDelete}
-              aria-label={`${item.title} 삭제`}
-              className="absolute top-2 right-2 w-11 h-11 rounded-full bg-surface/95 backdrop-blur-sm flex items-center justify-center text-text-tertiary hover:text-error transition-colors"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
+        {expanded && (isSample ? (
+          <div className="absolute top-3 right-3 rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-semibold text-primary backdrop-blur-sm">
+            샘플
+          </div>
+        ) : (
+          <button
+            onClick={handleDelete}
+            aria-label={`${item.title} 삭제`}
+            className="absolute top-2 right-2 w-11 h-11 rounded-full bg-surface/95 backdrop-blur-sm flex items-center justify-center text-text-tertiary hover:text-error transition-colors"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
 
       <div className="p-4">
         <h3 className="font-bold text-[17px] leading-6 text-text-primary">{item.title}</h3>
@@ -257,10 +257,10 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
         {originalPost && <a href={originalPost} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-primary">게시물 열기 ↗</a>}
         <div data-card-actions className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
           {primaryPlace && <Link href={`/map?capture=${item.id}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-primary"><MapPin size={14} aria-hidden="true" />지도 보기</Link>}
-          {item.imageUrl && <button type="button" onClick={() => { setViewCapture(false); setShowOriginalModal(true); }} className="inline-flex min-h-11 items-center gap-1 text-xs text-primary"><Maximize2 size={14} aria-hidden="true" />{originalPost ? '사진 확대' : '원본 보기'}</button>}
+          {displayedImage && <button type="button" onClick={() => { setViewCapture(false); setShowOriginalModal(true); }} className="inline-flex min-h-11 items-center gap-1 text-xs text-primary"><Maximize2 size={14} aria-hidden="true" />{originalPost ? '사진 확대' : '원본 보기'}</button>}
           <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="inline-flex min-h-11 items-center gap-1 text-xs text-text-secondary">{expanded ? '접기' : '더 보기'}<ChevronDown size={13} aria-hidden="true" /></button>
         </div>
-        {sourceImages.length > 0 && <button type="button" onClick={() => { setViewCapture(true); setShowOriginalModal(true); }} className="min-h-11 text-xs text-text-secondary">내 캡처 보기</button>}
+        {captureImageUrl && sourceImages.length > 0 && <button type="button" onClick={() => { setViewCapture(true); setShowOriginalModal(true); }} className="min-h-11 text-xs text-text-secondary">내 캡처 보기</button>}
         {/* Expanded: full details */}
         {expanded && (
           <>
@@ -631,7 +631,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
       </div>
 
       {/* Uncropped Original Image Zoom Modal */}
-      {showOriginalModal && item.imageUrl && createPortal(
+      {showOriginalModal && resolvedImageSrc && createPortal(
         <div
           ref={originalModalRef}
           role="dialog"

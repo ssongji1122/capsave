@@ -10,6 +10,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { CaptureMetaProvider } from '@/contexts/CaptureMetaContext';
+import { ScreenshotImportProvider } from '@/contexts/ScreenshotImportContext';
 import { CapturesProvider } from '@/contexts/CapturesContext';
 import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
 
@@ -94,6 +95,7 @@ function RootLayoutNav() {
     <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: Colors.light.background, card: Colors.light.surface, text: Colors.light.text, border: Colors.light.border, primary: Colors.light.primary } }}>
       <UserPreferencesProvider>
         <CapturesProvider>
+        <ScreenshotImportProvider key={session?.user.id} userId={session?.user.id ?? null}>
         <CaptureMetaProvider>
           <Stack>
           <Stack.Screen name="guide/index" options={{title:'내 가이드',headerBackTitle:'뒤로'}} />
@@ -110,6 +112,7 @@ function RootLayoutNav() {
           />
           </Stack>
         </CaptureMetaProvider>
+        </ScreenshotImportProvider>
         </CapturesProvider>
       </UserPreferencesProvider>
     </ThemeProvider>

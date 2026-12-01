@@ -15,7 +15,55 @@ import { CaptureCard } from '@/components/CaptureCard';
 import { useCaptureMeta } from '@/contexts/CaptureMetaContext';
 import { selectArchiveCaptures, ARCHIVE_LENSES } from '@/services/archive-view';
 import type { ArchiveLens } from '../../../../packages/shared/src/utils/capture-intent';
+import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import { useCaptures } from '@/contexts/CapturesContext';
+
+function ScreenshotImportStatus() {
+  const {result, progress, progressTotal, limited, changing, error, act, enable} = useScreenshotImport();
+  const colors = Colors[useColorScheme() ?? 'dark'];
+  if (!result && !progress && !error) return null;
+  const state = result?.state;
+  const button = (label: string, press: () => Promise<void>) => (
+    <TouchableOpacity accessibilityRole="button" disabled={changing} accessibilityState={{disabled: changing}}
+      style={styles.importButton} onPress={press}>
+      <Text style={{color: colors.primary, fontSize: 13}}>{label}</Text>
+    </TouchableOpacity>
+  );
+  const optIn = state === 'disabled' || state === 'needs_permission';
+  let message = '스크린샷 자동 가져오기';
+  if (progress) message = '새 스크린샷 정리 중';
+  else if (state === 'save_limit') message = '저장 한도(100개)에 닿아 자동 가져오기를 멈췄습니다';
+  else if (state === 'paused') message = '스크린샷 자동 가져오기를 일시정지했습니다';
+  else if (state === 'daily_limit' && result?.pending) message = `남은 ${result.pending}장은 내일 정리합니다`;
+  else if (state === 'ready' && result?.pending) message = `스크린샷 ${result.pending}장이 정리를 기다리고 있습니다`;
+  else if (state === 'needs_permission') message = '스크린샷을 가져오려면 사진 접근을 허용해 주세요';
+
+  // 남은 수는 정리 중일 때만 따로 보입니다. 다른 상태는 문구에 이미 수가 들어 있습니다.
+  const remaining = progress;
+  const done = progressTotal - progress;
+  return <View style={styles.importStatus}>
+    <View accessibilityLiveRegion="polite" style={[styles.importStrip, {borderColor: colors.border}]}>
+      <View style={styles.importRow}>
+        <Text style={[styles.importMessage, {color: colors.text}]}>{message}</Text>
+        {remaining > 0 && <Text style={{fontSize: 12, color: colors.textSecondary}}>{remaining}장 남음</Text>}
+        {optIn && !progress ? button(state === 'needs_permission' ? '사진 접근 허용' : '켜기', enable)
+          : (result || progress > 0) && button(state === 'paused' ? '다시 시작' : '일시정지',
+            () => act(state === 'paused' ? 'resume' : 'pause'))}
+      </View>
+      {progress > 0 && progressTotal > 0 && (
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="스크린샷 정리 진행률"
+          accessibilityValue={{min: 0, max: progressTotal, now: done}}
+          style={{height: 3, backgroundColor: colors.border}}>
+          <View style={{height: '100%', width: `${done / progressTotal * 100}%`, backgroundColor: colors.primary}} />
+        </View>
+      )}
+    </View>
+    {optIn && !progress && <Text style={{color: colors.textSecondary, fontSize: 13}}>스크린샷만 가져오고, 분석을 위해 이미지를 Google Gemini로 보냅니다. 이미지는 저장하지 않고 분석 결과만 남깁니다</Text>}
+    {limited && <Text style={{color: colors.textSecondary, fontSize: 13}}>전체 사진 허용 시 모든 새 스크린샷을 가져옵니다</Text>}
+    {result && result.failed > 0 && button(`분석 실패 ${result.failed}장 · 다시 시도`, () => act('retry'))}
+    {error && <View style={styles.importRow}><Text style={[styles.importMessage, {color: colors.error}]}>{error}</Text>{button('다시 시도', () => act('refresh'))}</View>}
+  </View>;
+}
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
@@ -135,6 +183,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <ScreenshotImportStatus />
       <View style={styles.archiveFilters} accessibilityLabel="다시 꺼내 보기">
         {ARCHIVE_LENSES.map(option=><TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={option.label} accessibilityState={{selected:lens===option.id}} onPress={()=>setLens(option.id)} style={[styles.archiveFilter,{borderBottomColor:lens===option.id?colors.primary:'transparent'}]}><Text style={{fontSize:13,color:lens===option.id?colors.text:colors.textSecondary}}>{option.label}</Text></TouchableOpacity>)}
       </View>
@@ -213,6 +262,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  importStatus: {marginHorizontal: 24, marginBottom: 8},
+  importStrip: {borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center'},
+  importRow: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  importMessage: {flex: 1, fontSize: 13},
+  importButton: {minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-start'},
   archiveFilters:{flexDirection:"row",flexWrap:"wrap",gap:16,marginHorizontal:24,marginBottom:24},
   archiveFilter:{flexDirection:"row",alignItems:"center",gap:4,minHeight:44,borderBottomWidth:1,justifyContent:"center"},
   container: {

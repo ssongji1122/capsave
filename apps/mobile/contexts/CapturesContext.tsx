@@ -32,7 +32,8 @@ interface CapturesContextValue {
   captures: CaptureItem[];
   isLoading: boolean;
   refresh: () => Promise<void>;
-  saveCapture: (analysis: AnalysisResult, imageUrl: string) => Promise<void>;
+  // quiet: 사용자가 누르지 않은 백그라운드 저장은 실패해도 알림창을 띄우지 않습니다. 상태 띠가 대신 알립니다.
+  saveCapture: (analysis: AnalysisResult, imageUrl: string, options?: { quiet?: boolean }) => Promise<void>;
   deleteCapture: (id: number) => Promise<boolean>;
   searchCaptures: (query: string) => Promise<CaptureItem[]>;
   getCapturesByCategory: (category: CaptureCategory) => CaptureItem[];
@@ -81,9 +82,10 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     refresh();
   }, [refresh]);
 
-  const saveCapture = useCallback(async (analysis: AnalysisResult, imageUrl: string) => {
+  const saveCapture = useCallback(async (analysis: AnalysisResult, imageUrl: string, options?: { quiet?: boolean }) => {
+    const alert = options?.quiet ? () => undefined : Alert.alert;
     if (!session) {
-      Alert.alert('로그인 필요', '캡처를 저장하려면 로그인해주세요.');
+      alert('로그인 필요', '캡처를 저장하려면 로그인해주세요.');
       throw new Error('AUTH_REQUIRED');
     }
 
@@ -98,7 +100,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (!imageUrl || imageUrl.startsWith('file://') || imageUrl.startsWith('/')) {
-        throw new Error('saveCapture requires an uploaded storage path, not a local file URI.');
+        throw new Error('saveCapture requires a storage path or photo library reference.');
       }
 
       const saved = await supaSave(supabase, analysis, imageUrl, session.user.id);
@@ -108,11 +110,11 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
       setCaptures((prev) => [mobileItem, ...prev]);
     } catch (error) {
       if (error instanceof CaptureSaveLimitError) {
-        Alert.alert('저장 한도 도달', `무료 플랜은 최대 ${MAX_FREE_CAPTURES}개까지 저장할 수 있습니다.`);
+        alert('저장 한도 도달', `무료 플랜은 최대 ${MAX_FREE_CAPTURES}개까지 저장할 수 있습니다.`);
         throw error;
       }
 
-      Alert.alert('저장 실패', '인터넷 연결을 확인해주세요.');
+      alert('저장 실패', '인터넷 연결을 확인해주세요.');
       throw error;
     }
   }, [session, captures.length, capturesOwnerId]);

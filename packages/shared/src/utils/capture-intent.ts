@@ -1,5 +1,5 @@
 import type { CaptureItem } from '../types/capture';
-import { extractCaptureActions, isTravelPackCandidate, type ActionableCaptureInput } from './capture-actions';
+import { extractCaptureActions, isTravelPackCandidate, SEARCH_ACTION_KINDS, type ActionableCaptureInput } from './capture-actions';
 export const CAPTURE_META_STORAGE_PREFIX = 'scrave.capture-meta.v1.';
 export const NOTE_MAX_LENGTH = 600;
 const STORAGE_VERSION = 1;
@@ -233,7 +233,8 @@ export function filterCapturesByLens<T extends ActionableCaptureInput & {id: num
     }
 
     if (lens === 'action-pending') {
-      const actions = extractCaptureActions(item);
+      // 검색은 언제든 할 수 있는 행동이라 「처리할 일」로 세지 않습니다.
+      const actions = extractCaptureActions(item).filter((a) => !SEARCH_ACTION_KINDS.has(a.kind));
       if (actions.length === 0) return false;
       return actions.some((a) => !meta.completedActions.includes(a.id));
     }

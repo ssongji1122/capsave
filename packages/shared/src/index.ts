@@ -41,6 +41,7 @@ export type { ColorScheme, ThemeColors } from './tokens/colors';
 // Utilities
 export { isUrlSafe, sanitizeUrl, MOBILE_DEEP_LINK_SCHEMES } from './utils/url-validator';
 export { getMapLinks, getReviewLinks, getMobileMapLinks } from './utils/map-linker';
+export { buildCaptureShareText, MAX_SHARED_PLACES, type ShareableCapture, type ShareablePlace } from './utils/capture-share';
 export type {
   MapProvider,
   MapLink,
@@ -64,11 +65,12 @@ export {
 export type { GuestCapture } from './utils/guest-captures';
 export { base64ToBlob, buildMigrationPayload } from './utils/guest-migration';
 export type { MigrationPayload } from './utils/guest-migration';
-export { extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
+export { LOCAL_ASSET_PREFIX, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRef, extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
 
 // AI
 export { AI_MODEL, AI_MODEL_ENDPOINT } from './ai/config';
 export { SYSTEM_PROMPT, BATCH_ANALYSIS_INSTRUCTION } from './ai/prompts';
+export { PENDING_ANALYSIS_TITLE, PENDING_ANALYSIS_TAG, isPendingAnalysisResult } from './ai/pending-analysis';
 export {
   parseAnalysisResult,
   parseBatchAnalysisResult,
@@ -130,9 +132,13 @@ export { canonicalInstagramPost, groupCapturePosts, captureImages, savedImagePat
 
 export {
   extractCaptureActions,
+  pickPrimaryAction,
   isTravelPackCandidate,
   buildGoogleCalendarUrl,
+  buildPlaceMapUrl,
 } from './utils/capture-actions';
+export { getSourceAccount } from './utils/source-account';
+export type { SourceAccount } from './utils/source-account';
 export type {
   CaptureActionKind,
   CaptureActionItem,

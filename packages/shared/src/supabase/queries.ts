@@ -10,7 +10,7 @@ import {
 } from '../types/guide';
 import { mapCaptureToRow, mapRowToCapture } from './mappers';
 import { buildArchiveLinks } from '../utils/capture-archive';
-import { extractStoragePath } from '../utils/storage';
+import { extractStoragePath, isLocalAssetRef } from '../utils/storage';
 
 export const MAX_FREE_CAPTURES = 100;
 export const MAX_GUIDES_PER_USER = 20;
@@ -175,6 +175,7 @@ export async function deleteCapture(
   const path = extractStoragePath(imageUrl);
   if (
     path &&
+    !isLocalAssetRef(imageUrl) &&
     !path.startsWith('data:') &&
     !path.startsWith('file://') &&
     !path.startsWith('http')

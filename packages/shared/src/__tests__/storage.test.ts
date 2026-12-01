@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractStoragePath } from '../utils/storage';
+import { extractStoragePath, getSignedImageUrl, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRef } from '../utils/storage';
 
 describe('extractStoragePath', () => {
   it('returns path as-is when already a path (not URL)', () => {
@@ -25,4 +25,15 @@ describe('extractStoragePath', () => {
     const dataUri = 'data:image/jpeg;base64,/9j/4AAQ...';
     expect(extractStoragePath(dataUri)).toBe(dataUri);
   });
+});
+
+it('round trips photo library IDs and never signs their references', async () => {
+  const id = 'photo/L0/001';
+  const ref = toLocalAssetRef(id);
+  expect(ref.startsWith('scrave-local-asset://')).toBe(true);
+  expect(isLocalAssetRef(ref)).toBe(true);
+  expect(parseLocalAssetRef(ref)).toBe(id);
+  expect(parseLocalAssetRef('user/photo.jpg')).toBeNull();
+  expect(parseLocalAssetRef('scrave-local-asset://')).toBeNull();
+  expect(await getSignedImageUrl({} as never, ref)).toBeNull();
 });

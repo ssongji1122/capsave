@@ -2,6 +2,8 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 const { getIosUrlSchemeGroups } = require('./config/google-oauth');
 
+const photosPermission = '새 스크린샷을 자동으로 가져와 정리합니다. 카메라 사진은 가져오지 않습니다.';
+
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 const iosUrlSchemeGroups = getIosUrlSchemeGroups(googleIosClientId);
 
@@ -27,8 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           CFBundleURLSchemes: urlSchemes,
         })),
       ],
-      NSPhotoLibraryUsageDescription:
-        '스크린샷을 선택하여 AI가 분석할 수 있도록 사진 접근 권한이 필요합니다.',
+      NSPhotoLibraryUsageDescription: photosPermission,
       LSApplicationQueriesSchemes: [
         'nmap',
         'kakaomap',
@@ -59,12 +60,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     'expo-image',
     'expo-sqlite',
+    ['expo-media-library', { photosPermission, granularPermissions: ['photo'] }],
     'expo-secure-store',
     'expo-web-browser',
     [
       'expo-image-picker',
       {
-        photosPermission: '스크린샷 분석을 위해 사진 접근 권한이 필요합니다.',
+        photosPermission,
       },
     ],
   ],
