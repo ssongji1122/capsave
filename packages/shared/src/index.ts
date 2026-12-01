@@ -147,3 +147,4 @@ export type {
 } from './utils/capture-actions';
 
 export * from './utils/capture-intent';
+export { cleanBodyText } from './utils/body-text';
