@@ -31,3 +31,7 @@ it('decodes Instagram double-escaped slashes and query ampersands before fetchin
  const post=parseInstagramOriginal('https://instagram.com/p/Abcd/',encoded);
  expect(post.images[0].url).toBe('https://scontent.cdninstagram.com/one.jpg?a=1&b=2');
 });
+it('decodes numeric HTML entities in captions',()=>{
+ const post=parseInstagramOriginal('https://instagram.com/p/Abcd/','<a data-log-event="captionProfileClick">kim</a><div class="Caption">&#x1f4cd;네모네 &#064;nemone_cafe &amp; 카페<div class="CaptionComments">');
+ expect(post.caption).toBe('📍네모네 @nemone_cafe & 카페');
+});

@@ -18,11 +18,12 @@ interface SaveAnalyzedCaptureOptions {
   uploadStatus: AnalyzeUploadStatus;
   countServerCaptures: (userId: string) => Promise<number>;
   uploadImage: () => Promise<string | null>;
-  saveCapture: (result: AnalysisResult, storagePath: string) => Promise<void>;
+  saveCapture: (result: AnalysisResult, storagePath: string) => Promise<void | number>;
   deleteUploadedImage?: (storagePath: string) => Promise<unknown>;
 }
 
 interface SaveAnalyzedCaptureResult {
+  captureId?: number;
   saved: boolean;
   storagePath: string | null;
 }
@@ -67,7 +68,8 @@ export async function saveAnalyzedCapture({
   }
 
   try {
-    await saveCapture(result, storagePath);
+    const captureId = await saveCapture(result, storagePath);
+    return { saved: true, storagePath, ...(typeof captureId === 'number' && { captureId }) };
   } catch (error) {
     if (uploadedInThisAttempt) {
       try {
@@ -78,6 +80,4 @@ export async function saveAnalyzedCapture({
     }
     throw error;
   }
-
-  return { saved: true, storagePath };
 }

@@ -39,6 +39,7 @@ export { Colors } from './tokens/colors';
 export type { ColorScheme, ThemeColors } from './tokens/colors';
 
 // Utilities
+export { captionPlacesSufficient } from './utils/caption-places';
 export { isUrlSafe, sanitizeUrl, MOBILE_DEEP_LINK_SCHEMES } from './utils/url-validator';
 export { getMapLinks, getReviewLinks, getMobileMapLinks } from './utils/map-linker';
 export { buildCaptureShareText, MAX_SHARED_PLACES, type ShareableCapture, type ShareablePlace } from './utils/capture-share';

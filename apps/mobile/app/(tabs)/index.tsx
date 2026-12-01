@@ -247,6 +247,10 @@ export default function HomeScreen() {
 
       {/* FAB */}
       <Animated.View style={[styles.fabContainer, { transform: [{ scale: fabScale }] }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/capture/link')}
+          style={[styles.linkButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={{ color: colors.primary, fontWeight: '600' }}>링크로 저장</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="캡처 추가"
@@ -380,7 +384,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'SUIT-SemiBold',
   },
+  linkButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, borderWidth: 1 },
   fabContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     position: 'absolute',
     bottom: 100,
     right: 20,

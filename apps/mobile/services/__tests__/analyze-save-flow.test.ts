@@ -41,7 +41,7 @@ describe('saveAnalyzedCapture', () => {
 
   it('uploads and saves only after capacity allows it', async () => {
     const uploadImage = jest.fn().mockResolvedValue('user-1/uploaded.jpg');
-    const saveCapture = jest.fn().mockResolvedValue(undefined);
+    const saveCapture = jest.fn().mockResolvedValue(37);
 
     const result = await saveAnalyzedCapture({
       result: analysis,
@@ -56,7 +56,7 @@ describe('saveAnalyzedCapture', () => {
       saveCapture,
     });
 
-    expect(result).toEqual({ saved: true, storagePath: 'user-1/uploaded.jpg' });
+    expect(result).toEqual({ saved: true, storagePath: 'user-1/uploaded.jpg', captureId: 37 });
     expect(uploadImage).toHaveBeenCalledTimes(1);
     expect(saveCapture).toHaveBeenCalledWith(analysis, 'user-1/uploaded.jpg');
   });

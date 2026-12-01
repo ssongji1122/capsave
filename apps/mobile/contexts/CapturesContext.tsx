@@ -33,7 +33,7 @@ interface CapturesContextValue {
   isLoading: boolean;
   refresh: () => Promise<void>;
   // quiet: 사용자가 누르지 않은 백그라운드 저장은 실패해도 알림창을 띄우지 않습니다. 상태 띠가 대신 알립니다.
-  saveCapture: (analysis: AnalysisResult, imageUrl: string, options?: { quiet?: boolean }) => Promise<void>;
+  saveCapture: (analysis: AnalysisResult, imageUrl: string, options?: { quiet?: boolean }) => Promise<number>;
   deleteCapture: (id: number) => Promise<boolean>;
   searchCaptures: (query: string) => Promise<CaptureItem[]>;
   getCapturesByCategory: (category: CaptureCategory) => CaptureItem[];
@@ -105,9 +105,11 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
 
       const saved = await supaSave(supabase, analysis, imageUrl, session.user.id);
       const mobileItem = toMobileCapture(saved);
-      await dbSaveCapture(analysis, imageUrl);
+      // The server row already owns the image. A cache failure must not trigger upload rollback.
+      await dbSaveCapture(analysis, imageUrl).catch(error => console.warn('Capture cache write failed:', error));
       setCapturesOwnerId(session.user.id);
       setCaptures((prev) => [mobileItem, ...prev]);
+      return saved.id;
     } catch (error) {
       if (error instanceof CaptureSaveLimitError) {
         alert('저장 한도 도달', `무료 플랜은 최대 ${MAX_FREE_CAPTURES}개까지 저장할 수 있습니다.`);
