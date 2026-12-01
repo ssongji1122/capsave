@@ -20,4 +20,15 @@ describe('cleanBodyText', () => {
     expect(cleanBodyText('첫 줄\n\n\n\n둘째 줄')).toBe('첫 줄\n\n둘째 줄');
     expect(cleanBodyText(null)).toBe('');
   });
+
+  it('stays fast on long digit runs that follow a time', () => {
+    const hostile = '4:38 ' + '1'.repeat(5000) + 'x';
+    const start = Date.now();
+    expect(cleanBodyText(hostile)).toBe(hostile);
+    expect(cleanBodyText('4:38 ' + '1 '.repeat(30) + 'x')).toBe('4:38 ' + '1 '.repeat(30).trim() + ' x');
+    const shortHostile = '4:38 ' + '1'.repeat(30) + 'x';
+    expect(shortHostile.length).toBeLessThanOrEqual(40);
+    expect(cleanBodyText(shortHostile)).toBe(shortHostile);
+    expect(Date.now() - start).toBeLessThan(100);
+  });
 });
