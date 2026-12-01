@@ -9,6 +9,8 @@ const ANALYSIS_WIDTH = 1024;
 const COVER_WIDTH = 720;
 const MAX_ANALYSIS_IMAGES = 10;
 const DOWNLOAD_TIMEOUT_MS = 10_000;
+// 「33곳 총정리」처럼 장소가 많은 게시물은 장소마다 주소·설명이 붙어 4,096 토큰을 넘깁니다.
+const LINK_MAX_OUTPUT_TOKENS = 16_384;
 
 interface SocialPost {
   url: string;
@@ -18,7 +20,7 @@ interface SocialPost {
 }
 
 async function analyze(parts: GeminiInputPart[]) {
-  const response = await callGemini(parts);
+  const response = await callGemini(parts, LINK_MAX_OUTPUT_TOKENS);
   if (!response.ok) throw new Error('게시물을 분석하지 못했습니다.');
   const text = extractGeminiText((await response.json()).candidates);
   if (!text) throw new Error('분석 결과가 비어 있습니다.');
@@ -65,7 +67,7 @@ export async function analyzeSocialPost(post: SocialPost, source: 'instagram' | 
     result = await analyze(parts);
   }
   result.source = source;
-  result.sourceAccountId = result.sourceAccountId?.trim() || post.author || null;
+  result.sourceAccountId = result.sourceAccountId?.trim() || (post.author ? `@${post.author.replace(/^@/, '')}` : null);
   const canonicalPost = source === 'instagram' ? canonicalInstagramPost : canonicalThreadsPost;
   result.links = [...new Set([post.url, ...result.links.filter(link => canonicalPost(link) !== post.url)])];
   return { result, cover, usedImages };

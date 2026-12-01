@@ -60,7 +60,7 @@ it('accepts sufficient caption evidence in one text-only call', async () => {
   const response = await request(post + '?share=123');
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ usedImages: false, cover: null,
-    result: { source: 'instagram', sourceAccountId: 'guide', links: [post] } });
+    result: { source: 'instagram', sourceAccountId: '@guide', links: [post] } });
   expect(modelParts()).toEqual([[{ text: expect.stringContaining('서울 1곳') }]]);
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
@@ -86,7 +86,7 @@ it('never downloads an untrusted Threads image', async () => {
   fetchMock.mockResolvedValueOnce(new Response('<meta property="og:description" content="글"><meta property="og:image" content="https://example.org/p.jpg">'))
     .mockResolvedValueOnce(model([]));
   const response = await request('https://www.threads.com/@writer/post/A1?x=1');
-  expect(await response.json()).toMatchObject({ result: { source: 'threads', sourceAccountId: 'writer' }, usedImages: false, cover: null });
+  expect(await response.json()).toMatchObject({ result: { source: 'threads', sourceAccountId: '@writer' }, usedImages: false, cover: null });
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 

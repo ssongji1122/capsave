@@ -8,7 +8,9 @@ interface SourceCapture { sourceAccountId?: string | null; title: string; summar
 export interface InstagramOriginal { url: string; author: string; caption: string; images: { url: string; kind: 'image' | 'video-preview' }[] }
 const generic = new Set(['카페','여행','서울','명소','무료','사진','정보','추천','저장','장소','인스타그램','instagram','reel','카드','콘텐츠']);
 const words = (text: string) => [...new Set(text.toLowerCase().match(/[가-힣a-z0-9]{2,}/g) ?? [])].filter(word => !generic.has(word));
-const plain = (html: string) => html.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+// Instagram encodes @ and some emoji as numeric entities (&#064;, &#x1f4cd;); decode them before analysis.
+const numericEntity = (code: number) => (code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '');
+const plain = (html: string) => html.replace(/<[^>]*>/g,' ').replace(/&#x([0-9a-f]+);/gi,(_,h)=>numericEntity(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>numericEntity(Number(d))).replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 export function trustedInstagramImage(value: string): boolean {
   try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password && !url.port && (url.hostname.endsWith('.cdninstagram.com') || url.hostname.endsWith('.fbcdn.net')); } catch { return false; }
 }

@@ -2,7 +2,9 @@ import { AI_MODEL_ENDPOINT, SYSTEM_PROMPT } from '@scrave/shared';
 
 export type GeminiInputPart = { text: string } | { inlineData: { mimeType: 'image/jpeg'; data: string } };
 
-export function callGemini(parts: GeminiInputPart[]): Promise<Response> {
+const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
+
+export function callGemini(parts: GeminiInputPart[], maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS): Promise<Response> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('Gemini API key not configured');
   return fetch(`${AI_MODEL_ENDPOINT}?key=${apiKey}`, {
@@ -13,7 +15,7 @@ export function callGemini(parts: GeminiInputPart[]): Promise<Response> {
       contents: [{ parts }],
       generationConfig: {
         temperature: 0.1,
-        maxOutputTokens: 4096,
+        maxOutputTokens,
         thinkingConfig: { thinkingBudget: 0 },
       },
     }),
