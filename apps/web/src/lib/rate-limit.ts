@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-export const GUEST_RATE_LIMIT_MAX_REQUESTS = 5;
+export const GUEST_RATE_LIMIT_MAX_REQUESTS = 10;
 // Guide drafts per signed-in user per UTC day (decision D5, approved 2026-09-26).
 export const GUIDE_DRAFT_DAILY_LIMIT = 5;
 
