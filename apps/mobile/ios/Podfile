@@ -61,5 +61,18 @@ target 'Scrave' do
       :mac_catalyst_enabled => false,
       :ccache_enabled => ccache_enabled?(podfile_properties),
     )
+
+    # 최신 Xcode는 앱의 최소 지원 버전보다 낮은 배포 대상을 가진 pod 타깃
+    # (예: SDWebImage 리소스 번들의 9.0)을 빌드 오류로 처리합니다.
+    min_deployment_target = podfile_properties['ios.deploymentTarget'] || '15.1'
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        current = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        next if current.nil?
+        if Gem::Version.new(current) < Gem::Version.new(min_deployment_target)
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_deployment_target
+        end
+      end
+    end
   end
 end
