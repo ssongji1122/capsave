@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Bot, CircleX, FileText, MapPin } from 'lucide-react';
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
-import { fileToBase64, resizeImageFile } from '@/lib/image-utils';
+import { fileToBase64 } from '@/lib/image-utils';
+import { prepareSingleAnalysisImage, singleAnalysisError } from '@/lib/single-analysis-request';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import {
   analyzeSingleCaptureFile,
@@ -36,13 +37,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
   }, []);
 
   async function analyzeFile(fileToAnalyze: File): Promise<AnalysisResult> {
-    const resizedBlob = await resizeImageFile(fileToAnalyze);
-    const resizedB64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve((reader.result as string).split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(resizedBlob);
-    });
+    const resizedB64 = await prepareSingleAnalysisImage(fileToAnalyze);
 
     const analyzeRes = await fetch('/api/analyze', {
       method: 'POST',
@@ -50,8 +45,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
       body: JSON.stringify({ image: resizedB64 }),
     });
     if (!analyzeRes.ok) {
-      const errData = await analyzeRes.json().catch(() => null);
-      throw new Error(errData?.error || 'AI 분석 실패');
+      throw new Error(await singleAnalysisError(analyzeRes));
     }
     return analyzeRes.json();
   }
