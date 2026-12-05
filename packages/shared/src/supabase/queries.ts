@@ -160,18 +160,15 @@ export async function deleteCapture(
   client: SupabaseClient,
   id: number
 ): Promise<void> {
-  const { data, error } = await client
-    .from('captures')
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id)
-    .select('image_url');
+  // 삭제 표시는 DB 함수가 합니다. 삭제된 행은 SELECT 정책에서 숨겨지므로
+  // 클라이언트가 deleted_at을 직접 채우면 접근 정책에 막힙니다(migration 015).
+  const { data, error } = await client.rpc('soft_delete_capture', { p_id: id });
 
   if (error) throw error;
 
   // Best-effort storage cleanup: only owned bucket paths qualify.
   // data:/file:// previews and external http URLs are not storage objects.
-  const rows = (data ?? []) as Array<{ image_url: string | null }>;
-  const imageUrl = rows[0]?.image_url ?? '';
+  const imageUrl = typeof data === 'string' ? data : '';
   const path = extractStoragePath(imageUrl);
   if (
     path &&
