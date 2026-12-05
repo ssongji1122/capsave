@@ -210,6 +210,9 @@ export function BatchAnalyzeModal({
                 />
               </div>
               <p className="text-text-tertiary text-xs mt-2">{files.length}장 통합 분석 중</p>
+              <button onClick={onCancel} className="mt-6 px-6 py-2.5 rounded-xl bg-surface-elevated text-text-secondary font-medium">
+                취소
+              </button>
             </div>
           )}
 
