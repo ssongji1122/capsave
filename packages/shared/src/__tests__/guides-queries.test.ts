@@ -209,15 +209,17 @@ describe('guides shared helpers and queries', () => {
     );
   });
 
-  it('soft-deletes a guide by setting deleted_at', async () => {
-    const eq = vi.fn().mockResolvedValue({ error: null });
-    const update = vi.fn(() => ({ eq }));
-    const from = vi.fn(() => ({ update }));
-    const client = { from } as unknown as SupabaseClient;
+  it('soft-deletes a guide through the database function', async () => {
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    const client = { rpc } as unknown as SupabaseClient;
 
     await softDeleteGuide(client, 'uuid-1');
-    expect(from).toHaveBeenCalledWith('guides');
-    expect(eq).toHaveBeenCalledWith('id', 'uuid-1');
+    expect(rpc).toHaveBeenCalledWith('soft_delete_guide', { p_id: 'uuid-1' });
+  });
+
+  it('throws when the database refuses the guide delete', async () => {
+    const rpc = vi.fn().mockResolvedValue({ error: { code: '42501', message: 'denied' } });
+    await expect(softDeleteGuide({ rpc } as unknown as SupabaseClient, 'uuid-1')).rejects.toMatchObject({ code: '42501' });
   });
 
   it('fetches a shared guide via get_shared_guide RPC', async () => {

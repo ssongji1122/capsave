@@ -242,18 +242,6 @@ export async function reclassifyCapture(
   return mapRowToCapture(data as CaptureRow);
 }
 
-export async function softDeleteCapture(
-  client: SupabaseClient,
-  id: number
-): Promise<void> {
-  const { error } = await client
-    .from('captures')
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
-
-  if (error) throw error;
-}
-
 /**
  * Fire-and-forget upsert into user_activity.
  * Errors are caught and logged; never throws so callers can use without await blocking.
@@ -438,10 +426,8 @@ export async function softDeleteGuide(
   client: SupabaseClient,
   id: string
 ): Promise<void> {
-  const { error } = await client
-    .from('guides')
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+  // 캡처 삭제와 같은 이유로 DB 함수를 부릅니다(migration 017).
+  const { error } = await client.rpc('soft_delete_guide', { p_id: id });
 
   if (error) throw error;
 }

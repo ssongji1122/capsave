@@ -98,7 +98,6 @@ export {
   getCaptureById,
   updateCapturePlaces,
   reclassifyCapture,
-  softDeleteCapture,
   touchUserSeen,
   countUserCaptures,
   extractGuideSourceCaptureIds,
