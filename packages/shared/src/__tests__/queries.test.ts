@@ -137,36 +137,35 @@ describe('getCaptureById', () => {
 });
 
 function makeStorageClient(
-  builderResult: { data?: unknown; count?: number; error?: unknown },
+  rpcResult: { data?: unknown; error?: unknown },
   removeResult: { data?: unknown; error?: unknown } = { data: null, error: null }
 ) {
-  const { builder, calls } = makeMockBuilder(builderResult);
+  const rpc = vi.fn().mockResolvedValue({ data: null, error: null, ...rpcResult });
   const remove = vi.fn().mockResolvedValue(removeResult);
   const client = {
-    from: () => builder,
+    rpc,
     storage: { from: vi.fn(() => ({ remove })) },
   };
-  return { client, calls, remove };
+  return { client, rpc, remove };
 }
 
 describe('deleteCapture', () => {
-  it('soft-deletes by setting deleted_at instead of deleting the row', async () => {
-    const { client, calls } = makeStorageClient({ data: [{ image_url: null }] });
+  it('soft-deletes through the database function instead of writing deleted_at directly', async () => {
+    const { client, rpc } = makeStorageClient({ data: null });
     await deleteCapture(client as never, 123);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('soft_delete_capture', { p_id: 123 });
+  });
 
-    const updateCall = calls.find((c) => c.startsWith('update('));
-    expect(updateCall, 'deleteCapture must update deleted_at').toBeTruthy();
-    expect(updateCall).toContain('"deleted_at"');
-    expect(calls.some((c) => c.startsWith('delete('))).toBe(false);
-
-    const eqCall = calls.find((c) => c.startsWith('eq('));
-    expect(eqCall).toContain('"id"');
-    expect(eqCall).toContain('123');
+  it('throws when the database refuses the delete', async () => {
+    const { client, remove } = makeStorageClient({ error: { code: '42501', message: 'denied' } });
+    await expect(deleteCapture(client as never, 123)).rejects.toMatchObject({ code: '42501' });
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it('removes the storage object for a storage-path image_url', async () => {
     const { client, remove } = makeStorageClient({
-      data: [{ image_url: 'user-1/1700000000_abc.jpg' }],
+      data: 'user-1/1700000000_abc.jpg',
     });
     await deleteCapture(client as never, 123);
     expect(remove).toHaveBeenCalledWith(['user-1/1700000000_abc.jpg']);
@@ -174,42 +173,39 @@ describe('deleteCapture', () => {
 
   it('extracts the storage path from a full Supabase URL before removal', async () => {
     const { client, remove } = makeStorageClient({
-      data: [{
-        image_url:
-          'https://example.supabase.co/storage/v1/object/public/captures/user-1/img.jpg',
-      }],
+      data: 'https://example.supabase.co/storage/v1/object/public/captures/user-1/img.jpg',
     });
     await deleteCapture(client as never, 123);
     expect(remove).toHaveBeenCalledWith(['user-1/img.jpg']);
   });
 
   it('skips storage removal for data: URLs and missing image_url', async () => {
-    const dataUrl = makeStorageClient({ data: [{ image_url: 'data:image/jpeg;base64,abc' }] });
+    const dataUrl = makeStorageClient({ data: 'data:image/jpeg;base64,abc' });
     await deleteCapture(dataUrl.client as never, 1);
     expect(dataUrl.remove).not.toHaveBeenCalled();
 
-    const noUrl = makeStorageClient({ data: [{ image_url: null }] });
+    const noUrl = makeStorageClient({ data: null });
     await deleteCapture(noUrl.client as never, 2);
     expect(noUrl.remove).not.toHaveBeenCalled();
   });
 
   it('skips storage removal for non-storage external URLs and local file URIs', async () => {
-    const external = makeStorageClient({ data: [{ image_url: 'https://cdn.example.com/x.jpg' }] });
+    const external = makeStorageClient({ data: 'https://cdn.example.com/x.jpg' });
     await deleteCapture(external.client as never, 3);
     expect(external.remove).not.toHaveBeenCalled();
 
-    const localAsset = makeStorageClient({ data: [{ image_url: 'scrave-local-asset://photo/L0/001' }] });
+    const localAsset = makeStorageClient({ data: 'scrave-local-asset://photo/L0/001' });
     await deleteCapture(localAsset.client as never, 4);
     expect(localAsset.remove).not.toHaveBeenCalled();
 
-    const localFile = makeStorageClient({ data: [{ image_url: 'file:///var/mobile/img.jpg' }] });
+    const localFile = makeStorageClient({ data: 'file:///var/mobile/img.jpg' });
     await deleteCapture(localFile.client as never, 4);
     expect(localFile.remove).not.toHaveBeenCalled();
   });
 
   it('does not throw when storage removal fails (best-effort cleanup)', async () => {
     const { client } = makeStorageClient(
-      { data: [{ image_url: 'user-1/img.jpg' }] },
+      { data: 'user-1/img.jpg' },
       { data: null, error: new Error('rls denied') }
     );
     await expect(deleteCapture(client as never, 5)).resolves.toBeUndefined();
