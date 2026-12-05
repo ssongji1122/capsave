@@ -1,5 +1,6 @@
 import { resizeImageFile } from './image-utils';
 import { ANALYZE_MAX_WIDTH, ANALYZE_JPEG_QUALITY } from './constants';
+import { ANALYSIS_TIMEOUT_ERROR, readableServerReason } from './analysis-response';
 
 // base64 본문과 JSON 껍데기를 합쳐 호스팅 플랫폼의 요청 한도(4.5 MB)를 넘지 않게 합니다.
 export const SINGLE_IMAGE_MAX_BASE64_LENGTH = 3_800_000;
@@ -48,10 +49,7 @@ export async function prepareSingleAnalysisImage(
 
 export async function singleAnalysisError(response: Response): Promise<string> {
   if (response.status === 413) return SINGLE_IMAGE_TOO_LARGE;
-  if (response.status === 504 || response.status === 408) {
-    return '분석 응답 시간이 초과됐습니다. 잠시 후 다시 시도해 주세요.';
-  }
+  if (response.status === 504 || response.status === 408) return ANALYSIS_TIMEOUT_ERROR;
   const data = await response.json().catch(() => null);
-  if (typeof data?.error === 'string' && data.error.trim()) return data.error;
-  return `분석 서버에서 응답을 받지 못했습니다 (${response.status}). 잠시 후 다시 시도해 주세요.`;
+  return readableServerReason(data?.error, response.status);
 }

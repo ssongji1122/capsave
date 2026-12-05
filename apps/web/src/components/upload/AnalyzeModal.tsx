@@ -7,6 +7,7 @@ import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { fileToBase64 } from '@/lib/image-utils';
 import { uploadCaptureFile } from '@/lib/capture-upload';
 import { prepareSingleAnalysisImage, singleAnalysisError } from '@/lib/single-analysis-request';
+import { postAnalysis, readSingleAnalysis } from '@/lib/analysis-response';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import {
   analyzeSingleCaptureFile,
@@ -31,24 +32,28 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
   const [preview] = useState(() => URL.createObjectURL(file));
   const started = useRef(false);
 
+  // 창을 닫은 뒤에 끝난 분석이 저장으로 이어지지 않게 합니다.
+  const closed = useRef(false);
+
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    analyzeImage();
+    closed.current = false;
+    if (!started.current) {
+      started.current = true;
+      analyzeImage();
+    }
+    return () => {
+      closed.current = true;
+    };
   }, []);
 
   async function analyzeFile(fileToAnalyze: File): Promise<AnalysisResult> {
     const resizedB64 = await prepareSingleAnalysisImage(fileToAnalyze);
 
-    const analyzeRes = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: resizedB64 }),
-    });
+    const analyzeRes = await postAnalysis('/api/analyze', JSON.stringify({ image: resizedB64 }));
     if (!analyzeRes.ok) {
       throw new Error(await singleAnalysisError(analyzeRes));
     }
-    return analyzeRes.json();
+    return readSingleAnalysis(await analyzeRes.json().catch(() => null));
   }
 
   const uploadFile = uploadCaptureFile;
@@ -75,6 +80,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
         getGuestImageUrl: fileToBase64,
       });
 
+      if (closed.current) return;
       setImageUrl(analyzed.imageUrl);
       setResult(analyzed.result);
       setStatus('done');
@@ -125,6 +131,9 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
               <Bot size={40} className="text-ai-accent mx-auto mb-4 animate-bounce" aria-hidden="true" />
               <p className="text-text-primary font-semibold">AI가 분석 중...</p>
               <p className="text-text-tertiary text-sm mt-1">잠시만 기다려주세요</p>
+              <button onClick={onCancel} className="mt-6 px-6 py-2.5 rounded-xl bg-surface-elevated text-text-secondary font-medium">
+                취소
+              </button>
             </div>
           )}
 

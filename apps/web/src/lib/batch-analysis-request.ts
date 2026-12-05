@@ -1,6 +1,7 @@
 import type { AnalysisResult } from '@scrave/shared';
 import { MAX_BATCH_FILES } from './constants';
 import { prepareSingleAnalysisImage } from './single-analysis-request';
+import { postAnalysis, readBatchAnalysis, readableServerReason } from './analysis-response';
 
 // 요청 하나의 JSON 본문 상한입니다. 호스팅 플랫폼의 요청 한도(4.5 MB)보다 작게 둡니다.
 export const BATCH_REQUEST_MAX_BYTES = 3_900_000;
@@ -67,11 +68,7 @@ async function postChunkWithRetry(chunk: BatchAnalysisChunk): Promise<Response> 
   const body = JSON.stringify({ images: chunk.images });
   let response = new Response(null, { status: SERVER_ERROR_STATUS_FLOOR });
   for (let attempt = 0; attempt < CHUNK_MAX_ATTEMPTS; attempt += 1) {
-    response = await fetch('/api/analyze-batch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-    });
+    response = await postAnalysis('/api/analyze-batch', body);
     if (response.status < SERVER_ERROR_STATUS_FLOOR) break;
   }
   return response;
@@ -89,8 +86,8 @@ export async function analyzeBatchFiles(
     if (!response.ok) {
       throw new Error(await batchAnalysisError(response));
     }
-    const { results } = await response.json();
-    merged.push(...offsetChunkResults(results as AnalysisResult[], chunk));
+    const results = readBatchAnalysis(await response.json().catch(() => null));
+    merged.push(...offsetChunkResults(results, chunk));
   }
   return merged;
 }
@@ -99,7 +96,6 @@ export async function batchAnalysisError(response:Response):Promise<string> {
   if(response.status===413) return BATCH_TOO_LARGE;
   if(response.status===504 || response.status===408) return '분석 응답 시간이 초과됐습니다. 사진 수를 줄여 다시 시도해 주세요.';
   const data=await response.json().catch(()=>null);
-  if(typeof data?.error==='string' && data.error.trim()) return data.error;
-  if(response.status===429) return '현재 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
-  return `분석 서버에서 응답을 받지 못했습니다 (${response.status}). 잠시 후 다시 시도해 주세요.`;
+  if(response.status===429 && typeof data?.error!=='string') return '현재 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
+  return readableServerReason(data?.error, response.status);
 }
