@@ -1,33 +1,84 @@
-import { resizeImageFile } from './image-utils';
-import { ANALYZE_MAX_WIDTH, ANALYZE_JPEG_QUALITY, MAX_BATCH_FILES } from './constants';
+import type { AnalysisResult } from '@scrave/shared';
+import { MAX_BATCH_FILES } from './constants';
+import { prepareSingleAnalysisImage } from './single-analysis-request';
 
-// Keep the complete ASCII JSON payload below the hosting platform's 4.5 MB limit.
-export const BATCH_REQUEST_MAX_BYTES = 3_800_000;
-const ANALYSIS_COPY_SETTINGS = [
-  {width: ANALYZE_MAX_WIDTH, quality: ANALYZE_JPEG_QUALITY},
-  {width: ANALYZE_MAX_WIDTH, quality: 0.85},
-] as const;
-const BATCH_TOO_LARGE = '사진 묶음의 전송 용량이 큽니다. 글자가 흐려지지 않도록 사진을 나누어 추가해 주세요.';
-type EncodeCopy = (file:File,width:number,quality:number)=>Promise<string>;
-const encodeAnalysisCopy:EncodeCopy = async (file,width,quality) => {
-  const blob = await resizeImageFile(file,width,quality);
-  return new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload=()=>resolve((reader.result as string).split(',')[1]);
-    reader.onerror=()=>reject(new Error('사진을 읽지 못했습니다. 다시 선택해 주세요.'));
-    reader.readAsDataURL(blob);
-  });
-};
+// 요청 하나의 JSON 본문 상한입니다. 호스팅 플랫폼의 요청 한도(4.5 MB)보다 작게 둡니다.
+export const BATCH_REQUEST_MAX_BYTES = 3_900_000;
+// {"images":[]} 껍데기와, 이미지마다 붙는 따옴표 두 개와 쉼표 하나입니다.
+const JSON_ENVELOPE_BYTES = 13;
+const JSON_PER_IMAGE_BYTES = 3;
 
-export async function prepareBatchAnalysis(files:File[],encode:EncodeCopy=encodeAnalysisCopy):Promise<string> {
-  if(files.length===0 || files.length>MAX_BATCH_FILES) throw new Error(`사진은 1~${MAX_BATCH_FILES}장 선택해 주세요.`);
-  for(const setting of ANALYSIS_COPY_SETTINGS) {
-    const images=await Promise.all(files.map(file=>encode(file,setting.width,setting.quality)));
-    const body=JSON.stringify({images});
-    // JSON contains only base64 characters and ASCII property names: one byte per character.
-    if(body.length<=BATCH_REQUEST_MAX_BYTES) return body;
+const BATCH_TOO_LARGE = '사진 묶음의 전송 용량이 큽니다. 사진을 나누어 추가해 주세요.';
+
+export interface BatchAnalysisChunk {
+  /** 이 요청의 첫 사진이 전체 묶음에서 몇 번째인지(0부터) */
+  startIndex: number;
+  images: string[];
+}
+
+type EncodeImage = (file: File) => Promise<string>;
+
+/**
+ * 사진을 분석용 사본으로 바꾸고, 요청 하나에 담을 수 있는 만큼씩 순서대로 나눕니다.
+ * 화질을 낮춰 한 요청에 욱여넣지 않습니다. 사진 수가 많거나 화질이 좋아도 통과합니다.
+ */
+export async function prepareBatchAnalysisChunks(
+  files: File[],
+  encode: EncodeImage = prepareSingleAnalysisImage
+): Promise<BatchAnalysisChunk[]> {
+  if (files.length === 0 || files.length > MAX_BATCH_FILES) {
+    throw new Error(`사진은 1~${MAX_BATCH_FILES}장 선택해 주세요.`);
   }
-  throw new Error(BATCH_TOO_LARGE);
+
+  const chunks: BatchAnalysisChunk[] = [];
+  let current: BatchAnalysisChunk = { startIndex: 0, images: [] };
+  let currentBytes = JSON_ENVELOPE_BYTES;
+
+  // 폰에서 캔버스 여러 장을 동시에 만들지 않도록 한 장씩 처리합니다.
+  for (let index = 0; index < files.length; index += 1) {
+    const image = await encode(files[index]);
+    const imageBytes = image.length + JSON_PER_IMAGE_BYTES;
+    if (current.images.length > 0 && currentBytes + imageBytes > BATCH_REQUEST_MAX_BYTES) {
+      chunks.push(current);
+      current = { startIndex: index, images: [] };
+      currentBytes = JSON_ENVELOPE_BYTES;
+    }
+    current.images.push(image);
+    currentBytes += imageBytes;
+  }
+  chunks.push(current);
+  return chunks;
+}
+
+/** 요청 안에서의 사진 번호를 전체 묶음 기준 번호로 바꿉니다. */
+export function offsetChunkResults(results: AnalysisResult[], chunk: BatchAnalysisChunk): AnalysisResult[] {
+  const lastLocalIndex = chunk.images.length - 1;
+  return results.map((result, position) => {
+    const local = result.sourceIndices?.length ? result.sourceIndices : [Math.min(position, lastLocalIndex)];
+    return { ...result, sourceIndices: local.map((index) => index + chunk.startIndex) };
+  });
+}
+
+export async function analyzeBatchFiles(
+  files: File[],
+  encode: EncodeImage = prepareSingleAnalysisImage
+): Promise<AnalysisResult[]> {
+  const chunks = await prepareBatchAnalysisChunks(files, encode);
+  const merged: AnalysisResult[] = [];
+  // 순서를 지키고 체험 한도 차감이 겹치지 않도록 요청을 차례로 보냅니다.
+  for (const chunk of chunks) {
+    const response = await fetch('/api/analyze-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ images: chunk.images }),
+    });
+    if (!response.ok) {
+      throw new Error(await batchAnalysisError(response));
+    }
+    const { results } = await response.json();
+    merged.push(...offsetChunkResults(results as AnalysisResult[], chunk));
+  }
+  return merged;
 }
 
 export async function batchAnalysisError(response:Response):Promise<string> {
