@@ -15,7 +15,7 @@ import {
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { createJpegUploadFile, fileToBase64 } from '@/lib/image-utils';
 import { uploadCaptureFile } from '@/lib/capture-upload';
-import { prepareBatchAnalysis, batchAnalysisError } from '@/lib/batch-analysis-request';
+import { analyzeBatchFiles } from '@/lib/batch-analysis-request';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { getBatchResultImageSourceIndices } from '@/lib/batch-save-mapper';
 import {
@@ -67,17 +67,7 @@ export function BatchAnalyzeModal({
       setError('');
       setErrorTitle(BATCH_ANALYSIS_ERROR_TITLE);
       setCanRetryAnalysis(true);
-      const body = await prepareBatchAnalysis(files);
-
-      const analyzeRes = await fetch('/api/analyze-batch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      });
-      if (!analyzeRes.ok) {
-        throw new Error(await batchAnalysisError(analyzeRes));
-      }
-      const { results: analysisResults } = await analyzeRes.json();
+      const analysisResults = await analyzeBatchFiles(files);
 
       if (isGuest) {
         const sourceIndices = getBatchResultImageSourceIndices(analysisResults, files.length);
