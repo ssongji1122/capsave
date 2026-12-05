@@ -11,10 +11,9 @@ import { SearchBar } from '@/components/captures/SearchBar';
 import { UploadZone } from '@/components/upload/UploadZone';
 import { AnalyzeModal } from '@/components/upload/AnalyzeModal';
 import { BatchAnalyzeModal } from '@/components/upload/BatchAnalyzeModal';
-import { CaptureItem, AnalysisResult, CaptureCategory, PlaceInfo, extractStoragePath } from '@scrave/shared';
+import { CaptureItem, AnalysisResult, CaptureCategory, PlaceInfo } from '@scrave/shared';
 import { filterCapturesByArchiveQuery, mergeArchiveCaptures } from '@/lib/archive-search';
-import { findUnusedImagePaths } from '@/lib/batch-save-mapper';
-import { createClient } from '@/lib/supabase/browser';
+import { BatchPartialSaveError } from '@/lib/batch-capture-save-flow';
 import {
   filterCapturesByLens,
   getCaptureMeta,
@@ -142,30 +141,29 @@ export default function HomePage() {
   };
 
   const handleBatchSave = async (results: AnalysisResult[], imageUrls: string[]) => {
-    for (let i = 0; i < results.length; i++) {
-      const imageUrl = imageUrls[i];
-      if (!imageUrl) throw new Error('BATCH_IMAGE_URL_MISSING');
-      if (isAuthenticated) {
-        await saveCapture(results[i], imageUrl);
-      } else {
-        await addGuestCapture(results[i], imageUrl);
+    const savedImageUrls: string[] = [];
+    try {
+      for (let i = 0; i < results.length; i++) {
+        const imageUrl = imageUrls[i];
+        if (!imageUrl) throw new Error('BATCH_IMAGE_URL_MISSING');
+        if (isAuthenticated) {
+          await saveCapture(results[i], imageUrl);
+        } else {
+          await addGuestCapture(results[i], imageUrl);
+        }
+        savedImageUrls.push(imageUrl);
       }
+    } catch (error) {
+      if (savedImageUrls.length === 0) throw error;
+      // 앞서 저장된 캡처의 이미지가 정리되지 않도록 저장된 경로를 함께 넘깁니다.
+      const reason = error instanceof Error && error.message ? ` (${error.message})` : '';
+      throw new BatchPartialSaveError(
+        `${results.length}개 중 ${savedImageUrls.length}개만 저장했습니다. 나머지는 다시 추가해 주세요.${reason}`,
+        savedImageUrls
+      );
     }
 
-    // Best-effort cleanup of images that AI merged away (no result references them).
-    // Guests upload base64 data URLs, not storage paths — skip cleanup in that case.
-    if (isAuthenticated) {
-      const orphans = findUnusedImagePaths(results, imageUrls)
-        .map((url) => extractStoragePath(url))
-        .filter((path) => path && !path.startsWith('data:'));
-      if (orphans.length > 0) {
-        const supabase = createClient();
-        await supabase.storage.from('captures').remove(orphans).catch((err: unknown) => {
-          console.warn('[batch-save] orphan cleanup failed:', err);
-        });
-      }
-    }
-
+    // 업로드는 결과가 쓰는 사진만 하므로 저장 뒤에 지울 이미지가 없습니다.
     setBatchFiles(null);
   };
 

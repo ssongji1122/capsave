@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AnalysisResult } from '@scrave/shared';
-import { saveBatchCaptureFiles } from '@/lib/batch-capture-save-flow';
+import { saveBatchCaptureFiles, BatchPartialSaveError } from '@/lib/batch-capture-save-flow';
 
 const firstResult: AnalysisResult = {
   category: 'place',
@@ -77,5 +77,36 @@ describe('saveBatchCaptureFiles', () => {
       deleteUploadedFiles: vi.fn().mockRejectedValue(new Error('cleanup failed')),
       onSave: vi.fn().mockRejectedValue(saveError),
     })).rejects.toThrow(saveError);
+  });
+
+  it('keeps the images of captures that were already saved when a later one fails', async () => {
+    const uploadedPaths = ['user-1/a.png', 'user-1/b.png', 'user-1/c.png'];
+    const deleteUploadedFiles = vi.fn().mockResolvedValue(undefined);
+
+    await expect(saveBatchCaptureFiles({
+      isGuest: false,
+      results: [firstResult, secondResult, secondResult],
+      guestImageUrls: [],
+      uploadFilesForResults: vi.fn().mockResolvedValue(uploadedPaths),
+      deleteUploadedFiles,
+      onSave: vi.fn().mockRejectedValue(new BatchPartialSaveError('3개 중 1개만 저장했습니다.', ['user-1/a.png'])),
+    })).rejects.toThrow('1개만 저장');
+
+    expect(deleteUploadedFiles).toHaveBeenCalledWith(['user-1/b.png', 'user-1/c.png']);
+  });
+
+  it('deletes nothing when every uploaded image belongs to a saved capture', async () => {
+    const deleteUploadedFiles = vi.fn().mockResolvedValue(undefined);
+
+    await expect(saveBatchCaptureFiles({
+      isGuest: false,
+      results: [firstResult, secondResult],
+      guestImageUrls: [],
+      uploadFilesForResults: vi.fn().mockResolvedValue(['user-1/shared.png', 'user-1/shared.png']),
+      deleteUploadedFiles,
+      onSave: vi.fn().mockRejectedValue(new BatchPartialSaveError('2개 중 1개만 저장했습니다.', ['user-1/shared.png'])),
+    })).rejects.toThrow(BatchPartialSaveError);
+
+    expect(deleteUploadedFiles).not.toHaveBeenCalled();
   });
 });
