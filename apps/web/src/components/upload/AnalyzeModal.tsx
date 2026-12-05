@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Bot, CircleX, FileText, MapPin } from 'lucide-react';
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { fileToBase64 } from '@/lib/image-utils';
+import { uploadCaptureFile } from '@/lib/capture-upload';
 import { prepareSingleAnalysisImage, singleAnalysisError } from '@/lib/single-analysis-request';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import {
@@ -50,17 +51,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
     return analyzeRes.json();
   }
 
-  async function uploadFile(fileToUpload: File): Promise<string> {
-    const uploadForm = new FormData();
-    uploadForm.append('file', fileToUpload);
-    const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
-    if (!uploadRes.ok) {
-      const errData = await uploadRes.json().catch(() => null);
-      throw new Error(errData?.error || '이미지 업로드 실패');
-    }
-    const { path } = await uploadRes.json();
-    return path;
-  }
+  const uploadFile = uploadCaptureFile;
 
   async function deleteUploadedFile(path: string): Promise<void> {
     const deleteRes = await fetch('/api/upload', {

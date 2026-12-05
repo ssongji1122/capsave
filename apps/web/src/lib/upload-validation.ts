@@ -32,3 +32,20 @@ function validateImageFile(file: File, maxSize: number, sizeError: string): Uplo
 
   return { valid: true };
 }
+
+/** 파일 본문 없이 종류와 크기만 받아 검사합니다(저장소 직접 업로드 권한 발급용). */
+export function validateSelectedImageMeta(contentType: unknown, size: unknown): UploadValidationResult {
+  if (typeof contentType !== 'string' || typeof size !== 'number' || !Number.isFinite(size)) {
+    return { valid: false, error: UPLOAD_TYPE_ERROR };
+  }
+  if (size <= 0) {
+    return { valid: false, error: UPLOAD_EMPTY_ERROR };
+  }
+  if (size > MAX_SELECTED_IMAGE_SIZE) {
+    return { valid: false, error: SELECTED_IMAGE_SIZE_ERROR };
+  }
+  if (!ALLOWED_UPLOAD_MIME_TYPES.includes(contentType as typeof ALLOWED_UPLOAD_MIME_TYPES[number])) {
+    return { valid: false, error: UPLOAD_TYPE_ERROR };
+  }
+  return { valid: true };
+}

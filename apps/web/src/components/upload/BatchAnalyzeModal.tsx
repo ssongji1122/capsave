@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { createJpegUploadFile, fileToBase64 } from '@/lib/image-utils';
+import { uploadCaptureFile } from '@/lib/capture-upload';
 import { prepareBatchAnalysis, batchAnalysisError } from '@/lib/batch-analysis-request';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { getBatchResultImageSourceIndices } from '@/lib/batch-save-mapper';
@@ -101,15 +102,7 @@ export function BatchAnalyzeModal({
 
   async function uploadFile(file: File): Promise<string> {
     const fileToUpload = await createJpegUploadFile(file);
-    const uploadForm = new FormData();
-    uploadForm.append('file', fileToUpload);
-    const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
-    if (!uploadRes.ok) {
-      const errData = await uploadRes.json().catch(() => null);
-      throw new Error(errData?.error || '이미지 업로드 실패');
-    }
-    const { path } = await uploadRes.json();
-    return path;
+    return uploadCaptureFile(fileToUpload);
   }
 
   async function uploadImagesForResults(): Promise<string[]> {
