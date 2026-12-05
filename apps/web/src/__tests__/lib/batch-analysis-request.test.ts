@@ -9,7 +9,7 @@ import {
 } from '@/lib/batch-analysis-request';
 
 const files = (count: number) => Array.from({ length: count }, (_, i) => new File(['x'], `${i}.png`));
-const result = (sourceIndices?: number[]) => ({ title: 't', ...(sourceIndices && { sourceIndices }) }) as AnalysisResult;
+const result = (sourceIndices?: number[]) => ({ category: 'text', title: 't', summary: '', places: [], extractedText: '', links: [], tags: [], source: 'other', confidence: 1, sourceAccountId: null, ...(sourceIndices && { sourceIndices }) }) as AnalysisResult;
 // 실제 화면 캡처 한 장의 분석용 사본 크기(약 1.2 MB)입니다.
 const SCREENSHOT = 'A'.repeat(1_200_000);
 
