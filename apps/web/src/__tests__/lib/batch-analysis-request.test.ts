@@ -69,6 +69,28 @@ describe('batch analysis transport', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('retries a request once when the server stumbles, then keeps going', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: '필수 필드가 누락되었습니다.' }), { status: 500 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [result([0])] })));
+    vi.stubGlobal('fetch', fetchMock);
+    const merged = await analyzeBatchFiles(files(1), vi.fn().mockResolvedValue('AAAA'));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(merged.map((r) => r.sourceIndices)).toEqual([[0]]);
+  });
+
+  it('gives up after the second server failure and does not retry refusals', async () => {
+    const failing = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: '필수 필드가 누락되었습니다.' }), { status: 500 }));
+    vi.stubGlobal('fetch', failing);
+    await expect(analyzeBatchFiles(files(1), vi.fn().mockResolvedValue('AAAA'))).rejects.toThrow('필수 필드');
+    expect(failing).toHaveBeenCalledTimes(2);
+
+    const refused = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: '일일 체험 한도를 초과했습니다' }), { status: 429 }));
+    vi.stubGlobal('fetch', refused);
+    await expect(analyzeBatchFiles(files(1), vi.fn().mockResolvedValue('AAAA'))).rejects.toThrow('체험 한도');
+    expect(refused).toHaveBeenCalledTimes(1);
+  });
+
   it('explains plaintext platform failures', async () => {
     expect(await batchAnalysisError(new Response('FUNCTION_PAYLOAD_TOO_LARGE', { status: 413 }))).toContain('용량');
     expect(await batchAnalysisError(new Response('timeout', { status: 504 }))).toContain('시간');

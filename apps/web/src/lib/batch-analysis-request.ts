@@ -59,6 +59,24 @@ export function offsetChunkResults(results: AnalysisResult[], chunk: BatchAnalys
   });
 }
 
+const SERVER_ERROR_STATUS_FLOOR = 500;
+const CHUNK_MAX_ATTEMPTS = 2;
+
+/** AI 응답이 한 번 어긋나도 묶음 전체가 실패하지 않도록 서버 오류만 한 번 더 보냅니다. */
+async function postChunkWithRetry(chunk: BatchAnalysisChunk): Promise<Response> {
+  const body = JSON.stringify({ images: chunk.images });
+  let response = new Response(null, { status: SERVER_ERROR_STATUS_FLOOR });
+  for (let attempt = 0; attempt < CHUNK_MAX_ATTEMPTS; attempt += 1) {
+    response = await fetch('/api/analyze-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+    if (response.status < SERVER_ERROR_STATUS_FLOOR) break;
+  }
+  return response;
+}
+
 export async function analyzeBatchFiles(
   files: File[],
   encode: EncodeImage = prepareSingleAnalysisImage
@@ -67,11 +85,7 @@ export async function analyzeBatchFiles(
   const merged: AnalysisResult[] = [];
   // 순서를 지키고 체험 한도 차감이 겹치지 않도록 요청을 차례로 보냅니다.
   for (const chunk of chunks) {
-    const response = await fetch('/api/analyze-batch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ images: chunk.images }),
-    });
+    const response = await postChunkWithRetry(chunk);
     if (!response.ok) {
       throw new Error(await batchAnalysisError(response));
     }
