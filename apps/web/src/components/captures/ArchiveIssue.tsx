@@ -7,16 +7,14 @@ import { createClient } from '@/lib/supabase/browser';
 import { countInIssue, issueRange } from '@/lib/archive-issue';
 import styles from './EditorialArchive.module.css';
 
-export function ArchiveIssue() {
-  const { captures, hasMore, isAuthReady, isLoading, loadError } = useCaptures();
-  const { guestCaptures } = useGuestCaptures();
-  const [issue, setIssue] = useState<ReturnType<typeof issueRange>>();
+export function useArchiveToday() {
+  const [today, setToday] = useState<Date>();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const sync = () => {
       clearTimeout(timer);
       const now = new Date();
-      setIssue(issueRange(now));
+      setToday(now);
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       timer = setTimeout(sync, tomorrow.getTime() - now.getTime());
     };
@@ -25,6 +23,13 @@ export function ArchiveIssue() {
     return () => { clearTimeout(timer); window.removeEventListener('focus', sync); };
   }, []);
 
+  return today;
+}
+
+export function ArchiveIssue({ today }: { today?: Date }) {
+  const { captures, hasMore, isAuthReady, isLoading, loadError } = useCaptures();
+  const { guestCaptures } = useGuestCaptures();
+  const issue = today && issueRange(today);
   const userId = hasMore ? captures[0]?.userId : null;
   const [total, setTotal] = useState<{ rows: typeof captures; start: string; count: number | null }>();
   const start = issue?.start;

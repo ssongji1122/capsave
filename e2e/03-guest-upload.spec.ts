@@ -220,6 +220,41 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await expect(page.getByText('체험 1회 남음')).toBeVisible();
   });
 
+  test('보관함에서 여러 장을 읽을 때 동작 줄이기를 따르고 저장한 두 캡처를 연다', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await mockBatchAnalyze(page);
+    let finishAnalysis!: () => void;
+    const pending = new Promise<void>(resolve => { finishAnalysis = resolve; });
+    await page.route('**/api/analyze-batch', async route => { await pending; await route.fallback(); });
+    await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
+    await page.goto('/dashboard');
+    const empty = page.getByRole('region', { name: '빈 보관함' });
+    await empty.getByRole('button', { name: '캡처 추가' }).click();
+    const [picker] = await Promise.all([
+      page.waitForEvent('filechooser'), page.getByRole('button', { name: '사진 고르기' }).click(),
+    ]);
+    await picker.setFiles([await createTinyPng('archive-batch-a.png'), await createTinyPng('archive-batch-b.png')]);
+    const dialog = page.getByRole('dialog', { name: '통합 분석 결과' });
+    try {
+      await expect(dialog.getByRole('status')).toContainText('2장의 장소와 글을 함께 살펴보고 있어요');
+      const art = dialog.locator('[role="status"] img').locator('..');
+      await expect(art).not.toHaveCSS('animation-name', 'none');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(art).toHaveCSS('animation-name', 'none');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+    } finally {
+      finishAnalysis();
+    }
+    await dialog.getByRole('button', { name: /저장/ }).click();
+    await expect(page.getByRole('status')).toContainText('갈 곳 · 궁금한 정보에 넣어 뒀어요');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+    await page.getByRole('button', { name: '보러 가기' }).click();
+    const selection = page.getByRole('region', { name: '선택한 캡처' });
+    await expect(selection.getByRole('heading', { name: '첫 번째 장소' })).toBeVisible();
+    await expect(selection.getByRole('heading', { name: '두 번째 텍스트' })).toBeVisible();
+  });
+
   test('게스트 남은 슬롯보다 배치 결과가 많으면 부분 저장하지 않고 가입 유도한다', async ({ page }) => {
     await mockAnalyze(page);
     await mockBatchAnalyze(page);

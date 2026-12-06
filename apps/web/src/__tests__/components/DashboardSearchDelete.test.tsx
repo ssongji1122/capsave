@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CaptureItem } from '@scrave/shared';
@@ -102,13 +102,14 @@ describe('dashboard search results', () => {
     expect(screen.getByText('이번 달 첫 캡처를 기다리고 있어요')).toBeTruthy();
     expect(screen.queryByRole('link', { name: '정리한 캡처 가져오기' })).toBeNull();
     expect(screen.queryByRole('button', { name: '스크린샷 업로드' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '캡처 추가' }));
+    const empty = screen.getByRole('region', { name: '빈 보관함' });
+    fireEvent.click(within(empty).getByRole('button', { name: '캡처 추가' }));
     expect(screen.getByRole('button', { name: '사진 고르기' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '정리한 캡처 가져오기' }).getAttribute('href')).toBe('/import');
     fireEvent.keyDown(document, { key: 'Escape' });
     mocks.useGuestCaptures.mockReturnValue({ guestCaptures: [], remainingSlots: 0, isGuestFull: true });
     view.rerender(<HomePage />);
-    const add = screen.getByRole('button', { name: '캡처 추가' });
+    const add = within(empty).getByRole('button', { name: '캡처 추가' });
     expect(add.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(add);
     expect(screen.getByRole('alert').textContent).toContain('한도');

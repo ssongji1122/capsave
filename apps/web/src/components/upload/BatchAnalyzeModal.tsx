@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { AnalysisWaiting } from './AnalysisWaiting';
 import Image from 'next/image';
 import {
-  Bot,
   Camera,
   ChevronDown,
   CircleX,
@@ -47,6 +47,7 @@ export function BatchAnalyzeModal({
   const [status, setStatus] = useState<'analyzing' | 'done' | 'error'>('analyzing');
   const [results, setResults] = useState<AnalysisResult[]>([]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [step, setStep] = useState('사진을 준비하고 있어요');
   const [error, setError] = useState('');
   const [errorTitle, setErrorTitle] = useState(BATCH_ANALYSIS_ERROR_TITLE);
   const [canRetryAnalysis, setCanRetryAnalysis] = useState(true);
@@ -64,10 +65,13 @@ export function BatchAnalyzeModal({
   async function runBatchAnalysis() {
     try {
       setStatus('analyzing');
+      setStep('사진을 준비하고 있어요');
       setError('');
       setErrorTitle(BATCH_ANALYSIS_ERROR_TITLE);
       setCanRetryAnalysis(true);
-      const analysisResults = await analyzeBatchFiles(files);
+      const analysisResults = await analyzeBatchFiles(files, undefined, () => {
+        setStep(`${files.length}장의 장소와 글을 함께 살펴보고 있어요`);
+      });
 
       if (isGuest) {
         const sourceIndices = getBatchResultImageSourceIndices(analysisResults, files.length);
@@ -195,26 +199,7 @@ export function BatchAnalyzeModal({
 
         <div className="p-6">
           {/* Loading states */}
-          {status === 'analyzing' && (
-            <div className="text-center py-8">
-              <Bot size={40} className="text-ai-accent mx-auto mb-4 animate-bounce" aria-hidden="true" />
-              <p className="text-text-primary font-semibold">AI가 통합 분석 중...</p>
-              <p className="text-text-tertiary text-sm mt-1">
-                연결된 내용을 자동으로 합칩니다
-              </p>
-              {/* Progress bar */}
-              <div className="mt-4 mx-auto max-w-xs h-1.5 rounded-full bg-surface-elevated overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-300 animate-pulse"
-                  style={{ width: '100%' }}
-                />
-              </div>
-              <p className="text-text-tertiary text-xs mt-2">{files.length}장 통합 분석 중</p>
-              <button onClick={onCancel} className="mt-6 px-6 py-2.5 rounded-xl bg-surface-elevated text-text-secondary font-medium">
-                취소
-              </button>
-            </div>
-          )}
+          {status === 'analyzing' && <AnalysisWaiting step={step} onCancel={onCancel} />}
 
           {/* Error */}
           {status === 'error' && (

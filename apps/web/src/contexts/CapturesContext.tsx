@@ -50,7 +50,7 @@ interface CapturesContextValue {
     places: PlaceInfo[] | null
   ) => Promise<CaptureItem | null>;
   updateCapturePlaces?: (id: number, places: PlaceInfo[]) => Promise<CaptureItem | null>;
-  saveCapture: (result: AnalysisResult, imageUrl: string) => Promise<void>;
+  saveCapture: (result: AnalysisResult, imageUrl: string) => Promise<CaptureItem>;
 }
 
 interface RealtimeCapturePayload {
@@ -258,6 +258,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
           setCaptures((prev) => prev.map((c) => (c.id === newCapture.id ? { ...c, places } : c)));
         });
       }
+      return enriched;
     } catch (error) {
       console.error('Failed to save capture:', error);
       showErrorToast('저장에 실패했습니다. 다시 시도해주세요.');

@@ -76,9 +76,11 @@ async function postChunkWithRetry(chunk: BatchAnalysisChunk): Promise<Response> 
 
 export async function analyzeBatchFiles(
   files: File[],
-  encode: EncodeImage = prepareSingleAnalysisImage
+  encode: EncodeImage = prepareSingleAnalysisImage,
+  onAnalysisStart?: () => void,
 ): Promise<AnalysisResult[]> {
   const chunks = await prepareBatchAnalysisChunks(files, encode);
+  onAnalysisStart?.();
   const merged: AnalysisResult[] = [];
   // 순서를 지키고 체험 한도 차감이 겹치지 않도록 요청을 차례로 보냅니다.
   for (const chunk of chunks) {

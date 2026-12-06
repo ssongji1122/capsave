@@ -22,7 +22,9 @@ import {
 import { Bookmark, CheckCircle2, Compass, Layers, Plus, Search, Settings } from 'lucide-react';
 
 import { ARCHIVE_SECTIONS, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
-import { ArchiveIssue } from '@/components/captures/ArchiveIssue';
+import { CaptureCard } from '@/components/captures/CaptureCard';
+import { UpcomingCaptureBanner } from '@/components/captures/UpcomingCaptureBanner';
+import { ArchiveIssue, useArchiveToday } from '@/components/captures/ArchiveIssue';
 import { ARCHIVE_ADD_FORM, useArchiveCapacity } from '@/components/layout/useArchiveCapacity';
 import { ArchiveSections } from '@/components/captures/ArchiveSections';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
@@ -30,6 +32,14 @@ import editorial from '@/components/captures/EditorialArchive.module.css';
 
 const SEARCH_STORAGE_KEY = 'scrave_dashboard_search_query';
 const CONFIDENCE_THRESHOLD = 0.5;
+
+const EMPTY_TITLES = {
+  all: '첫 캡처를 모아 볼까요',
+  places: '가고 싶은 곳을 모아 볼까요',
+  shopping: '눈여겨본 물건을 모아 볼까요',
+  questions: '다시 읽고 싶은 정보를 모아 볼까요',
+  travel: '여행에서 꺼내 볼 일정을 모아 볼까요',
+} satisfies Record<ArchiveSection | 'all', string>;
 
 const LENS_TABS: {
   id: ArchiveLens;
@@ -66,6 +76,26 @@ export default function HomePage() {
     deleteCapture: deleteGuestCapture,
     reclassifyCapture: reclassifyGuestCapture,
   } = useGuestCaptures();
+  const today = useArchiveToday();
+  const [saved, setSaved] = useState<CaptureItem[]>([]);
+  const [viewing, setViewing] = useState<CaptureItem[]>([]);
+  const archiveHeading = useRef<HTMLElement>(null);
+  const returnButton = useRef<HTMLButtonElement>(null);
+  const viewOpener = useRef<HTMLElement | null>(null);
+  function viewCaptures(items: CaptureItem[]) {
+    viewOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setViewing(items);
+    setSaved([]);
+  }
+  useEffect(() => {
+    if (viewing.length) returnButton.current?.focus();
+    else if (viewOpener.current) {
+      const opener = viewOpener.current;
+      (opener.isConnected ? opener : archiveHeading.current)?.focus();
+      viewOpener.current = null;
+    }
+  }, [viewing]);
+
   const [displayCaptures, setDisplayCaptures] = useState<CaptureItem[] | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -129,35 +159,32 @@ export default function HomePage() {
   }, [archiveCaptures.length, guestCaptures, isAuthenticated, searchCaptures]);
 
   const handleSingleFile = useCallback((file: File) => {
+    setSaved([]);
     setSelectedFile(file);
     setBatchFiles(null);
   }, []);
 
   const handleMultipleFiles = useCallback((files: File[]) => {
+    setSaved([]);
     setBatchFiles(files);
     setSelectedFile(null);
   }, []);
 
   const handleSave = async (result: AnalysisResult, imageUrl: string) => {
-    if (isAuthenticated) {
-      await saveCapture(result, imageUrl);
-    } else {
-      await addGuestCapture(result, imageUrl);
-    }
+    const item = await (isAuthenticated ? saveCapture : addGuestCapture)(result, imageUrl);
+    setSaved([item]);
     setSelectedFile(null);
   };
 
   const handleBatchSave = async (results: AnalysisResult[], imageUrls: string[]) => {
     const savedImageUrls: string[] = [];
+    const savedItems: CaptureItem[] = [];
     try {
       for (let i = 0; i < results.length; i++) {
         const imageUrl = imageUrls[i];
         if (!imageUrl) throw new Error('BATCH_IMAGE_URL_MISSING');
-        if (isAuthenticated) {
-          await saveCapture(results[i], imageUrl);
-        } else {
-          await addGuestCapture(results[i], imageUrl);
-        }
+        const item = await (isAuthenticated ? saveCapture : addGuestCapture)(results[i], imageUrl);
+        savedItems.push(item);
         savedImageUrls.push(imageUrl);
       }
     } catch (error) {
@@ -170,19 +197,17 @@ export default function HomePage() {
       );
     }
 
+    setSaved(savedItems);
     // 업로드는 결과가 쓰는 사진만 하므로 저장 뒤에 지울 이미지가 없습니다.
     setBatchFiles(null);
   };
 
   const handleDelete = useCallback(async (id: number) => {
-    if (id < 0) {
-      deleteGuestCapture(id);
-      setDisplayCaptures((prev) => prev ? prev.filter((capture) => capture.id !== id) : prev);
-      return;
-    }
-    const deleted = await deleteCapture(id);
-    if (!deleted) return;
-    setDisplayCaptures((prev) => prev ? prev.filter((capture) => capture.id !== id) : prev);
+    if (id < 0) deleteGuestCapture(id);
+    else if (!await deleteCapture(id)) return;
+    setDisplayCaptures(prev => prev?.filter(capture => capture.id !== id) ?? null);
+    setSaved(prev => prev.filter(capture => capture.id !== id));
+    setViewing(prev => prev.filter(capture => capture.id !== id));
   }, [deleteCapture, deleteGuestCapture]);
 
   const handleReclassify = useCallback(async (
@@ -265,11 +290,15 @@ export default function HomePage() {
 
   return (
     <div className={`${editorial.archive} pb-28 lg:pb-8`}>
-      <header className={editorial.archiveHeader}>
-        <ArchiveIssue />
+      <header ref={archiveHeading} tabIndex={-1} className={editorial.archiveHeader}>
+        <ArchiveIssue today={today} />
         <div className={editorial.headerTools}>
-          <button type="button" aria-label="검색" aria-expanded={searchOpen} aria-controls="archive-search"
-            onClick={() => setSearchOpen(open => !open)} className={editorial.iconButton}><Search aria-hidden="true" /></button>
+          <button type="button" aria-label="검색" aria-expanded={searchOpen && !viewing.length} aria-controls="archive-search"
+            onClick={() => {
+              viewOpener.current = null;
+              setSearchOpen(viewing.length ? true : !searchOpen);
+              setViewing([]);
+            }} className={editorial.iconButton}><Search aria-hidden="true" /></button>
           <a href="/settings" aria-label="설정" className={editorial.iconButton}><Settings aria-hidden="true" /></a>
           <button type="submit" form={ARCHIVE_ADD_FORM} aria-disabled={!!blockedReason}
             className="hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-surface aria-disabled:opacity-50 lg:inline-flex">
@@ -279,34 +308,55 @@ export default function HomePage() {
         <div className={editorial.headerArt}><ArchiveIllustration kind="archive" size={76} /></div>
       </header>
 
-      <div id="archive-search" hidden={!searchOpen}>
-        <SearchBar onSearch={handleSearch} storageKey={SEARCH_STORAGE_KEY} />
+      <div hidden={viewing.length > 0}>
+        <UpcomingCaptureBanner today={today} account={captures} guest={guestCaptures} hasMore={hasMore}
+          onView={item => viewCaptures([item])} />
+        <div id="archive-search" hidden={!searchOpen}>
+          <SearchBar onSearch={handleSearch} storageKey={SEARCH_STORAGE_KEY} />
+        </div>
+        <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...Object.fromEntries(ARCHIVE_SECTIONS.map(section => [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length])) } as Record<ArchiveSection | 'all', number>} />
       </div>
-      <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...Object.fromEntries(ARCHIVE_SECTIONS.map(section => [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length])) } as Record<ArchiveSection | 'all', number>} />
       {loadError && <div role="alert" className="p-4">{loadError}<button type="button" onClick={() => refresh()} className="min-h-11 underline ml-3">다시 불러오기</button></div>}
       {isAuthReady && !isAuthenticated && <p className="mx-4 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">이 기기에 보관하고 있어요. <a href="/login" className="inline-flex min-h-11 items-center underline">로그인해서 내 캡처 불러오기</a></p>}
       <UploadZone archive multiple checkingAccess={checking} blockedReason={blockedReason || (selectedFile || batchFiles ? '열린 사진을 먼저 확인해 주세요.' : '')}
         onImageSelected={handleSingleFile} onMultipleSelected={handleMultipleFiles} />
 
-      {uncertainFirst && reviewQueue}
+      {saved.length > 0 && <div className="fixed inset-x-4 bottom-24 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-3 rounded-xl border border-accent-border bg-accent-surface px-4 text-sm text-accent-ink lg:bottom-6">
+        <p role="status">{ARCHIVE_SECTIONS.filter(section => saved.some(item => classifyArchiveCapture(item) === section.id))
+          .map(section => section.label).join(' · ')}에 넣어 뒀어요</p>
+        <button type="button" onClick={() => viewCaptures(saved)} className="min-h-11 min-w-11 font-semibold underline">보러 가기</button>
+        <button type="button" onClick={() => setSaved([])} aria-label="저장 알림 닫기" className="min-h-11 min-w-11">닫기</button>
+      </div>}
 
-      {/* List */}
-      {(confident.length > 0 || uncertain.length === 0 || hasMore) && <CaptureList
-        magazine
-        coverId={coverId}
-        captures={confident}
-        isLoading={isSearchPending || !isAuthReady || (visibleArchiveCaptures.length === 0 && isLoading)}
-        onDelete={handleDelete}
-        onMetaChange={handleMetaChange}
-        emptyIcon={<ArchiveIllustration kind="add" size={88} />}
-        emptyTitle="캡처를 시작해 보세요"
-        emptySubtitle={'스크린샷을 업로드하면\n사진 속 장소와 글을 정리해요'}
-        hasMore={isAuthenticated ? hasMore : false}
-        isLoadingMore={isLoadingMore}
-        loadMore={loadMore}
-        searchQuery={searchQuery}
-      />}
-      {!uncertainFirst && reviewQueue}
+      {viewing.length > 0 && (
+        <section aria-label="선택한 캡처" className="px-4">
+          <button type="button" ref={returnButton} onClick={() => setViewing([])} className="min-h-11 text-sm text-primary underline">보관함으로 돌아가기</button>
+          {viewing.map(item => <CaptureCard key={item.id} item={archiveCaptures.find(c => c.id === item.id) ?? item}
+            initiallyExpanded onDelete={handleDelete} onMetaChange={handleMetaChange} />)}
+        </section>
+      )}
+      <div hidden={viewing.length > 0}>
+        {uncertainFirst && reviewQueue}
+
+        {/* List */}
+        {(confident.length > 0 || uncertain.length === 0 || hasMore) && <CaptureList
+          magazine
+          coverId={coverId}
+          captures={confident}
+          isLoading={isSearchPending || !isAuthReady || (visibleArchiveCaptures.length === 0 && isLoading)}
+          onDelete={handleDelete}
+          onMetaChange={handleMetaChange}
+          emptyIcon={<ArchiveIllustration kind={archiveSection === 'all' ? 'add' : archiveSection} size={88} />}
+          emptyTitle={EMPTY_TITLES[archiveSection]}
+          emptyAction={<button type="submit" form={ARCHIVE_ADD_FORM} aria-disabled={!!blockedReason}
+            className="mt-4 min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-surface aria-disabled:opacity-50">캡처 추가</button>}
+          hasMore={isAuthenticated ? hasMore : false}
+          isLoadingMore={isLoadingMore}
+          loadMore={loadMore}
+          searchQuery={searchQuery}
+        />}
+        {!uncertainFirst && reviewQueue}
+      </div>
 
       {/* Single file analyze modal */}
       {selectedFile && (
