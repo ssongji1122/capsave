@@ -1,46 +1,9 @@
 import { Page } from '@playwright/test';
+import type { CaptureRow } from './authenticated-flow';
 
-export async function installSupabaseClientMock(page: Page) {
-  await page.addInitScript(() => {
+export async function installSupabaseClientMock(page: Page, initialRows: CaptureRow[]) {
+  await page.addInitScript((rows) => {
     const userId = 'e2e-user-1';
-    const rows = [
-      {
-        id: 501,
-        category: 'place',
-        title: '성수 카페 저장',
-        summary: '좌표가 이미 있는 장소 캡처',
-        places: [{ name: '성수 테스트 카페', address: '서울 성동구', lat: 37.5446, lng: 127.0557 }],
-        extracted_text: '',
-        links: [],
-        tags: ['카페'],
-        source: 'other',
-        image_url: '/icon.svg',
-        created_at: '2026-06-05T10:00:00.000Z',
-        user_id: userId,
-        confidence: 0.92,
-        reclassified_at: null,
-        deleted_at: null,
-        source_account_id: null,
-      },
-      {
-        id: 502,
-        category: 'place',
-        title: '을지로 맛집 저장',
-        summary: '좌표 변환이 필요한 장소 캡처',
-        places: [{ name: '을지로 테스트 식당', address: '서울 중구 을지로' }],
-        extracted_text: '',
-        links: [],
-        tags: ['식당'],
-        source: 'other',
-        image_url: '/icon.svg',
-        created_at: '2026-06-05T09:00:00.000Z',
-        user_id: userId,
-        confidence: 0.88,
-        reclassified_at: null,
-        deleted_at: null,
-        source_account_id: null,
-      },
-    ];
 
     function createInsertedRow(body) {
       return {
@@ -143,5 +106,5 @@ export async function installSupabaseClientMock(page: Page) {
         }),
       },
     };
-  });
+  }, initialRows);
 }
