@@ -26,9 +26,10 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await page.goto('/dashboard');
 
     const imgPath = await createTinyPng('scrave_authenticated_save.png');
+    await page.getByRole('button', { name: '캡처 추가', exact: true }).click();
     const [fileChooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.getByRole('button', { name: '스크린샷 업로드' }).click(),
+      page.getByRole('button', { name: '사진 고르기' }).click(),
     ]);
     await fileChooser.setFiles(imgPath);
 

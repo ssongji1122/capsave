@@ -10,7 +10,36 @@ import { GUEST_SEED_CAPTURE_ID, GUEST_SEED_PLACE_NAME, GUEST_SEED_TITLE, seedGue
 test.describe('라우트 및 네비게이션', () => {
   test('게스트 → /dashboard 접근 시 대시보드를 볼 수 있다', async ({ page }) => {
     await page.goto('/dashboard');
-    await expect(page.getByRole('heading', { name: 'Scrave' })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole('heading', { name: 'my craves' })).toBeVisible({ timeout: 8000 });
+  });
+
+  test('393px 보관함에서 표지와 추가 선택지를 사용할 수 있다', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await seedGuestPlaceCapture(page);
+    await page.goto('/dashboard');
+    const cover = page.locator('article[data-cover="true"]');
+    await expect(cover.getByRole('heading', { name: GUEST_SEED_TITLE })).toBeVisible();
+    await expect(cover.getByRole('link', { name: '지도에서 보기' })).toHaveAttribute('href', `/map?capture=${GUEST_SEED_CAPTURE_ID}`);
+    await expect(page.getByRole('link', { name: '정리한 캡처 가져오기' })).toBeHidden();
+    const add = page.getByRole('navigation', { name: '하단 메뉴' }).getByRole('button', { name: '캡처 추가' });
+    await expect(add).toHaveCSS('width', '60px');
+    for (const control of [add, page.getByRole('button', { name: '검색' }), cover.getByRole('button', { name: '원본 보기' })]) {
+      const box = await control.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    await add.click();
+    await expect(page.getByRole('dialog').getByRole('link', { name: '정리한 캡처 가져오기' })).toHaveAttribute('href', '/import');
+    await page.keyboard.press('Escape');
+    await expect(add).toBeFocused();
+    await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
+    for (const scale of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await cover.getByRole('button', { name: '더 보기' }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await cover.getByRole('button', { name: '접기', exact: true }).click();
+    }
   });
 
   test('게스트 → /places 접근 시 장소 화면을 볼 수 있다', async ({ page }) => {
