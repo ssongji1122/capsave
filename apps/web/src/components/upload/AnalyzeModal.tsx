@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { AnalysisWaiting } from './AnalysisWaiting';
 import Image from 'next/image';
-import { Bot, CircleX, FileText, MapPin } from 'lucide-react';
+import { CircleX, FileText, MapPin } from 'lucide-react';
 import { AnalysisResult, PlaceInfo } from '@scrave/shared';
 import { fileToBase64 } from '@/lib/image-utils';
 import { uploadCaptureFile } from '@/lib/capture-upload';
@@ -27,6 +28,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
   const [status, setStatus] = useState<'analyzing' | 'done' | 'error'>('analyzing');
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [imageUrl, setImageUrl] = useState<string>('');
+  const [step, setStep] = useState('사진을 준비하고 있어요');
   const [error, setError] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const [preview] = useState(() => URL.createObjectURL(file));
@@ -49,6 +51,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
   async function analyzeFile(fileToAnalyze: File): Promise<AnalysisResult> {
     const resizedB64 = await prepareSingleAnalysisImage(fileToAnalyze);
 
+    setStep('사진 속 장소와 글을 살펴보고 있어요');
     const analyzeRes = await postAnalysis('/api/analyze', JSON.stringify({ image: resizedB64 }));
     if (!analyzeRes.ok) {
       throw new Error(await singleAnalysisError(analyzeRes));
@@ -73,6 +76,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
   async function analyzeImage() {
     try {
       setStatus('analyzing');
+      setStep('사진을 준비하고 있어요');
       const analyzed = await analyzeSingleCaptureFile({
         file,
         isGuest,
@@ -126,16 +130,7 @@ export function AnalyzeModal({ file, onSave, onCancel, isGuest = false, queueInf
         </div>
 
         <div className="p-6">
-          {status === 'analyzing' && (
-            <div className="text-center py-8">
-              <Bot size={40} className="text-ai-accent mx-auto mb-4 animate-bounce" aria-hidden="true" />
-              <p className="text-text-primary font-semibold">AI가 분석 중...</p>
-              <p className="text-text-tertiary text-sm mt-1">잠시만 기다려주세요</p>
-              <button onClick={onCancel} className="mt-6 px-6 py-2.5 rounded-xl bg-surface-elevated text-text-secondary font-medium">
-                취소
-              </button>
-            </div>
-          )}
+          {status === 'analyzing' && <AnalysisWaiting step={step} onCancel={onCancel} />}
 
           {status === 'error' && (
             <div className="text-center py-8">

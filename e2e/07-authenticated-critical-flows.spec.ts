@@ -34,13 +34,48 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await fileChooser.setFiles(imgPath);
 
     const dialog = page.getByRole('dialog', { name: 'AI 분석 결과' });
-    await expect(dialog).toBeVisible({ timeout: 15000 });
+    await expect(dialog.getByText('캡처를 읽고 있어요')).toBeVisible({ timeout: 15000 });
 
     // 로그인 상태에서는 분석이 끝나면 저장 버튼 없이 자동 저장되고 모달이 닫힙니다(commit 8672047).
     await expect(dialog).toHaveCount(0, { timeout: 15000 });
-    await expect(page.getByText('AI 저장 테스트 장소')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: '갈 곳에 넣어 뒀어요' })).toBeVisible();
+    await page.getByRole('button', { name: '보러 가기' }).click();
+    await expect(page.getByRole('heading', { name: 'AI 저장 테스트 장소' })).toBeVisible();
     // 카드 사진 대체 텍스트는 갤러리 형식(제목 · 이미지 종류 번호/전체)을 따릅니다(CaptureGallery.tsx).
-    await expect(page.getByAltText('AI 저장 테스트 장소 · 올린 캡처 1/1')).toBeVisible();
+    await expect(page.getByRole('region', { name: '선택한 캡처' }).getByAltText('AI 저장 테스트 장소 · 올린 캡처 1/1')).toBeVisible();
+  });
+
+  test('393px에서 가까운 일정과 분류별 빈 화면을 열고 200% 글자 확대를 지원한다', async ({ page }) => {
+    const [near, later] = createCaptureRows();
+    await page.clock.setFixedTime(new Date(2026, 11, 6, 12));
+    await mockAuthenticatedBackend(page, [
+      { ...near, summary: '12월 9일 방문' },
+      { ...later, extracted_text: '2026.12.12' },
+    ]);
+    await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.goto('/dashboard');
+    const banner = page.getByRole('complementary', { name: '곧 필요한 캡처' });
+    await expect(banner).toContainText('3일 뒤');
+    await expect(banner).toContainText(near.title);
+    const sections = page.getByRole('navigation', { name: '캡처 종류' });
+    await sections.getByRole('button', { name: '여행 0' }).click();
+    const empty = page.getByRole('region', { name: '빈 보관함' });
+    await expect(empty.getByRole('heading')).toHaveText('여행에서 꺼내 볼 일정을 모아 볼까요');
+    await expect(empty.locator('img')).toHaveAttribute('src', '/illustrations/travel.webp');
+    for (const scale of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await banner.getByRole('button', { name: '보기' }).click();
+      const selection = page.getByRole('region', { name: '선택한 캡처' });
+      await expect(selection.locator('article')).toHaveAttribute('data-expanded', 'true');
+      await expect(selection.getByRole('heading', { name: near.title })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await selection.getByRole('button', { name: '보관함으로 돌아가기' }).click();
+      await expect(banner.getByRole('button', { name: '보기' })).toBeFocused();
+    }
+    await empty.getByRole('button', { name: '캡처 추가' }).click();
+    await expect(page.getByRole('button', { name: '사진 고르기' })).toBeVisible();
   });
 
   test('월별 모아보기에서 표지를 한 번만 표시하고 모바일과 데스크톱 배치를 유지한다', async ({ page }) => {
@@ -98,6 +133,8 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
     for (const [width, columns] of [[1100, 3], [1500, 4]]) {
       await page.setViewportSize({ width, height: 900 });
+      // Measure resting row alignment after the previous card interaction.
+      await page.mouse.move(0, 0);
       expect(await first.evaluate(el => getComputedStyle(el.parentElement!).gridTemplateColumns.split(' ').length)).toBe(columns);
       await expect.poll(() => cards.evaluateAll(([a, b]) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)).toBe(0);
     }

@@ -183,3 +183,15 @@
     object-fit: contain;
   }
 }
+
+.readingArt {
+  width: fit-content;
+  margin: 0 auto calc(var(--spacing) * 3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .readingArt { animation: reading-sway 2.4s ease-in-out infinite alternate; }
+}
+@keyframes reading-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}

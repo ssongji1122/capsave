@@ -52,6 +52,7 @@ import { PlaceReviews } from './PlaceReviews';
 
 interface CaptureCardProps {
   cover?: boolean;
+  initiallyExpanded?: boolean;
   searchQuery?: string;
   searchSources?: readonly CaptureItem[];
   item: CaptureItem;
@@ -66,7 +67,7 @@ const PROVIDER_DOT_CLASS: Record<string, string> = {
 };
 const COLLAPSED_TEXT_PREVIEW_LENGTH = 96;
 
-export function CaptureCard({ item: initialItem, cover = false, onDelete, onMetaChange, searchQuery = '', searchSources }: CaptureCardProps) {
+export function CaptureCard({ item: initialItem, cover = false, initiallyExpanded = false, onDelete, onMetaChange, searchQuery = '', searchSources }: CaptureCardProps) {
   const [sourceUpdate, setSourceUpdate] = useState<Partial<CaptureItem>>({});
   const [imageIndex, setImageIndex] = useState(0);
   const item = { ...initialItem, ...sourceUpdate };
@@ -77,7 +78,7 @@ export function CaptureCard({ item: initialItem, cover = false, onDelete, onMeta
   const originalPost = item.links.map(canonicalInstagramPost).find(Boolean);
   const [viewCapture, setViewCapture] = useState(false);
   const displayedImage = images[Math.min(imageIndex, Math.max(0, images.length - 1))];
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const [showFullText, setShowFullText] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedActionId, setCopiedActionId] = useState<string | null>(null);

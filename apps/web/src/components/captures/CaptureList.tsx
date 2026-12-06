@@ -19,7 +19,8 @@ interface CaptureListProps {
   onMetaChange?: (captureId: number, meta: CaptureUserMeta) => void;
   emptyIcon: ReactNode;
   emptyTitle: string;
-  emptySubtitle: string;
+  emptySubtitle?: string;
+  emptyAction?: ReactNode;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   loadMore?: () => void;
@@ -36,6 +37,7 @@ export function CaptureList({
   emptyIcon,
   emptyTitle,
   emptySubtitle,
+  emptyAction,
   hasMore,
   isLoadingMore,
   loadMore,
@@ -80,13 +82,14 @@ export function CaptureList({
     }
 
     return (
-      <div className="flex flex-col items-center justify-center py-24 px-8">
+      <section aria-label="빈 보관함" className="flex flex-col items-center justify-center py-24 px-8">
         <div className="w-24 h-24 rounded-full bg-surface-elevated flex items-center justify-center mb-5">
           {emptyIcon}
         </div>
-        <h3 className="text-xl font-bold text-text-primary">{emptyTitle}</h3>
-        <p className="text-text-secondary text-center mt-2 leading-6 whitespace-pre-line">{emptySubtitle}</p>
-      </div>
+        <h3 className="text-center text-xl font-bold text-text-primary">{emptyTitle}</h3>
+        {emptySubtitle && <p className="text-text-secondary text-center mt-2 leading-6 whitespace-pre-line">{emptySubtitle}</p>}
+        {emptyAction}
+      </section>
     );
   }
 
