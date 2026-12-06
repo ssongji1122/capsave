@@ -22,3 +22,21 @@ it('validates dropped photos anywhere and blocks clipboard and picker input at c
   expect(select).toHaveBeenCalledTimes(2);
   expect(screen.getByRole('alert').textContent).toContain('한도');
 });
+
+it('leaves the clipboard alone while typing or while another window is open', () => {
+  const select = vi.fn();
+  const file = new File(['photo'], 'photo.png', { type: 'image/png' });
+  const clipboardData = { items: [{ type: file.type, getAsFile: () => file }] };
+  render(<><UploadZone archive onImageSelected={select} /><textarea aria-label="메모" /></>);
+  fireEvent.paste(screen.getByLabelText('메모'), { clipboardData });
+  expect(select).not.toHaveBeenCalled();
+  const modal = document.createElement('div');
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  document.body.appendChild(modal);
+  fireEvent.paste(document.body, { clipboardData });
+  expect(select).not.toHaveBeenCalled();
+  modal.remove();
+  fireEvent.paste(document.body, { clipboardData });
+  expect(select).toHaveBeenCalledWith(file);
+});

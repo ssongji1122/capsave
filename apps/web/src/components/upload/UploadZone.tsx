@@ -113,6 +113,11 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
     const items = Array.from(e.clipboardData?.items ?? []);
     const imageItems = items.filter((item) => item.type.startsWith('image/'));
     if (imageItems.length === 0) return;
+    // 글을 쓰는 중이거나 다른 창(분석 결과 · 원본 보기)이 열려 있으면 붙여넣기를 가로채지 않습니다.
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+    const openModal = document.querySelector('[role="dialog"][aria-modal="true"]');
+    if (openModal && openModal !== dialog.current) return;
     e.preventDefault();
     const files = imageItems.map((item) => item.getAsFile()).filter((f): f is File => f !== null);
     processFiles(files);

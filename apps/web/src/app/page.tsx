@@ -107,7 +107,7 @@ function LandingContent() {
               </div>
               <div className="flex items-center gap-2 rounded-full border border-primary-border bg-primary-surface px-3 py-1.5 text-xs font-semibold text-primary">
                 <Sparkles size={13} aria-hidden="true" />
-                {isGuestFull ? '체험 한도 도달' : `체험 ${remainingSlots}회 남음`}
+                {isGuestFull ? '체험 한도 도달' : `체험 저장 ${remainingSlots}개 남음`}
               </div>
             </div>
 
