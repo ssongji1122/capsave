@@ -25,7 +25,7 @@ test.describe('랜딩 페이지', () => {
   });
 
   test('게스트 체험 잔여 횟수 표시', async ({ page }) => {
-    await expect(page.getByText('체험 3회 남음')).toBeVisible();
+    await expect(page.getByText('체험 저장 3개 남음')).toBeVisible();
     await expect(page.getByText('0 / 3')).toBeVisible();
   });
 
