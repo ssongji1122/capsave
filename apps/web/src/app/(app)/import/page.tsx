@@ -1,5 +1,6 @@
 'use client';
 
+import { uploadCaptureFile } from '@/lib/capture-upload';
 import { useState } from 'react';
 import Link from 'next/link';
 import { saveCapture as persistCapture } from '@scrave/shared';
@@ -33,12 +34,8 @@ export default function ImportPage() {
       if (cards.length-saved > freeRemaining) throw Error('남은 저장 한도보다 카드가 많습니다.');
       for (let index=saved;index<cards.length;index++) {
         await saveImportedCapture(cards[index],{
-          upload:async file=>{
-            const form=new FormData();form.append('file',file);
-            const response=await fetch('/api/upload',{method:'POST',body:form});
-            if (!response.ok) throw Error('원본 이미지 업로드에 실패했습니다.');
-            const data=await response.json(); if(typeof data.path!=='string') throw Error('저장 경로를 확인하지 못했습니다.');return data.path;
-          },
+          // 4 MB를 넘는 이미지는 서버 요청 한도에 걸리므로 공용 업로드 도우미를 씁니다.
+          upload:uploadCaptureFile,
           save:(result,path)=>persistCapture(client,result,path,userId),
           cleanup:async path=>{await fetch('/api/upload',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:[path]})});},
         });
