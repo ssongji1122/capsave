@@ -6,6 +6,7 @@ import { SearchEvidence } from './SearchEvidence';
 import { createPortal } from 'react-dom';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { StickerDecoration } from '../stickers/StickerDecoration';
+import styles from './EditorialArchive.module.css';
 import { CategoryShape } from './CategoryShape';
 import Link from 'next/link';
 import {
@@ -50,6 +51,7 @@ import { classifyArchiveCapture, ARCHIVE_SECTIONS } from '@scrave/shared';
 import { PlaceReviews } from './PlaceReviews';
 
 interface CaptureCardProps {
+  cover?: boolean;
   searchQuery?: string;
   searchSources?: readonly CaptureItem[];
   item: CaptureItem;
@@ -64,7 +66,7 @@ const PROVIDER_DOT_CLASS: Record<string, string> = {
 };
 const COLLAPSED_TEXT_PREVIEW_LENGTH = 96;
 
-export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQuery = '', searchSources }: CaptureCardProps) {
+export function CaptureCard({ item: initialItem, cover = false, onDelete, onMetaChange, searchQuery = '', searchSources }: CaptureCardProps) {
   const [sourceUpdate, setSourceUpdate] = useState<Partial<CaptureItem>>({});
   const [imageIndex, setImageIndex] = useState(0);
   const item = { ...initialItem, ...sourceUpdate };
@@ -212,7 +214,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
     : '';
 
   const handleDelete = () => {
-    if (confirm(images.some(image => image.captureId !== item.id) ? '이 대표 캡처만 삭제합니다. 같은 게시물의 다른 캡처는 보존됩니다. 삭제하시겠습니까?' : '이 캡처와 연결된 이미지 보기를 삭제하시겠습니까?')) {
+    if (confirm(images.some(image => image.captureId !== item.id) ? '이 대표 캡처를 삭제할까요? 같은 게시물의 다른 캡처는 남아요.' : '이 캡처와 연결된 이미지 보기를 삭제할까요?')) {
       onDelete(item.id);
     }
   };
@@ -222,21 +224,24 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
     return d.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
   };
 
-  const altText = isPlace
-    ? `${item.title} - ${item.places.map(p => p.name).join(', ')}`
-    : `${item.title}`;
+  const section = classifyArchiveCapture(item);
+  const sectionLabel = ARCHIVE_SECTIONS.find(entry => entry.id === section)?.label;
+  const summary = item.summary || primaryPlace?.name || '저장한 캡처';
+  const preview = summary.match(/^.*?(?:[.!?](?=\s|$)|$)/m)?.[0] || summary;
+  const zoomLabel = originalPost ? '사진 확대' : '원본 보기';
 
   return (
-    <article data-expanded={expanded} className={`rounded-3xl overflow-hidden border ${borderColor} bg-surface transition-all duration-200 hover:scale-[1.01] hover:border-border-light`}>
+    <article data-expanded={expanded} data-cover={cover} className={`rounded-3xl overflow-hidden border ${borderColor} bg-surface transition-all duration-200 hover:scale-[1.01] hover:border-border-light`}>
       {/* Image */}
       <div className="relative w-full h-64 bg-surface-elevated">
         {displayedImage ? (
           <CaptureGallery images={images} title={item.title} onChange={setImageIndex} onOpen={index => { setViewCapture(false); setImageIndex(index); setShowOriginalModal(true); }} />
         ) : <p className="p-6 text-text-secondary">{item.title}</p>}
+        {!cover && <span className={styles.categoryBadge}><CategoryShape section={section} />{sectionLabel}</span>}
         <StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageSrc || undefined} />
 
         {expanded && (isSample ? (
-          <div className="absolute top-3 right-3 rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-semibold text-primary backdrop-blur-sm">
+          <div className="absolute top-3 right-3 rounded-full bg-surface/95 px-2.5 py-1 text-archive-meta font-semibold text-primary backdrop-blur-sm">
             샘플
           </div>
         ) : (
@@ -250,15 +255,22 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
         ))}
       </div>
 
-      <div className="p-4">
-        <h3 className="font-bold text-[17px] leading-6 text-text-primary">{item.title}</h3>
-        <p className="text-sm text-text-secondary mt-1.5 leading-5 truncate" title={item.summary}>{item.summary || primaryPlace?.name || '저장한 캡처'}</p>
+      <div className={cover ? styles.coverCaption : 'p-4'}>
+        {cover && <time dateTime={item.createdAt} className={styles.coverDate}>{formatDate(item.createdAt)}</time>}
+        <h3 className="font-semibold text-base leading-6 text-text-primary">{item.title}</h3>
+        <p className={`mt-1.5 text-sm leading-5 text-text-secondary ${cover ? "wrap-anywhere" : "truncate"}`} title={item.summary}>{cover ? preview : summary}</p>
         <SearchEvidence evidence={getCaptureSearchEvidence(initialItem, searchQuery, searchSources)} />
         {originalPost && <a href={originalPost} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-primary">게시물 열기 ↗</a>}
-        <div data-card-actions className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
-          {primaryPlace && <Link href={`/map?capture=${item.id}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-primary"><MapPin size={14} aria-hidden="true" />지도 보기</Link>}
-          {displayedImage && <button type="button" onClick={() => { setViewCapture(false); setShowOriginalModal(true); }} className="inline-flex min-h-11 items-center gap-1 text-xs text-primary"><Maximize2 size={14} aria-hidden="true" />{originalPost ? '사진 확대' : '원본 보기'}</button>}
-          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="inline-flex min-h-11 items-center gap-1 text-xs text-text-secondary">{expanded ? '접기' : '더 보기'}<ChevronDown size={13} aria-hidden="true" /></button>
+        <div data-card-actions className="mt-2 flex flex-wrap items-center gap-1">
+          {(cover ? isPlace : primaryPlace) && <Link href={`/map?capture=${item.id}`}
+            aria-label={cover ? '지도에서 보기' : '지도 보기'} className={cover ? styles.mapButton : styles.iconButton}>
+            <MapPin size={18} aria-hidden="true" />{cover && '지도에서 보기'}
+          </Link>}
+          {displayedImage && <button type="button" aria-label={zoomLabel} className={styles.iconButton}
+            onClick={() => { setViewCapture(false); setShowOriginalModal(true); }}>
+            <Maximize2 size={18} aria-hidden="true" />
+          </button>}
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-end gap-1 text-xs text-text-secondary">{expanded ? '접기' : '더 보기'}<ChevronDown size={13} aria-hidden="true" /></button>
         </div>
         {captureImageUrl && sourceImages.length > 0 && <button type="button" onClick={() => { setViewCapture(true); setShowOriginalModal(true); }} className="min-h-11 text-xs text-text-secondary">내 캡처 보기</button>}
         {/* Expanded: full details */}
@@ -274,12 +286,12 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                 className="mt-3 rounded-2xl border border-primary-border bg-primary-surface p-3"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
                   <span className="text-xs font-bold text-primary" style={{ fontFamily: 'var(--font-label)' }}>
                     발견한 행동 · 원본 대조
                   </span>
-                  <span className="text-[10px] text-text-tertiary">
-                    앱 열기와 실제 완료를 구분해 기록합니다
+                  <span className="text-archive-meta text-text-tertiary">
+                    앱 열기와 실제 완료를 구분해 기록해요
                   </span>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -297,11 +309,11 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                         <span className={`font-mono truncate flex-1 min-w-0 ${isCompleted ? 'line-through' : ''}`}>
                           {action.label}
                         </span>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <div className="flex max-w-full flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={(e) => handleCopyActionValue(action.id, action.value, e)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1 text-[10px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1 text-archive-meta font-medium text-text-secondary hover:text-text-primary transition-colors"
                           >
                             <Copy size={11} aria-hidden="true" />
                             {copiedActionId === action.id ? '복사됨' : '복사'}
@@ -312,7 +324,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                               target={action.kind === 'phone' ? undefined : '_blank'}
                               rel={action.kind === 'phone' ? undefined : 'noopener noreferrer'}
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 rounded-lg border border-primary-border bg-primary/15 px-2 py-1 text-[10px] font-semibold text-primary hover:bg-primary/25 transition-colors"
+                              className="inline-flex items-center gap-1 rounded-lg border border-primary-border bg-primary/15 px-2 py-1 text-archive-meta font-semibold text-primary hover:bg-primary/25 transition-colors"
                             >
                               {action.kind === 'phone' ? (
                                 <Phone size={11} aria-hidden="true" />
@@ -329,7 +341,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                             aria-label={`${action.label} 처리 완료 표시`}
                             aria-pressed={isCompleted}
                             onClick={(e) => handleToggleActionComplete(action.id, e)}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition-colors ${
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-archive-meta font-semibold transition-colors ${
                               isCompleted
                                 ? 'border-place-border bg-place-surface text-place-accent'
                                 : 'border-border bg-surface text-text-tertiary hover:text-text-primary'
@@ -370,7 +382,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                       className={`py-2.5 ${idx < item.places.length - 1 ? 'border-b border-border' : ''}`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-5 h-5 rounded-full bg-place-accent flex items-center justify-center text-[10px] font-bold text-background flex-shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-place-accent flex items-center justify-center text-archive-meta font-bold text-background flex-shrink-0">
                           {idx + 1}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -380,7 +392,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                           </p>
                         </div>
                       </div>
-                      <div className="flex gap-1.5 mt-1.5 ml-8">
+                      <div className="flex flex-wrap gap-1.5 mt-1.5 sm:ml-8">
                         {reviewLinks.map((rl) => (
                           <a
                             key={rl.provider}
@@ -388,7 +400,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="px-2 py-1 rounded-lg bg-surface border border-border text-[10px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+                            className="px-2 py-1 rounded-lg bg-surface border border-border text-archive-meta font-medium text-text-secondary hover:text-text-primary transition-colors"
                           >
                             <span
                               className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${PROVIDER_DOT_CLASS[rl.provider] ?? 'bg-text-tertiary'}`}
@@ -398,7 +410,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                           </a>
                         ))}
                       </div>
-                      <div className="ml-8">
+                      <div className="sm:ml-8">
                         <PlaceReviews placeName={place.name} topic={topic} />
                       </div>
                     </div>
@@ -413,7 +425,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setShowFullText(!showFullText); }}
-                  className="w-full py-2 rounded-xl bg-ai-surface border border-[rgba(167,139,250,0.20)] text-xs font-semibold text-ai-accent hover:bg-[rgba(167,139,250,0.15)] transition-colors"
+                  className="w-full py-2 rounded-xl bg-ai-surface border border-ai-accent/20 text-xs font-semibold text-ai-accent hover:bg-ai-accent/15 transition-colors"
                 >
                   {showFullText ? '전문 접기' : '전문보기'}
                 </button>
@@ -425,7 +437,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                     <button
                       type="button"
                       onClick={handleCopyText}
-                      className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-surface border border-border text-[10px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+                      className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-surface border border-border text-archive-meta font-medium text-text-secondary hover:text-text-primary transition-colors"
                     >
                       {copied ? '복사됨!' : '복사'}
                     </button>
@@ -437,7 +449,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
             {/* Related search links — text captures */}
             {!isPlace && (item.relatedSearchTerms?.length || item.title) && (
               <div className="mt-3">
-                <p className="text-[10px] font-semibold text-text-tertiary mb-1.5" style={{ fontFamily: 'var(--font-label)' }}>관련 내용보기</p>
+                <p className="text-archive-meta font-semibold text-text-tertiary mb-1.5" style={{ fontFamily: 'var(--font-label)' }}>관련 내용보기</p>
                 {item.relatedSearchTerms && item.relatedSearchTerms.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {item.relatedSearchTerms.map((term, i) => (
@@ -447,14 +459,14 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface border border-border text-[10px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface border border-border text-archive-meta font-medium text-text-secondary hover:text-text-primary transition-colors"
                       >
                         {term}
                       </a>
                     ))}
                   </div>
                 ) : (
-                  <div className="flex gap-4">
+                  <div className="flex flex-wrap gap-4">
                     {[
                       { icon: Zap, label: 'Perplexity', href: `https://www.perplexity.ai/search?q=${encodeURIComponent(item.title)}` },
                       { icon: SearchIcon, label: 'Google', href: `https://www.google.com/search?q=${encodeURIComponent(item.title)}` },
@@ -472,7 +484,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                         <div className="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center text-lg group-hover:border-border-light transition-colors">
                           <Icon size={16} aria-hidden="true" />
                         </div>
-                        <span className="text-[9px] text-text-tertiary group-hover:text-text-secondary transition-colors">{label}</span>
+                        <span className="text-archive-meta text-text-tertiary group-hover:text-text-secondary transition-colors">{label}</span>
                       </a>
                     ))}
                   </div>
@@ -504,7 +516,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
               className="mt-3 rounded-2xl border border-border bg-surface-elevated p-3"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
                 <span className="text-xs font-semibold text-text-primary flex items-center gap-1">
                   <Bookmark size={12} className="text-primary" aria-hidden="true" />
                   남긴 이유 · 다시 볼 맥락
@@ -513,7 +525,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                   type="button"
                   aria-pressed={meta.pinnedToTravelPack}
                   onClick={handleToggleTravelPin}
-                  className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                  className={`rounded-lg border px-2 py-0.5 text-archive-meta font-semibold transition-colors ${
                     meta.pinnedToTravelPack
                       ? 'border-primary-border bg-primary-surface text-primary'
                       : 'border-border bg-surface text-text-tertiary hover:text-text-secondary'
@@ -532,7 +544,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                       type="button"
                       aria-pressed={selected}
                       onClick={(e) => handleToggleReason(r.id, e)}
-                      className={`rounded-lg border px-2 py-1 text-[10px] font-medium transition-colors ${
+                      className={`rounded-lg border px-2 py-1 text-archive-meta font-medium transition-colors ${
                         selected
                           ? 'border-primary-border bg-primary-surface text-primary font-semibold'
                           : 'border-border bg-surface text-text-secondary hover:text-text-primary'
@@ -545,7 +557,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] text-text-tertiary flex items-center gap-1 mr-1">
+                <span className="text-archive-meta text-text-tertiary flex items-center gap-1 mr-1">
                   <Compass size={11} aria-hidden="true" />
                   다시 보기:
                 </span>
@@ -557,9 +569,9 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                       type="button"
                       aria-pressed={active}
                       onClick={(e) => handleChangeRevisit(opt.id, e)}
-                      className={`rounded-lg border px-2 py-0.5 text-[10px] transition-colors ${
+                      className={`rounded-lg border px-2 py-0.5 text-archive-meta transition-colors ${
                         active
-                          ? 'border-[rgba(167,139,250,0.35)] bg-ai-surface text-ai-accent font-semibold'
+                          ? 'border-ai-accent/35 bg-ai-surface text-ai-accent font-semibold'
                           : 'border-border bg-surface text-text-tertiary hover:text-text-secondary'
                       }`}
                     >
@@ -587,7 +599,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                 <button
                   type="button"
                   onClick={handleDownloadReferenceNote}
-                  className="inline-flex flex-shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-[10px] font-semibold text-text-secondary hover:text-text-primary transition-colors"
+                  className="inline-flex flex-shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-archive-meta font-semibold text-text-secondary hover:text-text-primary transition-colors"
                 >
                   <Download size={12} aria-hidden="true" />
                   참고 메모
@@ -596,7 +608,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
             </div>
 
             {/* Tags, date & share */}
-            <div className="flex items-center justify-between mt-3">
+            <div className="flex flex-wrap items-center justify-between mt-3">
               <div className="flex flex-wrap gap-1.5" style={{ fontFamily: 'var(--font-label)' }}>
                 {item.tags.map((tag, i) => (
                   <span key={i} className="text-xs text-text-tertiary">
@@ -608,7 +620,7 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-border text-[10px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-surface border border-border text-archive-meta font-medium text-text-secondary hover:text-text-primary transition-colors"
                 >
                   {copied ? '복사됨!' : '공유'}
                 </button>
@@ -617,11 +629,11 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
             </div>
 
             {/* Map button for places */}
-            {isPlace && (
+            {isPlace && !cover && (
               <Link
                 href={`/map?capture=${item.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="mt-3 block w-full py-2.5 rounded-xl bg-place-surface border border-place-border text-center text-sm font-semibold text-place-accent hover:bg-[rgba(52,211,153,0.15)] transition-colors"
+                className="mt-3 block w-full py-2.5 rounded-xl bg-place-surface border border-place-border text-center text-sm font-semibold text-place-accent hover:bg-place-accent/15 transition-colors"
               >
                 지도에서 보기
               </Link>
@@ -648,9 +660,9 @@ export function CaptureCard({ item: initialItem, onDelete, onMetaChange, searchQ
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <p className="text-sm font-bold text-white">{item.title}</p>
-              <p className="text-xs text-white/70">
-                글자와 예약번호·QR 코드가 잘리지 않는 원본 전체 화면입니다
+              <p className="text-sm font-bold text-text-primary">{item.title}</p>
+              <p className="text-xs text-text-secondary">
+                글자와 예약번호·QR 코드가 잘리지 않는 원본 전체 화면이에요
               </p>
             </div>
             <button

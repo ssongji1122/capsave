@@ -1,9 +1,8 @@
 'use client';
 
 import { showErrorToast } from '@/lib/notifications';
-import { StickerDecoration } from '@/components/stickers/StickerDecoration';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { useCaptures, MAX_FREE_CAPTURES } from '@/contexts/CapturesContext';
+import { useCaptures } from '@/contexts/CapturesContext';
 import { useGuestCaptures } from '@/contexts/GuestCapturesContext';
 import { CaptureList } from '@/components/captures/CaptureList';
 import { UncertainQueue } from '@/components/captures/UncertainQueue';
@@ -20,13 +19,16 @@ import {
   type ArchiveLens,
   type CaptureUserMeta,
 } from '@/lib/capture-intent';
-import { Bookmark, Camera, CheckCircle2, Compass, Layers } from 'lucide-react';
+import { Bookmark, CheckCircle2, Compass, Layers, Plus, Search, Settings } from 'lucide-react';
 
 import { ARCHIVE_SECTIONS, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
+import { ArchiveIssue } from '@/components/captures/ArchiveIssue';
+import { ARCHIVE_ADD_FORM, useArchiveCapacity } from '@/components/layout/useArchiveCapacity';
 import { ArchiveSections } from '@/components/captures/ArchiveSections';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
 import editorial from '@/components/captures/EditorialArchive.module.css';
 
+const SEARCH_STORAGE_KEY = 'scrave_dashboard_search_query';
 const CONFIDENCE_THRESHOLD = 0.5;
 
 const LENS_TABS: {
@@ -57,17 +59,22 @@ const LENS_TABS: {
 ];
 
 export default function HomePage() {
-  const { captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isFreeLimitReached, freeRemaining, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
+  const { captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
   const {
     guestCaptures,
-    remainingSlots,
-    isGuestFull,
     addCapture: addGuestCapture,
     deleteCapture: deleteGuestCapture,
     reclassifyCapture: reclassifyGuestCapture,
   } = useGuestCaptures();
   const [displayCaptures, setDisplayCaptures] = useState<CaptureItem[] | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SEARCH_STORAGE_KEY)?.trim()) setSearchOpen(true);
+    } catch { /* Storage can be disabled. */ }
+  }, []);
+  const { blockedReason, remaining, checking } = useArchiveCapacity();
   const searchRequest = useRef(0);
   const [isSearchPending, setIsSearchPending] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -115,7 +122,7 @@ export default function HomePage() {
       if (request !== searchRequest.current) return;
       setDisplayCaptures(mergeArchiveCaptures(dbResults, guestResults));
     } catch {
-      if (request === searchRequest.current) showErrorToast('검색하지 못했습니다. 잠시 후 다시 검색해 주세요.');
+      if (request === searchRequest.current) showErrorToast('검색 결과를 불러오지 못했어요. 잠시 후 다시 검색해 주세요.');
     } finally {
       if (request === searchRequest.current) setIsSearchPending(false);
     }
@@ -158,7 +165,7 @@ export default function HomePage() {
       // 앞서 저장된 캡처의 이미지가 정리되지 않도록 저장된 경로를 함께 넘깁니다.
       const reason = error instanceof Error && error.message ? ` (${error.message})` : '';
       throw new BatchPartialSaveError(
-        `${results.length}개 중 ${savedImageUrls.length}개만 저장했습니다. 나머지는 다시 추가해 주세요.${reason}`,
+        `${results.length}개 중 ${savedImageUrls.length}개만 저장했어요. 나머지는 다시 추가해 주세요.${reason}`,
         savedImageUrls
       );
     }
@@ -249,67 +256,57 @@ export default function HomePage() {
     return { uncertain, confident };
   }, [shown]);
 
-  const shownLimitCount = isAuthenticated ? captures.length : guestCaptures.length;
-  const shownMaxCount = isAuthenticated ? MAX_FREE_CAPTURES : 3;
-  const shownRemaining = isAuthenticated ? freeRemaining : remainingSlots;
-  const isUploadBlocked = isAuthenticated ? isFreeLimitReached : isGuestFull;
-  const activeLensMeta = LENS_TABS.find((t) => t.id === activeLens);
+  const coverId = searchOpen || searchQuery.trim() ? undefined : shown[0]?.id;
+  const uncertainFirst = uncertain.length > 0 && (isSearching || uncertain[0].id === coverId);
+  const reviewQueue = uncertain.length > 0 && (
+    <UncertainQueue captures={uncertain} coverId={coverId} searchQuery={searchQuery}
+      onDelete={handleDelete} onReclassify={handleReclassify} />
+  );
 
   return (
-    <div className={`${editorial.archive} pb-20 lg:pb-8`}>
-      {/* Header */}
-      <div className={editorial.archiveHeader} style={{position:"relative",minHeight:180}}>
-
-        <div>
-        <p className={editorial.eyebrow}>scrave</p>
-        <h1>my craves</h1>
-        <p>캡처로 모아 둔 일상과 취향</p>
-        <a href="/settings" className="inline-flex min-h-11 items-center text-sm">설정</a>
+    <div className={`${editorial.archive} pb-28 lg:pb-8`}>
+      <header className={editorial.archiveHeader}>
+        <ArchiveIssue />
+        <div className={editorial.headerTools}>
+          <button type="button" aria-label="검색" aria-expanded={searchOpen} aria-controls="archive-search"
+            onClick={() => setSearchOpen(open => !open)} className={editorial.iconButton}><Search aria-hidden="true" /></button>
+          <a href="/settings" aria-label="설정" className={editorial.iconButton}><Settings aria-hidden="true" /></a>
+          <button type="submit" form={ARCHIVE_ADD_FORM} aria-disabled={!!blockedReason}
+            className="hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-surface aria-disabled:opacity-50 lg:inline-flex">
+            <Plus size={18} aria-hidden="true" />캡처 추가
+          </button>
         </div>
-        <ArchiveIllustration kind="archive" size={112} />
-      </div>
+        <div className={editorial.headerArt}><ArchiveIllustration kind="archive" size={76} /></div>
+      </header>
 
+      <div id="archive-search" hidden={!searchOpen}>
+        <SearchBar onSearch={handleSearch} storageKey={SEARCH_STORAGE_KEY} />
+      </div>
       <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...Object.fromEntries(ARCHIVE_SECTIONS.map(section => [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length])) } as Record<ArchiveSection | 'all', number>} />
       {loadError && <div role="alert" className="p-4">{loadError}<button type="button" onClick={() => refresh()} className="min-h-11 underline ml-3">다시 불러오기</button></div>}
-      {!isAuthReady && <p role="status" className="p-4">보관함을 불러오고 있습니다.</p>}
-      {isAuthReady && !isAuthenticated && <p className="px-4 py-3 text-sm">이 기기의 보관함입니다. <a href="/login" className="underline">로그인해서 내 캡처 불러오기</a></p>}
-      <div id="add-capture" data-archive-upload className={`px-4 mb-4 ${isUploadBlocked || !isAuthReady ? 'opacity-50 pointer-events-none' : ''}`}>
-        <UploadZone
-          onImageSelected={handleSingleFile}
-          onMultipleSelected={handleMultipleFiles}
-          multiple
-        />
-      </div>
+      {isAuthReady && !isAuthenticated && <p className="mx-4 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">이 기기에 보관하고 있어요. <a href="/login" className="inline-flex min-h-11 items-center underline">로그인해서 내 캡처 불러오기</a></p>}
+      <UploadZone archive multiple checkingAccess={checking} blockedReason={blockedReason || (selectedFile || batchFiles ? '열린 사진을 먼저 확인해 주세요.' : '')}
+        onImageSelected={handleSingleFile} onMultipleSelected={handleMultipleFiles} />
 
-      <div className="px-4 mb-4"><a href="/import" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">정리한 캡처 가져오기</a></div>
-
-      {/* Search */}
-      <SearchBar onSearch={handleSearch} storageKey="scrave_dashboard_search_query" />
-
-      {/* Uncertain queue */}
-      {uncertain.length > 0 && (
-        <UncertainQueue
-          captures={uncertain}
-          searchQuery={searchQuery}
-          onDelete={handleDelete}
-          onReclassify={handleReclassify}
-        />
-      )}
+      {uncertainFirst && reviewQueue}
 
       {/* List */}
-      <CaptureList
+      {(confident.length > 0 || uncertain.length === 0 || hasMore) && <CaptureList
+        magazine
+        coverId={coverId}
         captures={confident}
         isLoading={isSearchPending || !isAuthReady || (visibleArchiveCaptures.length === 0 && isLoading)}
         onDelete={handleDelete}
         onMetaChange={handleMetaChange}
         emptyIcon={<ArchiveIllustration kind="add" size={88} />}
-        emptyTitle="캡처를 시작해보세요"
-        emptySubtitle={'스크린샷을 업로드하면\nAI가 자동으로 분석해 정리해드립니다'}
+        emptyTitle="캡처를 시작해 보세요"
+        emptySubtitle={'스크린샷을 업로드하면\n사진 속 장소와 글을 정리해요'}
         hasMore={isAuthenticated ? hasMore : false}
         isLoadingMore={isLoadingMore}
         loadMore={loadMore}
         searchQuery={searchQuery}
-      />
+      />}
+      {!uncertainFirst && reviewQueue}
 
       {/* Single file analyze modal */}
       {selectedFile && (
@@ -328,7 +325,7 @@ export default function HomePage() {
           onSave={handleBatchSave}
           onCancel={() => setBatchFiles(null)}
           isGuest={!isAuthenticated}
-          maxSaveCount={shownRemaining}
+          maxSaveCount={remaining}
         />
       )}
     </div>

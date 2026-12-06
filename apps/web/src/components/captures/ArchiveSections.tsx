@@ -1,9 +1,27 @@
 'use client';
-import { CategoryShape } from './CategoryShape';
+
 import { ARCHIVE_SECTIONS, type ArchiveSection } from '@scrave/shared';
-interface Props { value: ArchiveSection | 'all'; counts: Record<ArchiveSection | 'all', number>; onChange: (value: ArchiveSection | 'all') => void }
+import { CategoryShape } from './CategoryShape';
+
+type Section = ArchiveSection | 'all';
+interface Props {
+  value: Section;
+  counts: Record<Section, number>;
+  onChange: (value: Section) => void;
+}
+const sections = [{ id: 'all' as const, label: '전체' }, ...ARCHIVE_SECTIONS];
+
 export function ArchiveSections({ value, counts, onChange }: Props) {
-  return <nav aria-label="캡처 종류" className="flex gap-6 overflow-x-auto whitespace-nowrap border-b border-border-light py-4 mx-4 [scrollbar-width:none]">
-    {[{ id: 'all' as const, label: '전체' }, ...ARCHIVE_SECTIONS].map(section => <button key={section.id} type="button" aria-pressed={value === section.id} onClick={() => onChange(section.id)} className={`inline-flex shrink-0 items-center gap-2 min-h-11 border-b text-sm ${value === section.id ? 'border-primary text-text-primary' : 'border-transparent text-text-secondary'}`}>{section.id !== 'all' && <CategoryShape section={section.id} />}{section.label} {counts[section.id]}</button>)}
-  </nav>;
+  return (
+    <nav aria-label="캡처 종류" className="mx-3 flex gap-2 overflow-x-auto whitespace-nowrap p-1 [scrollbar-width:none]">
+      {sections.map(section => (
+        <button key={section.id} type="button" aria-pressed={value === section.id}
+          onClick={() => onChange(section.id)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm text-text-secondary aria-pressed:border-text-primary aria-pressed:bg-text-primary aria-pressed:font-semibold aria-pressed:text-surface">
+          {section.id !== 'all' && <CategoryShape section={section.id} />}
+          {section.label} {counts[section.id]}
+        </button>
+      ))}
+    </nav>
+  );
 }

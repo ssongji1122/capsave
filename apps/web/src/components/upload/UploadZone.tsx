@@ -1,24 +1,74 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Camera, Clipboard, Images } from 'lucide-react';
+import { Clipboard, Images, X } from 'lucide-react';
+import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
+import { ARCHIVE_ADD_FORM } from '../layout/useArchiveCapacity';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
 import { MAX_BATCH_FILES } from '@/lib/constants';
-import { validateSelectedImageFile } from '@/lib/upload-validation';
+import { SELECTED_IMAGE_SIZE_ERROR, UPLOAD_EMPTY_ERROR, UPLOAD_TYPE_ERROR, validateSelectedImageFile } from '@/lib/upload-validation';
+
+const ARCHIVE_FILE_ERRORS: Record<string, string> = {
+  [UPLOAD_EMPTY_ERROR]: '빈 파일이에요. 사진을 다시 골라 주세요.',
+  [SELECTED_IMAGE_SIZE_ERROR]: '파일이 너무 커요. 크기를 줄인 뒤 다시 추가해 주세요.',
+  [UPLOAD_TYPE_ERROR]: '지원하지 않는 형식이에요. JPEG, PNG 또는 WebP 사진을 골라 주세요.',
+};
+const WARNING_DURATION_MS = 4500;
 
 interface UploadZoneProps {
   onImageSelected: (file: File) => void;
   onMultipleSelected?: (files: File[]) => void;
   multiple?: boolean;
+  archive?: boolean;
+  blockedReason?: string;
+  checkingAccess?: boolean;
 }
 
-export function UploadZone({ onImageSelected, onMultipleSelected, multiple = false }: UploadZoneProps) {
+export function UploadZone({ onImageSelected, onMultipleSelected, multiple = false, archive = false, blockedReason = '', checkingAccess = false }: UploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadWarning, setUploadWarning] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    opener.current?.focus();
+  }, []);
+  const dialog = useModalFocusTrap(menuOpen && !blockedReason, closeMenu);
+  const openMenu = useCallback(() => {
+    if (blockedReason) {
+      setUploadWarning(blockedReason);
+      return;
+    }
+    opener.current = document.activeElement as HTMLElement;
+    setMenuOpen(true);
+  }, [blockedReason]);
+
+  useEffect(() => {
+    if (archive && !checkingAccess && window.location.hash === `#${ARCHIVE_ADD_FORM}`) {
+      history.replaceState(history.state, '', window.location.pathname + window.location.search);
+      openMenu();
+    }
+  }, [archive, checkingAccess, openMenu]);
+
+  useEffect(() => {
+    if (menuOpen && blockedReason) closeMenu();
+  }, [menuOpen, blockedReason, closeMenu]);
+
+  useEffect(() => {
+    if (!uploadWarning) return;
+    const timer = setTimeout(() => setUploadWarning(''), WARNING_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [uploadWarning]);
+
   const processFiles = useCallback(
     (files: File[]) => {
+      if (blockedReason) {
+        setUploadWarning(blockedReason);
+        return;
+      }
+      if (archive) setMenuOpen(false);
       const validFiles: File[] = [];
       let firstError = '';
 
@@ -27,14 +77,11 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
         if (validation.valid) {
           validFiles.push(file);
         } else if (!firstError) {
-          firstError = validation.error;
+          firstError = archive ? ARCHIVE_FILE_ERRORS[validation.error] ?? validation.error : validation.error;
         }
       }
 
-      if (firstError) {
-        setUploadWarning(firstError);
-        setTimeout(() => setUploadWarning(''), 4000);
-      }
+      setUploadWarning(firstError);
 
       const images = validFiles;
       if (images.length === 0) return;
@@ -42,18 +89,14 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
       if (multiple && onMultipleSelected && images.length > 1) {
         const limited = images.slice(0, MAX_BATCH_FILES);
         if (images.length > MAX_BATCH_FILES) {
-          setUploadWarning(`최대 ${MAX_BATCH_FILES}장까지 업로드 가능합니다. ${images.length}장 중 ${MAX_BATCH_FILES}장만 선택됩니다.`);
-          setTimeout(() => setUploadWarning(''), 4000);
-        } else {
-          setUploadWarning(firstError);
+          setUploadWarning(`${images.length}장 중 처음 ${MAX_BATCH_FILES}장을 선택했어요. 나머지는 따로 추가해 주세요.`);
         }
         onMultipleSelected(limited);
       } else {
-        setUploadWarning(firstError);
         onImageSelected(images[0]);
       }
     },
-    [onImageSelected, onMultipleSelected, multiple]
+    [onImageSelected, onMultipleSelected, multiple, archive, blockedReason]
   );
 
   const handleDrop = useCallback(
@@ -80,15 +123,39 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
     return () => window.removeEventListener('paste', handlePaste);
   }, [handlePaste]);
 
+  useEffect(() => {
+    if (!archive) return;
+    const dragOver = (event: DragEvent) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
+      setIsDragging(true);
+    };
+    const dragLeave = (event: DragEvent) => {
+      if (!event.relatedTarget) setIsDragging(false);
+    };
+    const drop = (event: DragEvent) => {
+      setIsDragging(false);
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (!files.length) return;
+      event.preventDefault();
+      processFiles(files);
+    };
+    window.addEventListener('dragover', dragOver);
+    window.addEventListener('dragleave', dragLeave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragover', dragOver);
+      window.removeEventListener('dragleave', dragLeave);
+      window.removeEventListener('drop', drop);
+    };
+  }, [archive, processFiles]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     const fileArray = Array.from(files);
     processFiles(fileArray);
-    // Reset after short delay so same file can be re-selected
-    setTimeout(() => {
-      if (inputRef.current) inputRef.current.value = '';
-    }, 100);
+    e.target.value = '';
   };
 
   const openFilePicker = () => {
@@ -100,6 +167,38 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
     e.preventDefault();
     openFilePicker();
   };
+
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      aria-label="캡처 사진 파일"
+      accept="image/jpeg,image/png,image/webp"
+      multiple={multiple}
+      onChange={handleFileChange}
+      className="hidden"
+    />
+  );
+  if (archive) return (
+    <>
+      <form id={ARCHIVE_ADD_FORM} onSubmit={event => { event.preventDefault(); openMenu(); }} />
+      {fileInput}
+      {isDragging && <div className="fixed inset-0 z-50 pointer-events-none grid place-items-center bg-surface/90 text-primary">
+        {blockedReason || '여기에 사진을 놓아 주세요'}
+      </div>}
+      {uploadWarning && <p role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto w-fit max-w-full rounded-xl border border-accent-border bg-accent-surface p-3 text-sm text-accent-ink">{uploadWarning}</p>}
+      {menuOpen && !blockedReason && <div className="fixed inset-0 z-[60] grid place-items-center bg-text-primary/30 p-4" onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
+        <div ref={dialog} role="dialog" aria-modal="true" aria-label="캡처 추가" className="w-full max-w-sm rounded-3xl border border-border bg-surface p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">캡처 추가</h2>
+            <button type="button" aria-label="캡처 추가 닫기" onClick={closeMenu} className="grid size-11 place-items-center rounded-full"><X aria-hidden="true" /></button>
+          </div>
+          <button type="button" onClick={() => { closeMenu(); openFilePicker(); }} className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface-elevated px-4 text-left"><Images aria-hidden="true" />사진 고르기</button>
+          <a href="/import" className="mt-2 flex min-h-11 items-center gap-2 rounded-xl px-4 text-primary"><Clipboard aria-hidden="true" />정리한 캡처 가져오기</a>
+        </div>
+      </div>}
+    </>
+  );
 
   return (
     <div
@@ -140,14 +239,7 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
       {uploadWarning && (
         <p className="text-warning text-sm mt-4 font-medium">{uploadWarning}</p>
       )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple={multiple}
-        onChange={handleFileChange}
-        className="hidden"
-      />
+      {fileInput}
     </div>
   );
 }

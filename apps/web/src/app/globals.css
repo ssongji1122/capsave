@@ -8,9 +8,21 @@
   /* Backgrounds */
   --color-background: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-elevated: #F3F6FA;
-  --color-border: #DFE6EE;
-  --color-border-light: #BCCAD9;
+  --color-surface-elevated: #FAF7F2;
+  --color-border: #E8E2D8;
+  --color-border-light: #D6CDBF;
+
+  --color-accent: #F8B068;
+  --color-accent-surface: #FDF0E0;
+  --color-accent-border: #F3D9B8;
+  --color-accent-ink: #8A5A1C;
+
+  --text-archive-title: 1.75rem;
+  --text-archive-cover: 1.5rem;
+  --text-archive-card: 0.9375rem;
+  --text-archive-meta: 0.6875rem;
+  --spacing-archive-cover: 13.25rem;
+  --spacing-archive-add: 3.75rem;
 
   /* Text */
   --color-text-primary: #24354A;
