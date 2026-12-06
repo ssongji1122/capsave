@@ -32,7 +32,7 @@ export function UpcomingCaptureBanner({ today, account, guest, hasMore, onView }
   if (!upcoming) return null;
   return (
     <aside aria-label="곧 필요한 캡처" className="mx-4 mb-3 flex flex-wrap items-center gap-x-3 rounded-xl border border-accent-border bg-accent-surface px-3 py-1 text-sm">
-      <span className="font-semibold text-accent-ink">{upcoming.daysAway === 0 ? '오늘 출발' : `${upcoming.daysAway}일 뒤`}</span>
+      <span className="font-semibold text-accent-ink">{upcoming.daysAway === 0 ? '오늘' : `${upcoming.daysAway}일 뒤`}</span>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{upcoming.capture.title}</span>
       <button type="button" className="min-h-11 min-w-11 font-semibold text-accent-ink underline" onClick={() => onView(upcoming.capture)}>보기</button>
     </aside>
