@@ -5,6 +5,7 @@ import {
   readableServerReason,
   postAnalysis,
   ANALYSIS_UNREADABLE_RESULT,
+  ANALYSIS_BUSY_ERROR,
 } from '@/lib/analysis-response';
 
 const valid = { category: 'place', title: '블루보틀 성수', summary: '', places: [], tags: [], links: [], extractedText: '', source: 'other', confidence: 1, sourceAccountId: null };
@@ -20,6 +21,12 @@ describe('analysis response guards', () => {
     for (const payload of [null, {}, { foo: 1 }, { ...valid, tags: undefined }, { ...valid, places: 'x' }, { ...valid, category: 'other' }, [valid]]) {
       expect(() => readSingleAnalysis(payload)).toThrow(ANALYSIS_UNREADABLE_RESULT);
     }
+  });
+
+  it('does not hand the screen a rate-limit placeholder to save', () => {
+    const pending = { ...valid, category: 'text', title: '분석 대기 캡처', tags: ['분석대기'], confidence: 0 };
+    expect(() => readSingleAnalysis(pending)).toThrow(ANALYSIS_BUSY_ERROR);
+    expect(() => readBatchAnalysis({ results: [valid, pending] })).toThrow(ANALYSIS_BUSY_ERROR);
   });
 
   it('rejects empty or malformed batch results', () => {

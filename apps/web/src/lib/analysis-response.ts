@@ -1,10 +1,11 @@
-import type { AnalysisResult } from '@scrave/shared';
+import { isPendingAnalysisResult, type AnalysisResult } from '@scrave/shared';
 
 export const ANALYSIS_TIMEOUT_MS = 90_000;
 
 export const ANALYSIS_UNREADABLE_RESULT = '분석 결과를 읽지 못했습니다. 다시 시도해 주세요.';
 export const ANALYSIS_NETWORK_ERROR = '서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
 export const ANALYSIS_TIMEOUT_ERROR = '분석 응답 시간이 초과됐습니다. 잠시 후 다시 시도해 주세요.';
+export const ANALYSIS_BUSY_ERROR = '지금 AI 분석 요청이 많아 캡처를 읽지 못했습니다. 잠시 후 다시 시도해 주세요.';
 export const ANALYSIS_SERVER_ERROR = '분석 서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해 주세요.';
 
 const HANGUL = /[가-힣]/;
@@ -26,6 +27,8 @@ export function isAnalysisResult(value: unknown): value is AnalysisResult {
 
 export function readSingleAnalysis(payload: unknown): AnalysisResult {
   if (!isAnalysisResult(payload)) throw new Error(ANALYSIS_UNREADABLE_RESULT);
+  // AI 한도 때 서버가 주는 「분석 대기」 결과는 웹에서 다시 분석할 방법이 없어 저장하지 않습니다.
+  if (isPendingAnalysisResult(payload)) throw new Error(ANALYSIS_BUSY_ERROR);
   return payload;
 }
 
@@ -34,6 +37,7 @@ export function readBatchAnalysis(payload: unknown): AnalysisResult[] {
   if (!Array.isArray(results) || results.length === 0 || !results.every(isAnalysisResult)) {
     throw new Error(ANALYSIS_UNREADABLE_RESULT);
   }
+  if (results.some(isPendingAnalysisResult)) throw new Error(ANALYSIS_BUSY_ERROR);
   return results;
 }
 
