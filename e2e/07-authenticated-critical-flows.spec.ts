@@ -43,6 +43,75 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await expect(page.getByAltText('AI 저장 테스트 장소 · 올린 캡처 1/1')).toBeVisible();
   });
 
+  test('월별 모아보기에서 표지를 한 번만 표시하고 모바일과 데스크톱 배치를 유지한다', async ({ page }) => {
+    const [cover, june] = createCaptureRows();
+    await mockAuthenticatedBackend(page, [
+      cover, june,
+      { ...june, id: 503, title: '두 번째 6월 카드', created_at: '2026-06-04T09:00:00Z' },
+      { ...june, id: 504, title: '5월 카드', created_at: '2026-05-20T09:00:00Z' },
+    ]);
+    await page.route('**/api/image?**', route => route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100"/></svg>',
+    }));
+    await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.goto('/dashboard');
+
+    const juneHeading = page.getByRole('heading', { level: 2, name: /6월.*2장/ });
+    const mayHeading = page.getByRole('heading', { level: 2, name: /5월.*1장/ });
+    await expect(juneHeading).toBeVisible();
+    await expect(mayHeading).toBeVisible();
+    await expect(page.getByRole('heading', { name: cover.title })).toHaveCount(1);
+    const cards = page.locator('article[data-cover="false"]');
+    await expect(cards).toHaveCount(3);
+    const first = cards.nth(0);
+    const second = cards.nth(1);
+    const left = (await first.boundingBox())!;
+    const right = (await second.boundingBox())!;
+    expect(right.x).toBeGreaterThan(left.x);
+    expect(right.y).toBeGreaterThan(left.y);
+    const photo = first.locator('[data-capture-gallery] img');
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(200);
+    const photoBox = (await photo.boundingBox())!;
+    expect(photoBox.width / photoBox.height).toBeCloseTo(2, 1);
+
+    const tools = page.getByRole('group', { name: '카드 보기 방식' });
+    const headingBox = (await juneHeading.boundingBox())!;
+    const toolsBox = (await tools.boundingBox())!;
+    expect(toolsBox.x).toBeGreaterThan(headingBox.x);
+    expect(toolsBox.y).toBeLessThan(headingBox.y + headingBox.height);
+    for (const control of await tools.locator('button, select').all()) {
+      const box = (await control.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    for (const scale of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await first.getByRole('button', { name: '더 보기' }).click();
+      expect((await first.boundingBox())!.width).toBeGreaterThan(left.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+      await first.getByRole('button', { name: '접기', exact: true }).click();
+    }
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    for (const [width, columns] of [[1100, 3], [1500, 4]]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await first.evaluate(el => getComputedStyle(el.parentElement!).gridTemplateColumns.split(' ').length)).toBe(columns);
+      await expect.poll(() => cards.evaluateAll(([a, b]) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)).toBe(0);
+    }
+    await tools.getByRole('combobox').selectOption('upcoming');
+    await expect(juneHeading).toHaveCount(0);
+    await expect(mayHeading).toHaveCount(0);
+    await tools.getByRole('combobox').selectOption('recent');
+    await tools.getByRole('button', { name: '한 장씩' }).click();
+    await expect(juneHeading).toHaveCount(0);
+    await expect(page.getByLabel('같은 카테고리 카드 넘겨보기')).toBeVisible();
+    await tools.getByRole('button', { name: '모아보기' }).click();
+    await expect(juneHeading).toBeVisible();
+  });
+
   test('장소마다 협찬·AI 음성·얼굴 위주를 거른 후기와 영상을 불러온다', async ({ page }) => {
     await mockAuthenticatedBackend(page, createCaptureRows());
     let requestedName: unknown = null;

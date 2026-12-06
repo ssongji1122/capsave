@@ -147,3 +147,39 @@
 @media (prefers-reduced-motion: reduce) {
   .archive :global(.capture-deck-surface) { transform: none !important; }
 }
+
+.monthHeading, .viewTools { display: flex; align-items: center; }
+.monthHeading {
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-archive-title);
+  font-weight: 600;
+}
+.monthCount { font-size: var(--text-archive-meta); color: var(--color-text-secondary); }
+.monthWave {
+  width: calc(var(--spacing) * 6);
+  color: var(--color-accent);
+}
+.viewTools {
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+.viewTools :is(button, select) {
+  min-width: calc(var(--spacing) * 11);
+  padding-inline: calc(var(--spacing) * 2);
+  font-size: var(--text-archive-meta);
+}
+.viewTools button[aria-pressed="true"] {
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .cardGrid article[data-expanded="false"]:nth-child(even) { margin-block-start: calc(var(--spacing) * 6); }
+  .cardGrid article[data-cover="false"][data-expanded="false"] > div:first-child:has([data-capture-gallery]),
+  .cardGrid article[data-cover="false"][data-expanded="false"] [data-capture-gallery],
+  .cardGrid article[data-cover="false"][data-expanded="false"] [data-capture-gallery] img { height: auto; }
+  .cardGrid [data-expanded="false"][data-cover="false"] [data-capture-gallery] img {
+    max-height: var(--card-height);
+    object-fit: contain;
+  }
+}

@@ -9,7 +9,7 @@ const E2E_USER_ID = 'e2e-user-1';
 const TINY_PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=';
 
-interface CaptureRow {
+export interface CaptureRow {
   id: number;
   category: 'place' | 'text';
   title: string;
@@ -154,7 +154,7 @@ export async function installMapSdkMocks(page: Page) {
 
 export async function mockAuthenticatedBackend(page: Page, initialRows: CaptureRow[]) {
   const rows = [...initialRows];
-  await installSupabaseClientMock(page);
+  await installSupabaseClientMock(page, initialRows);
 
   await page.route('**/auth/v1/user**', async (route) => {
     await route.fulfill({
