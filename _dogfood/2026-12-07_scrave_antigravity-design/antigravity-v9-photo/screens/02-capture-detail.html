@@ -672,10 +672,10 @@
   function renderUpload(u) {
     document.getElementById('app-shell').className = 'app-shell field-charcoal';
     document.getElementById('detail-content').innerHTML = `
-      ${u.kind === 'image' ? `<button type="button" class="media-frame media-tap" aria-label="넣은 사진"><img src="${u.src}" alt="넣은 사진" style="width:100%;height:auto;display:block;" /></button>` : ''}
-      <h1 class="hero-title">${u.kind === 'image' ? '방금 넣은 사진' : u.text}</h1>
-      <div class="hero-meta num-tab">분석 중 · ${u.date}</div>
-      ${u.kind === 'link' ? `<div class="fact-list"><a class="fact-row" href="${u.text}" target="_blank" rel="noopener"><span class="fact-key">원본 링크</span><span class="fact-val num-tab">${u.text.replace(/^https?:\/\//, '')}</span></a></div>` : ''}
+      ${u.kind === 'image' ? `<button type="button" class="media-frame media-tap" aria-label="넣은 사진"><img src="${escHtml(u.src)}" alt="넣은 사진" style="width:100%;height:auto;display:block;" /></button>` : ''}
+      <h1 class="hero-title">${u.kind === 'image' ? '방금 넣은 사진' : escHtml(u.text)}</h1>
+      <div class="hero-meta num-tab">분석 중 · ${escHtml(u.date)}</div>
+      ${u.kind === 'link' && safeUrl(u.text) ? `<div class="fact-list"><a class="fact-row" href="${escHtml(safeUrl(u.text))}" target="_blank" rel="noopener"><span class="fact-key">원본 링크</span><span class="fact-val num-tab">${escHtml(u.text.replace(/^https?:\/\//, ''))}</span></a></div>` : ''}
       <section class="ed-sec">
         <label for="memo-input" class="ed-title">메모</label>
         <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기"></textarea>

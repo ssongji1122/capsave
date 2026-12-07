@@ -749,13 +749,13 @@
   // ＋로 방금 넣은 사진·링크 타일
   function renderUploadTile(u) {
     const media = u.kind === 'image'
-      ? `<div class="photo-fill" style="background-image:url(${u.src})" role="img" aria-label="넣은 사진"></div>`
+      ? `<div class="photo-fill" style="background-image:url('${escHtml(u.src)}')" role="img" aria-label="넣은 사진"></div>`
       : `<div class="photo-plate"><span class="photo-plate-display">${u.kind === 'link' ? 'link' : 'text'}</span></div>`;
     return `
-      <a href="02-capture-detail.html#${u.id}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
+      <a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
         <div class="poster-media">${media}</div>
-        <div class="mini-title-row"><h2 class="mini-title">${u.kind === 'image' ? '방금 넣은 사진' : u.text}</h2></div>
-        <div class="mini-footer"><span class="poster-footer-left">분석 중</span><span class="poster-footer-right">${u.date}</span></div>
+        <div class="mini-title-row"><h2 class="mini-title">${u.kind === 'image' ? '방금 넣은 사진' : escHtml(u.text)}</h2></div>
+        <div class="mini-footer"><span class="poster-footer-left">분석 중</span><span class="poster-footer-right">${escHtml(u.date)}</span></div>
       </a>`;
   }
   window.addEventListener('uploads-changed', () => renderFeed());

@@ -25,6 +25,10 @@
     img.src = src;
   });
   const fileToSrc = file => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); });
+  // 붙여 넣은 글을 화면에 그대로 끼워 넣지 않도록 HTML 특수문자를 바꿉니다
+  window.escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 링크는 http·https만 엽니다
+  window.safeUrl = s => { try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
   window.getUploads = load;
   window.getUpload = id => load().find(u => u.id === id);
   // 사진 파일 또는 이미지 주소를 넣고 새 항목을 돌려줍니다
