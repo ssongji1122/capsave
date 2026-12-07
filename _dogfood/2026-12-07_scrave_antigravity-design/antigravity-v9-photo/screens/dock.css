@@ -53,24 +53,26 @@
   .bottom-dock.app-dock { display: none !important; }
 }
 
-/* ＋를 누르면 뜨는 추가 창: 자동 스크린샷 토글 하나, 고르기와 붙여넣기 두 가지 */
-.add-backdrop { position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--stage-bg) 64%, transparent); display: none; align-items: flex-end; justify-content: center; }
-.add-backdrop.open { display: flex; }
-.add-sheet { width: 100%; max-width: 430px; padding: 8px var(--pad-x) calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--card-charcoal); color: var(--charcoal-body); font-family: var(--font-sans); font-size: var(--type-body); }
-.add-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 28%, var(--card-charcoal)); }
-.add-switch { width: 52px; min-width: 52px; height: 44px; padding: 0; background: none; border: 0; display: inline-flex; align-items: center; cursor: pointer; }
-.add-switch i { width: 52px; height: 28px; border: var(--border-thin) solid var(--charcoal-body); display: block; position: relative; }
-.add-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--charcoal-body); }
+/* ＋를 누르면 뜨는 작은 추가 창 (Claude 첨부 창처럼): 최근 사진 줄, 붙여넣기 칸, 스크린샷 자동 토글 */
+.add-backdrop { position: fixed; inset: 0; z-index: 60; display: none; }
+.add-backdrop.open { display: block; }
+.add-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom, 0px)); max-width: 414px; margin: 0 auto; padding: 10px; background: var(--card-charcoal); color: var(--charcoal-body); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 32%, var(--card-charcoal)); font-family: var(--font-sans); font-size: var(--type-footer); }
+.add-photos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.add-photos::-webkit-scrollbar { display: none; }
+.add-thumb { flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 0; background: var(--stage-bg) center / cover no-repeat; cursor: pointer; position: relative; }
+.add-thumb.added { outline: 2px solid var(--card-sky); outline-offset: -2px; }
+.add-all { color: var(--charcoal-title); font: inherit; font-size: var(--type-footer); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); background: none; }
+.add-input { margin-top: 8px; display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
+.add-input input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--charcoal-title); font: inherit; font-size: var(--type-body); }
+.add-input input::placeholder { color: var(--charcoal-body); }
+.add-input button { width: 44px; height: 44px; background: var(--charcoal-title); color: var(--stage-bg); border: 0; border-radius: 0; font-size: var(--type-body); cursor: pointer; }
+.add-foot { margin-top: 6px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.add-status { color: var(--charcoal-title); }
+.add-status a { color: inherit; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-left: 6px; }
+.add-auto { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; }
+.add-switch { width: 44px; min-width: 44px; height: 44px; padding: 0; background: none; border: 0; display: inline-flex; align-items: center; cursor: pointer; }
+.add-switch i { width: 40px; height: 22px; border: var(--border-thin) solid var(--charcoal-body); display: block; position: relative; }
+.add-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--charcoal-body); }
 .add-switch[aria-checked="true"] i { background: var(--card-sky); border-color: var(--card-sky); }
-.add-switch[aria-checked="true"] i::after { left: 27px; background: var(--stage-bg); }
-.add-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.add-big { min-height: 96px; padding: 12px; background: var(--charcoal-title); color: var(--stage-bg); border: 0; border-radius: 0; font: inherit; font-size: var(--type-body); cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; }
-.add-big b { font-family: var(--font-serif); font-size: var(--type-title); font-weight: 300; line-height: 1; }
-.add-big.line { background: none; color: var(--charcoal-title); border: var(--border-thin) solid var(--charcoal-title); }
-.add-paste { width: 100%; min-height: 48px; margin-top: 8px; padding: 0 12px; background: none; border: var(--border-thin) solid var(--charcoal-body); border-radius: 0; color: var(--charcoal-title); font: inherit; display: none; }
-.add-paste.show { display: block; }
-.add-status { min-height: 44px; margin-top: 8px; display: none; align-items: center; justify-content: space-between; gap: 12px; color: var(--charcoal-title); }
-.add-status.show { display: flex; }
-.add-status a { color: inherit; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; }
-.add-close { min-height: 44px; margin-top: 4px; padding: 0; background: none; border: 0; color: var(--charcoal-body); font: inherit; font-size: var(--type-footer); cursor: pointer; }
+.add-switch[aria-checked="true"] i::after { left: 21px; background: var(--stage-bg); }
 .bottom-dock.app-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
