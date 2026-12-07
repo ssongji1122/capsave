@@ -3,6 +3,13 @@
 .desk-nav { display: none; }
 .desk-left, .desk-right { display: contents; }
 
+/* 휴대폰 브라우저: 주소 막대에 가리지 않게 보이는 높이(dvh)를 쓰고, 아래 메뉴와 작업 막대는 화면에 고정합니다 */
+@media (max-width: 430px) {
+  .app-shell { min-height: 100dvh !important; }
+  .app-shell:has(> .map-canvas) { height: 100dvh !important; min-height: 0 !important; }
+  .bottom-dock, .detail-dock, .draft-footer, .toast { position: fixed !important; }
+}
+
 @media (min-width: 1024px) {
   :root { --desk-pad: 40px; --desk-gap: 80px; }
   body, body.in-iframe { display: block; padding: 0; }

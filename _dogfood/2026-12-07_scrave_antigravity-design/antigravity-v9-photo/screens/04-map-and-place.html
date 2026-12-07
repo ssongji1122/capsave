@@ -335,6 +335,25 @@
     z-index: 30;
   }
   .toast.show { display: block; }
+
+  /* 실제 지도(네이버·구글)가 들어가는 칸 */
+  .live-map { position: absolute; inset: 0; z-index: 1; background: var(--f-plate); }
+  .live-map[hidden] { display: none; }
+  .live-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .map-canvas.live-on .map-svg, .map-canvas.live-on .pin { visibility: hidden; }
+  .map-canvas .detour-panel, .map-canvas .coord-stamp { z-index: 2; }
+  .live-pin {
+    min-height: 28px;
+    padding: 4px 10px;
+    border: var(--border-thin) solid var(--sky-body);
+    background: var(--card-sky);
+    color: var(--sky-body);
+    font-family: var(--font-sans);
+    font-size: var(--type-footer);
+    font-weight: var(--weight-ui);
+    white-space: nowrap;
+    cursor: pointer;
+  }
 </style>
 <link rel="stylesheet" href="desktop.css" />
 </head>
@@ -515,6 +534,7 @@
   document.getElementById('detour-btn').onclick = toggleDetour;
   document.getElementById('sh-nav-btn').onclick = () => showToast('기본 지도앱(네이버 지도)으로 길찾기를 시작했어요');
 </script>
+<script src="map-live.js"></script>
 <script src="desktop.js"></script>
 </body>
 </html>
