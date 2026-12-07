@@ -250,6 +250,7 @@
   }
   .toast.show { display: block; }
 </style>
+<link rel="stylesheet" href="desktop.css" />
 </head>
 <body>
 <div class="app-shell field-sky" role="application" aria-label="Scrave 설정 및 계정">
@@ -258,7 +259,7 @@
     <span>설정</span>
   </header>
 
-  <main class="viewport">
+  <main class="viewport" data-desk-split>
 
     <section class="ed-sec">
       <div class="ed-head">
@@ -353,5 +354,6 @@
     };
   });
 </script>
+<script src="desktop.js"></script>
 </body>
 </html>

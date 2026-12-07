@@ -220,6 +220,7 @@
     text-transform: uppercase;
   }
 </style>
+<link rel="stylesheet" href="desktop.css" />
 </head>
 <body>
 <div class="app-shell field-charcoal" role="application" aria-label="Scrave 검색 결과">
@@ -241,7 +242,7 @@
     </div>
   </section>
 
-  <main class="viewport" id="results-root"></main>
+  <main class="viewport" data-desk-split id="results-root"></main>
 </div>
 
 <script>
@@ -340,5 +341,6 @@
 
   renderResults(input.value);
 </script>
+<script src="desktop.js"></script>
 </body>
 </html>

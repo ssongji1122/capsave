@@ -260,7 +260,7 @@
   <header class="top">
     <div>
       <h1 class="wordmark">my craves</h1>
-      <p class="subtitle">Scrave 9차 시안 — 레퍼런스 160×412 실측값 그대로 (모바일 카드 한 장 = 휴대폰 한 화면 · 데스크톱 5열 포스터 · 18개 전체 화면)</p>
+      <p class="subtitle">Scrave 9차 시안 — 레퍼런스 160×412 실측값 그대로 (모바일 카드 한 장 = 휴대폰 한 화면 · 18개 화면 모두 모바일과 데스크톱)</p>
     </div>
     <div class="doc-links">
       <a href="screens/01-vault-mobile.html" class="rect-btn solid">모바일 보관함 열기</a>
@@ -351,7 +351,10 @@
             <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);" id="stage-name">01 · 보관함 (모바일)</div>
             <div class="num-tab" id="stage-file" style="margin-top:4px;">screens/01-vault-mobile.html · 390×844</div>
           </div>
-          <a href="screens/01-vault-mobile.html" target="_blank" rel="noopener" class="rect-btn" id="stage-open">새 창으로 열기</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="rect-btn" id="stage-width" aria-pressed="false">데스크톱 폭으로 보기</button>
+            <a href="screens/01-vault-mobile.html" target="_blank" rel="noopener" class="rect-btn" id="stage-open">새 창으로 열기</a>
+          </div>
         </div>
         <div class="frame-wrap">
           <iframe src="screens/01-vault-mobile.html" title="선택한 화면 미리보기" class="preview-frame" id="preview-frame"></iframe>
@@ -413,6 +416,16 @@
   const fileEl = document.getElementById('stage-file');
   const openEl = document.getElementById('stage-open');
 
+  // 01 모바일 보관함만 모바일 전용이고, 나머지는 같은 파일이 넓은 폭에서 데스크톱 배치로 바뀝니다
+  let wide = false;
+  const widthBtn = document.getElementById('stage-width');
+  function applyWidth() {
+    frameEl.classList.toggle('desktop-mode', wide);
+    widthBtn.setAttribute('aria-pressed', String(wide));
+    widthBtn.textContent = wide ? '모바일 폭으로 보기' : '데스크톱 폭으로 보기';
+  }
+  widthBtn.onclick = () => { wide = !wide; applyWidth(); };
+
   function selectScreen(idx) {
     const s = SCREENS[idx];
     document.querySelectorAll('.screen-item').forEach((btn, i) => {
@@ -424,7 +437,8 @@
     fileEl.textContent = `${s.file} · ${s.size}`;
     openEl.href = s.file;
     frameEl.src = s.file;
-    frameEl.classList.toggle('desktop-mode', s.desktop);
+    wide = s.desktop;
+    applyWidth();
   }
 
   listEl.innerHTML = SCREENS.map((s, idx) => `
