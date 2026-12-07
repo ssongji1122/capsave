@@ -97,3 +97,12 @@
 
 /* 지도 앱 아이콘 */
 .app-ico { width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; display: block; }
+
+/* 분석 진행 막대: 타일은 사진 아래 끝에, 상세는 제목 아래에 */
+.an-bar { display: block; height: 4px; background: color-mix(in srgb, var(--charcoal-body) 30%, transparent); overflow: hidden; }
+.an-bar > i { display: block; height: 100%; background: var(--card-sky); transition: width .25s linear; }
+.an-bar.done { display: none; }
+.poster-media > .an-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+.an-detail { margin: 8px 0 4px; }
+.an-detail .an-bar { height: 6px; }
+@media (prefers-reduced-motion: reduce) { .an-bar > i { transition: none; } }

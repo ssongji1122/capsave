@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208g" />
+<link rel="stylesheet" href="../palette.css?v=20261208i" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -61,6 +61,7 @@
   }
 
   /* Top Bar (52px <= 56px) */
+  .top-actions { display: flex; gap: 4px; margin-left: auto; }
   .top-bar {
     height: var(--header-h);
     padding: 0 var(--pad-x);
@@ -501,24 +502,24 @@
   .ed-sec .ed-title { display: block; margin-bottom: 8px; }
 
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208g" />
-<link rel="stylesheet" href="dock.css?v=20261208g" />
-<script src="uploads.js?v=20261208g"></script>
-<script src="icons.js?v=20261208g"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208i" />
+<link rel="stylesheet" href="dock.css?v=20261208i" />
+<script src="uploads.js?v=20261208i"></script>
+<script src="icons.js?v=20261208i"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
   <header class="top-bar">
     <a href="01-vault-mobile.html" class="icon-btn" aria-label="홈으로" data-icon="back"></a>
+    <div class="top-actions" role="toolbar" aria-label="캡처 작업">
+      <button type="button" class="icon-btn" id="act-share" aria-label="공유" data-icon="share"></button>
+      <button type="button" class="icon-btn" id="act-delete" aria-label="지우기" data-icon="close"></button>
+    </div>
   </header>
 
 
   <main class="viewport" id="detail-content"></main>
 
-  <div class="detail-dock" role="toolbar" aria-label="캡처 작업">
-    <button type="button" class="dock-btn icon-btn" id="act-share" aria-label="공유" data-icon="share"></button>
-    <button type="button" class="dock-btn icon-btn" id="act-delete" aria-label="삭제" data-icon="trash"></button>
-  </div>
 
   <div class="lightbox field-charcoal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="원본 전체 화면">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px;">
@@ -674,7 +675,8 @@
     document.getElementById('detail-content').innerHTML = `
       ${u.kind === 'image' ? `<button type="button" class="media-frame media-tap" aria-label="넣은 사진"><img src="${escHtml(u.src)}" alt="넣은 사진" style="width:100%;height:auto;display:block;" /></button>` : ''}
       <h1 class="hero-title">${u.kind === 'image' ? '방금 넣은 사진' : escHtml(u.text)}</h1>
-      <div class="hero-meta num-tab">분석 중 · ${escHtml(u.date)}</div>
+      <div class="hero-meta num-tab">${progressText(u)} · ${escHtml(u.date)}</div>
+      <div class="an-detail">${progressBar(u)}</div>
       ${u.kind === 'link' && safeUrl(u.text) ? `<div class="fact-list"><a class="fact-row" href="${escHtml(safeUrl(u.text))}" target="_blank" rel="noopener"><span class="fact-key">원본 링크</span><span class="fact-val num-tab">${escHtml(u.text.replace(/^https?:\/\//, ''))}</span></a></div>` : ''}
       <section class="ed-sec">
         <label for="memo-input" class="ed-title">메모</label>
@@ -797,8 +799,8 @@
 
   render();
 </script>
-<script src="route-map.js?v=20261208g"></script>
-<script src="desktop.js?v=20261208g"></script>
-<script src="dock.js?v=20261208g"></script>
+<script src="route-map.js?v=20261208i"></script>
+<script src="desktop.js?v=20261208i"></script>
+<script src="dock.js?v=20261208i"></script>
 </body>
 </html>

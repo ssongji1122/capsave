@@ -66,7 +66,29 @@
   };
   // 첨부 창에서 쓰는 두 단계: 사진을 줄여 미리 만들고(prepareImage), ↑을 누르면 한꺼번에 저장합니다(saveUploads)
   window.prepareImage = it => typeof it === 'string' ? viaImg(it) : shrinkFile(it);
-  window.saveUploads = entries => save(entries.map((e, i) => Object.assign({ id: newId(i), date: today() }, e)));
+  window.saveUploads = entries => { const at = Date.now(); return save(entries.map((e, i) => Object.assign({ id: newId(i), date: today(), at }, e))); };
+  // 분석 진행(시안용 모의 진행): 넣은 시각부터 ANALYZE_MS 동안 0→100%로 찹니다
+  const ANALYZE_MS = 20000;
+  const TICK_MS = 250;
+  const startedAt = u => u.at || parseInt(String(u.id).slice(1, -1), 36) || Date.now();
+  window.uploadProgress = u => Math.max(0, Math.min(1, (Date.now() - startedAt(u)) / ANALYZE_MS));
+  const label = p => p >= 1 ? '분석 끝' : '분석 중 ' + Math.floor(p * 100) + '%';
+  // 막대와 글자를 함께 그립니다. data-up이 붙은 곳은 아래 타이머가 계속 고칩니다
+  window.progressBar = u => '<span class="an-bar" data-up="' + u.id + '" role="progressbar" aria-label="분석 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.floor(uploadProgress(u) * 100) + '"><i style="width:' + (uploadProgress(u) * 100).toFixed(1) + '%"></i></span>';
+  window.progressText = u => '<span data-up-text="' + u.id + '">' + label(uploadProgress(u)) + '</span>';
+  setInterval(() => {
+    const els = document.querySelectorAll('[data-up],[data-up-text]');
+    if (!els.length) return;
+    const byId = Object.fromEntries(load().map(u => [u.id, u]));
+    els.forEach(el => {
+      const u = byId[el.dataset.up || el.dataset.upText]; if (!u) return;
+      const p = uploadProgress(u);
+      if (el.dataset.upText) { el.textContent = label(p); return; }
+      el.firstChild.style.width = (p * 100).toFixed(1) + '%';
+      el.setAttribute('aria-valuenow', String(Math.floor(p * 100)));
+      el.classList.toggle('done', p >= 1);
+    });
+  }, TICK_MS);
   // 휴대폰에서 실패하면 이유를 미리보기 서버 기록에 남깁니다(같은 와이파이의 시안 서버에서만)
   window.reportUploadError = (where, e) => {
     try { if (/^(127\.|192\.168\.|localhost)/.test(location.hostname)) fetch('/__log?' + encodeURIComponent(where + ' ' + (e && (e.name + ':' + e.message) || e) + ' ua=' + navigator.userAgent.slice(0, 80)), { cache: 'no-store' }).catch(() => {}); } catch (x) { /* 무시 */ }
