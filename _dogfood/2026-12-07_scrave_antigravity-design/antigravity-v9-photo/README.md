@@ -88,3 +88,7 @@
 
 - 화면마다 웹앱 설정(`manifest.webmanifest`, 홈 화면 아이콘 `icons/`)을 넣었습니다. 사파리에서 열고 공유 → 「홈 화면에 추가」를 누르면 주소 막대 없이 앱처럼 열립니다.
 - 시작 화면은 `screens/01-vault-mobile.html`입니다. 맥과 같은 와이파이에서 맥의 내부 주소와 미리보기 포트로 엽니다.
+
+## 지도 앱 아이콘
+
+- `app-icons/`의 네 장(네이버 지도 · 카카오맵 · T map · Google 지도)은 2026-12-08 App Store 공개 조회(`itunes.apple.com/lookup`)의 512px 아이콘을 96px PNG로 줄인 사본입니다. 각 앱의 상표이며 시안 확인용으로만 씁니다.

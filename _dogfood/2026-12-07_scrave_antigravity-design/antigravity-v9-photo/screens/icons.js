@@ -11,12 +11,12 @@
     route: svg('<path d="M12 3 20 12l-8 9-8-9z"/><path d="M9.5 14v-2.5h5"/><path d="m12.5 9.5 2 2-2 2"/>'),
     expand: svg('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
   };
-  // 길찾기 앱. 실제 앱 아이콘 이미지를 받으면 mark 대신 이미지로 바꿉니다
+  // 길찾기 앱. 아이콘은 App Store 공개 아이콘을 96px로 줄인 사본입니다(app-icons/, 2026-12-08)
   window.NAV_APPS = [
-    { id: 'naver', name: '네이버 지도', mark: 'N' },
-    { id: 'kakao', name: '카카오맵', mark: 'K' },
-    { id: 'tmap', name: 'T map', mark: 'T' },
-    { id: 'google', name: 'Google 지도', mark: 'G' },
+    { id: 'naver', name: '네이버 지도' },
+    { id: 'kakao', name: '카카오맵' },
+    { id: 'tmap', name: 'T map' },
+    { id: 'google', name: 'Google 지도' },
   ];
-  window.appIcon = id => { const a = NAV_APPS.find(x => x.id === id); return '<span class="app-ico ' + id + '" aria-hidden="true">' + a.mark + '</span>'; };
+  window.appIcon = id => '<img class="app-ico" src="../app-icons/' + id + '.png" alt="" width="28" height="28" />';
 })();
