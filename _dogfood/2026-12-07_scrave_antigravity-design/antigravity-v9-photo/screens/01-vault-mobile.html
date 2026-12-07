@@ -781,12 +781,29 @@
     `;
   }
 
+  // 분석 결과의 분류 이름을 위 탭의 분류로 바꿉니다
+  const CAT_OF = { '갈 곳': 'place', '여행': 'travel', '궁금한 정보': 'info', '물건': 'item' };
+  const uploadCat = u => u.analysis ? CAT_OF[u.analysis.category] || 'etc' : 'etc';
+  const uploadHay = u => [u.text, u.analysis && u.analysis.title, u.analysis && u.analysis.summary, ...((u.analysis && u.analysis.facts) || []).map(f => f.key + ' ' + f.value), ...((u.analysis && u.analysis.places) || []).map(p => p.name + ' ' + p.address)].filter(Boolean).join(' ').toLowerCase();
+  const myUploads = () => (window.getUploads ? getUploads() : []).filter(u => (state.cat === 'all' || uploadCat(u) === state.cat) && !state.lens && (!state.q || uploadHay(u).includes(state.q.toLowerCase())));
+  // 탭 개수에 내가 넣은 것도 셉니다
+  function updateCatCounts() {
+    const ups = window.getUploads ? getUploads() : [];
+    document.querySelectorAll('[data-cat]').forEach(chip => {
+      const k = chip.dataset.cat;
+      const n = k === 'all' ? CAPTURES.length + ups.length : CAPTURES.filter(c => c.cat === k).length + ups.filter(u => uploadCat(u) === k).length;
+      chip.textContent = chip.textContent.replace(/\d+$/, String(n).padStart(2, '0'));
+    });
+  }
+
   function renderFeed() {
     const root = document.getElementById('capture-feed');
     const items = getFiltered();
+    const ups = state.grid ? myUploads() : [];
+    updateCatCounts();
     document.getElementById('related-note').classList.toggle('visible', state.sort === 'related');
 
-    if (items.length === 0) {
+    if (items.length === 0 && ups.length === 0) {
       root.innerHTML = `
         <div class="empty-box">
           <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">${state.q ? `“${state.q}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</div>
@@ -799,10 +816,7 @@
     // 갤러리에서는 자유롭게 넘기고, 한 장씩 볼 때만 카드 단위로 멈춥니다
     document.querySelector('.viewport').classList.toggle('is-gallery', state.grid);
     if (state.grid) {
-      const mine = (state.cat === 'all' && !state.q && window.getUploads) ? getUploads().map(renderUploadTile).join('') : '';
-      // 전체 개수에 내가 넣은 것도 셉니다
-      const allChip = document.querySelector('[data-cat="all"]');
-      if (allChip && window.getUploads) allChip.textContent = '전체 ' + String(CAPTURES.length + getUploads().length).padStart(2, '0');
+      const mine = ups.map(renderUploadTile).join('');
       root.innerHTML = `<div class="poster-grid-2">${mine}${items.map(renderMiniPoster).join('')}</div>`;
     } else {
       root.innerHTML = `<div class="poster-stack">${items.map(renderFullPoster).join('')}</div>`;
