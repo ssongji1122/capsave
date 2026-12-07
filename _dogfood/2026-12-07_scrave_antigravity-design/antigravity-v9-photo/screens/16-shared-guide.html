@@ -26,6 +26,7 @@
   .stop-card .src { margin-top: 6px; }
 </style>
 <link rel="stylesheet" href="desktop.css" />
+<link rel="stylesheet" href="dock.css" />
 </head>
 <body data-nav="public">
 <div class="app-shell field-forest" role="application" aria-label="공유 가이드 공개 페이지">
@@ -48,7 +49,7 @@
         <div class="stat-cell"><div class="stat-val">07</div><div>확인한 자료</div></div>
         <div class="stat-cell"><div class="stat-val">12.07</div><div>마지막 확인</div></div>
       </div>
-      <div class="mini-map" data-desk="head" role="img" aria-label="추천 순서 지도. 01 성수, 02 한남, 03 연남">
+      <div class="mini-map" data-route-map data-stops="1,5,7" data-desk="head" role="img" aria-label="추천 순서 지도. 01 성수, 02 한남, 03 연남">
         <svg width="100%" height="100%" viewBox="0 0 346 180" preserveAspectRatio="none" aria-hidden="true">
           <path d="M 270 72 Q 190 98 170 110 Q 116 82 76 60" fill="none" stroke="var(--f-body)" stroke-width="1.5" stroke-dasharray="6 4" />
         </svg>
@@ -136,6 +137,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="shell.js"></script>
+<script src="route-map.js"></script>
 <script src="desktop.js"></script>
+<script src="dock.js"></script>
 </body>
 </html>

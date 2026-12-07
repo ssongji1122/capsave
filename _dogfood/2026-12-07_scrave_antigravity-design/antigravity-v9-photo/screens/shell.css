@@ -308,3 +308,12 @@ button.list-row { cursor: pointer; }
 
 @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 .sway { display: inline-block; animation: sway 1.8s ease-in-out infinite; }
+
+/* 가이드 경로 지도 (route-map.js) */
+[data-route-map] { position: relative; }
+[data-route-map].route-on { height: 260px; }
+[data-route-map].route-on > :not(.route-live):not(.route-again) { display: none; }
+.route-live { position: absolute; inset: 0; }
+.route-again { position: absolute; right: 8px; bottom: 8px; z-index: 2; min-height: 44px; padding: 0 12px; background: var(--f-cta-bg); color: var(--f-cta-fg); border: 0; border-radius: 0; font: inherit; font-size: var(--type-footer); cursor: pointer; }
+.route-legs { display: flex; flex-direction: column; gap: 4px; margin: -12px 0 22px; color: var(--f-body); font-size: var(--type-footer); }
+.route-legs:empty { display: none; }
