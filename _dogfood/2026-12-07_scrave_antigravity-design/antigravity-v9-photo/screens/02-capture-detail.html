@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208l" />
+<link rel="stylesheet" href="../palette.css?v=20261208m" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -502,10 +502,10 @@
   .ed-sec .ed-title { display: block; margin-bottom: 8px; }
 
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208l" />
-<link rel="stylesheet" href="dock.css?v=20261208l" />
-<script src="uploads.js?v=20261208l"></script>
-<script src="icons.js?v=20261208l"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208m" />
+<link rel="stylesheet" href="dock.css?v=20261208m" />
+<script src="uploads.js?v=20261208m"></script>
+<script src="icons.js?v=20261208m"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
@@ -676,17 +676,40 @@
   // 길찾기: 처음 한 번만 앱을 고르고, 다음부터는 고른 앱으로 바로 엽니다. 길게 누르면 다시 고릅니다.
   const NAV_KEY = 'scrave-nav-app';
   window.navApp = () => { try { return localStorage.getItem(NAV_KEY); } catch (e) { return null; } };
+  // 각 앱의 길찾기 주소(도착지만 넘기면 출발지는 앱이 지금 위치로 잡습니다). 앱이 없으면 웹 지도로 엽니다.
+  const STOP_COORDS = { 1: [37.5446, 127.0561], 2: [33.4625, 126.3104], 5: [37.5359, 127.0018], 6: [37.4492, 126.4510], 7: [37.5627, 126.9236] };
+  const APP_WAIT_MS = 1500;
+  const routeLinks = (id, name, lat, lng) => {
+    const n = encodeURIComponent(name);
+    return {
+      naver: { app: `nmap://route/public?dlat=${lat}&dlng=${lng}&dname=${n}&appname=scrave.design`, web: `https://map.naver.com/p/directions/-/${lng},${lat},${n}/-/transit` },
+      kakao: { app: `kakaomap://route?ep=${lat},${lng}&by=PUBLICTRANSIT`, web: `https://map.kakao.com/link/to/${n},${lat},${lng}` },
+      tmap: { app: `tmap://route?goalname=${n}&goalx=${lng}&goaly=${lat}`, web: `https://map.naver.com/p/directions/-/${lng},${lat},${n}/-/car` },
+      google: { app: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit`, web: '' },
+    }[id];
+  };
+  const openRoute = id => {
+    const d = DATA[curKey]; const c = STOP_COORDS[d.stopId];
+    if (!d.place || !c) { toast('이 캡처에는 위치가 없어요'); return; }
+    const l = routeLinks(id, d.place.name, c[0], c[1]);
+    // 앱이 열리면 화면이 뒤로 숨습니다. 숨지 않으면 앱이 없는 것으로 보고 웹 지도를 엽니다
+    if (l.web) {
+      const t = setTimeout(() => { if (document.visibilityState === 'visible') location.href = l.web; }, APP_WAIT_MS);
+      document.addEventListener('visibilitychange', () => clearTimeout(t), { once: true });
+    }
+    location.href = l.app;
+  };
   window.goRoute = () => {
     const id = navApp();
     if (!id) { document.getElementById('app-pick').hidden = false; return; }
-    toast(NAV_APPS.find(a => a.id === id).name + '에서 길찾기를 열었어요');
+    openRoute(id);
   };
   window.pickApp = id => {
     try { localStorage.setItem(NAV_KEY, id); } catch (e) {}
     document.getElementById('app-pick').hidden = true;
     render();
     if (window.scanRouteMaps) window.scanRouteMaps();
-    toast(NAV_APPS.find(a => a.id === id).name + '에서 열었어요. 다음부터 바로 열어요');
+    openRoute(id);
   };
   let pressTimer;
   document.addEventListener('pointerdown', e => { if (e.target.closest('.route-btn')) pressTimer = setTimeout(() => { document.getElementById('app-pick').hidden = false; }, LONG_PRESS_MS); });
@@ -852,8 +875,8 @@
 
   render();
 </script>
-<script src="route-map.js?v=20261208l"></script>
-<script src="desktop.js?v=20261208l"></script>
-<script src="dock.js?v=20261208l"></script>
+<script src="route-map.js?v=20261208m"></script>
+<script src="desktop.js?v=20261208m"></script>
+<script src="dock.js?v=20261208m"></script>
 </body>
 </html>

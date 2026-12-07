@@ -77,7 +77,6 @@
   const EXPECT_MS = 12000;
   const HOLD = 0.9;
   const TICK_MS = 250;
-  const RESUME_MS = 10 * 60 * 1000;
   const inflight = new Set();
   const patch = (id, fields) => {
     const list = load(); const i = list.findIndex(u => u.id === id); if (i < 0) return;
@@ -99,8 +98,8 @@
       reportUploadError('analyze', e);
     } finally { inflight.delete(u.id); }
   };
-  // 다른 화면으로 옮겨 가 요청이 끊긴 항목은 다시 보냅니다(넣은 지 10분 안)
-  setTimeout(() => load().forEach(u => { if (u.kind === 'image' && !u.analysis && !u.analysisError && Date.now() - (u.at || 0) < RESUME_MS) analyzeUpload(u); }), 1500);
+  // 아직 결과가 없는 사진(다른 화면으로 옮겨 가 요청이 끊겼거나, 분석 기능이 생기기 전에 넣은 것)은 화면을 열 때 다시 보냅니다
+  setTimeout(() => load().forEach(u => { if (u.kind === 'image' && !u.analysis && !u.analysisError) analyzeUpload(u); }), 1500);
   const startedAt = u => u.at || Date.now();
   window.uploadProgress = u => u.kind !== 'image' || u.analysis || u.analysisError ? 1 : Math.min(HOLD, (Date.now() - startedAt(u)) / EXPECT_MS);
   const label = u => u.analysisError ? u.analysisError : u.analysis ? u.analysis.category : u.kind !== 'image' ? (u.kind === 'link' ? '링크' : '메모') : '분석 중 ' + Math.floor(uploadProgress(u) * 100) + '%';
