@@ -455,10 +455,34 @@
   }
   .toast.show { display: flex; }
 
-  /* 카드 한 장 = 휴대폰 한 화면 (머리말 52 + 카드 + 아래 메뉴 48) */
+
+  /* 위쪽: 검색창 하나와 더보기, 그 아래 분류 칩 한 줄 */
+  .top-bar { gap: 8px; }
+  .bar-search { flex: 1; min-width: 0; height: 44px; padding: 0 12px; background: var(--clear); border: var(--border-thin) solid var(--f-line-strong); border-radius: 0; color: var(--f-title); font: inherit; font-size: var(--type-body); }
+  .bar-search::placeholder { color: var(--f-body); }
+  .bar-btn { min-width: 56px; height: 44px; padding: 0 10px; background: var(--clear); border: var(--border-thin) solid var(--f-line); border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
+  .bar-btn[aria-expanded="true"] { color: var(--f-title); border-color: var(--f-line-strong); }
+  .bar-btn[hidden] { display: none; }
+  .chip-row { height: var(--chips-h); padding: 0 var(--pad-x) 0 8px; background: var(--stage-bg); border-bottom: var(--border-thin) solid var(--f-line); display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; z-index: 19; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; min-width: 56px; height: 44px; padding: 0 12px; background: var(--clear); border: 0; border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
+  .chip[aria-selected="true"], .chip[aria-expanded="true"] { color: var(--f-title); text-decoration: underline; text-underline-offset: 5px; }
+  /* 일정 알림은 분류를 옆으로 넘겨도 오른쪽에 붙어 있습니다 */
+  .chip-alert { margin-left: auto; position: sticky; right: 0; background: var(--stage-bg); border: var(--border-thin) solid var(--f-line-strong); color: var(--f-title); }
+  .viewport.is-gallery { scroll-snap-type: none; }
+  /* 갤러리: 사진 중심 타일 */
+  .poster-grid-2 { padding: 6px; gap: 6px; }
+  .poster-card-mini { aspect-ratio: auto; padding: 0 0 12px; }
+  .poster-card-mini .poster-media > * { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .poster-card-mini .mini-title-row { margin-top: 10px; padding: 0 10px; }
+  .poster-card-mini .mini-body { display: none; }
+  .poster-card-mini .mini-footer { margin-top: 6px; padding: 0 10px; }
+
+  /* 카드 한 장 = 휴대폰 한 화면 (머리말 52 + 분류 줄 48 + 카드 + 아래 메뉴 48) */
+  .app-shell { --chips-h: 48px; --card-h: calc(var(--phone-h) - var(--header-h) - var(--chips-h) - var(--dock-h)); }
   .app-shell { height: var(--phone-h); }
-  @media (max-width: 430px) { .app-shell { height: 100dvh; min-height: 0; --card-h: calc(100dvh - var(--header-h) - var(--dock-h)); } }
-  body.in-iframe .app-shell { height: 100vh; min-height: 0; --card-h: calc(100vh - var(--header-h) - var(--dock-h)); }
+  @media (max-width: 430px) { .app-shell { height: 100dvh; min-height: 0; --card-h: calc(100dvh - var(--header-h) - var(--chips-h) - var(--dock-h)); } }
+  body.in-iframe .app-shell { height: 100vh; min-height: 0; --card-h: calc(100vh - var(--header-h) - var(--chips-h) - var(--dock-h)); }
   .viewport { min-height: 0; padding-bottom: var(--dock-h); scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   .poster-stack { gap: 0; }
   .poster-stack .poster-card { height: var(--card-h); flex-shrink: 0; scroll-snap-align: start; scroll-snap-stop: always; }
@@ -474,39 +498,32 @@
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
   <header class="top-bar">
-    <button type="button" class="top-link" data-panel="search" aria-expanded="false" aria-controls="tools-drawer">검색</button>
-    <button type="button" class="top-link" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">분류 <span class="num-unit">08</span></button>
-    <button type="button" class="top-link" id="toggle-grid" aria-pressed="false">격자 보기</button>
-    <button type="button" class="top-link" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정·확인</button>
-    <a href="08-places-collection.html" class="top-link">장소 · 텍스트</a>
+    <input type="text" id="quick-search" class="bar-search" placeholder="장소, 예약번호, 메모 검색" aria-label="캡처 검색" />
+    <button type="button" class="bar-btn" id="clear-search" hidden>지우기</button>
+    <button type="button" class="bar-btn" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">더보기</button>
   </header>
 
-  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
-    <!-- Panel 1: Search -->
-    <div class="drawer-panel" id="panel-search">
-      <div class="drawer-head">
-        <h2 class="drawer-title">캡처 검색</h2>
-        <a href="07-search-results.html" class="opt-link">상세 검색</a>
-      </div>
-      <div class="search-line">
-        <input type="text" id="quick-search" placeholder="장소, 예약번호, 본문, 메모 검색..." aria-label="캡처 검색" />
-        <button type="button" class="opt-link" id="clear-search">지우기</button>
-      </div>
-    </div>
+  <div class="chip-row" role="tablist" aria-label="보관함 분류">
+    <button type="button" class="chip num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
+    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
+    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
+    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
+    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
+    <button type="button" class="chip chip-alert num-tab" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정 D-02</button>
+  </div>
 
+  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
     <!-- Panel 2: Category, Lens, Sort, View -->
     <div class="drawer-panel" id="panel-filter">
       <div class="drawer-sec">
         <div class="drawer-head">
-          <h2 class="drawer-title">분류</h2>
+          <h2 class="drawer-title">보기</h2>
           <span class="drawer-meta num-unit">이번 달 06장 · 전체 08장</span>
         </div>
-        <div class="link-row" role="tablist" aria-label="보관함 분류">
-          <button type="button" class="opt-link num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
-          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
-          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
-          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
-          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
+        <div class="link-row">
+          <button type="button" class="opt-link" id="toggle-grid" aria-pressed="true">한 장씩 크게 보기</button>
+          <a href="08-places-collection.html" class="opt-link">장소 · 텍스트</a>
+          <a href="07-search-results.html" class="opt-link">상세 검색</a>
         </div>
       </div>
 
@@ -707,7 +724,7 @@
     }
   ];
 
-  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: false, activePanel: null };
+  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: true, activePanel: null };
 
   function getFiltered() {
     let list = CAPTURES.filter(c => {
@@ -786,6 +803,8 @@
       return;
     }
 
+    // 갤러리에서는 자유롭게 넘기고, 한 장씩 볼 때만 카드 단위로 멈춥니다
+    document.querySelector('.viewport').classList.toggle('is-gallery', state.grid);
     if (state.grid) {
       root.innerHTML = `<div class="poster-grid-2">${items.map(renderMiniPoster).join('')}</div>`;
     } else {
@@ -825,16 +844,18 @@
   document.getElementById('toggle-grid').onclick = (e) => {
     state.grid = !state.grid;
     e.currentTarget.setAttribute('aria-pressed', String(state.grid));
-    e.currentTarget.textContent = state.grid ? '세로 보기' : '격자 보기';
+    e.currentTarget.textContent = state.grid ? '한 장씩 크게 보기' : '갤러리로 보기';
     renderFeed();
   };
 
   document.getElementById('quick-search').oninput = (e) => {
+    document.getElementById('clear-search').hidden = !e.target.value;
     state.q = e.target.value.trim();
     renderFeed();
   };
   document.getElementById('clear-search').onclick = () => {
     document.getElementById('quick-search').value = '';
+    document.getElementById('clear-search').hidden = true;
     state.q = '';
     renderFeed();
   };
