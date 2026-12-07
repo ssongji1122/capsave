@@ -421,7 +421,7 @@
     <div class="sheet-top">
       <div style="min-width:0;flex:1;">
         <div class="num-tab" id="sh-meta">01 · 갈 곳 · 성수동</div>
-        <h2 class="sheet-title" id="sh-title">(성수 로스터리 오르빗)</h2>
+        <h2 class="sheet-title" id="sh-title">성수 로스터리 오르빗</h2>
         <p style="margin-top:4px;" id="sh-addr">서울 성동구 연무장길 41-8</p>
         <p class="num-tab" style="margin-top:2px;" id="sh-date">방문 예정 · <span class="num-unit">2026.12.10 (D-03)</span></p>
       </div>
@@ -481,7 +481,7 @@
       pin.classList.add('active');
       const d = PLACES[pin.dataset.id];
       document.getElementById('sh-meta').textContent = d.meta;
-      document.getElementById('sh-title').textContent = `(${d.title})`;
+      document.getElementById('sh-title').textContent = `${d.title}`;
       document.getElementById('sh-addr').textContent = d.addr;
       document.getElementById('sh-date').innerHTML = d.date;
       document.getElementById('coord-stamp').innerHTML = `${curProv} · <span class="num-unit">${d.coord}</span>`;

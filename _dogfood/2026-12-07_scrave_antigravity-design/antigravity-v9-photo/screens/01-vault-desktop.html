@@ -377,7 +377,7 @@
   <section class="desk-drawer field-charcoal" id="desk-drawer" aria-label="검색, 분류, 일정 및 확인 필요">
     <div class="desk-drawer-grid">
       <div>
-        <div class="drawer-label">(검색 · 정렬)</div>
+        <div class="drawer-label">검색 · 정렬</div>
         <div class="search-line">
           <input type="text" id="desk-search" placeholder="장소, 예약번호, 본문, 메모 검색..." aria-label="캡처 검색" />
         </div>
@@ -389,7 +389,7 @@
       </div>
 
       <div>
-        <div class="drawer-label">(분류)</div>
+        <div class="drawer-label">분류</div>
         <div class="link-row" role="tablist" aria-label="분류 선택">
           <button type="button" class="opt-link num-tab active" data-cat="all">전체 08</button>
           <button type="button" class="opt-link num-tab" data-cat="item">물건 01</button>
@@ -401,7 +401,7 @@
       </div>
 
       <div>
-        <div class="drawer-label">(일정 · 확인 필요)</div>
+        <div class="drawer-label">일정 · 확인 필요</div>
         <div style="margin-bottom:8px;">
           <span class="num-unit" style="color:var(--f-title);">D-02 · 12.09</span> 인천 → 후쿠오카 항공권 ·
           <button type="button" class="opt-link" style="min-height:44px;display:inline-flex;" onclick="openInspector(6)">보기</button>
@@ -521,7 +521,7 @@
     const wall = document.getElementById('poster-wall');
     if (list.length === 0) {
       wall.innerHTML = `<div style="grid-column:1 / -1;padding:48px;background:var(--card-charcoal);color:var(--charcoal-body);">
-        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">(“${curQ}” 검색 결과가 없어요)</div>
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">“${curQ}” 검색 결과가 없어요</div>
         <p style="margin-top:10px;">검색어 또는 분류를 바꿔 다시 찾아보세요.</p>
       </div>`;
       return;
@@ -532,7 +532,7 @@
         <div class="desk-wordmark">my craves</div>
         <div class="poster-media">${renderMedia(it)}</div>
         <div class="desk-title-row">
-          <span class="desk-title">(${it.title})</span>
+          <span class="desk-title">${it.title}</span>
           <span class="desk-num">${it.num}</span>
         </div>
         <div class="desk-body">
@@ -567,7 +567,7 @@
       <div class="poster-wordmark" style="margin-bottom:0;">my craves</div>
       ${renderMedia(it)}
       <div class="poster-title-row" style="margin-top:0;">
-        <h2 class="poster-title">(${it.title})</h2>
+        <h2 class="poster-title">${it.title}</h2>
         <span class="poster-number">${it.num}</span>
       </div>
       <div style="font-size:var(--type-body);line-height:1.5;">

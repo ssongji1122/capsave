@@ -281,7 +281,7 @@
     const term = q.trim();
     if (!term) {
       root.innerHTML = `<div class="empty-search">
-        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">(검색어를 입력해 보세요)</div>
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">검색어를 입력해 보세요</div>
         <p style="margin-top:8px;">제목, 이미지 본문, 예약번호, 주소, 내 메모에서 함께 찾아요.</p>
       </div>${COLOPHON}`;
       return;
@@ -296,7 +296,7 @@
     if (matches.length === 0) {
       root.innerHTML = `
         <div class="res-head">
-          <h1 class="res-head-title">(검색 결과)</h1>
+          <h1 class="res-head-title">검색 결과</h1>
           <span class="res-head-num num-unit">00</span>
         </div>
         <div class="empty-search">
@@ -309,7 +309,7 @@
     const re = new RegExp(`(${escapeReg(term)})`, 'gi');
     root.innerHTML = `
       <div class="res-head">
-        <h1 class="res-head-title">(검색 결과)</h1>
+        <h1 class="res-head-title">검색 결과</h1>
         <span class="res-head-num num-unit">${String(matches.length).padStart(2, '0')}</span>
       </div>
       <p style="margin-bottom:6px;">어느 항목에서 맞았는지 발췌와 함께 보여 드려요.</p>
@@ -319,7 +319,7 @@
             <span class="num-unit">${item.num} · ${item.cat} · ${item.date}</span>
             <span>${hit.name} 일치</span>
           </div>
-          <div class="res-title">(${item.title.replace(re, '<mark>$1</mark>')})</div>
+          <div class="res-title">${item.title.replace(re, '<mark>$1</mark>')}</div>
           ${item.sub ? `<div class="num-tab" style="margin-top:4px;">${item.sub.replace(re, '<mark>$1</mark>')}</div>` : ''}
           <div class="excerpt num-tab">${hit.text.replace(re, '<mark>$1</mark>')}</div>
         </a>

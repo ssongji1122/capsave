@@ -472,14 +472,13 @@
   <div class="detail-dock" role="toolbar" aria-label="캡처 작업">
     <button type="button" class="dock-btn" id="act-share">공유</button>
     <button type="button" class="dock-btn" id="act-export">메모 저장</button>
-    <button type="button" class="dock-btn" id="act-sticker">꾸미기</button>
     <button type="button" class="dock-btn" id="act-delete">삭제</button>
   </div>
 
   <div class="lightbox field-charcoal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="원본 전체 화면">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px;">
       <div>
-        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">(원본 전체 화면)</div>
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">원본 전체 화면</div>
         <div style="margin-top:4px;color:var(--f-body);">글자와 예약번호·QR 코드가 잘리지 않는 원본이에요.</div>
       </div>
       <button type="button" class="rect-btn" id="close-lb">닫기</button>
@@ -584,7 +583,6 @@
 
   let curKey = 'cafe';
   let imgMode = 'capture';
-  let stickerOn = false;
 
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -621,11 +619,10 @@
 
       <div class="media-frame">
         ${renderMedia(d)}
-        <span class="placed-sticker ${stickerOn ? 'visible' : ''}">체크 완료</span>
       </div>
 
       <div class="hero-title-row">
-        <h1 class="hero-title">(${d.title})</h1>
+        <h1 class="hero-title">${d.title}</h1>
         <span class="hero-num">${d.num}</span>
       </div>
       ${d.subline ? `<div class="hero-subline num-tab">${d.subline}</div>` : ''}
@@ -645,17 +642,9 @@
         <button type="button" class="rect-btn" onclick="toast('원본 게시물 링크를 열었어요')">게시물 열기</button>
       </div>
 
-      <section class="ed-sec sticker-tray ${stickerOn ? 'open' : ''}">
-        <div class="ed-head">
-          <h2 class="ed-title">(꾸미기 스티커)</h2>
-          <button type="button" class="rect-btn" onclick="toggleSticker(false)">지우기</button>
-        </div>
-        <p>기기에만 저장되며 직접 붙일 때만 나타나요. 크기·회전 조절과 되돌리기를 지원해요.</p>
-      </section>
-
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(바로 할 수 있는 일)</h2>
+          <h2 class="ed-title">바로 할 수 있는 일</h2>
           <span class="ed-num">01</span>
         </div>
         <div class="insight-box">${d.insight}</div>
@@ -675,7 +664,7 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(장소 · 지도 · 리뷰)</h2>
+          <h2 class="ed-title">장소 · 지도 · 리뷰</h2>
           <a href="04-map-and-place.html" class="top-link">지도 보기</a>
         </div>
         <div>${d.place.name}</div>
@@ -696,7 +685,7 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(후기 · 영상)</h2>
+          <h2 class="ed-title">후기 · 영상</h2>
           <span class="ed-num">03</span>
         </div>
         <p style="margin-bottom:12px;">네이버 후기 협찬 글 제외 · 유튜브 AI 음성 채널과 얼굴 위주 영상 제외</p>
@@ -718,7 +707,7 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(남긴 이유 · 메모)</h2>
+          <h2 class="ed-title">남긴 이유 · 메모</h2>
           <span class="ed-num">04</span>
         </div>
         <div>남긴 이유 (기기 저장)</div>
@@ -739,7 +728,7 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(본문 전문 · 관련 검색)</h2>
+          <h2 class="ed-title">본문 전문 · 관련 검색</h2>
           <button type="button" class="top-link" onclick="toast('본문 전문을 복사했어요')">복사</button>
         </div>
         <div class="ocr-box num-tab">${d.ocr}</div>
@@ -760,7 +749,7 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">(원본 · 출처 후보)</h2>
+          <h2 class="ed-title">원본 · 출처 후보</h2>
           <button type="button" class="top-link" onclick="toast('웹에서 출처 후보를 다시 찾고 있어요')">다시 찾기</button>
         </div>
         <div>${d.sourceCandidate}</div>
@@ -799,11 +788,6 @@
     `;
     document.getElementById('lightbox-modal').classList.add('open');
   };
-  window.toggleSticker = (on) => {
-    stickerOn = on;
-    render();
-    toast(on ? '스티커를 붙였어요 (기기에만 저장)' : '스티커를 지웠어요');
-  };
 
   document.getElementById('close-lb').onclick = () => document.getElementById('lightbox-modal').classList.remove('open');
   document.getElementById('open-lb-top').onclick = () => openLightbox();
@@ -823,7 +807,6 @@
 
   document.getElementById('act-share').onclick = () => toast('캡처 요약 텍스트를 클립보드에 복사했어요');
   document.getElementById('act-export').onclick = () => toast('참고 메모(.txt)를 내려받았어요');
-  document.getElementById('act-sticker').onclick = () => toggleSticker(!stickerOn);
   document.getElementById('act-delete').onclick = () => toast('삭제 전 확인: 한 번 더 누르면 이 캡처를 지워요');
 
   render();

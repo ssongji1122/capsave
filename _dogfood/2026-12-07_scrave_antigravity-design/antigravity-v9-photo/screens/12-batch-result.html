@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>my craves — 여러 장 분석 결과 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<link rel="stylesheet" href="shell.css" />
+</head>
+<body>
+<div class="app-shell field-butter" role="application" aria-label="여러 장 분석 결과">
+  <header class="top-bar">
+    <a href="03-add-and-analyze.html" class="top-link">← 캡처 추가</a>
+    <span class="top-label num-unit">사진 04장</span>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="여러 장 분석 결과">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="merged" aria-selected="true">01 합쳤어요</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="split" aria-selected="false">02 나눴어요</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="partial" aria-selected="false">03 일부만 읽음</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-merged">
+      <div class="wordmark-head">my craves</div>
+      <h1 class="page-title" style="margin-top:0;"><span class="num-unit">4장</span>을 한 콘텐츠로 합쳤어요</h1>
+      <p class="lead">같은 게시물에서 온 사진이라 카드 한 장으로 묶었어요.</p>
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">성수 로스터리 오르빗</h2><span class="ed-num">01</span></div>
+        <p>오전 햇살이 드는 6인 바 좌석과 핸드드립 메뉴, 영업시간, 찾아가는 길을 한 카드에 담았어요.</p>
+        <div class="thumb-strip" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div><div class="thumb photo-cafe-01" style="width:100%;" role="img" aria-label="사진 01"></div><div class="thumb-cap">사진 01</div></div>
+          <div><div class="thumb photo-cafe-02" style="width:100%;" role="img" aria-label="사진 02"></div><div class="thumb-cap">사진 02</div></div>
+          <div><div class="thumb" style="width:100%;" role="img" aria-label="사진 03 메뉴판">메뉴</div><div class="thumb-cap">사진 03</div></div>
+          <div><div class="thumb" style="width:100%;" role="img" aria-label="사진 04 지도">지도</div><div class="thumb-cap">사진 04</div></div>
+        </div>
+        <div class="facts num-tab">
+          <div>분류 · 갈 곳 · 성수동</div>
+          <div>찾은 것 · 장소 <span class="num-unit">1곳</span> · 전화번호 <span class="num-unit">1개</span> · 영업시간</div>
+        </div>
+      </section>
+      <a href="02-capture-detail.html" class="rect-btn solid num-tab"><span class="num-unit">1개</span> 저장</a>
+      <div class="text-links">
+        <button type="button" class="text-act" data-go="split">사진마다 따로 저장</button>
+        <a href="03-add-and-analyze.html" class="text-act">사진 다시 고르기</a>
+      </div>
+    </section>
+
+    <section class="view" id="view-split">
+      <div class="wordmark-head">my craves</div>
+      <h1 class="page-title" style="margin-top:0;"><span class="num-unit">4장</span>을 <span class="num-unit">2개</span> 콘텐츠로 나눴어요</h1>
+      <p class="lead">내용이 서로 달라서 카드 두 장으로 나눴어요. 어느 사진에서 왔는지 아래에 표시했어요.</p>
+      <section class="ed-sec" id="split-a">
+        <div class="ed-head"><h2 class="ed-title">성수 로스터리 오르빗</h2><span class="ed-num">01</span></div>
+        <p>갈 곳 · 성수동 · 바 좌석과 핸드드립 메뉴</p>
+        <div class="thumb-strip" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div><div class="thumb photo-cafe-01" style="width:100%;" role="img" aria-label="사진 01"></div><div class="thumb-cap">사진 01</div></div>
+          <div><div class="thumb photo-cafe-02" style="width:100%;" role="img" aria-label="사진 02"></div><div class="thumb-cap">사진 02</div></div>
+        </div>
+        <div class="text-links"><button type="button" class="text-act" onclick="dropCard('split-a')">빼기</button></div>
+      </section>
+      <section class="ed-sec" id="split-b">
+        <div class="ed-head"><h2 class="ed-title">실무용 AI 리서치 툴 6종</h2><span class="ed-num">02</span></div>
+        <p>궁금한 정보 · 리서치 · 도구별 무료 한도 요약</p>
+        <div class="thumb-strip" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div><div class="thumb" style="width:100%;" role="img" aria-label="사진 03 글 캡처">AI</div><div class="thumb-cap">사진 03</div></div>
+          <div><div class="thumb" style="width:100%;" role="img" aria-label="사진 04 글 캡처">06</div><div class="thumb-cap">사진 04</div></div>
+        </div>
+        <div class="text-links"><button type="button" class="text-act" onclick="dropCard('split-b')">빼기</button></div>
+      </section>
+      <a href="01-vault-mobile.html" class="rect-btn solid num-tab" id="save-all"><span class="num-unit">2개</span> 모두 저장</a>
+      <div class="text-links">
+        <button type="button" class="text-act" data-go="merged">한 장으로 합치기</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-partial">
+      <div class="wordmark-head">my craves</div>
+      <h1 class="page-title" style="margin-top:0;"><span class="num-unit">4장</span> 가운데 <span class="num-unit">1장</span>은 읽지 못했어요</h1>
+      <p class="lead">읽은 <span class="num-unit">3장</span>은 바로 저장할 수 있어요. 읽지 못한 사진은 분석 횟수에서 빼 두었어요.</p>
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">읽은 사진</h2><span class="ed-num">03</span></div>
+        <div class="list-row"><span class="thumb photo-cafe-01" role="img" aria-label="사진 01"></span><span class="row-main"><span class="row-name">성수 로스터리 오르빗</span><br />사진 01 · 02 · 갈 곳</span></div>
+        <div class="list-row"><span class="thumb" role="img" aria-label="사진 03">AI</span><span class="row-main"><span class="row-name">실무용 AI 리서치 툴 6종</span><br />사진 03 · 궁금한 정보</span></div>
+      </section>
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">읽지 못한 사진</h2><span class="ed-num">01</span></div>
+        <div class="list-row" id="fail-row"><span class="thumb" role="img" aria-label="사진 04">04</span><span class="row-main"><span class="row-name">사진 04</span><br />글자가 흐려서 읽지 못했어요. 원본 크기로 다시 올리면 읽을 수 있어요.</span></div>
+        <div class="text-links">
+          <button type="button" class="text-act" data-toast="사진 04를 다시 읽고 있어요">다시 시도</button>
+          <button type="button" class="text-act" onclick="document.getElementById('fail-row').style.display='none';toast('사진 04를 뺐어요')">빼기</button>
+        </div>
+      </section>
+      <a href="01-vault-mobile.html" class="rect-btn solid num-tab">읽은 <span class="num-unit">3장</span> 저장</a>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js"></script>
+<script>
+  function dropCard(id) {
+    document.getElementById(id).style.display = 'none';
+    const left = ['split-a', 'split-b'].filter(x => document.getElementById(x).style.display !== 'none').length;
+    const btn = document.getElementById('save-all');
+    if (left === 0) { btn.textContent = '저장할 카드가 없어요'; btn.removeAttribute('href'); btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = '0.5'; }
+    else btn.innerHTML = '<span class="num-unit">' + left + '개</span> 저장';
+    toast('카드를 저장 목록에서 뺐어요');
+  }
+</script>
+</body>
+</html>

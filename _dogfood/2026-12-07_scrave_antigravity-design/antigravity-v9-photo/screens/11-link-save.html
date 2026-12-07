@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>my craves — 링크로 저장 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<link rel="stylesheet" href="shell.css" />
+</head>
+<body>
+<div class="app-shell field-charcoal" role="application" aria-label="링크로 저장">
+  <header class="top-bar">
+    <a href="03-add-and-analyze.html" class="top-link">← 캡처 추가</a>
+    <span class="top-label num-unit">오늘 분석 03 / 10회</span>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="링크로 저장 단계">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="input" aria-selected="true">01 주소</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="reading" aria-selected="false">02 읽는 중</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="result" aria-selected="false">03 결과</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="fail" aria-selected="false">04 읽지 못함</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-input">
+      <div class="wordmark-head">my craves</div>
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">link</span>
+        <span class="photo-plate-sub">인스타그램 · 스레드</span>
+      </div>
+      <h1 class="page-title">링크로 저장</h1>
+      <p class="lead">게시물 주소를 붙여 넣으면 사진과 글을 읽어 카드로 정리해요. 캡처하지 않아도 돼요.</p>
+      <div class="blank"></div>
+      <label class="kicker" for="post-url">인스타그램 또는 스레드 게시물 주소</label>
+      <input type="url" class="flat-input" id="post-url" placeholder="https://" inputmode="url" />
+      <div class="text-links">
+        <button type="button" class="text-act" id="paste-btn">붙여넣기</button>
+        <button type="button" class="text-act" id="clear-btn">지우기</button>
+      </div>
+      <button type="button" class="rect-btn solid" id="analyze-btn">분석하기</button>
+      <p style="margin-top:14px;">비공개 계정의 게시물은 읽지 못해요. 그럴 때는 화면을 캡처해서 올려 주세요.</p>
+    </section>
+
+    <section class="view" id="view-reading">
+      <div class="wordmark-head">my craves</div>
+      <div class="photo-plate plate-wide" role="img" aria-label="게시물을 읽는 중">
+        <span class="photo-plate-display sway">· · ·</span>
+        <span class="photo-plate-sub">읽는 중</span>
+      </div>
+      <h1 class="page-title">게시물을 읽고 있어요</h1>
+      <p class="lead">사진 속 장소와 글을 살펴보고 있어요. 보통 십 초 안에 끝나요.</p>
+      <div class="blank"></div>
+      <div class="quota-row"><span>사진 <span class="num-unit">3장</span> 가운데</span><span class="num-unit">2 / 3</span></div>
+      <div class="bar"><span style="width:66%;"></span></div>
+      <div class="row-2">
+        <button type="button" class="rect-btn" data-go="input">취소</button>
+        <button type="button" class="rect-btn solid" data-go="result">결과 확인</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-result" data-field="field-butter">
+      <div class="wordmark-head">my craves</div>
+      <div class="photo-fill photo-cafe-02 plate-wide" role="img" aria-label="연남 커피 바 하루 사진"></div>
+      <div class="ed-head" style="margin-top:var(--card-gap-title);margin-bottom:0;">
+        <h1 class="ed-title">연남 커피 바 하루</h1><span class="ed-num">07</span>
+      </div>
+      <p class="lead">동교로 골목 안쪽에 있는 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려요.</p>
+      <div class="facts num-tab">
+        <div>분류 · 갈 곳 · 연남동</div>
+        <div>출처 · 인스타그램 게시물 · 사진 <span class="num-unit">3장</span></div>
+        <div>찾은 것 · 장소 <span class="num-unit">1곳</span> · 링크 <span class="num-unit">1개</span></div>
+      </div>
+      <a href="02-capture-detail.html" class="rect-btn solid" style="margin-top:22px;">갈 곳에 저장하고 보러 가기</a>
+      <div class="text-links">
+        <button type="button" class="text-act" data-toast="분류를 텍스트로 바꿨어요">분류 바꾸기</button>
+        <button type="button" class="text-act" data-go="input">다른 주소 넣기</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-fail">
+      <div class="wordmark-head">my craves</div>
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">?</span>
+        <span class="photo-plate-sub">읽지 못함</span>
+      </div>
+      <h1 class="page-title">이 주소는 읽지 못했어요</h1>
+      <p class="lead">인스타그램이나 스레드 게시물 주소인지 확인해 주세요. 비공개 게시물이면 화면을 캡처해서 올리면 돼요.</p>
+      <p class="lead">분석 횟수는 줄지 않았어요.</p>
+      <div class="blank"></div>
+      <button type="button" class="rect-btn solid" data-go="input">주소 다시 넣기</button>
+      <a href="03-add-and-analyze.html" class="rect-btn">사진으로 추가하기</a>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js"></script>
+<script>
+  const url = document.getElementById('post-url');
+  document.getElementById('paste-btn').onclick = () => { url.value = 'https://www.instagram.com/p/example/'; toast('복사해 둔 주소를 붙여 넣었어요'); };
+  document.getElementById('clear-btn').onclick = () => { url.value = ''; url.focus(); toast('주소를 지웠어요'); };
+  document.getElementById('analyze-btn').onclick = () => {
+    const v = url.value.trim();
+    if (!v) { toast('게시물 주소를 먼저 넣어 주세요'); url.focus(); return; }
+    showView(/instagram\.com|threads\.(net|com)/.test(v) ? 'reading' : 'fail');
+  };
+</script>
+</body>
+</html>
