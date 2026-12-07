@@ -6,9 +6,9 @@
   // 메뉴는 홈 · 추가 · 마이 세 칸입니다. 지도와 가이드는 홈의 「갈 곳」에서 들어갑니다.
   const GROUP = { home: ['01', '02', '04', '05', '06', '07', '08', '15'], add: ['03', '11', '12', '13'], my: ['09', '14'] };
   const ITEMS = [
-    ['home', '01-vault-mobile.html', '홈'],
-    ['add', '03-add-and-analyze.html', '<span aria-hidden="true">+</span>', '캡처 추가'],
-    ['my', '09-settings-and-account.html', '마이'],
+    ['home', '01-vault-mobile.html', ICON.home, '홈'],
+    ['add', '03-add-and-analyze.html', ICON.plus, '캡처 추가'],
+    ['my', '09-settings-and-account.html', ICON.my, '마이'],
   ];
   const had = !!shell.querySelector('.bottom-dock');
   shell.querySelectorAll('.bottom-dock').forEach(n => n.remove());

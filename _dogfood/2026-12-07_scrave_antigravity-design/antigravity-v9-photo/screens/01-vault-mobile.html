@@ -494,6 +494,7 @@
   .feed-footer { scroll-snap-align: end; }
 </style>
 <link rel="stylesheet" href="dock.css" />
+<script src="icons.js"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
@@ -743,9 +744,10 @@
     `;
   }
 
+  const DETAIL_HASH = { '01': '#cafe', '05': '#book', '06': '#flight' };
   function renderMiniPoster(item) {
     return `
-      <a href="02-capture-detail.html" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
+      <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
         <div class="poster-media">${renderMedia(item)}</div>
         <div class="mini-title-row">
           <h2 class="mini-title">${item.title}</h2>

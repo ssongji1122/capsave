@@ -474,29 +474,44 @@
     z-index: 50;
   }
   .toast.show { display: block; }
+  /* 2026-12-08: 제목 크기를 줄이고 사진 아래 간격을 둡니다. 아래 막대는 아이콘 두 개 */
+  #detail-content .hero-title { margin-top: 20px !important; font-size: var(--type-head) !important; }
+  #detail-content .ed-title { font-size: var(--type-label) !important; }
+  .detail-dock { display: flex !important; justify-content: space-around; align-items: center; }
+  .detail-dock .dock-btn { flex: 0 0 auto !important; border: 0 !important; width: 56px; }
+  .route-btn { flex-shrink: 0; min-height: 44px; padding: 0 12px 0 8px; display: inline-flex; align-items: center; gap: 4px; background: none; border: var(--border-thin) solid var(--f-line-strong); border-radius: calc(var(--radius-card) - 2px); color: var(--f-title); font: inherit; font-size: var(--type-footer); cursor: pointer; }
+  .route-btn .ico { width: 18px; height: 18px; }
+  /* 단순화한 상세 */
+  .media-tap { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .media-tap > * { display: block; width: 100%; }
+  .detail-dock { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .hero-meta { margin-top: 6px; color: var(--f-body); }
+  .fact-list { margin-top: 18px; border-top: var(--border-thin) solid var(--f-line); }
+  .fact-row, .link-row-btn { width: 100%; min-height: 48px; padding: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; border: 0; border-bottom: var(--border-thin) solid var(--f-line); border-radius: 0; color: var(--f-title); font: inherit; font-size: var(--type-body); text-align: left; cursor: pointer; }
+  .fact-key, .link-row-btn .num-tab { color: var(--f-body); flex-shrink: 0; }
+  .fact-val { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .place-line { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .place-line .num-tab { min-width: 0; color: var(--f-body); }
+  .place-line .rect-btn { flex-shrink: 0; }
+  .ed-sec .ed-title { display: block; margin-bottom: 8px; }
+
 </style>
 <link rel="stylesheet" href="desktop.css" />
 <link rel="stylesheet" href="dock.css" />
+<script src="icons.js"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
   <header class="top-bar">
-    <a href="01-vault-mobile.html" class="top-link">← 홈</a>
-    <button type="button" class="top-link" id="open-lb-top">원본 확대</button>
+    <a href="01-vault-mobile.html" class="icon-btn" aria-label="홈으로" data-icon="back"></a>
   </header>
 
-  <div class="sample-tabs" role="tablist" aria-label="캡처별 상세 전환">
-    <button type="button" class="sw-btn num-tab active" data-key="cafe" role="tab" aria-selected="true">01 성수 카페</button>
-    <button type="button" class="sw-btn num-tab" data-key="flight" role="tab" aria-selected="false">06 항공권</button>
-    <button type="button" class="sw-btn num-tab" data-key="book" role="tab" aria-selected="false">05 한남 서점</button>
-  </div>
 
   <main class="viewport" id="detail-content"></main>
 
   <div class="detail-dock" role="toolbar" aria-label="캡처 작업">
-    <button type="button" class="dock-btn" id="act-share">공유</button>
-    <button type="button" class="dock-btn" id="act-export">메모 저장</button>
-    <button type="button" class="dock-btn" id="act-delete">삭제</button>
+    <button type="button" class="dock-btn icon-btn" id="act-share" aria-label="공유" data-icon="share"></button>
+    <button type="button" class="dock-btn icon-btn" id="act-delete" aria-label="삭제" data-icon="trash"></button>
   </div>
 
   <div class="lightbox field-charcoal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="원본 전체 화면">
@@ -608,7 +623,9 @@
     }
   };
 
-  let curKey = 'cafe';
+  // 갤러리에서 #cafe · #flight · #book 으로 바로 엽니다
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICON[el.dataset.icon]; });
+  let curKey = DATA[location.hash.slice(1)] ? location.hash.slice(1) : 'cafe';
   let imgMode = 'capture';
 
   function toast(msg) {
@@ -633,153 +650,45 @@
     const reasons = ['방문 후보', '예약·티켓 제시', '연락·문의', '작업·디자인 참고', '색감·무드', '나중에 읽기'];
     const revisits = ['지정 안 함', '이번 여행·외출 때', '작업 시작할 때', '일주일 뒤'];
 
+    // 알맹이만: 사진, 제목, 내용, 바로 쓸 값, 지도, 리뷰 링크, 메모
     document.getElementById('detail-content').innerHTML = `
-
-      <div class="media-bar">
-        <span class="num-tab">${d.kind}</span>
-        <div class="media-toggle">
-          <button type="button" class="text-btn ${imgMode === 'capture' ? 'active' : ''}" onclick="setImgMode('capture')">내 캡처</button>
-          <button type="button" class="text-btn ${imgMode === 'post' ? 'active' : ''}" onclick="setImgMode('post')">게시물 원본</button>
-        </div>
-      </div>
-
-      <div class="media-frame">
+      <button type="button" class="media-frame media-tap" onclick="openLightbox()" aria-label="사진 크게 보기">
         ${renderMedia(d)}
-      </div>
+      </button>
 
-      <div class="hero-title-row">
-        <h1 class="hero-title">${d.title}</h1>
-        <span class="hero-num">${d.num}</span>
-      </div>
-      ${d.subline ? `<div class="hero-subline num-tab">${d.subline}</div>` : ''}
+      <h1 class="hero-title">${d.title}</h1>
+      <div class="hero-meta num-tab">${d.catRegion} · ${d.date}</div>
 
       <div class="hero-body">
         <p>${d.p1}</p>
         <p>${d.p2}</p>
       </div>
 
-      <div class="hero-footer">
-        <span>${d.catRegion}</span>
-        <span class="num-unit">${d.date}</span>
-      </div>
-
-      <div class="hero-actions">
-        <button type="button" class="rect-btn solid" style="flex:1;" onclick="openLightbox()">원본 전체 확대</button>
-        <button type="button" class="rect-btn" onclick="toast('원본 게시물 링크를 열었어요')">게시물 열기</button>
-      </div>
+      ${d.actions.length ? `<div class="fact-list">${d.actions.map(a => `
+        <button type="button" class="fact-row" onclick="toast('${a.k} 복사했어요')">
+          <span class="fact-key">${a.k}</span><span class="fact-val num-tab">${a.v}</span>
+        </button>`).join('')}</div>` : ''}
 
       <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">바로 할 수 있는 일</h2>
-          <span class="ed-num">01</span>
-        </div>
-        <div class="insight-box">${d.insight}</div>
-        ${d.actions.map((a, idx) => `
-          <div class="slip-row" id="slip-${idx}">
-            <div class="slip-info">
-              <div class="slip-key">${a.k}</div>
-              <div class="slip-val num-tab">${a.v}</div>
-            </div>
-            <div class="slip-btns">
-              <button type="button" class="rect-btn" onclick="toast('${a.k} ${a.act} 완료했어요')">${a.act}</button>
-              <button type="button" class="rect-btn" onclick="toggleDone(${idx}, this)" aria-pressed="false">완료</button>
-            </div>
-          </div>
-        `).join('')}
-      </section>
-
-      <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">${d.place.name}</h2>
-          <a href="04-map-and-place.html" class="top-link">전체 지도</a>
-        </div>
-        <div class="num-tab">일정 · ${d.place.date}</div>
-        <div class="num-tab" style="margin-top:4px;">${d.place.addr}</div>
         <div class="place-map" data-route-map data-stops="${d.stopId}" aria-label="${d.place.name} 위치 지도"></div>
-        <div class="place-actions">
-          <button type="button" class="rect-btn solid" onclick="toast('네이버 지도로 길찾기를 열었어요')">길찾기</button>
-          <button type="button" class="rect-btn" onclick="toast('네이버 리뷰를 열었어요')">리뷰 보기</button>
-          <a href="08-places-collection.html" class="rect-btn">가이드에 넣기</a>
+        <div class="place-line">
+          <span class="num-tab">${d.place.addr.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+          <button type="button" class="route-btn" onclick="toast('기본 지도 앱으로 길찾기를 열었어요')">${ICON.route}<span>길찾기</span></button>
         </div>
       </section>
 
-      <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">후기 · 영상</h2>
-          <span class="ed-num">03</span>
-        </div>
-        <p style="margin-bottom:12px;">네이버 후기 협찬 글 제외 · 유튜브 AI 음성 채널과 얼굴 위주 영상 제외</p>
+      ${d.reviews.length ? `<section class="ed-sec">
+        <h2 class="ed-title">리뷰</h2>
         ${d.reviews.map(r => `
-          <div class="review-entry">
-            <div>${r.src}</div>
-            <div style="margin-top:4px;">${r.title}</div>
-            <div class="num-tab" style="margin-top:4px;">${r.meta}</div>
-            <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              ${r.verified ? '<span class="scene-tag">장면 확인 완료</span>' : '<span></span>'}
-              <button type="button" class="top-link" onclick="toast('외부 후기·영상 직접 보기를 열었어요')">직접 보기</button>
-            </div>
-          </div>
-        `).join('')}
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--f-line);">
-          뺀 영상 목록 · ${d.excluded}
-        </div>
-      </section>
+          <button type="button" class="link-row-btn" onclick="toast('${r.src} 열었어요')">
+            <span>${r.title}</span><span class="num-tab">${r.src}</span>
+          </button>`).join('')}
+      </section>` : ''}
 
       <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">남긴 이유 · 메모</h2>
-          <span class="ed-num">04</span>
-        </div>
-        <div>남긴 이유 (기기 저장)</div>
-        <div class="opt-list">
-          ${reasons.map(r => `<button type="button" class="opt-item ${r === d.reason ? 'selected' : ''}" onclick="selectOpt(this)">${r}</button>`).join('')}
-        </div>
-        <div style="margin-top:14px;">다시 볼 때</div>
-        <div class="opt-list">
-          ${revisits.map(r => `<button type="button" class="opt-item ${r === d.revisit ? 'selected' : ''}" onclick="selectOpt(this)">${r}</button>`).join('')}
-        </div>
-        <label for="memo-input" style="display:block;margin-top:14px;">짧은 메모 (최대 <span class="num-unit">600자</span>)</label>
-        <textarea id="memo-input" class="memo-area" maxlength="600">${d.memo}</textarea>
-        <button type="button" class="pin-btn" aria-pressed="${d.pinnedTrip}" onclick="togglePin(this)">
-          <span>여행·예약 묶음에 고정</span>
-          <span>${d.pinnedTrip ? '고정됨' : '꺼짐'}</span>
-        </button>
+        <label for="memo-input" class="ed-title">메모</label>
+        <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기">${d.memo}</textarea>
       </section>
-
-      <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">본문 전문 · 관련 검색</h2>
-          <button type="button" class="top-link" onclick="toast('본문 전문을 복사했어요')">복사</button>
-        </div>
-        <div class="ocr-box num-tab">${d.ocr}</div>
-        <div style="margin-top:14px;">관련 검색어</div>
-        <div class="opt-list">
-          ${d.keywords.map(k => `<button type="button" class="opt-item" onclick="toast('“${k}” 관련 검색을 열었어요')">${k}</button>`).join('')}
-        </div>
-        <div class="opt-list" style="border-top:1px solid var(--f-line);padding-top:4px;">
-          <button type="button" class="opt-item" onclick="toast('Perplexity에서 검색해요')">Perplexity</button>
-          <button type="button" class="opt-item" onclick="toast('Google에서 검색해요')">Google</button>
-          <button type="button" class="opt-item" onclick="toast('YouTube에서 검색해요')">YouTube</button>
-          <button type="button" class="opt-item" onclick="toast('네이버 블로그에서 검색해요')">네이버 블로그</button>
-        </div>
-        <div style="margin-top:12px;">
-          태그 · ${d.tags.join(' ')}<br/>출처 · ${d.source}
-        </div>
-      </section>
-
-      <section class="ed-sec">
-        <div class="ed-head">
-          <h2 class="ed-title">원본 · 출처 후보</h2>
-          <button type="button" class="top-link" onclick="toast('웹에서 출처 후보를 다시 찾고 있어요')">다시 찾기</button>
-        </div>
-        <div>${d.sourceCandidate}</div>
-        <p style="margin-top:6px;">웹에서 찾은 후보입니다. 원본과의 일치는 확인 전입니다.</p>
-      </section>
-
-      <footer class="colophon num-tab">
-        <span>my craves</span>
-        <span class="num-unit">2026.12</span>
-      </footer>
     `;
   }
 
@@ -810,7 +719,6 @@
   };
 
   document.getElementById('close-lb').onclick = () => document.getElementById('lightbox-modal').classList.remove('open');
-  document.getElementById('open-lb-top').onclick = () => openLightbox();
 
   document.querySelectorAll('.sw-btn').forEach(b => {
     b.onclick = () => {
@@ -827,7 +735,6 @@
   });
 
   document.getElementById('act-share').onclick = () => toast('캡처 요약 텍스트를 클립보드에 복사했어요');
-  document.getElementById('act-export').onclick = () => toast('참고 메모(.txt)를 내려받았어요');
   const UNDO_MS = 6000;
   document.getElementById('act-delete').onclick = () => {
     // 확인 창 대신 지운 뒤 되돌릴 수 있게 합니다

@@ -76,3 +76,12 @@
 .add-switch[aria-checked="true"] i { background: var(--card-sky); border-color: var(--card-sky); }
 .add-switch[aria-checked="true"] i::after { left: 21px; background: var(--stage-bg); }
 .bottom-dock.app-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* 아이콘 메뉴: 모든 칸이 같은 밝기로 보이고, 지금 있는 곳은 아래 짧은 막대로 표시합니다 */
+.ico { display: block; flex-shrink: 0; }
+.app-dock .dock-link { color: var(--charcoal-title); position: relative; }
+.app-dock .dock-link.active { text-decoration: none; }
+.app-dock .dock-link.active::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; background: currentColor; }
+.app-dock .dock-add { width: 44px; height: 36px; border-radius: calc(var(--radius-card) - 2px); }
+.app-dock .dock-add .ico { color: var(--stage-bg); }
+.icon-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--f-title); cursor: pointer; text-decoration: none; }

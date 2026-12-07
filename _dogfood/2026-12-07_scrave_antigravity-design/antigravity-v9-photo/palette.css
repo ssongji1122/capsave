@@ -52,6 +52,9 @@
   --type-title: 24px;
   --type-body: 12px;
   --type-footer: 12px;
+  /* 상세 화면 제목(20)과 칸 제목(15): 2026-12-08 대표 요청으로 24보다 작게 */
+  --type-head: 20px;
+  --type-label: 15px;
 
   --weight-serif: 300;
   --weight-body: 300;
