@@ -727,7 +727,6 @@
   function renderFullPoster(item) {
     return `
       <a href="02-capture-detail.html" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
-        <div class="poster-wordmark">my craves</div>
         <div class="poster-media">${renderMedia(item)}</div>
         <div class="poster-title-row">
           <h2 class="poster-title">${item.title}</h2>
@@ -748,7 +747,6 @@
   function renderMiniPoster(item) {
     return `
       <a href="02-capture-detail.html" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
-        <div class="mini-wordmark">my craves</div>
         <div class="poster-media">${renderMedia(item)}</div>
         <div class="mini-title-row">
           <h2 class="mini-title">${item.title}</h2>

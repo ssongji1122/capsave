@@ -529,7 +529,6 @@
 
     wall.innerHTML = list.map(it => `
       <button type="button" class="desk-poster ${it.field}" onclick="openInspector(${it.id})" aria-label="${it.title} 열기">
-        <div class="desk-wordmark">my craves</div>
         <div class="poster-media">${renderMedia(it)}</div>
         <div class="desk-title-row">
           <span class="desk-title">${it.title}</span>
@@ -564,7 +563,7 @@
         <button type="button" class="insp-action" onclick="closeInspector()">닫기</button>
         <a href="02-capture-detail.html" class="insp-action">전체 상세 열기</a>
       </div>
-      <div class="poster-wordmark" style="margin-bottom:0;">my craves</div>
+      <span></span>
       ${renderMedia(it)}
       <div class="poster-title-row" style="margin-top:0;">
         <h2 class="poster-title">${it.title}</h2>
