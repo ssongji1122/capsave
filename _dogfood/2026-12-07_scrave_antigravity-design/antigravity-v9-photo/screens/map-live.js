@@ -7,6 +7,8 @@
   const COORDS = { 1: [37.5446, 127.0561], 5: [37.5359, 127.0018], 7: [37.5627, 126.9236], 6: [37.4492, 126.4510], 2: [33.4625, 126.3104] };
   const NAMES = { 1: '01 성수 오르빗', 5: '05 한남', 7: '07 연남 하루', 6: '06 인천', 2: '02 제주 모래결' };
   const SEOUL = [1, 5, 7];
+  const NAVER_SDK = 'https://openapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=';
+  const AUTH_WAIT_MS = 2000;
   const box = { naver: mk('naver'), google: mk('google') };
   const made = {};
   const failed = new Set();
@@ -49,7 +51,7 @@
     if (made.naver) return;
     if (!keys.naver) throw new Error('no-key');
     window.navermap_authFailure = () => fallback('naver', '네이버 지도를 불러오지 못해 기본 지도로 보여 드려요');
-    await loadScript('https://openapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(keys.naver));
+    if (!(window.naver && window.naver.maps)) await loadScript(NAVER_SDK + encodeURIComponent(keys.naver));
     const N = window.naver.maps;
     const map = new N.Map(box.naver, { center: new N.LatLng(37.546, 126.99), zoom: 12, scaleControl: false, mapDataControl: false, logoControlOptions: { position: N.Position.BOTTOM_RIGHT } });
     const bounds = new N.LatLngBounds();
@@ -94,6 +96,23 @@
   loadScript('../map-keys.local.js').catch(() => {}).then(() => {
     keys = window.MAP_KEYS || {};
     document.querySelectorAll('[data-prov]').forEach(b => b.addEventListener('click', () => choose(b.dataset.prov)));
+    // 네이버 탭은 키 인증이 통과한 뒤에만 보여 줍니다. 눌러도 실패하는 선택지를 두지 않습니다.
+    const naverTab = document.querySelector('[data-prov="naver"]');
+    if (naverTab) {
+      naverTab.style.display = 'none';
+      if (keys.naver) {
+        let rejected = false;
+        window.navermap_authFailure = () => { rejected = true; failed.add('naver'); };
+        loadScript(NAVER_SDK + encodeURIComponent(keys.naver)).then(() => {
+          // 인증 결과는 지도를 하나 만들어야 돌아오므로, 화면 밖에 작은 지도를 만들어 확인합니다
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;left:-200px;top:0;width:100px;height:100px;';
+          document.body.appendChild(probe);
+          new window.naver.maps.Map(probe, { center: new window.naver.maps.LatLng(37.546, 126.99), zoom: 12 });
+          setTimeout(() => { probe.remove(); if (!rejected) naverTab.style.display = ''; }, AUTH_WAIT_MS);
+        }).catch(() => {});
+      }
+    }
     const want = new URLSearchParams(location.search).get('map');
     if (want) { const b = document.querySelector('[data-prov="' + want + '"]'); if (b) b.click(); }
   });

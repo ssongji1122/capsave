@@ -292,6 +292,7 @@
   .route-legs { display: flex; flex-direction: column; gap: 4px; margin: -12px 0 22px; color: var(--f-body); font-size: var(--type-footer); }
   .route-legs:empty { display: none; }
   
+  .guide-item[hidden] { display: none; }
   .toast-undo { margin-left: 12px; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .map-pin {
     position: absolute;
@@ -360,14 +361,14 @@
 <body>
 <div class="app-shell field-butter" id="app-shell" role="application" aria-label="Scrave 동선 가이드">
   <header class="top-bar">
-    <a href="08-places-collection.html" class="top-link">← 모아보기</a>
+    <a href="08-places-collection.html" class="top-link">← 장소 · 텍스트</a>
     <button type="button" class="top-link" onclick="toast('공유 링크를 복사했어요')">공유</button>
   </header>
 
   <div class="mode-tabs" role="tablist" aria-label="가이드 화면 전환">
-    <button type="button" class="mode-tab num-tab active" data-view="draft" role="tab" aria-selected="true">01 초안</button>
-    <button type="button" class="mode-tab num-tab" data-view="share" role="tab" aria-selected="false">02 공개 공유</button>
-    <button type="button" class="mode-tab num-tab" data-view="list" role="tab" aria-selected="false">03 목록 02/20</button>
+    <button type="button" class="mode-tab num-tab active" data-view="draft" role="tab" aria-selected="true">초안</button>
+    <button type="button" class="mode-tab num-tab" data-view="share" role="tab" aria-selected="false">공개 공유</button>
+    <button type="button" class="mode-tab num-tab" data-view="list" role="tab" aria-selected="false">목록 02/20</button>
   </div>
 
   <main class="viewport">
@@ -511,7 +512,7 @@
         <div class="reorder-row">
           <button type="button" class="text-act" onclick="switchView('share')">열기</button>
           <button type="button" class="text-act" onclick="toast('공유 링크를 복사했어요')">공유 링크 복사</button>
-          <button type="button" class="text-act" onclick="toast('가이드 삭제 전 확인 창을 열었어요')">삭제</button>
+          <button type="button" class="text-act" onclick="deleteGuide(this)">삭제</button>
         </div>
       </article>
 
@@ -525,7 +526,7 @@
         <div class="reorder-row">
           <button type="button" class="text-act" onclick="switchView('draft')">열기</button>
           <button type="button" class="text-act" onclick="toast('링크 공유를 켰어요')">링크 공유 켜기</button>
-          <button type="button" class="text-act" onclick="toast('가이드 삭제 전 확인 창을 열었어요')">삭제</button>
+          <button type="button" class="text-act" onclick="deleteGuide(this)">삭제</button>
         </div>
       </article>
 
@@ -624,6 +625,17 @@
     shareOn = !shareOn;
     document.getElementById('share-toggle-btn').textContent = shareOn ? '링크 공개 켜짐' : '링크 공유 켜기';
     toast(shareOn ? '누구나 로그인 없이 볼 수 있게 열었어요' : '나만 보기로 바꿨어요');
+  };
+
+  window.deleteGuide = (btn) => {
+    const item = btn.closest('.guide-item');
+    item.hidden = true;
+    const t = document.getElementById('toast');
+    t.innerHTML = '가이드를 지웠어요 <button type="button" class="toast-undo" id="undo-guide">되돌리기</button>';
+    t.classList.add('show');
+    clearTimeout(window._gt);
+    window._gt = setTimeout(() => t.classList.remove('show'), UNDO_MS);
+    document.getElementById('undo-guide').onclick = () => { item.hidden = false; toast('가이드를 되돌렸어요'); };
   };
 
   const VIEW_FIELDS = { draft: 'field-butter', share: 'field-forest', list: 'field-sky' };

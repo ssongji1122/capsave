@@ -476,8 +476,9 @@
   <header class="top-bar">
     <button type="button" class="top-link" data-panel="search" aria-expanded="false" aria-controls="tools-drawer">검색</button>
     <button type="button" class="top-link" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">분류 <span class="num-unit">08</span></button>
-    <button type="button" class="top-link" id="toggle-grid" aria-pressed="false">모아보기</button>
+    <button type="button" class="top-link" id="toggle-grid" aria-pressed="false">격자 보기</button>
     <button type="button" class="top-link" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정·확인</button>
+    <a href="08-places-collection.html" class="top-link">장소 · 텍스트</a>
   </header>
 
   <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
@@ -824,7 +825,7 @@
   document.getElementById('toggle-grid').onclick = (e) => {
     state.grid = !state.grid;
     e.currentTarget.setAttribute('aria-pressed', String(state.grid));
-    e.currentTarget.textContent = state.grid ? '세로 보기' : '모아보기';
+    e.currentTarget.textContent = state.grid ? '세로 보기' : '격자 보기';
     renderFeed();
   };
 
