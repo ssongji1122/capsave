@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208c" />
+<link rel="stylesheet" href="../palette.css?v=20261208d" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -493,8 +493,9 @@
   .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
   .feed-footer { scroll-snap-align: end; }
 </style>
-<link rel="stylesheet" href="dock.css?v=20261208c" />
-<script src="icons.js?v=20261208c"></script>
+<link rel="stylesheet" href="dock.css?v=20261208d" />
+<script src="uploads.js?v=20261208d"></script>
+<script src="icons.js?v=20261208d"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
@@ -745,6 +746,19 @@
   }
 
   const DETAIL_HASH = { '01': '#cafe', '05': '#book', '06': '#flight' };
+  // ＋로 방금 넣은 사진·링크 타일
+  function renderUploadTile(u) {
+    const media = u.kind === 'image'
+      ? `<div class="photo-fill" style="background-image:url(${u.src})" role="img" aria-label="넣은 사진"></div>`
+      : `<div class="photo-plate"><span class="photo-plate-display">${u.kind === 'link' ? 'link' : 'text'}</span></div>`;
+    return `
+      <a href="02-capture-detail.html#${u.id}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
+        <div class="poster-media">${media}</div>
+        <div class="mini-title-row"><h2 class="mini-title">${u.kind === 'image' ? '방금 넣은 사진' : u.text}</h2></div>
+        <div class="mini-footer"><span class="poster-footer-left">분석 중</span><span class="poster-footer-right">${u.date}</span></div>
+      </a>`;
+  }
+  window.addEventListener('uploads-changed', () => renderFeed());
   function renderMiniPoster(item) {
     return `
       <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
@@ -783,7 +797,11 @@
     // 갤러리에서는 자유롭게 넘기고, 한 장씩 볼 때만 카드 단위로 멈춥니다
     document.querySelector('.viewport').classList.toggle('is-gallery', state.grid);
     if (state.grid) {
-      root.innerHTML = `<div class="poster-grid-2">${items.map(renderMiniPoster).join('')}</div>`;
+      const mine = (state.cat === 'all' && !state.q && window.getUploads) ? getUploads().map(renderUploadTile).join('') : '';
+      // 전체 개수에 내가 넣은 것도 셉니다
+      const allChip = document.querySelector('[data-cat="all"]');
+      if (allChip && window.getUploads) allChip.textContent = '전체 ' + String(CAPTURES.length + getUploads().length).padStart(2, '0');
+      root.innerHTML = `<div class="poster-grid-2">${mine}${items.map(renderMiniPoster).join('')}</div>`;
     } else {
       root.innerHTML = `<div class="poster-stack">${items.map(renderFullPoster).join('')}</div>`;
     }
@@ -892,6 +910,6 @@
 
   renderFeed();
 </script>
-<script src="dock.js?v=20261208c"></script>
+<script src="dock.js?v=20261208d"></script>
 </body>
 </html>

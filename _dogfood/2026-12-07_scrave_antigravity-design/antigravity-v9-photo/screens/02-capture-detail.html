@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208c" />
+<link rel="stylesheet" href="../palette.css?v=20261208d" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -501,9 +501,10 @@
   .ed-sec .ed-title { display: block; margin-bottom: 8px; }
 
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208c" />
-<link rel="stylesheet" href="dock.css?v=20261208c" />
-<script src="icons.js?v=20261208c"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208d" />
+<link rel="stylesheet" href="dock.css?v=20261208d" />
+<script src="uploads.js?v=20261208d"></script>
+<script src="icons.js?v=20261208d"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
@@ -650,6 +651,7 @@
   const LONG_PRESS_MS = 500;
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICON[el.dataset.icon]; });
   let curKey = DATA[location.hash.slice(1)] ? location.hash.slice(1) : 'cafe';
+  window.addEventListener('hashchange', () => { curKey = DATA[location.hash.slice(1)] ? location.hash.slice(1) : curKey; render(); if (window.scanRouteMaps) window.scanRouteMaps(); });
   let imgMode = 'capture';
 
   function toast(msg) {
@@ -667,7 +669,21 @@
     return `<div class="photo-plate" aria-label="${d.title} 원본"><span class="photo-plate-display">${d.plateText}</span></div>`;
   }
 
+  function renderUpload(u) {
+    document.getElementById('app-shell').className = 'app-shell field-charcoal';
+    document.getElementById('detail-content').innerHTML = `
+      ${u.kind === 'image' ? `<button type="button" class="media-frame media-tap" aria-label="넣은 사진"><img src="${u.src}" alt="넣은 사진" style="width:100%;height:auto;display:block;" /></button>` : ''}
+      <h1 class="hero-title">${u.kind === 'image' ? '방금 넣은 사진' : u.text}</h1>
+      <div class="hero-meta num-tab">분석 중 · ${u.date}</div>
+      ${u.kind === 'link' ? `<div class="fact-list"><a class="fact-row" href="${u.text}" target="_blank" rel="noopener"><span class="fact-key">원본 링크</span><span class="fact-val num-tab">${u.text.replace(/^https?:\/\//, '')}</span></a></div>` : ''}
+      <section class="ed-sec">
+        <label for="memo-input" class="ed-title">메모</label>
+        <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기"></textarea>
+      </section>`;
+  }
   function render() {
+    const up = location.hash.startsWith('#u') && window.getUpload ? getUpload(location.hash.slice(1)) : null;
+    if (up) { renderUpload(up); return; }
     const d = DATA[curKey];
     document.getElementById('app-shell').className = 'app-shell ' + d.field;
 
@@ -778,8 +794,8 @@
 
   render();
 </script>
-<script src="route-map.js?v=20261208c"></script>
-<script src="desktop.js?v=20261208c"></script>
-<script src="dock.js?v=20261208c"></script>
+<script src="route-map.js?v=20261208d"></script>
+<script src="desktop.js?v=20261208d"></script>
+<script src="dock.js?v=20261208d"></script>
 </body>
 </html>
