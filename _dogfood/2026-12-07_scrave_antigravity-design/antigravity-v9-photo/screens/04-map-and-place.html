@@ -165,7 +165,7 @@
     ${ROADS_SEOUL.map((rd, i) => `<path class="road${rd.major ? ' major' : ''} draw" style="--d:${i * 80}ms" pathLength="1" d="${path(r, rd.pts)}"/>`).join('')}
     <path class="water draw" style="--d:0ms" pathLength="1" stroke-width="${(1.0 * r.pxPerKm).toFixed(0)}" d="${path(r, HAN)}"/>
     <text class="area-label" x="${project(r, [37.585, 126.95])[0]}" y="${project(r, [37.585, 126.95])[1]}">MAPO</text>
-    <text class="area-label" x="${project(r, [37.565, 127.035])[0]}" y="${project(r, [37.565, 127.035])[1]}">SEONGDONG</text>
+    <text class="area-label" x="${project(r, [37.572, 127.012])[0]}" y="${project(r, [37.572, 127.012])[1]}">SEONGDONG</text>
     <text class="area-label" x="${project(r, [37.505, 126.97])[0]}" y="${project(r, [37.505, 126.97])[1]}">한강</text>`;
   const sceneIncheon = r => `
     <rect class="sea" x="-200" y="-200" width="790" height="820"/>

@@ -69,11 +69,11 @@ footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
 <main>
   <p class="eyebrow">SCRAVE · 휴대폰 웹앱 · 2026.12.08</p>
   <h1>처음 연 사람이 지나가는 화면 흐름</h1>
-  <p class="lead">아래 그림은 모두 지금 시안 서버(v=20261208p)를 390×844 휴대폰 크기로 열어 실제로 누르며 찍은 화면입니다. 넣은 사진은 위키백과 인천국제공항 화면 캡처이고, 분석 결과는 Claude 분석 서버가 실제로 돌려준 값입니다.</p>
+  <p class="lead">아래 그림은 모두 지금 시안 서버(v=20261208r)를 390×844 휴대폰 크기로 열어 실제로 누르며 찍은 화면입니다. 넣은 사진은 위키백과 인천국제공항 화면 캡처이고, 분석 결과는 Claude 분석 서버가 실제로 돌려준 값입니다.</p>
 
   <section aria-labelledby="h-map">
     <h2 id="h-map">한눈에 보기</h2>
-    <p class="sec-note">보관함에서 세 갈래로 나뉩니다. 캡처를 넣는 길, 넣은 캡처를 찾아 쓰는 길, 마이에서 일정과 가이드를 보는 길입니다. 점선 상자는 앱 밖이거나 들어갈 길이 없는 화면입니다.</p>
+    <p class="sec-note">보관함에서 네 갈래로 나뉩니다. 캡처를 넣는 길, 넣은 캡처를 찾아 쓰는 길, 저장한 장소를 지도로 보는 길, 마이에서 일정과 가이드를 보는 길입니다. 점선 상자는 앱 밖으로 넘어가는 곳입니다.</p>
     <p class="map-hint">옆으로 밀어 전체를 봅니다.</p>
     <div class="map-wrap">
     <svg class="map" viewBox="0 0 1180 400" role="img" aria-label="보관함을 가운데 둔 화면 연결도">
@@ -92,8 +92,9 @@ footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
       <g class="node"><rect x="260" y="298" width="150" height="64" rx="10"/><text x="280" y="326">마이</text><text class="sub" x="280" y="346">곧 필요한 일정 · 내 가이드</text></g>
       <g class="node"><rect x="490" y="298" width="150" height="64" rx="10"/><text x="510" y="326">가이드 목록</text><text class="sub" x="510" y="346">공개 · 나만 보기</text></g>
       <g class="node"><rect x="720" y="298" width="150" height="64" rx="10"/><text x="740" y="326">가이드</text><text class="sub" x="740" y="346">지도 위 경로</text></g>
-      <g class="node dead"><rect x="950" y="298" width="200" height="64" rx="10"/><text x="970" y="326">지도 탭(04)</text><text class="sub" x="970" y="346">들어가는 링크 없음</text></g>
+      <g class="node"><rect x="20" y="20" width="150" height="64" rx="10"/><text x="40" y="48">지도</text><text class="sub" x="40" y="68">저장한 장소 핀 · 길찾기</text></g>
 
+      <path class="edge" d="M95 160 V 86"/><text class="edge-label" x="102" y="128">지도 버튼</text>
       <path class="edge" d="M170 180 C 210 120, 220 70, 258 64"/><text class="edge-label" x="186" y="112">＋</text>
       <path class="edge" d="M410 62 H 488"/><text class="edge-label" x="432" y="54">↑ 넣기</text>
       <path class="edge" d="M640 62 H 718"/><text class="edge-label" x="662" y="54">칸 누르기</text>
@@ -146,8 +147,18 @@ footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
     </div>
   </section>
 
+  <section aria-labelledby="h-mapv">
+    <h2 id="h-mapv">4. 저장한 장소를 지도로 보기</h2>
+    <p class="sec-note">보관함 검색칸 오른쪽의 지도 버튼으로 들어갑니다. 앱 색으로 그린 지도 위에 사진 핀이 하나씩 놓이고, 서울 · 인천 · 제주를 누르면 지도가 옆으로 넘어갑니다. 핀을 누르면 지도가 그 장소 쪽으로 움직이고 아래에 장소가 뜹니다. 길찾기는 상세 화면에서 고른 지도 앱을 그대로 쓰고, 처음이면 아래 앱 줄에서 고릅니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">← 보관함 오른쪽 위 지도 버튼</p><a href="2026-12-08_scrave_ux-flow/shots/19-map.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/19-map.jpg" alt="서울에 저장한 장소 세 곳이 사진 핀으로 놓인 어두운 지도와 아래 장소 정보" width="568" height="1197"></a><figcaption><b>⑲ 지도</b>서울 · 인천 · 제주</figcaption></figure>
+      <figure class="step"><p class="did">← 핀 누르기</p><a href="2026-12-08_scrave_ux-flow/shots/20-map-place.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/20-map-place.jpg" alt="성수 로스터리 오르빗 핀을 고른 지도. 아래에 길찾기와 지도 앱 네 개" width="568" height="1197"></a><figcaption><b>⑳ 장소 고르기</b>길찾기 · 지도 앱 4개</figcaption></figure>
+      <div class="ext"><p class="did">← 길찾기</p><b>지도 앱 길찾기</b>⑬에서 고른 앱이 있으면 그 앱으로 바로 엽니다.</div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-my">
-    <h2 id="h-my">4. 마이에서 일정과 가이드</h2>
+    <h2 id="h-my">5. 마이에서 일정과 가이드</h2>
     <p class="sec-note">아래 오른쪽 사람 모양이 마이입니다. 날짜가 있는 캡처가 「곧 필요한 일정」에 모이고, 내 가이드에서 동선 가이드를 엽니다.</p>
     <div class="lane">
       <figure class="step"><p class="did">← 아래 오른쪽 사람 모양</p><a href="2026-12-08_scrave_ux-flow/shots/15-my.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/15-my.jpg" alt="마이 화면. 곧 필요한 일정 두 건과 내 가이드 두 개" width="568" height="1197"></a><figcaption><b>⑮ 마이</b>곧 필요한 일정 · 내 가이드</figcaption></figure>
@@ -157,7 +168,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
   </section>
 
   <section aria-labelledby="h-del">
-    <h2 id="h-del">5. 넣은 캡처 지우기</h2>
+    <h2 id="h-del">6. 넣은 캡처 지우기</h2>
     <p class="sec-note">보관함 칸 오른쪽 위 X, 또는 상세 화면 위의 휴지통으로 지웁니다. 지우면 탭 개수와 무료 보관함 장수가 함께 줄어듭니다.</p>
     <div class="lane">
       <figure class="step"><p class="did">보관함에서</p><a href="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" alt="넣은 사진 칸 오른쪽 위의 X" width="568" height="1197"></a><figcaption><b>칸의 X</b>또는 상세의 휴지통</figcaption></figure>
@@ -174,13 +185,13 @@ footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
           <li>처음부터 끝까지 17단계 자동 걷기 통과, 화면 오류 0건</li>
           <li>버튼 · 링크 151개를 하나씩 눌러 고장 0건(이미 고른 탭만 반응 없음)</li>
           <li>iPhone 시뮬레이터에서 사진 두 장 넣기 · 실제 분석 · 상세 · 휴지통 · 탭 밀기</li>
+          <li>지도 화면을 보관함의 지도 버튼에 연결하고, 앱 색으로 그린 움직이는 지도로 바꿨습니다. 길찾기는 상세 화면과 같은 앱 고르기를 씁니다</li>
         </ul>
       </div>
       <div>
         <h3>남은 것</h3>
         <ul>
-          <li class="flag">지도 탭(04-map-and-place) 화면은 보관함 · 상세 · 마이 어디에서도 들어가는 링크가 없습니다.</li>
-          <li>지도 앱이 깔린 실제 휴대폰에서 네이버 · 카카오 · T map 앱이 바로 열리는지는 아직 보지 못했습니다.</li>
+                    <li>지도 앱이 깔린 실제 휴대폰에서 네이버 · 카카오 · T map 앱이 바로 열리는지는 아직 보지 못했습니다.</li>
           <li>링크를 넣으면 메모로만 저장되고, 링크 내용 분석은 아직 없습니다.</li>
         </ul>
       </div>
