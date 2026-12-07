@@ -7,8 +7,7 @@
   const DRAW_MS = 2600;
   const STEPS_PER_LEG = 40;
   const TICK_MS = 20;
-  const boxes = [...document.querySelectorAll('[data-route-map]')];
-  if (!boxes.length) return;
+  const SINGLE_ZOOM = 15;
   let ready = null;
 
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -36,7 +35,7 @@
 
   async function draw(box, ids, animate) {
     const pts = ids.map(id => COORDS[id]).filter(Boolean);
-    if (pts.length < 2) return;
+    if (!pts.length) return;
     try { await api(); } catch (e) { return; }
     const G = window.google.maps;
     let st = box._route;
@@ -54,7 +53,7 @@
     clearInterval(st.timer); st.markers.forEach(m => m.setMap(null)); st.markers = []; if (st.line) st.line.setMap(null);
     const ink = token(box, '--f-cta-bg'), paper = token(box, '--f-cta-fg');
     const bounds = new G.LatLngBounds(); pts.forEach(p => bounds.extend({ lat: p[0], lng: p[1] }));
-    st.map.fitBounds(bounds, 36);
+    if (pts.length === 1) { st.map.setCenter({ lat: pts[0][0], lng: pts[0][1] }); st.map.setZoom(SINGLE_ZOOM); } else st.map.fitBounds(bounds, 36);
     st.line = new G.Polyline({ map: st.map, path: [], strokeColor: ink, strokeOpacity: 1, strokeWeight: 3,
       icons: [{ icon: { path: G.SymbolPath.FORWARD_CLOSED_ARROW, scale: 2.5, fillColor: ink, fillOpacity: 1, strokeWeight: 0 }, offset: '100%' }] });
     const pin = i => st.markers.push(new G.Marker({ map: st.map, position: { lat: pts[i][0], lng: pts[i][1] }, title: SHORT[ids[i]],
@@ -71,6 +70,7 @@
     }
     full.push({ lat: pts[pts.length - 1][0], lng: pts[pts.length - 1][1], leg: pts.length - 1 });
     st.legs.innerHTML = labels.map(t => '<span>' + t + '</span>').join('') + '<span>자동차 도로 기준 · 경로 데이터 © OpenStreetMap</span>';
+    if (pts.length === 1) { st.legs.innerHTML = ''; st.line.setMap(null); box.classList.add('route-single'); pin(0); return; }
     if (!animate) { st.line.setPath(full); pts.forEach((_, i) => pin(i)); return; }
     const jump = Math.max(1, Math.ceil(full.length / (DRAW_MS / TICK_MS)));
     let n = 0, shown = 1; pin(0);
@@ -85,5 +85,7 @@
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.drawRoute = (box, ids, animate) => draw(box, ids, animate === undefined ? !calm : animate);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target._route) window.drawRoute(e.target, (e.target.dataset.stops || '').split(',').map(Number)); }), { threshold: 0.3 });
-  boxes.forEach(b => io.observe(b));
+  // 화면이 내용을 다시 그린 뒤에도 부를 수 있습니다
+  window.scanRouteMaps = () => document.querySelectorAll('[data-route-map]').forEach(b => { if (!b._watched) { b._watched = true; io.observe(b); } });
+  window.scanRouteMaps();
 })();

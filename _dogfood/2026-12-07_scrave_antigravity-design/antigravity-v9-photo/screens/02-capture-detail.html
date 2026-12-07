@@ -408,6 +408,20 @@
   /* Bottom 4-Action Dock */
   .toast-undo { margin-left: 12px; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   body.capture-deleted .viewport, body.capture-deleted .detail-dock { opacity: 0.35; pointer-events: none; }
+  /* 장소 지도 (route-map.js) */
+  [data-route-map] { position: relative; }
+  [data-route-map].route-on { height: 260px; }
+  [data-route-map].route-on > :not(.route-live):not(.route-again) { display: none; }
+  .route-live { position: absolute; inset: 0; }
+  .route-again { position: absolute; right: 8px; bottom: 8px; z-index: 2; min-height: 44px; padding: 0 12px; background: var(--f-cta-bg); color: var(--f-cta-fg); border: 0; border-radius: 0; font: inherit; font-size: var(--type-footer); cursor: pointer; }
+  .route-legs { display: flex; flex-direction: column; gap: 4px; margin: -12px 0 22px; color: var(--f-body); font-size: var(--type-footer); }
+  .route-legs:empty { display: none; }
+  
+  .place-map { margin-top: 14px; height: 220px; background: var(--f-plate); border: var(--border-thin) solid var(--f-line-strong); }
+  .place-map.route-on { height: 220px; }
+  .route-single .route-again { display: none; }
+  .place-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .place-actions .rect-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 0 6px; }
   .detail-dock {
     position: absolute;
     left: 0;
@@ -504,6 +518,7 @@
 
   const DATA = {
     cafe: {
+      stopId: 1,
       num: '01', field: 'field-sky', catRegion: '갈 곳 · 성수동', date: '2026.12.07',
       kind: '피드 게시물 캡처 · 3장 묶음',
       photoClass: 'photo-cafe-01', plateText: '',
@@ -533,6 +548,7 @@
       sourceCandidate: '@seongsu_archive_log 2026.12.06 게시물'
     },
     flight: {
+      stopId: 6,
       num: '06', field: 'field-sky', catRegion: '여행 · 인천 → 후쿠오카', date: '2026.12.02',
       kind: '이메일 캡처 · 2장 묶음',
       photoClass: '', plateText: 'ICN → FUK',
@@ -562,6 +578,7 @@
       sourceCandidate: '항공사 모바일 체크인 안내 페이지 (example.com/air-kr804)'
     },
     book: {
+      stopId: 5,
       num: '05', field: 'field-forest', catRegion: '갈 곳 · 한남동', date: '2026.12.03',
       kind: '게시물 캡처 · 분류 확인 필요',
       photoClass: 'photo-bookstore', plateText: '',
@@ -673,22 +690,16 @@
 
       <section class="ed-sec">
         <div class="ed-head">
-          <h2 class="ed-title">장소 · 지도 · 리뷰</h2>
-          <a href="04-map-and-place.html" class="top-link">지도 보기</a>
+          <h2 class="ed-title">${d.place.name}</h2>
+          <a href="04-map-and-place.html" class="top-link">전체 지도</a>
         </div>
-        <div>${d.place.name}</div>
-        <div class="num-tab" style="margin-top:4px;">일정 · ${d.place.date}</div>
+        <div class="num-tab">일정 · ${d.place.date}</div>
         <div class="num-tab" style="margin-top:4px;">${d.place.addr}</div>
-        <div class="opt-list" aria-label="지도 앱 열기">
-          <button type="button" class="opt-item" onclick="toast('T map으로 열었어요')">T map</button>
-          <button type="button" class="opt-item" onclick="toast('네이버 지도로 열었어요')">네이버 지도</button>
-          <button type="button" class="opt-item" onclick="toast('Google Maps로 열었어요')">Google Maps</button>
-          <button type="button" class="opt-item" onclick="toast('카카오맵으로 열었어요')">카카오맵</button>
-        </div>
-        <div class="opt-list" style="border-top:1px solid var(--f-line);padding-top:4px;" aria-label="리뷰 열기">
-          <button type="button" class="opt-item" onclick="toast('네이버 리뷰를 열었어요')">네이버 리뷰</button>
-          <button type="button" class="opt-item" onclick="toast('Google 리뷰를 열었어요')">Google 리뷰</button>
-          <button type="button" class="opt-item" onclick="toast('카카오 리뷰를 열었어요')">카카오 리뷰</button>
+        <div class="place-map" data-route-map data-stops="${d.stopId}" aria-label="${d.place.name} 위치 지도"></div>
+        <div class="place-actions">
+          <button type="button" class="rect-btn solid" onclick="toast('네이버 지도로 길찾기를 열었어요')">길찾기</button>
+          <button type="button" class="rect-btn" onclick="toast('네이버 리뷰를 열었어요')">리뷰 보기</button>
+          <a href="08-places-collection.html" class="rect-btn">가이드에 넣기</a>
         </div>
       </section>
 
@@ -811,6 +822,7 @@
       b.setAttribute('aria-selected', 'true');
       curKey = b.dataset.key;
       render();
+      if (window.scanRouteMaps) window.scanRouteMaps();
     };
   });
 
@@ -830,6 +842,7 @@
 
   render();
 </script>
+<script src="route-map.js"></script>
 <script src="desktop.js"></script>
 <script src="dock.js"></script>
 </body>

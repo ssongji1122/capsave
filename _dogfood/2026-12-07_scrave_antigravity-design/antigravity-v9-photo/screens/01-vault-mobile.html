@@ -508,10 +508,10 @@
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
-    <button type="button" class="chip chip-alert" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">더보기</button>
   </div>
 
-  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
+  <!-- 단순화(2026-12-08): 정렬·렌즈·일정·확인 서랍은 여는 버튼을 없앴습니다. 일정과 지도는 캡처 상세에서 봅니다 -->
+  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구" hidden>
     <!-- Panel 2: Category, Lens, Sort, View -->
     <div class="drawer-panel" id="panel-filter">
       <div class="drawer-sec">
