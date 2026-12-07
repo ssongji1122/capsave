@@ -58,7 +58,7 @@
     + '<form class="add-input"><input type="text" placeholder="링크나 이미지를 붙여 넣으세요" aria-label="붙여넣기" /><button type="submit" aria-label="넣기">↑</button></form>'
     + '<div class="add-foot"><span class="add-status" role="status" aria-live="polite"></span>'
     + '<label class="add-auto"><span>스크린샷 자동</span><button type="button" class="add-switch" role="switch" aria-checked="false" aria-label="스크린샷 자동으로 가져오기"><i></i></button></label></div>'
-    + '<input type="file" accept="image/*,.pdf" multiple hidden />'
+    + '<input type="file" accept="image/*" multiple hidden />'
     + '</div>';
   document.body.appendChild(back);
   const sw = back.querySelector('.add-switch'), picker = back.querySelector('input[type=file]'), form = back.querySelector('.add-input'), field = form.querySelector('input'), status = back.querySelector('.add-status');
@@ -68,13 +68,14 @@
   const close = () => back.classList.remove('open');
   // 넣는 즉시 저장하고, 같은 줄에 「보기」를 띄웁니다
   const done = item => { status.innerHTML = '보관함에 넣었어요 <a href="02-capture-detail.html#' + item.id + '">보기</a>'; };
-  const fail = () => { status.textContent = '넣지 못했어요. 다시 시도해 주세요'; };
+  // 실패 이유를 짧게 알려 줍니다
+  const fail = e => { const why = e && e.message === 'storage' ? '저장 공간이 모자라요' : e && e.message === 'decode' ? '이 사진 형식을 읽지 못했어요' : '다시 시도해 주세요'; status.textContent = '넣지 못했어요. ' + why; };
   const putImage = src => { status.textContent = '사진 넣는 중'; addUploadImage(src).then(done, fail); };
-  const putText = text => { status.textContent = '넣는 중'; done(addUploadText(text)); };
+  const putText = text => { status.textContent = '넣는 중'; try { done(addUploadText(text)); } catch (e) { fail(e); } };
   sw.addEventListener('click', e => { e.preventDefault(); setAuto(sw.getAttribute('aria-checked') !== 'true'); });
   back.querySelectorAll('.add-thumb:not(.add-all)').forEach(t => t.addEventListener('click', () => putImage(t.style.backgroundImage.slice(5, -2))));
   back.querySelector('.add-all').addEventListener('click', () => picker.click());
-  picker.addEventListener('change', () => { const files = [...picker.files]; picker.value = ''; if (!files.length) return; status.textContent = '사진 ' + files.length + '장 넣는 중'; files.reduce((p, f) => p.then(() => addUploadImage(f)), Promise.resolve()).then(() => done(getUploads()[0]), fail); });
+  picker.addEventListener('change', () => { const files = [...picker.files]; picker.value = ''; if (!files.length) return; status.textContent = '사진 ' + files.length + '장 넣는 중'; addUploadImages(files).then(list => done(list[0]), fail); });
   field.addEventListener('paste', e => {
     const img = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
     if (img) { e.preventDefault(); putImage(img.getAsFile()); return; }

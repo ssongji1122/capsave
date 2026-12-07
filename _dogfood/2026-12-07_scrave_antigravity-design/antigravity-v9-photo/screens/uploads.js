@@ -1,47 +1,64 @@
 // 사용자가 ＋로 넣은 사진·링크를 이 기기에만 저장합니다(시안용, localStorage).
-// 사진은 긴 변 MAX_SIDE로 줄인 JPEG로 저장하고, 최근 MAX_KEEP개만 남깁니다.
+// 새로 넣으면 이전에 넣은 것은 지우고 이번에 넣은 것만 남깁니다.
+// 사진은 긴 변 MAX_SIDE로 줄인 JPEG로 저장합니다. 휴대폰 원본(HEIC·대용량)도 바로 줄여서 읽습니다.
 (function () {
   const KEY = 'scrave-uploads';
   const MAX_SIDE = 1000;
-  const MAX_KEEP = 8;
   const QUALITY = 0.8;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  // 저장이 실제로 됐는지 다시 읽어 확인합니다. 공간이 모자라면 장수를 줄여 다시 시도합니다.
   const save = list => {
-    // 저장 공간이 모자라면 오래된 것부터 뺍니다
-    let l = list.slice(0, MAX_KEEP);
-    while (l.length) { try { localStorage.setItem(KEY, JSON.stringify(l)); break; } catch (e) { l = l.slice(0, -1); } }
-    window.dispatchEvent(new Event('uploads-changed'));
+    let l = list.slice();
+    while (l.length) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(l));
+        if (load()[0] && load()[0].id === l[0].id) { window.dispatchEvent(new Event('uploads-changed')); return l; }
+      } catch (e) { /* 공간 부족 */ }
+      l = l.slice(0, -1);
+    }
+    throw new Error('storage');
   };
   const today = () => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
-  const shrink = src => new Promise((ok, no) => {
+  const newId = i => 'u' + Date.now().toString(36) + (i || 0);
+  const draw = (source, w, h) => {
+    const r = Math.min(1, MAX_SIDE / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * r)); c.height = Math.max(1, Math.round(h * r));
+    c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', QUALITY);
+  };
+  const viaImg = src => new Promise((ok, no) => {
     const img = new Image();
-    img.onload = () => {
-      const r = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      ok(c.toDataURL('image/jpeg', QUALITY));
-    };
-    img.onerror = no;
+    img.onload = () => { try { ok(draw(img, img.naturalWidth, img.naturalHeight)); } catch (e) { no(e); } };
+    img.onerror = () => no(new Error('decode'));
     img.src = src;
   });
-  const fileToSrc = file => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); });
+  // 파일은 데이터 주소로 통째로 읽지 않고 바로 디코딩해 메모리를 아낍니다
+  const shrinkFile = async file => {
+    if (window.createImageBitmap) {
+      try { const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const out = draw(bmp, bmp.width, bmp.height); bmp.close && bmp.close(); return out; } catch (e) { /* 아래 방법으로 */ }
+    }
+    const url = URL.createObjectURL(file);
+    try { return await viaImg(url); } finally { URL.revokeObjectURL(url); }
+  };
   // 붙여 넣은 글을 화면에 그대로 끼워 넣지 않도록 HTML 특수문자를 바꿉니다
   window.escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 링크는 http·https만 엽니다
   window.safeUrl = s => { try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
   window.getUploads = load;
   window.getUpload = id => load().find(u => u.id === id);
-  // 사진 파일 또는 이미지 주소를 넣고 새 항목을 돌려줍니다
-  window.addUploadImage = async fileOrUrl => {
-    const raw = typeof fileOrUrl === 'string' ? fileOrUrl : await fileToSrc(fileOrUrl);
-    const src = await shrink(raw);
-    const item = { id: 'u' + Date.now().toString(36), kind: 'image', src, date: today() };
-    save([item, ...load()]);
-    return item;
+  // 사진 여러 장(파일 또는 이미지 주소)을 넣고, 이전 것을 지운 뒤 새 목록을 돌려줍니다
+  window.addUploadImages = async items => {
+    const made = [];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const src = typeof it === 'string' ? await viaImg(it) : await shrinkFile(it);
+      made.push({ id: newId(i), kind: 'image', src, date: today() });
+    }
+    return save(made);
   };
+  window.addUploadImage = async fileOrUrl => (await window.addUploadImages([fileOrUrl]))[0];
   window.addUploadText = text => {
-    const item = { id: 'u' + Date.now().toString(36), kind: /^https?:/.test(text.trim()) ? 'link' : 'text', text: text.trim(), date: today() };
-    save([item, ...load()]);
-    return item;
+    const item = { id: newId(), kind: /^https?:/.test(text.trim()) ? 'link' : 'text', text: text.trim(), date: today() };
+    return save([item])[0];
   };
 })();
