@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 지도와 장소 팝업 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: "Wanted Sans Variable";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/complete/WantedSansVariable.woff2") format("woff2-variations");
+  }
+  :root {
+    --bg-stage: #EAF1F9;
+    --bg-canvas: #F7FAFD;
+    --bg-surface: #FFFFFF;
+    --bg-soft: #EFF5FC;
+    --brand-primary: #2563EB;
+    --brand-primary-hover: #1D4ED8;
+    --brand-soft: #EBF3FF;
+    --accent-coral: #D63D1C;
+    --accent-mint: #0D7C5F;
+    --accent-mint-soft: #E8F8F2;
+    --ink-primary: #162338;
+    --ink-secondary: #475870;
+    --ink-muted: #5B6D86;
+    --line-soft: #DCE6F2;
+    --line-dashed: #B6C7DE;
+    --cat-place: #D42B46;
+    --cat-travel: #6838D8;
+    --shadow-float: 0 10px 26px rgba(37, 99, 235, 0.14);
+    --font-sans: "Wanted Sans Variable", "Wanted Sans", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-code: "Fira Code", ui-monospace, SFMono-Regular, monospace;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg-stage);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    height: 844px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-soft);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(22, 35, 56, 0.10);
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--bg-canvas); }
+    .app-shell { max-width: 100%; height: 100vh; min-height: 760px; border: none; border-radius: 0; box-shadow: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  body.in-iframe .app-shell { max-width: 100%; height: 844px; border: none; border-radius: 0; box-shadow: none; }
+
+  button, a, input, select {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  button:active, a:active { transform: scale(0.96); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2.5px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+  .code-mono { font-family: var(--font-code); font-weight: 600; }
+
+  /* Map Header — overflow-proof wrapping */
+  .map-header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-soft);
+    padding: 12px 14px 10px;
+    flex-shrink: 0;
+  }
+  .map-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map-search {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map-search input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--ink-primary);
+    outline: none;
+  }
+  .count-badge {
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Provider Tabs + Detour Toggle (Guaranteed zero overflow at 390px) */
+  .map-provider-row {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .provider-tabs {
+    display: inline-flex;
+    background: var(--bg-soft);
+    border-radius: 999px;
+    padding: 3px;
+    max-width: 100%;
+  }
+  .prov-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .prov-btn.active {
+    background: var(--bg-surface);
+    color: var(--brand-primary);
+    box-shadow: 0 2px 6px rgba(22, 35, 56, 0.08);
+  }
+  .detour-toggle {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .detour-toggle.active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  /* Vector Map Canvas */
+  .map-canvas {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #E8F1F8;
+  }
+  .map-canvas.provider-naver { background: #E9F4EE; }
+  .map-canvas.provider-google { background: #EDF2F8; }
+  .map-svg { width: 100%; height: 100%; display: block; }
+
+  .coord-stamp {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--line-soft);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Detour Overlay Card */
+  .detour-panel {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    background: var(--bg-surface);
+    border: 1.5px solid #C5DCFF;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 10px 24px rgba(22, 35, 56, 0.12);
+    display: none;
+    z-index: 12;
+  }
+  .detour-panel.open { display: block; }
+  .detour-selects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .detour-selects select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .detour-result {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1.5px dashed var(--line-dashed);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .detour-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--accent-mint-soft);
+    color: var(--accent-mint);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Cheerful Rounded Pins (Safely inside viewport) */
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .pin-tag {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 2px solid var(--cat-place);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(22, 35, 56, 0.14);
+  }
+  .pin.travel .pin-tag { border-color: var(--cat-travel); }
+  .pin.active .pin-tag {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+  .pin-dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--cat-place);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 5px rgba(22, 35, 56, 0.25);
+  }
+  .pin.travel .pin-dot { background: var(--cat-travel); }
+  .pin.active .pin-dot { background: var(--brand-primary); }
+
+  /* Place Bottom Sheet */
+  .place-sheet {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--line-soft);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 16px 84px;
+    flex-shrink: 0;
+    box-shadow: 0 -8px 24px rgba(22, 35, 56, 0.08);
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    background: var(--line-soft);
+    border-radius: 999px;
+    margin: 0 auto 10px;
+  }
+  .sheet-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-title { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .sheet-meta { font-size: 13px; color: var(--ink-secondary); margin-top: 2px; }
+  .sheet-date { font-size: 12px; font-weight: 700; color: var(--accent-coral); margin-top: 3px; }
+  .sheet-primary-row {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8px;
+  }
+  .btn-primary {
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-outline {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .sheet-chips {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .sheet-chips::-webkit-scrollbar { display: none; }
+  .mini-chip {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* Bottom 4-Tab Clear Dock */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 74px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line-soft);
+    padding: 8px 12px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+    z-index: 20;
+  }
+  .dock-item {
+    min-height: 48px;
+    border-radius: 14px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dock-item.active { background: var(--brand-soft); color: var(--brand-primary); }
+  .dock-add {
+    min-height: 48px;
+    border-radius: 999px;
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow-float);
+  }
+
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 132px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    z-index: 30;
+  }
+  .toast.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 지도와 장소 팝업">
+  <header class="map-header">
+    <div class="map-search-row">
+      <div class="map-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6D86" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="map-search-input" placeholder="지도에서 검색 (성수, 한남, 제주...)" aria-label="지도에서 검색" />
+      </div>
+      <span class="count-badge">5개 장소</span>
+    </div>
+
+    <div class="map-provider-row">
+      <div class="provider-tabs" role="tablist" aria-label="지도 종류 전환">
+        <button type="button" class="prov-btn active" data-prov="default" role="tab" aria-selected="true">기본 지도</button>
+        <button type="button" class="prov-btn" data-prov="naver" role="tab" aria-selected="false">네이버</button>
+        <button type="button" class="prov-btn" data-prov="google" role="tab" aria-selected="false">구글</button>
+      </div>
+      <button type="button" class="detour-toggle active" id="detour-btn" aria-pressed="true">경유 추천</button>
+    </div>
+  </header>
+
+  <div class="map-canvas" id="map-canvas" aria-label="저장한 장소 지도">
+    <div class="coord-stamp" id="coord-stamp">기본 지도 · <span class="code-mono">37.5446, 127.0561</span></div>
+
+    <svg class="map-svg" viewBox="0 0 390 360" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#D5E3F0" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="390" height="360" fill="url(#grid)" />
+      <path d="M -10 238 Q 100 216 190 242 T 400 222 L 400 268 Q 290 282 190 268 T -10 274 Z" fill="#BBD9F2" />
+      <path d="M 46 0 L 96 360 M 216 0 L 185 360 M 320 0 L 292 360" stroke="#FFFFFF" stroke-width="4.5" />
+      <path d="M 0 138 L 390 120 M 0 202 L 390 190" stroke="#FFFFFF" stroke-width="4" />
+      <path id="route-line" d="M 294 188 Q 240 200 194 210 Q 134 195 92 158" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 5" />
+    </svg>
+
+    <!-- Detour Recommendation Box -->
+    <section class="detour-panel open" id="detour-panel" aria-label="가는 길 경유 추천">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:13px;font-weight:800;">가는 길 경유 추천 (우회 10분 이내)</span>
+        <button type="button" style="border:none;background:var(--bg-soft);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink-secondary);cursor:pointer;min-height:44px;min-width:44px;padding:0 10px;" onclick="toggleDetour()">닫기</button>
+      </div>
+      <div class="detour-selects">
+        <select aria-label="출발 장소">
+          <option selected>출발: 성수 오르빗</option>
+          <option>출발: 한남 페이퍼룸</option>
+        </select>
+        <select aria-label="도착 장소">
+          <option selected>도착: 연남 하루</option>
+          <option>도착: 성수 오르빗</option>
+        </select>
+      </div>
+      <div class="detour-result">
+        <div style="min-width:0;">
+          <strong>한남 빈티지 서점 페이퍼룸</strong>
+          <span style="color:var(--ink-muted);margin-left:4px;">들르기 가능</span>
+        </div>
+        <span class="detour-badge">+7분</span>
+      </div>
+    </section>
+
+    <!-- 5 Saved Place Pins (Centered within safe bounds so labels never clip) -->
+    <button type="button" class="pin active" data-id="1" style="left:75%;top:55%;" aria-label="성수 로스터리 오르빗 핀">
+      <span class="pin-tag">성수 오르빗</span>
+      <span class="pin-dot"></span>
+    </button>
+
+    <button type="button" class="pin" data-id="7" style="left:49%;top:64%;" aria-label="한남 페이퍼룸 핀">
+      <span class="pin-tag">한남 페이퍼룸 +7분</span>
+      <span class="pin-dot"></span>
+    </button>
+
+    <button type="button" class="pin" data-id="4" style="left:24%;top:48%;" aria-label="연남 하루 핀">
+      <span class="pin-tag">연남 하루</span>
+      <span class="pin-dot"></span>
+    </button>
+
+    <button type="button" class="pin travel" data-id="2" style="left:27%;top:90%;" aria-label="인천-후쿠오카 공항 핀">
+      <span class="pin-tag">인천→후쿠오카</span>
+      <span class="pin-dot"></span>
+    </button>
+
+    <button type="button" class="pin travel" data-id="3" style="left:72%;top:90%;" aria-label="제주 애월 스테이 모래결 핀">
+      <span class="pin-tag">제주 모래결</span>
+      <span class="pin-dot"></span>
+    </button>
+  </div>
+
+  <!-- Selected Place Bottom Sheet -->
+  <section class="place-sheet" aria-label="선택한 장소 정보">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-top">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12px;font-weight:700;color:var(--cat-place);" id="sh-meta">갈 곳 · 장소</div>
+        <h2 class="sheet-title" id="sh-title">성수 로스터리 오르빗</h2>
+        <p class="sheet-meta" id="sh-addr">서울 성동구 연무장길 41-8</p>
+        <p class="sheet-date" id="sh-date">방문 예정: 2026.12.10 (3일 뒤)</p>
+      </div>
+      <a href="02-capture-detail.html" class="btn-outline" style="flex-shrink:0;">캡처 보기</a>
+    </div>
+
+    <div class="sheet-primary-row">
+      <button type="button" class="btn-primary" id="sh-nav-btn">네이버 지도로 길찾기</button>
+      <a href="08-places-collection.html" class="btn-outline">가이드 만들기</a>
+    </div>
+
+    <div class="sheet-chips" aria-label="다른 지도 앱과 리뷰">
+      <button type="button" class="mini-chip" onclick="showToast('T map으로 연결했어요')">T map</button>
+      <button type="button" class="mini-chip" onclick="showToast('Google Maps로 연결했어요')">Google Maps</button>
+      <button type="button" class="mini-chip" onclick="showToast('카카오맵으로 연결했어요')">카카오맵</button>
+      <button type="button" class="mini-chip" onclick="showToast('네이버 리뷰를 열었어요')">네이버 리뷰</button>
+      <button type="button" class="mini-chip" onclick="showToast('Google 리뷰를 열었어요')">Google 리뷰</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg>
+      <span>보관함</span>
+    </a>
+    <a href="04-map-and-place.html" class="dock-item active" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>지도</span>
+    </a>
+    <a href="08-places-collection.html" class="dock-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2.2"/></svg>
+      <span>모아보기</span>
+    </a>
+    <a href="03-add-and-analyze.html" class="dock-add">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>담기</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const PLACES = {
+    1: { meta:'갈 곳 · 장소', color:'#D42B46', title:'성수 로스터리 오르빗', addr:'서울 성동구 연무장길 41-8', date:'방문 예정: 2026.12.10 (3일 뒤)', coord:'37.5446, 127.0561' },
+    7: { meta:'갈 곳 · 경유 +7분', color:'#D42B46', title:'한남 빈티지 서점 페이퍼룸', addr:'서울 용산구 이태원로54길 18', date:'일정 없음 · 작업·디자인 참고', coord:'37.5359, 127.0018' },
+    4: { meta:'갈 곳 · 장소', color:'#D42B46', title:'연남 우동 공방 하루', addr:'서울 마포구 동교로 243-12', date:'일정 없음 · 점심 11:20 웨이팅', coord:'37.5623, 126.9255' },
+    2: { meta:'여행 · 항공권', color:'#6838D8', title:'인천 → 후쿠오카 항공권 (KR804)', addr:'인천국제공항 제1여객터미널 → 후쿠오카 공항', date:'출발: 2026.12.09 (2일 뒤) · FK942M', coord:'37.4602, 126.4407' },
+    3: { meta:'여행 · 숙소', color:'#6838D8', title:'제주 애월 돌집 스테이 모래결', addr:'제주 제주시 애월읍 애월해안로 612', date:'체크인: 2026.12.19 (12일 뒤) · ST-2026-8841', coord:'33.4651, 126.3294' }
+  };
+
+  let curProv = '기본 지도';
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._mt);
+    window._mt = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  document.querySelectorAll('.pin').forEach(pin => {
+    pin.onclick = () => {
+      document.querySelectorAll('.pin').forEach(p => p.classList.remove('active'));
+      pin.classList.add('active');
+      const d = PLACES[pin.dataset.id];
+      const metaEl = document.getElementById('sh-meta');
+      metaEl.textContent = d.meta;
+      metaEl.style.color = d.color;
+      document.getElementById('sh-title').textContent = d.title;
+      document.getElementById('sh-addr').textContent = d.addr;
+      document.getElementById('sh-date').textContent = d.date;
+      document.getElementById('coord-stamp').innerHTML = `${curProv} · <span class="code-mono">${d.coord}</span>`;
+    };
+  });
+
+  document.querySelectorAll('.prov-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.prov-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+      curProv = btn.textContent;
+      const canvas = document.getElementById('map-canvas');
+      canvas.className = 'map-canvas' + (btn.dataset.prov !== 'default' ? ' provider-' + btn.dataset.prov : '');
+      document.getElementById('coord-stamp').innerHTML = `${curProv} · <span class="code-mono">37.5446, 127.0561</span>`;
+    };
+  });
+
+  function toggleDetour() {
+    const panel = document.getElementById('detour-panel');
+    const btn = document.getElementById('detour-btn');
+    const open = panel.classList.toggle('open');
+    btn.classList.toggle('active', open);
+    btn.setAttribute('aria-pressed', String(open));
+    document.getElementById('route-line').style.opacity = open ? '1' : '0.18';
+  }
+  document.getElementById('detour-btn').onclick = toggleDetour;
+  document.getElementById('sh-nav-btn').onclick = () => showToast('기본 지도앱(네이버 지도)으로 길찾기를 시작했어요');
+</script>
+</body>
+</html>

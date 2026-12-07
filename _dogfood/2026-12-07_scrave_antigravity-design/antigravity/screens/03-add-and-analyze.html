@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 캡처 추가와 AI 분석 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    --bg-stage: #E4E6E1;
+    --bg-canvas: #F3F4F1;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E9ECE7;
+    --bg-dark: #111315;
+    --ink-primary: #111315;
+    --ink-secondary: #4A5056;
+    --ink-muted: #5D646B;
+    --line-hairline: #D5D8D3;
+    --line-dashed: #A7AEA6;
+    --accent-signal: #C83219;
+    --accent-signal-bg: #FDECE9;
+    --accent-verified: #0F6B4E;
+    --accent-verified-bg: #E7F4EF;
+    --cat-place: #C4292B;
+    --cat-place-bg: #FDECEC;
+    --cat-info: #1552B3;
+    --cat-info-bg: #EAF1FC;
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Space Grotesk", "Pretendard Variable", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans); background: var(--bg-stage); color: var(--ink-primary);
+    min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    padding: 24px 16px; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased;
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+
+  .device {
+    width: 390px; min-height: 844px; background: var(--bg-canvas);
+    border: 1px solid #C6CAC3; border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 20px 48px rgba(17,19,21,0.12);
+  }
+  body.in-iframe .device { border: none; border-radius: 0; box-shadow: none; }
+
+  .statusbar {
+    height: 36px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    background: var(--bg-surface); border-bottom: 1px solid var(--line-hairline);
+  }
+  .topbar {
+    height: 54px; padding: 0 14px; background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-hairline);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .btn-icon {
+    min-width: 44px; min-height: 44px; padding: 0 10px;
+    border: 1px solid var(--line-hairline); border-radius: 6px;
+    background: var(--bg-surface); color: var(--ink-primary);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* 4-step interactive switcher */
+  .step-tabs {
+    padding: 8px 12px; background: var(--bg-subtle); border-bottom: 1px solid var(--line-hairline);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  }
+  .step-tab {
+    min-height: 44px; border: 1px solid var(--line-hairline); border-radius: 6px;
+    background: var(--bg-surface); color: var(--ink-secondary);
+    font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;
+  }
+  .step-tab.active { background: var(--bg-dark); color: #FFFFFF; border-color: var(--bg-dark); }
+
+  .viewport { flex: 1; overflow-y: auto; padding: 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--line-hairline);
+    border-radius: 8px; padding: 14px; margin-bottom: 12px;
+  }
+  .section-kicker {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); font-weight: 600;
+  }
+  .title-lg { font-size: 18px; font-weight: 700; margin-top: 4px; line-height: 1.3; }
+  .desc { font-size: 13px; color: var(--ink-secondary); margin-top: 4px; line-height: 1.45; }
+
+  /* Add methods */
+  .method-btn {
+    width: 100%; min-height: 58px; padding: 12px 14px;
+    border: 1px solid var(--line-hairline); border-radius: 8px;
+    background: var(--bg-surface); color: var(--ink-primary);
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; cursor: pointer; text-align: left;
+  }
+  .method-btn:hover { border-color: var(--ink-primary); }
+  .method-btn.primary {
+    background: var(--bg-dark); color: #FFFFFF; border-color: var(--bg-dark);
+  }
+  .method-btn.primary .m-sub { color: #C8CDD2; }
+  .m-title { font-size: 14px; font-weight: 700; }
+  .m-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+
+  .link-box {
+    display: flex; gap: 6px; margin-top: 10px;
+  }
+  .link-input {
+    flex: 1; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line-hairline); border-radius: 6px;
+    background: var(--bg-canvas); font-family: var(--font-sans); font-size: 13px;
+  }
+  .cta-btn {
+    min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--bg-dark); border-radius: 6px;
+    background: var(--bg-dark); color: #FFFFFF;
+    font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .cta-btn.outline {
+    background: var(--bg-surface); color: var(--ink-primary); border-color: var(--line-hairline);
+  }
+
+  /* Optical Scanner Stage (Step 2) */
+  .scanner-stage {
+    background: var(--bg-dark); border-radius: 8px; padding: 16px; color: #FFFFFF;
+  }
+  .scan-frame {
+    position: relative; background: #FFFFFF; color: var(--ink-primary);
+    border-radius: 2px; padding: 14px; overflow: hidden;
+  }
+  .scan-beam {
+    position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: var(--accent-signal);
+    box-shadow: 0 0 14px rgba(200,50,25,0.65);
+    animation: scanMove 2.2s var(--ease) infinite;
+  }
+  @keyframes scanMove {
+    0% { top: 6%; }
+    50% { top: 92%; }
+    100% { top: 6%; }
+  }
+  .scan-status {
+    margin-top: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .scan-step-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; color: #C8CDD2;
+  }
+  .scan-bar {
+    height: 4px; background: #2D3237; border-radius: 2px; overflow: hidden; margin-top: 4px;
+  }
+  .scan-bar span { display: block; height: 100%; width: 68%; background: var(--accent-signal); }
+
+  /* Multi-capture Merge/Split Result (Step 3) */
+  .result-banner {
+    padding: 10px 12px; border-radius: 6px;
+    background: var(--accent-verified-bg); color: var(--accent-verified);
+    font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  .thumb-strip {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .mini-shot {
+    width: 52px; height: 52px; border: 1px solid var(--line-hairline);
+    border-radius: 3px; background: #F8F9F7;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary);
+  }
+
+  /* Saved Confirmation Toast Bar (Step 4) */
+  .saved-toast-card {
+    background: var(--bg-dark); color: #FFFFFF;
+    border-radius: 8px; padding: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .verified-stamp {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 8px; border-radius: 4px;
+    background: var(--accent-verified-bg); color: var(--accent-verified);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  }
+  .quota-note {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    padding: 8px 10px; background: var(--bg-subtle); border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan-beam { animation: none; top: 50%; }
+  }
+</style>
+</head>
+<body>
+<div class="device" role="application" aria-label="Scrave 캡처 추가와 AI 분석">
+  <div class="statusbar">
+    <span>09:42</span>
+    <span>CAPTURE INTAKE</span>
+    <span>8 / 100</span>
+  </div>
+
+  <header class="topbar">
+    <a href="01-vault-mobile.html" class="btn-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      <span>닫기</span>
+    </a>
+    <span style="font-size:14px;font-weight:700;">캡처 담기</span>
+    <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">최대 10장</span>
+  </header>
+
+  <div class="step-tabs" role="tablist" aria-label="추가 및 분석 단계 전환">
+    <button type="button" class="step-tab active" data-step="1" role="tab" aria-selected="true">1. 추가 입력</button>
+    <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">2. AI 분석 중</button>
+    <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">3. 합침·분리</button>
+    <button type="button" class="step-tab" data-step="4" role="tab" aria-selected="false">4. 저장 완료</button>
+  </div>
+
+  <main class="viewport">
+    <!-- STEP 1: Input methods -->
+    <section class="panel active" id="step-1" aria-label="캡처 추가 방법 선택">
+      <div class="quota-note" style="margin-bottom:12px;">
+        무료 보관함 8 / 100장 사용 중 · 비로그인 체험 분석 오늘 3 / 10회
+      </div>
+
+      <button type="button" class="method-btn primary" onclick="goStep(2)">
+        <div>
+          <div class="m-title">사진 고르기 (최대 10장 한 번에)</div>
+          <div class="m-sub">스크린샷·티켓·메뉴판 사진을 AI가 읽고 정리해요</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="card">
+        <div class="section-kicker">링크로 저장 (모바일)</div>
+        <div style="font-size:14px;font-weight:700;margin-top:4px;">인스타그램 또는 스레드 게시물 주소</div>
+        <div class="link-box">
+          <input type="url" class="link-input" value="https://instagram.com/p/example-orbit" aria-label="게시물 주소 입력" />
+          <button type="button" class="cta-btn" onclick="goStep(2)">분석하기</button>
+        </div>
+      </div>
+
+      <button type="button" class="method-btn" onclick="location.href='09-settings-and-account.html'">
+        <div>
+          <div class="m-title">정리한 캡처 가져오기 (JSON)</div>
+          <div class="m-sub">미리 정리한 이미지 + 내용 파일을 AI 분석 없이 바로 저장해요</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="card">
+        <div class="section-kicker">스크린샷 자동 가져오기</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <div>
+            <div style="font-size:14px;font-weight:700;">새 스크린샷 자동 정리 켜짐</div>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석합니다.</div>
+          </div>
+          <button type="button" class="cta-btn outline" style="font-size:12px;" onclick="this.textContent=this.textContent==='켜짐'?'꺼짐':'켜짐'">켜짐</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 12px;border:1px dashed var(--line-dashed);border-radius:6px;font-size:12px;color:var(--ink-muted);text-align:center;">
+        웹에서는 화면 어디서나 붙여넣기(Ctrl/Cmd+V)와 드래그 앤 드롭으로 추가할 수 있어요.
+      </div>
+    </section>
+
+    <!-- STEP 2: AI Analyzing (Optical Scan) -->
+    <section class="panel" id="step-2" aria-label="AI 분석 중">
+      <div class="scanner-stage">
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:#C8CDD2;margin-bottom:10px;">
+          <span>OPTICAL INDEXING · 3장 처리 중</span>
+          <span>GEMINI</span>
+        </div>
+        <div class="scan-frame">
+          <div class="scan-beam" aria-hidden="true"></div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:#5D646B;">@seongsu_archive_log · 1/3</div>
+          <div style="height:126px;margin-top:8px;background:linear-gradient(135deg,#2D3134,#555D63 55%,#B9A38A);border-radius:2px;padding:10px;display:flex;align-items:flex-end;color:#FFFFFF;font-family:var(--font-mono);font-size:11px;">
+            ORBIT ROASTERY · 성수 연무장길 41-8
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#4A5056;">에티오피아 게이샤 핸드드립 7,500원 · 02-555-0148</div>
+        </div>
+
+        <div class="scan-status">
+          <div style="font-size:16px;font-weight:700;" id="scan-headline">캡처를 읽고 있어요</div>
+          <div style="font-size:13px;color:#C8CDD2;" id="scan-sub">사진 속 장소와 글을 살펴보고 있어요</div>
+          <div class="scan-bar"><span id="scan-fill"></span></div>
+          <div class="scan-step-row">
+            <span>글자·전화번호·주소 추출</span>
+            <span>68%</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button type="button" class="cta-btn outline" style="flex:1;background:#1D2024;color:#FFFFFF;border-color:#4A5056;" onclick="goStep(1)">취소</button>
+          <button type="button" class="cta-btn" style="flex:1;background:#FFFFFF;color:#111315;" onclick="goStep(3)">결과 확인하기</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="section-kicker">실시간 추출 로그</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-secondary);line-height:1.7;margin-top:6px;">
+          [OK] 상호명 감지: 성수 로스터리 오르빗<br/>
+          [OK] 도로명 주소: 서울 성동구 연무장길 41-8<br/>
+          [OK] 전화번호: 02-555-0148<br/>
+          [..] 같은 게시물 스크린샷 2장 묶음 여부 판별 중
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Multi-image Merge / Split Result -->
+    <section class="panel" id="step-3" aria-label="여러 장 분석 결과">
+      <div class="result-banner">
+        3장이 2개의 다른 콘텐츠로 분리되었어요 (2장은 하나로 합침)
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:var(--cat-place-bg);color:var(--cat-place);font-size:11px;font-weight:600;">
+            <svg width="10" height="10" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#C4292B" stroke-width="1.6"/><circle cx="6" cy="6" r="1.8" fill="#C4292B"/></svg>
+            갈 곳 · place
+          </span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent-verified);">2장이 하나로 합쳐짐</span>
+        </div>
+        <div class="title-lg" style="font-size:15px;margin-top:8px;">성수 로스터리 오르빗</div>
+        <p class="desc">연무장길 41-8 · 전화 02-555-0148 · 방문 후보로 분류</p>
+        <div class="thumb-strip" aria-label="원본 스크린샷 출처 썸네일">
+          <div class="mini-shot">IMG_01</div>
+          <div class="mini-shot">IMG_02</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:4px;background:var(--cat-info-bg);color:var(--cat-info);font-size:11px;font-weight:600;">
+            <svg width="10" height="10" viewBox="0 0 12 12"><polygon points="6,1.5 11,10.5 1,10.5" fill="#1552B3"/></svg>
+            궁금한 정보 · text
+          </span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">단독 콘텐츠 1장</span>
+        </div>
+        <div class="title-lg" style="font-size:15px;margin-top:8px;">2026 실무용 AI 리서치 툴 6종 정리</div>
+        <p class="desc">출처 인용 검증과 PDF 대조 도구 무료 한도 요약</p>
+        <div class="thumb-strip">
+          <div class="mini-shot">IMG_03</div>
+        </div>
+      </div>
+
+      <button type="button" class="cta-btn" style="width:100%;min-height:48px;" onclick="goStep(4)">2개 모두 저장</button>
+    </section>
+
+    <!-- STEP 4: Saved Confirmation -->
+    <section class="panel" id="step-4" aria-label="저장 완료">
+      <div class="card" style="padding:18px;">
+        <span class="verified-stamp">INDEXED · #01</span>
+        <h2 class="title-lg" style="margin-top:10px;">갈 곳에 넣어 뒀어요</h2>
+        <p class="desc">원본 이미지를 잘리지 않게 보관했고, 전화번호와 주소를 바로 쓸 수 있게 꺼내 두었어요.</p>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-dashed);font-family:var(--font-mono);font-size:12px;color:var(--ink-secondary);line-height:1.7;">
+          제목: 성수 로스터리 오르빗<br/>
+          추출 행동: 전화 02-555-0148 · 주소 연무장길 41-8<br/>
+          보관함 현황: 8 / 100장
+        </div>
+      </div>
+
+      <!-- Bottom Saved Notification Banner -->
+      <div class="saved-toast-card" role="status">
+        <div>
+          <div style="font-size:14px;font-weight:700;">갈 곳에 넣어 뒀어요</div>
+          <div style="font-size:12px;color:#C8CDD2;margin-top:2px;">성수 로스터리 오르빗 외 1건</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a href="02-capture-detail.html" class="cta-btn" style="background:#FFFFFF;color:#111315;text-decoration:none;display:inline-flex;align-items:center;">보러 가기</a>
+          <a href="01-vault-mobile.html" class="cta-btn outline" style="background:transparent;color:#FFFFFF;border-color:#4A5056;text-decoration:none;display:inline-flex;align-items:center;">닫기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  function goStep(num) {
+    document.querySelectorAll('.step-tab').forEach(b => {
+      const active = b.dataset.step === String(num);
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step-' + num).classList.add('active');
+  }
+
+  document.querySelectorAll('.step-tab').forEach(b => {
+    b.onclick = () => goStep(b.dataset.step);
+  });
+</script>
+</body>
+</html>

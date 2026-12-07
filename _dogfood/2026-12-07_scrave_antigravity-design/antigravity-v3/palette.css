@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Scrave v3 Palette — 「탠저린 탭 (Tangerine Tab)」
+   단일 색상 원천 (SSoT): 전체 핵심 색 12개 + color-mix() 파생 토큰만 사용
+   모든 화면은 이 파일을 <link>로 불러와 var(--토큰)만 참조합니다.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. 핵심 팔레트 12색 (Core 12 Colors — HEX 정의는 오직 이 블록에만 존재)
+     ------------------------------------------------------------------------ */
+
+  /* 바탕 2 */
+  --bg-canvas: #FAF6EE;        /* 밝은 바탕: 따뜻한 햇살 크림 종이 (흰 바탕 대비 1.08:1) */
+  --bg-surface: #FFFFFF;       /* 카드면: 캡처 원본을 깨끗하게 받치는 순백 (1.00:1) */
+
+  /* 글자 3 */
+  --ink-primary: #221C18;      /* 본문: 깊은 에스프레소 잉크 (흰 바탕 대비 16.8:1) */
+  --ink-secondary: #544A42;    /* 보조: 따뜻한 코코아 그레이 (흰 바탕 대비 8.6:1) */
+  --ink-muted: #6B6057;        /* 흐린 글자: 부드러운 스톤 그레이 (흰 바탕 대비 6.1:1) */
+
+  /* 선 1 */
+  --line-border: #E3DACD;      /* 경계선: 종이 질감의 가는 구분선 (흰 바탕 대비 1.38:1) */
+
+  /* 주색 1 + 연한 면 1 (파랑이 아닌 활기찬 탠저린 가족) */
+  --brand-primary: #C23E0E;    /* 주색: 선명한 감귤 탠저린 (흰 바탕 대비 5.3:1) */
+  --brand-soft: #FFF0E6;       /* 주색 연한 면: 맑은 살구 크림 (흰 바탕 대비 1.11:1) */
+
+  /* 포인트색 2 (주색과 한 가족인 햇살 버터 & 허니 캐러멜) */
+  --accent-sun: #F7C948;       /* 포인트 1: 햇살 버터 (하이라이트 · 기운 탭 · 잉크 대비 10.8:1) */
+  --accent-honey: #8A4F08;     /* 포인트 2: 깊은 허니 (물건 분류 · 버터 가족 강조 · 흰 바탕 대비 6.6:1) */
+
+  /* 상태색 2 (경고 1 · 완료 1) */
+  --state-danger: #B81D3A;     /* 경고: 선명한 베리 크림슨 (삭제 · 확인 필요 · 흰 바탕 대비 6.4:1) */
+  --state-done: #137A54;       /* 완료: 산뜻한 클로버 그린 (완료 · 검증 · 여행 · 흰 바탕 대비 5.3:1) */
+
+
+  /* ------------------------------------------------------------------------
+     2. color-mix() 파생 토큰 (새 색 없이 위 12개 토큰 조합으로만 생성)
+     ------------------------------------------------------------------------ */
+
+  /* 배경 · 표면 변주 */
+  --bg-stage: color-mix(in srgb, var(--line-border) 55%, var(--bg-canvas));
+  --bg-subtle: color-mix(in srgb, var(--line-border) 34%, var(--bg-surface));
+  --bg-slip: color-mix(in srgb, var(--brand-soft) 50%, var(--bg-surface));
+  --bg-dock: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+
+  /* 선 변주 */
+  --line-dashed: color-mix(in srgb, var(--ink-muted) 42%, var(--line-border));
+  --line-strong: color-mix(in srgb, var(--ink-primary) 22%, var(--line-border));
+
+  /* 주색 · 포인트 · 상태 변주 */
+  --brand-hover: color-mix(in srgb, var(--brand-primary) 84%, var(--ink-primary));
+  --brand-line: color-mix(in srgb, var(--brand-primary) 30%, var(--bg-surface));
+  --brand-on-fill-muted: color-mix(in srgb, var(--bg-surface) 82%, var(--brand-primary));
+
+  --accent-sun-soft: color-mix(in srgb, var(--accent-sun) 26%, var(--bg-surface));
+  --accent-sun-line: color-mix(in srgb, var(--accent-honey) 28%, var(--bg-surface));
+  --accent-sun-highlight: color-mix(in srgb, var(--accent-sun) 55%, var(--bg-surface));
+
+  --state-danger-soft: color-mix(in srgb, var(--state-danger) 10%, var(--bg-surface));
+  --state-danger-line: color-mix(in srgb, var(--state-danger) 30%, var(--bg-surface));
+
+  --state-done-soft: color-mix(in srgb, var(--state-done) 11%, var(--bg-surface));
+  --state-done-line: color-mix(in srgb, var(--state-done) 30%, var(--bg-surface));
+
+  /* 분류 4종 매핑 (새 색 0개: 팔레트 12색 + 도형 + 글자 조합) */
+  --cat-item: var(--accent-honey);
+  --cat-item-soft: var(--accent-sun-soft);
+  --cat-place: var(--brand-primary);
+  --cat-place-soft: var(--brand-soft);
+  --cat-info: var(--ink-primary);
+  --cat-info-soft: color-mix(in srgb, var(--ink-primary) 7%, var(--bg-surface));
+  --cat-travel: var(--state-done);
+  --cat-travel-soft: var(--state-done-soft);
+
+  /* 원본 확대 고대비 뷰어 & 다크 토스트 (에스프레소 잉크 재활용) */
+  --viewer-bg: var(--ink-primary);
+  --viewer-surface: color-mix(in srgb, var(--ink-primary) 88%, var(--bg-surface));
+  --viewer-line: color-mix(in srgb, var(--bg-surface) 18%, var(--ink-primary));
+  --viewer-muted: color-mix(in srgb, var(--bg-surface) 78%, var(--ink-primary));
+  --photo-scrim: color-mix(in srgb, var(--ink-primary) 82%, transparent);
+
+  /* 그림자 (에스프레소 잉크 · 주색 기반) */
+  --shadow-card: 0 3px 12px color-mix(in srgb, var(--ink-primary) 6%, transparent);
+  --shadow-float: 0 8px 20px color-mix(in srgb, var(--brand-primary) 24%, transparent);
+  --shadow-shell: 0 20px 48px color-mix(in srgb, var(--ink-primary) 12%, transparent);
+  --shadow-tab: 0 2px 0 color-mix(in srgb, var(--ink-primary) 12%, transparent);
+  --shadow-toast: 0 12px 26px color-mix(in srgb, var(--ink-primary) 26%, transparent);
+
+  /* 캡처 사진 흉내 그라디언트 & 지도 바탕 (팔레트 토큰으로만 조합) */
+  --art-cafe: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink-primary) 68%, var(--accent-honey)) 0%,
+    var(--brand-primary) 54%,
+    var(--accent-sun) 100%
+  );
+  --art-stay: linear-gradient(
+    135deg,
+    var(--state-done) 0%,
+    color-mix(in srgb, var(--state-done) 48%, var(--bg-surface)) 58%,
+    var(--accent-sun) 100%
+  );
+  --art-udon: linear-gradient(
+    125deg,
+    var(--accent-sun) 0%,
+    var(--accent-honey) 100%
+  );
+  --art-book: linear-gradient(
+    135deg,
+    var(--ink-primary) 0%,
+    var(--ink-secondary) 58%,
+    color-mix(in srgb, var(--accent-honey) 58%, var(--bg-canvas)) 100%
+  );
+  --art-tray: linear-gradient(
+    145deg,
+    var(--brand-soft) 0%,
+    var(--accent-sun-soft) 100%
+  );
+  --art-scan-beam: linear-gradient(
+    90deg,
+    var(--accent-sun),
+    var(--brand-primary),
+    var(--accent-sun)
+  );
+  --art-progress: linear-gradient(
+    90deg,
+    var(--brand-primary),
+    var(--accent-sun)
+  );
+
+  --map-bg-default: color-mix(in srgb, var(--bg-canvas) 62%, var(--line-border));
+  --map-bg-naver: color-mix(in srgb, var(--state-done) 10%, var(--bg-canvas));
+  --map-bg-google: color-mix(in srgb, var(--accent-sun) 16%, var(--bg-canvas));
+  --map-river: color-mix(in srgb, var(--state-done) 22%, var(--bg-surface));
+  --map-grid: color-mix(in srgb, var(--ink-muted) 16%, transparent);
+
+  /* ------------------------------------------------------------------------
+     3. 글꼴 · 움직임 · 모양 기준
+     ------------------------------------------------------------------------ */
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Bricolage Grotesque", "Pretendard Variable", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 4차 시안 — 탠저린 핀보드 (Tangerine Pinboard)</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.45;
+    background: var(--surface-soft);
+    color: var(--body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, a {
+    font-family: inherit;
+    transition: transform 160ms var(--ease-press), background-color 160ms ease, border-color 160ms ease;
+  }
+  button:active, a:active { transform: scale(0.98); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .num-tab { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* Sticky Top Nav */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 64px;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wordmark {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: var(--track-display);
+    color: var(--primary);
+  }
+  .nav-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-card);
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    transform: rotate(-2deg);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-pill {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-pill:hover { background: var(--secondary-bg); }
+  /* Single Primary Accent CTA in Top Bar */
+  .nav-cta {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-cta:hover { background: var(--primary-pressed); }
+
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  /* Hero Concept Summary */
+  .hero-section {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .hero-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mute);
+  }
+  .hero-title {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: var(--track-display);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+  .hero-desc {
+    font-size: 16px;
+    color: var(--body);
+    margin-top: 12px;
+    max-width: 780px;
+    line-height: 1.55;
+  }
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .rule-tile {
+    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .rule-tile-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .rule-tile-desc {
+    font-size: 14px;
+    color: var(--body);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+
+  /* Section Headings (64px section rhythm) */
+  .section-block {
+    margin-top: 48px;
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .sec-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: var(--track-display);
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .sec-sub {
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  /* Palette Swatch Board (Top, live-read from palette.css) */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .swatch-card {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .swatch-chip {
+    height: 76px;
+    width: 100%;
+    border-bottom: 1px solid var(--hairline);
+    padding: 10px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .swatch-pill {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+  }
+  .swatch-meta {
+    padding: 12px;
+  }
+  .swatch-token {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .swatch-hex {
+    font-size: 12px;
+    color: var(--mute);
+    margin-top: 2px;
+  }
+  .swatch-role {
+    font-size: 12px;
+    color: var(--body);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Mobile Screens Gallery */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .screen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .screen-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .screen-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .screen-open {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .screen-open:hover { background: var(--secondary-bg); }
+  .frame-wrap {
+    width: 100%;
+    max-width: 392px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--canvas);
+  }
+  .frame-wrap iframe {
+    width: 390px;
+    max-width: 100%;
+    height: 844px;
+    border: none;
+    display: block;
+    background: var(--canvas);
+  }
+
+  /* Desktop Showcase Frame */
+  .desktop-frame-wrap {
+    width: 100%;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--canvas);
+  }
+  .desktop-frame-wrap iframe {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+  }
+
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  @media (max-width: 1280px) {
+    .screens-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .swatch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .rule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .hero-title { font-size: 32px; }
+    .screens-grid { grid-template-columns: 1fr; }
+    .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rule-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-brand">
+      <span class="wordmark">my craves</span>
+      <span class="nav-badge">4차 시안 · 탠저린 핀보드</span>
+    </div>
+    <nav class="nav-links" aria-label="시안 목차">
+      <a href="#palette" class="nav-pill">12색 팔레트</a>
+      <a href="#mobile-screens" class="nav-pill">모바일 9화면</a>
+      <a href="#desktop-screen" class="nav-pill">데스크톱 1440</a>
+      <a href="screens/01-vault-mobile.html" class="nav-cta">보관함 바로 열기</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Concept Summary -->
+    <section class="hero-section">
+      <div class="hero-kicker">Scrave 4차 디자인 시안 · 2026-12-07</div>
+      <h1 class="hero-title">사진이 주인공인 탠저린 핀보드</h1>
+      <p class="hero-desc">
+        따뜻한 크림·회색 무채색 바탕 위로 캡처 원본을 내부 여백 없는 핀 카드로 띄우고, 분류와 날짜는 사진 위 완전 원형 알약으로 올렸습니다.
+        강조색은 Scrave 탠저린 하나만 주요 행동 버튼·선택 탭 표시·워드마크에 절제해 쓰고, 나머지는 무게와 크기로 위계를 세웠습니다.
+      </p>
+
+      <div class="rule-grid">
+        <div class="rule-tile">
+          <div class="rule-tile-title">사진 우선 · 엇갈린 기둥 배치</div>
+          <div class="rule-tile-desc">내부 여백 0의 핀 카드, 사진 위 알약, 모바일 6px · 데스크톱 8px 간격의 비율 보존 그리드</div>
+        </div>
+        <div class="rule-tile">
+          <div class="rule-tile-title">둥글기 3종 · 그림자 절제</div>
+          <div class="rule-tile-desc">16px · 32px · 완전 원형 세 가지만 사용. 카드 그림자 0, 모달·바텀시트에만 은은한 그림자 하나</div>
+        </div>
+        <div class="rule-tile">
+          <div class="rule-tile-title">단일 강조색 · 12색 SSoT</div>
+          <div class="rule-tile-desc">탠저린 강조색 1개 + 따뜻한 무채색 11개. 한 화면당 강조색 버튼 1개, 분류 4종은 도형·글자로 구분</div>
+        </div>
+        <div class="rule-tile">
+          <div class="rule-tile-title">Pretendard 단일 글꼴</div>
+          <div class="rule-tile-desc">고정폭 미사용(예약번호도 Pretendard 숫자), 큰 제목 -1.2px 자간, 검색창 48px · 입력창 44px</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Palette Swatch Board -->
+    <section id="palette" class="section-block" aria-label="핵심 12색 팔레트 견본">
+      <div class="sec-head">
+        <h2 class="sec-title">핵심 12색 팔레트 견본 (palette.css)</h2>
+        <span class="sec-sub">모든 화면은 아래 12개 토큰과 color-mix() 파생 값만 참조합니다</span>
+      </div>
+      <div class="swatch-grid" id="swatch-grid"></div>
+    </section>
+
+    <!-- Mobile 9 Screens -->
+    <section id="mobile-screens" class="section-block" aria-label="모바일 390×844 화면 9종">
+      <div class="sec-head">
+        <h2 class="sec-title">모바일 화면 시안 (390×844 · 9종)</h2>
+        <span class="sec-sub">각 화면 안에서 탭 전환 · 검색 · 필터 · 바텀시트 · 라이트박스를 직접 눌러 볼 수 있어요</span>
+      </div>
+      <div class="screens-grid" id="mobile-grid"></div>
+    </section>
+
+    <!-- Desktop 1440 Screen -->
+    <section id="desktop-screen" class="section-block" aria-label="데스크톱 1440×900 화면">
+      <div class="sec-head">
+        <h2 class="sec-title">데스크톱 보관함 핀보드 (1440×900)</h2>
+        <a href="screens/01-vault-desktop.html" target="_blank" rel="noopener" class="screen-open">새 탭에서 전체 크기로 열기</a>
+      </div>
+      <div class="desktop-frame-wrap">
+        <iframe src="screens/01-vault-desktop.html" title="Scrave 데스크톱 보관함 핀보드" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>my craves · AI 캡처 오거나이저 · 4차 디자인 시안</span>
+      <span>문서: CONCEPT.md · README.md · palette.css</span>
+    </footer>
+  </main>
+
+<script>
+  const SWATCHES = [
+    { token: '--primary', name: 'Scrave 탠저린', role: '단일 강조색 · 주요 CTA 1개 · 선택 탭 · 워드마크', tag: '강조 1' },
+    { token: '--canvas', name: '순백 캔버스', role: '기본 바탕 · 상단 바 · 모달 · 사진 위 알약', tag: '표면 1' },
+    { token: '--surface-soft', name: '소프트 크림', role: '페이지 본문 워시 · 옅은 작업면', tag: '표면 2' },
+    { token: '--surface-card', name: '크림 카드', role: '핀 카드 바탕 · 검색창 · 필터 칩 · 아이콘 버튼', tag: '표면 3' },
+    { token: '--secondary-bg', name: '보조 버튼', role: '보조 행동 버튼 바탕 · 연한 구분선', tag: '표면 4' },
+    { token: '--hairline', name: '헤어라인', role: '1px 구조 구분선 · 목록 경계', tag: '표면 5' },
+    { token: '--stone', name: '스톤', role: '보조 버튼 눌림 · 비활성 테두리', tag: '중립 1' },
+    { token: '--ash', name: '애시', role: '입력창 테두리 · 비활성 글자', tag: '중립 2' },
+    { token: '--mute', name: '뮤트', role: '날짜 · 출처 · 보조 라벨 (6.15:1 AA+)', tag: '중립 3' },
+    { token: '--body', name: '바디 차콜', role: '기본 본문 문단 (12.6:1 AAA)', tag: '중립 4' },
+    { token: '--surface-dark', name: '웜 차콜', role: '원본 고대비 뷰어 · 어두운 배너 · D-day 알약', tag: '중립 5' },
+    { token: '--ink', name: '잉크', role: '큰 제목 · 버튼 글자 · 활성 필터 칩 (21:1 AAA)', tag: '중립 6' }
+  ];
+
+  const MOBILE_SCREENS = [
+    { file: 'screens/01-vault-mobile.html', title: '01. 보관함 첫 화면 (모바일)', desc: '대형 핀 카드 + 6px 2열 엇갈린 그리드 + 사진 위 알약' },
+    { file: 'screens/02-capture-detail.html', title: '02. 캡처 상세', desc: '고대비 원본 뷰어 · 전체 확대 모달 · 바로 할 일 · 검증 후기' },
+    { file: 'screens/03-add-and-analyze.html', title: '03. 캡처 추가와 AI 분석', desc: '추가 → 분석 중(흔들리는 손그림) → 합침·분리 → 저장 완료' },
+    { file: 'screens/04-map-and-place.html', title: '04. 지도와 장소 팝업', desc: '48px 검색창 · 5개 핀 · 경유 추천 · 32px 바텀시트' },
+    { file: 'screens/05-guide-draft-and-share.html', title: '05. 동선 가이드 초안과 공유', desc: 'AI 초안 편집 · 비로그인 공개 공유 · 내 목록 2/20' },
+    { file: 'screens/06-empty-state.html', title: '06. 빈 보관함 첫 실행', desc: '분류 5종 빈 화면 문구 · 시작 안내 · 비로그인 체험' },
+    { file: 'screens/07-search-results.html', title: '07. 검색 결과', desc: '48px 원형 검색창 · 일치 필드 배지 · 발췌 강조 · 0건 안내' },
+    { file: 'screens/08-places-collection.html', title: '08. 장소·텍스트 모아보기', desc: '장소 2~10장 선택 · 일정 길이 칩 · 초안 만들기 바' },
+    { file: 'screens/09-settings-and-account.html', title: '09. 설정·계정·도구', desc: '기본 내비 4종 · 무료 한도 · 로그인·이전 · JSON · 스티커북 · 404' }
+  ];
+
+  const rootStyle = getComputedStyle(document.documentElement);
+  document.getElementById('swatch-grid').innerHTML = SWATCHES.map(s => {
+    const val = rootStyle.getPropertyValue(s.token).trim().toUpperCase();
+    return `
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background: var(${s.token});">
+          <span class="swatch-pill">${s.tag}</span>
+        </div>
+        <div class="swatch-meta">
+          <div class="swatch-token">${s.name}</div>
+          <div class="swatch-hex num-tab">${s.token} · ${val}</div>
+          <div class="swatch-role">${s.role}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('mobile-grid').innerHTML = MOBILE_SCREENS.map(sc => `
+    <article class="screen-card">
+      <div class="screen-meta">
+        <div>
+          <div class="screen-name">${sc.title}</div>
+          <div style="font-size:12px;color:var(--mute);margin-top:2px;">${sc.desc}</div>
+        </div>
+        <a href="${sc.file}" target="_blank" rel="noopener" class="screen-open">새 탭</a>
+      </div>
+      <div class="frame-wrap">
+        <iframe src="${sc.file}" title="${sc.title}" loading="lazy"></iframe>
+      </div>
+    </article>
+  `).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 장소·텍스트 모아보기와 가이드 만들기 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.55;
+    background: var(--bg-stage);
+    color: var(--body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--canvas);
+    border: var(--border-thin) solid var(--hairline);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a {
+    font-family: inherit;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .num-tab { font-variant-numeric: tabular-nums; }
+
+  .header {
+    background: var(--canvas);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    padding: 20px 24px 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    font-family: var(--font-editorial);
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--ink);
+    line-height: 1;
+  }
+  .text-link {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .text-link span { border-bottom: var(--border-thin) solid var(--hairline); padding-bottom: 2px; }
+  .text-link:hover span { border-bottom-color: var(--ink); }
+
+  .seg-3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .seg-btn {
+    min-height: 46px;
+    border: none;
+    background: var(--clear);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    white-space: nowrap;
+  }
+  .seg-btn.active { color: var(--ink); font-weight: 500; }
+  .seg-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 22px 24px 168px;
+    background: var(--canvas);
+  }
+
+  .builder-head {
+    padding-bottom: 14px;
+    border-bottom: var(--border-thin) solid var(--ink);
+    margin-bottom: 8px;
+  }
+  .builder-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sec-title { font-size: 15px; font-weight: 400; color: var(--ink); }
+  .sec-title .paren { font-family: var(--font-editorial); font-size: 20px; font-weight: 300; margin: 0 2px; }
+  .sel-count { font-family: var(--font-editorial); font-size: 19px; color: var(--ink); }
+
+  /* Typographic Duration List (Zero Pills) */
+  .days-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    margin-top: 6px;
+  }
+  .days-row::-webkit-scrollbar { display: none; }
+  .day-opt {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .day-opt.active {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  /* Hairline Selection Rows with Sharp 0px Square Checkboxes */
+  .pick-row {
+    width: 100%;
+    border: none;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    background: var(--canvas);
+    padding: 16px 0;
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .pick-row:hover { background: var(--surface); }
+  .pick-stripe { width: 6px; flex-shrink: 0; }
+  .pick-inner { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: var(--border-thin) solid var(--ink);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--canvas);
+    color: var(--canvas);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .pick-row.selected .check-box { background: var(--ink); }
+
+  .text-row {
+    padding: 18px 0;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    gap: 14px;
+  }
+  .text-row:hover .row-title { text-decoration: underline; text-underline-offset: 4px; }
+  .row-title { font-size: 16px; font-weight: 400; color: var(--ink); margin-top: 4px; }
+
+  .colophon {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+
+  /* Sharp 0px Sticky Draft Bar (Zero Shadow) */
+  .draft-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 60px;
+    background: var(--card-charcoal);
+    color: var(--on-charcoal);
+    border-top: var(--border-thin) solid var(--on-charcoal-line-strong);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 15;
+  }
+  .draft-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    background: var(--card-cobalt);
+    color: var(--on-cobalt);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .draft-btn:hover { background: var(--primary-pressed); }
+  .draft-btn.disabled { opacity: 0.45; pointer-events: none; }
+
+  /* Bottom Typographic Dock */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: var(--canvas);
+    border-top: var(--border-thin) solid var(--hairline);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.15fr;
+    align-items: stretch;
+    z-index: 20;
+  }
+  .dock-item {
+    min-height: 44px;
+    color: var(--mute);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    position: relative;
+  }
+  .dock-item.active { color: var(--ink); font-weight: 500; }
+  .dock-item.active::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 14px;
+    right: 14px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .dock-add-line {
+    min-height: 44px;
+    border-left: var(--border-thin) solid var(--hairline);
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 장소·텍스트 모아보기">
+  <header class="header">
+    <div class="header-top">
+      <h1 class="brand-title">my craves</h1>
+      <a href="04-map-and-place.html" class="text-link"><span>지도로 전환 —</span></a>
+    </div>
+    <div class="seg-3" role="tablist">
+      <button type="button" class="seg-btn active" id="tab-place" role="tab" aria-selected="true">( 장소 05 )</button>
+      <button type="button" class="seg-btn" id="tab-text" role="tab" aria-selected="false">텍스트 03</button>
+      <a href="05-guide-draft-and-share.html" class="seg-btn">내 가이드 02/20</a>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <section id="panel-place">
+      <div class="builder-head">
+        <div class="builder-row">
+          <span class="sec-title"><span class="paren">(</span>가이드 만들기 · 2~10장<span class="paren">)</span></span>
+          <span class="sel-count num-tab" id="sel-summary">03장 · 03곳</span>
+        </div>
+        <div class="days-row" role="group" aria-label="여행 일정 길이 선택">
+          <button type="button" class="day-opt active">( 당일 )</button>
+          <button type="button" class="day-opt">1박 2일</button>
+          <button type="button" class="day-opt">2박 3일</button>
+          <button type="button" class="day-opt">3박 4일</button>
+          <button type="button" class="day-opt">7박</button>
+        </div>
+      </div>
+
+      <div id="place-list"></div>
+
+      <footer class="colophon num-tab"><span>MY CRAVES</span><span>2026.12</span></footer>
+    </section>
+
+    <section id="panel-text" style="display:none;">
+      <p style="font-size:13px;color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--ink);">
+        AI 정보, 코드, 레시피, 기사 등 텍스트 캡처 03장을 모아 두었어요.
+      </p>
+      <a href="02-capture-detail.html" class="text-row">
+        <span class="pick-stripe" style="background:var(--card-sky);" aria-hidden="true"></span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;color:var(--mute);" class="num-tab">05 · 물건 · 텍스트 · 2026.12.03</div>
+          <div class="row-title">( 노이즈 캔슬링 무선 이어폰 S-400 비교표 )</div>
+          <p style="font-size:14px;font-weight:300;color:var(--body);margin-top:4px;">멀티포인트 2대, 통화 잡음 억제 수치, 무게 5.4g 비교 정리.</p>
+        </div>
+      </a>
+      <a href="02-capture-detail.html" class="text-row">
+        <span class="pick-stripe" style="background:var(--card-charcoal);" aria-hidden="true"></span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;color:var(--mute);" class="num-tab">06 · 궁금한 정보 · 텍스트 · 2026.12.02</div>
+          <div class="row-title">( 2026 실무용 AI 리서치 툴 6종 정리 )</div>
+          <p style="font-size:14px;font-weight:300;color:var(--body);margin-top:4px;">출처 인용 검증·PDF 요약·문서 비교 도구별 무료 한도 요약.</p>
+        </div>
+      </a>
+      <a href="02-capture-detail.html" class="text-row">
+        <span class="pick-stripe" style="background:var(--card-forest);" aria-hidden="true"></span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;color:var(--mute);" class="num-tab">08 · 궁금한 정보 · 텍스트 · 2026.11.24</div>
+          <div class="row-title">( 토마토 된장 파스타 10분 레시피 )</div>
+          <p style="font-size:14px;font-weight:300;color:var(--body);margin-top:4px;">방울토마토 15알, 된장 반 큰술, 마늘 4쪽, 면수 120ml 10분 조리.</p>
+        </div>
+      </a>
+      <footer class="colophon num-tab"><span>MY CRAVES</span><span>2026.12</span></footer>
+    </section>
+  </main>
+
+  <div class="draft-footer" id="draft-footer">
+    <div style="min-width:0;">
+      <div style="font-size:12px;color:var(--on-charcoal-mute);" id="footer-day">당일 일정 선택됨</div>
+      <div style="font-size:14px;font-weight:500;" class="num-tab" id="footer-count">03장 · 장소 03곳 선택</div>
+    </div>
+    <a href="05-guide-draft-and-share.html" class="draft-btn" id="make-draft-btn">( 초안 만들기 ) →</a>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-item">보관함</a>
+    <a href="04-map-and-place.html" class="dock-item">지도</a>
+    <a href="08-places-collection.html" class="dock-item active" aria-current="page">( 모아보기 )</a>
+    <a href="03-add-and-analyze.html" class="dock-add-line">담기 →</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const PLACE_ITEMS = [
+    { id:1, num:'01', color:'var(--card-butter)', cat:'갈 곳', title:'성수 로스터리 오르빗', addr:'서울 성동구 연무장길 41-8', date:'2026.12.10', checked:true },
+    { id:7, num:'07', color:'var(--card-forest)', cat:'갈 곳', title:'한남 빈티지 서점 페이퍼룸', addr:'서울 용산구 이태원로54길 18', date:'일정 없음', checked:true },
+    { id:4, num:'04', color:'var(--card-charcoal)', cat:'갈 곳', title:'연남 우동 공방 하루', addr:'서울 마포구 동교로 243-12', date:'일정 없음', checked:true },
+    { id:2, num:'02', color:'var(--card-sky)', cat:'여행', title:'인천 → 후쿠오카 항공권 (KR804)', addr:'인천국제공항 T1 → 후쿠오카 공항', date:'2026.12.09', checked:false },
+    { id:3, num:'03', color:'var(--card-cobalt)', cat:'여행', title:'제주 애월 스테이 모래결', addr:'제주 제주시 애월읍 애월해안로 612', date:'2026.12.19', checked:false }
+  ];
+
+  function renderPlaces() {
+    const selected = PLACE_ITEMS.filter(p => p.checked);
+    const pad = String(selected.length).padStart(2, '0');
+    document.getElementById('sel-summary').textContent = `${pad}장 · ${pad}곳`;
+    document.getElementById('footer-count').textContent = `${pad}장 · 장소 ${pad}곳 선택`;
+    const btn = document.getElementById('make-draft-btn');
+    btn.classList.toggle('disabled', selected.length < 2);
+    btn.textContent = selected.length < 2 ? '2장 이상 선택' : '( 초안 만들기 ) →';
+
+    document.getElementById('place-list').innerHTML = PLACE_ITEMS.map(p => `
+      <button type="button" class="pick-row ${p.checked ? 'selected' : ''}" onclick="togglePlace(${p.id})" aria-pressed="${p.checked}">
+        <span class="pick-stripe" style="background:${p.color};" aria-hidden="true"></span>
+        <div class="pick-inner">
+          <span class="check-box" aria-hidden="true">${p.checked ? '✓' : ''}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;color:var(--mute);" class="num-tab">${p.num} · ${p.cat} · ${p.date}</div>
+            <div style="font-size:15px;font-weight:400;color:var(--ink);margin-top:3px;">( ${p.title} )</div>
+            <div style="font-size:13px;font-weight:300;color:var(--body);margin-top:3px;">${p.addr}</div>
+          </div>
+        </div>
+      </button>
+    `).join('');
+  }
+
+  window.togglePlace = (id) => {
+    const item = PLACE_ITEMS.find(x => x.id === id);
+    item.checked = !item.checked;
+    renderPlaces();
+  };
+
+  document.querySelectorAll('.day-opt').forEach(c => {
+    const raw = c.textContent.replace(/[()]/g, '').trim();
+    c.dataset.raw = raw;
+    c.onclick = () => {
+      document.querySelectorAll('.day-opt').forEach(x => {
+        x.classList.remove('active');
+        x.textContent = x.dataset.raw;
+      });
+      c.classList.add('active');
+      c.textContent = `( ${c.dataset.raw} )`;
+      document.getElementById('footer-day').textContent = `${c.dataset.raw} 일정 선택됨`;
+    };
+  });
+
+  document.getElementById('tab-place').onclick = () => {
+    document.getElementById('tab-place').classList.add('active');
+    document.getElementById('tab-place').textContent = '( 장소 05 )';
+    document.getElementById('tab-text').classList.remove('active');
+    document.getElementById('tab-text').textContent = '텍스트 03';
+    document.getElementById('panel-place').style.display = 'block';
+    document.getElementById('panel-text').style.display = 'none';
+    document.getElementById('draft-footer').style.display = 'flex';
+  };
+  document.getElementById('tab-text').onclick = () => {
+    document.getElementById('tab-text').classList.add('active');
+    document.getElementById('tab-text').textContent = '( 텍스트 03 )';
+    document.getElementById('tab-place').classList.remove('active');
+    document.getElementById('tab-place').textContent = '장소 05';
+    document.getElementById('panel-place').style.display = 'none';
+    document.getElementById('panel-text').style.display = 'block';
+    document.getElementById('draft-footer').style.display = 'none';
+  };
+
+  renderPlaces();
+</script>
+</body>
+</html>

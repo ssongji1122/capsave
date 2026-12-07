@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 설정·계정·가져오기·스티커북 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    background: var(--bg-stage);
+    color: var(--body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; border-radius: 0; }
+  }
+  body.in-iframe { padding: 0; background: var(--canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; border-radius: 0; }
+
+  button, a {
+    font-family: inherit;
+    transition: transform 160ms var(--ease-press), background-color 160ms ease, border-color 160ms ease;
+  }
+  button:active, a:active { transform: scale(0.98); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .num-tab { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    min-height: 62px;
+    padding: 10px 18px;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btn-pill {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: var(--canvas);
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-pill:hover { background: var(--surface); }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 20px 44px;
+    background: var(--surface);
+  }
+
+  .section {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .sec-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+
+  .nav-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .nav-opt {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-opt.active { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+
+  .quota-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+  .bar { height: 6px; background: var(--surface-alt); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 14px; }
+  .bar span { display: block; height: 100%; background: var(--ink); border-radius: var(--radius-full); }
+
+  .btn-full {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--secondary-bg);
+    color: var(--on-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-full:hover { background: var(--secondary-pressed); }
+  .btn-full.soft { background: var(--surface); border: 1px solid var(--hairline); }
+  .btn-full.dark { background: var(--ink); color: var(--canvas); }
+  /* THE ONLY Primary Accent CTA on Settings Screen */
+  .btn-full.primary { background: var(--primary); color: var(--on-primary); }
+  .btn-full.primary:hover { background: var(--primary-pressed); }
+
+  .migrate-box {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 14px;
+  }
+  .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+
+  /* Poster-Palette Stickers (5 Reference Color Fields) */
+  .sticker-preview {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 8px;
+  }
+  .st-tile {
+    height: 44px;
+    border-radius: var(--radius-poster);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .st-sky { background: var(--card-sky); color: var(--on-sky); }
+  .st-cobalt { background: var(--card-cobalt); color: var(--on-cobalt); }
+  .st-charcoal { background: var(--card-charcoal); color: var(--on-charcoal); }
+  .st-butter { background: var(--card-butter); color: var(--on-butter); }
+  .st-forest { background: var(--card-forest); color: var(--on-forest); }
+
+  .toast {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    background: var(--surface-dark);
+    color: var(--on-dark);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    z-index: 30;
+    box-shadow: var(--shadow-modal);
+  }
+  .toast.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 설정 및 도구">
+  <header class="topbar">
+    <a href="01-vault-mobile.html" class="btn-pill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span>보관함</span>
+    </a>
+    <span style="font-size:16px;font-weight:600;color:var(--ink);">설정 · 계정 · 도구</span>
+    <span style="width:44px;" aria-hidden="true"></span>
+  </header>
+
+  <main class="viewport">
+    <section class="section">
+      <div class="sec-title">기본 내비게이션 앱</div>
+      <div class="nav-grid" role="radiogroup" aria-label="기본 내비게이션 앱 선택">
+        <button type="button" class="nav-opt active" aria-checked="true">네이버 지도</button>
+        <button type="button" class="nav-opt" aria-checked="false">T map</button>
+        <button type="button" class="nav-opt" aria-checked="false">Google Maps</button>
+        <button type="button" class="nav-opt" aria-checked="false">카카오맵</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-title">무료 한도 현황</div>
+      <div class="quota-row"><span>보관 캡처</span><strong class="num-tab">8 / 100</strong></div>
+      <div class="bar"><span style="width:8%;"></span></div>
+      <div class="quota-row"><span>동선 가이드</span><strong class="num-tab">2 / 20</strong></div>
+      <div class="bar"><span style="width:10%;"></span></div>
+      <div class="quota-row"><span>비로그인 체험 분석 (오늘)</span><strong class="num-tab">3 / 10</strong></div>
+      <div class="bar"><span style="width:30%;"></span></div>
+      <p style="font-size:12px;color:var(--mute);">한도에 닿으면 이유를 안내하고 추가 버튼을 비활성화해요.</p>
+    </section>
+
+    <section class="section">
+      <div class="sec-title">계정 로그인 · 로컬 캡처 이전</div>
+      <p style="font-size:14px;color:var(--body);">
+        소셜 계정으로 로그인하면 자동으로 계정이 생성됩니다. (모바일 앱은 Google 로그인 지원)
+      </p>
+      <button type="button" class="btn-full primary" onclick="toast('Google 로그인 화면으로 이동해요')">Google로 시작하기</button>
+      <button type="button" class="btn-full" onclick="toast('카카오 로그인 화면으로 이동해요')">카카오로 시작하기</button>
+      <a href="06-empty-state.html" class="btn-full soft">체험하기</a>
+
+      <div class="migrate-box" id="migrate-box">
+        <div style="font-size:14px;font-weight:600;color:var(--ink);">로컬에 저장된 8개 캡처를 계정에 옮길까요?</div>
+        <div class="row-2">
+          <button type="button" class="btn-full soft" style="margin-top:0;" onclick="document.getElementById('migrate-box').style.display='none'">나중에</button>
+          <button type="button" class="btn-full dark" style="margin-top:0;" onclick="toast('8개 캡처를 계정으로 옮겼어요')">옮기기</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-full soft" onclick="toast('로그아웃되었어요 (기기 데이터 유지)')">로그아웃</button>
+    </section>
+
+    <section class="section">
+      <div class="sec-title">정리한 캡처 가져오기 (JSON)</div>
+      <p style="font-size:14px;color:var(--body);">
+        미리 정리한 JSON(이미지 + 내용) 파일을 AI 분석 없이 저장해요.
+      </p>
+      <div style="margin-top:12px;padding:14px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-md);font-size:13px;color:var(--body);line-height:1.65;">
+        <strong class="num-tab" style="color:var(--ink);">scrave-backup-202612.json</strong><br/>
+        <span class="num-tab">4개 준비 · 0개 저장 (진행 0 / 4)</span>
+      </div>
+      <button type="button" class="btn-full" onclick="toast('4개 준비 · 4개 저장 완료 (4 / 4)')">미리보기 후 바로 저장</button>
+    </section>
+
+    <section class="section">
+      <div class="sec-title">꾸미기와 스티커북 (100종 · 기기 저장)</div>
+      <div class="sticker-preview">
+        <div class="st-tile st-sky">체크</div>
+        <div class="st-tile st-cobalt">여행</div>
+        <div class="st-tile st-charcoal">메모</div>
+        <div class="st-tile st-butter">추천</div>
+        <div class="st-tile st-forest">완료</div>
+      </div>
+      <button type="button" class="btn-full" onclick="toast('스티커북 PNG 파일을 내려받았어요')">스티커북 PNG 내려받기</button>
+    </section>
+
+    <section class="section">
+      <div class="sec-title" style="color:var(--warning);">오류 · 404 복구 안내 예시</div>
+      <div style="font-size:15px;font-weight:600;color:var(--ink);">일시적으로 페이지를 불러오지 못했어요</div>
+      <p style="font-size:14px;color:var(--body);margin-top:6px;">저장한 캡처는 그대로 있습니다. 잠시 뒤 다시 시도하거나 보관함으로 이동해 주세요.</p>
+      <div class="row-2">
+        <button type="button" class="btn-full" style="margin-top:0;" onclick="toast('화면을 다시 불러왔어요')">다시 시도</button>
+        <a href="01-vault-mobile.html" class="btn-full dark" style="margin-top:0;">보관함으로</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._st);
+    window._st = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  document.querySelectorAll('.nav-opt').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-opt').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-checked','false'); });
+      btn.classList.add('active'); btn.setAttribute('aria-checked','true');
+      toast(`기본 내비게이션을 ${btn.textContent}로 바꿨어요`);
+    };
+  });
+</script>
+</body>
+</html>

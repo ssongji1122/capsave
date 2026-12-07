@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 새 디자인 컨셉 모음 — 검판대 인덱스 (Lightbox Index)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    --bg-canvas: #F3F4F1;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E9ECE7;
+    --bg-dark: #111315;
+    --ink-primary: #111315;
+    --ink-secondary: #4A5056;
+    --ink-muted: #5D646B;
+    --line-hairline: #D5D8D3;
+    --line-dashed: #A7AEA6;
+    --accent-signal: #C83219;
+    --accent-verified: #0F6B4E;
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Space Grotesk", "Pretendard Variable", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+
+  .wrap {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 32px 24px 72px;
+  }
+
+  /* Concept Summary Header */
+  .concept-header {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .kicker-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+    padding-bottom: 14px; border-bottom: 1px solid var(--line-hairline);
+  }
+  .headline-grid {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 20px;
+  }
+  @media (max-width: 960px) { .headline-grid { grid-template-columns: 1fr; } }
+
+  .title-main {
+    font-family: var(--font-display);
+    font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+  }
+  .lead {
+    font-size: 15px; color: var(--ink-secondary); margin-top: 12px; max-width: 68ch;
+  }
+
+  .pillars {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px;
+  }
+  @media (max-width: 720px) { .pillars { grid-template-columns: 1fr; } }
+  .pillar {
+    padding: 12px; border: 1px solid var(--line-hairline); border-radius: 6px; background: var(--bg-canvas);
+  }
+  .pillar-k { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+  .pillar-t { font-size: 14px; font-weight: 700; margin-top: 3px; }
+  .pillar-d { font-size: 12px; color: var(--ink-secondary); margin-top: 4px; }
+
+  /* Visual Language Compact Card */
+  .spec-box {
+    border: 1px solid var(--line-hairline); border-radius: 8px; padding: 16px; background: #FAFBF9;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 8px; border: 1px solid var(--line-hairline); border-radius: 5px; background: #FFFFFF;
+    font-family: var(--font-mono); font-size: 11px;
+  }
+  .swatch i { width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.12); display: inline-block; }
+
+  .data-audit {
+    padding-top: 10px; border-top: 1px dashed var(--line-dashed);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-secondary); line-height: 1.7;
+  }
+
+  /* Filter Toolbar */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .flt-btn {
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--line-hairline);
+    border-radius: 6px; background: var(--bg-surface); color: var(--ink-primary);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .flt-btn.active { background: var(--bg-dark); color: #FFFFFF; border-color: var(--bg-dark); }
+
+  /* Gallery Grid for 390x844 Mobile Screens */
+  .mobile-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(418px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 460px) {
+    .mobile-gallery { grid-template-columns: 1fr; }
+  }
+
+  .screen-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen-card.hidden { display: none; }
+  .screen-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #FAFBF9;
+  }
+  .screen-tag {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); font-weight: 600;
+  }
+  .screen-title { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .open-link {
+    min-height: 44px; padding: 0 12px; border: 1px solid var(--line-hairline);
+    border-radius: 6px; background: var(--bg-surface); color: var(--ink-primary);
+    font-size: 12px; font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; white-space: nowrap;
+  }
+  .open-link:hover { border-color: var(--ink-primary); }
+
+  .frame-stage {
+    padding: 16px;
+    background: #E8EAE5;
+    display: flex;
+    justify-content: center;
+  }
+  .phone-shell {
+    width: 390px;
+    height: 844px;
+    border: 1px solid #BFC4BC;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    box-shadow: 0 12px 28px rgba(17,19,21,0.1);
+  }
+  .phone-shell iframe {
+    width: 390px;
+    height: 844px;
+    border: none;
+    display: block;
+  }
+  .screen-note {
+    padding: 12px 16px;
+    border-top: 1px dashed var(--line-dashed);
+    font-size: 12px; color: var(--ink-secondary);
+  }
+
+  /* Desktop 1440x900 Showcase Section */
+  .desktop-section {
+    margin-top: 36px;
+  }
+  .desktop-section.hidden { display: none; }
+  .desktop-stage {
+    background: #E8EAE5;
+    padding: 20px;
+    overflow-x: auto;
+  }
+  .desktop-frame-wrap {
+    width: 1440px;
+    height: 900px;
+    margin: 0 auto;
+    border: 1px solid #BFC4BC;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    box-shadow: 0 14px 36px rgba(17,19,21,0.12);
+    transform-origin: top left;
+  }
+  .desktop-frame-wrap iframe {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="concept-header">
+    <div class="kicker-row">
+      <span>SCRAVE NEW CONCEPT PROTOTYPE · 2026-12-07</span>
+      <span>10 STANDALONE INTERACTIVE SCREENS (MOBILE 390×844 · DESKTOP 1440×900)</span>
+    </div>
+
+    <div class="headline-grid">
+      <div>
+        <h1 class="title-main">검판대 인덱스 (Lightbox Index)</h1>
+        <p class="lead">
+          따뜻한 종이 매거진 대신, 사진가·편집자의 <strong>광학 검판대와 색인 티켓</strong>에서 출발한 완전히 새로운 방향입니다.
+          중립 쿨 화이트 바탕 위에서 원본 캡처를 단 1픽셀도 가리지 않고, 점선 절취선 액션 슬립과 4-도크 아카이브 레일로
+          공항·현장·검색·동선 계획의 속도를 끌어올립니다.
+        </p>
+
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar-k">01 · ZERO-CLIP LIGHTBOX</div>
+            <div class="pillar-t">원본이 주인공인 검판대</div>
+            <div class="pillar-d">장식 오버레이 없이 2px 직각 프레임과 암실 풀스크린으로 글자·QR을 그대로 제시합니다.</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-k">02 · PERFORATED ACTION SLIP</div>
+            <div class="pillar-t">점선 아래 즉시 실행 슬립</div>
+            <div class="pillar-d">예약번호·전화·일정·주소를 카드 본체에서 분리해 복사·실행·완료 도장을 한 번에 처리합니다.</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-k">03 · 4-DOCK + WORKBENCH</div>
+            <div class="pillar-t">새 내비게이션과 3단 워크벤치</div>
+            <div class="pillar-d">모바일은 4-도크(보관함·지도·모아보기/동선·우측 [+담기]), 데스크톱은 3단 검판대 워크벤치로 재구성했습니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="spec-box" aria-label="시각 언어와 샘플 데이터 검증">
+        <div>
+          <div class="pillar-k" style="margin-bottom:6px;">색 팔레트 (본문 대비 4.5:1 이상 준수)</div>
+          <div class="swatch-row">
+            <span class="swatch"><i style="background:#F3F4F1;"></i>#F3F4F1 검판대</span>
+            <span class="swatch"><i style="background:#FFFFFF;"></i>#FFFFFF 마운트</span>
+            <span class="swatch"><i style="background:#111315;"></i>#111315 주 잉크</span>
+            <span class="swatch"><i style="background:#C83219;"></i>#C83219 시그널</span>
+            <span class="swatch"><i style="background:#0F6B4E;"></i>#0F6B4E 검증·완료</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="pillar-k" style="margin-bottom:6px;">분류 4종 (기하 기호 + 색 + 텍스트)</div>
+          <div class="swatch-row">
+            <span class="swatch"><i style="background:#B84A00;transform:rotate(45deg);"></i>물건 1</span>
+            <span class="swatch"><i style="background:#C4292B;border-radius:50%;"></i>갈 곳 3</span>
+            <span class="swatch"><i style="background:#1552B3;"></i>궁금한 정보 2</span>
+            <span class="swatch"><i style="background:#5338B8;"></i>여행 2</span>
+          </div>
+        </div>
+
+        <div class="data-audit">
+          <strong>샘플 데이터 합계 일치 검증</strong><br/>
+          전체 8장 = 물건(1) + 갈 곳(3) + 궁금한 정보(2) + 여행(2)<br/>
+          데이터 분류 8장 = 장소 place(5) + 텍스트 text(3)<br/>
+          월별 묶음 8장 = 12월(6장) + 11월(2장) · 확인 필요 2개<br/>
+          한도: 캡처 8/100 · 동선 가이드 2/20 · 체험 분석 3/10
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <div class="filter-bar" role="toolbar" aria-label="화면 묶음 필터">
+    <div class="filter-group">
+      <button type="button" class="flt-btn active" data-filter="all">전체 10화면</button>
+      <button type="button" class="flt-btn" data-filter="required">필수 모바일 6화면</button>
+      <button type="button" class="flt-btn" data-filter="extra">여유 추가 3화면</button>
+      <button type="button" class="flt-btn" data-filter="desktop">데스크톱 1440×900</button>
+    </div>
+    <a href="CONCEPT.md" class="open-link">CONCEPT.md 보기</a>
+  </div>
+
+  <!-- Mobile 390x844 Interactive Screens Grid -->
+  <section class="mobile-gallery" id="mobile-gallery" aria-label="모바일 390×844 화면 시안 모음">
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">01 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">보관함 첫 화면 (캡처 8장 쌓인 상태)</h2>
+        </div>
+        <a href="screens/01-vault-mobile.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/01-vault-mobile.html" title="보관함 모바일 첫 화면"></iframe></div>
+      </div>
+      <div class="screen-note">분류 4종·렌즈 3종·모아보기/한 장씩·최근/일정/연관순 정렬·확인 필요 큐·자동 가져오기 패널을 모두 직접 눌러 볼 수 있습니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">02 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">캡처 상세 (항공권 QR · 성수 카페 전환)</h2>
+        </div>
+        <a href="screens/02-capture-detail.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/02-capture-detail.html" title="캡처 상세 화면"></iframe></div>
+      </div>
+      <div class="screen-note">암실 원본 전체 화면, 게시물↔내 캡처 전환, 액션 슬립 완료 체크, 협찬·AI음성 제외 후기/영상, 메모 600자·출처 후보·꾸미기를 포함합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">03 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">캡처 추가 → AI 분석 중 → 저장 완료</h2>
+        </div>
+        <a href="screens/03-add-and-analyze.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/03-add-and-analyze.html" title="캡처 추가 및 AI 분석 화면"></iframe></div>
+      </div>
+      <div class="screen-note">상단 4단계 탭으로 추가 입력(사진/링크/JSON/자동가져오기), 광학 스캔 분석, 합침·분리 결과, 저장 완료 알림까지 흐름을 확인합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">04 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">지도와 장소 팝업 · 경유 추천</h2>
+        </div>
+        <a href="screens/04-map-and-place.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/04-map-and-place.html" title="지도와 장소 바텀시트"></iframe></div>
+      </div>
+      <div class="screen-note">5개 장소 핀 클릭, 기본/네이버/구글 지도 전환, 가는 길 경유 추천(+7분), 바텀시트 길찾기와 캡처 보기를 시연합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">05 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">동선 가이드 초안 · 공개 공유 판 · 목록</h2>
+        </div>
+        <a href="screens/05-guide-draft-and-share.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/05-guide-draft-and-share.html" title="동선 가이드 초안 및 공유 페이지"></iframe></div>
+      </div>
+      <div class="screen-note">AI 초안 순서 변경·빼기·후기 붙이기, 비로그인 공개 공유 가이드(요약 3칸·번호 핀·확인 자료 칩), 내 목록(2/20)을 전환해 볼 수 있습니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="required">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">06 · REQUIRED · MOBILE 390×844</div>
+          <h2 class="screen-title">빈 보관함 첫 실행 (분류별 5종 문구)</h2>
+        </div>
+        <a href="screens/06-empty-state.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/06-empty-state.html" title="빈 보관함 첫 실행 화면"></iframe></div>
+      </div>
+      <div class="screen-note">분류 탭을 눌러 전체·물건·갈 곳·궁금한 정보·여행 각각의 빈 상태 문구와 기하 기호, 비로그인 체험 안내를 확인합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">07 · EXTRA · MOBILE 390×844</div>
+          <h2 class="screen-title">검색 결과 (일치 필드 근거 · 0건 상태)</h2>
+        </div>
+        <a href="screens/07-search-results.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/07-search-results.html" title="검색 결과 화면"></iframe></div>
+      </div>
+      <div class="screen-note">실시간 입력과 예시 칩으로 예약번호·주소·본문·메모 일치 근거와 발췌, 결과 없음 문구를 바로 확인합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">08 · EXTRA · MOBILE 390×844</div>
+          <h2 class="screen-title">장소·텍스트 모아보기 &amp; 가이드 빌더</h2>
+        </div>
+        <a href="screens/08-places-collection.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/08-places-collection.html" title="장소 및 텍스트 모아보기 화면"></iframe></div>
+      </div>
+      <div class="screen-note">장소 5장 / 텍스트 3장 전환, 2~10장 다중 선택과 당일~7박 일정 선택 후 초안 만들기 흐름을 제공합니다.</div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-tag">09 · EXTRA · MOBILE 390×844</div>
+          <h2 class="screen-title">설정 · 계정 · JSON 가져오기 · 스티커북</h2>
+        </div>
+        <a href="screens/09-settings-and-account.html" target="_blank" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-stage">
+        <div class="phone-shell"><iframe src="screens/09-settings-and-account.html" title="설정 및 계정 화면"></iframe></div>
+      </div>
+      <div class="screen-note">기본 내비 앱 4종, 무료 한도 미터, 카카오/Google 로그인, 로컬 8개 이전, JSON 미리보기, 스티커북과 오류 복구 안내를 담았습니다.</div>
+    </article>
+  </section>
+
+  <!-- Desktop 1440x900 Vault Workbench -->
+  <section class="desktop-section screen-card" id="desktop-section" data-group="desktop" aria-label="데스크톱 1440×900 보관함 시안">
+    <div class="screen-head">
+      <div>
+        <div class="screen-tag">01-B · REQUIRED · DESKTOP 1440×900</div>
+        <h2 class="screen-title">보관함 워크벤치 (3단 인덱스 레일 · 검판대 그리드 · 즉시 인스펙터)</h2>
+      </div>
+      <a href="screens/01-vault-desktop.html" target="_blank" class="open-link">새 탭에서 1440×900 열기</a>
+    </div>
+    <div class="desktop-stage">
+      <div class="desktop-frame-wrap">
+        <iframe src="screens/01-vault-desktop.html" title="보관함 데스크톱 1440×900"></iframe>
+      </div>
+    </div>
+    <div class="screen-note">좌측 분류·렌즈 레일, 중앙 3열 검판대, 우측 즉시 인스펙터 패널로 구성되어 데스크톱에서 페이지 이동 없이 캡처를 검수·실행할 수 있습니다.</div>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll('.flt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.mobile-gallery .screen-card').forEach(c => {
+        const show = f === 'all' || c.dataset.group === f;
+        c.classList.toggle('hidden', !show);
+      });
+      const desk = document.getElementById('desktop-section');
+      desk.classList.toggle('hidden', !(f === 'all' || f === 'desktop'));
+    };
+  });
+</script>
+</body>
+</html>

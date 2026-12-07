@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 7차 시안 모음 (전면 색면 포스터)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.6;
+    background: var(--canvas);
+    color: var(--body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a, button {
+    font-family: inherit;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  .page {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 40px 32px 72px;
+  }
+  @media (max-width: 640px) {
+    .page { padding: 24px 18px 56px; }
+  }
+
+  /* Header */
+  .hero {
+    padding-bottom: 28px;
+    border-bottom: var(--border-thin) solid var(--ink);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand-wordmark {
+    font-family: var(--font-editorial);
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--ink);
+    line-height: 1;
+  }
+  .meta-line {
+    font-size: 13px;
+    color: var(--mute);
+    letter-spacing: var(--track-meta);
+  }
+  .hero-sub {
+    margin-top: 14px;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .hero-sub .paren { font-family: var(--font-editorial); font-size: 21px; font-weight: 300; margin: 0 3px; }
+  .hero-desc {
+    margin-top: 8px;
+    max-width: 780px;
+    font-size: 14px;
+    color: var(--body);
+  }
+
+  /* 3 Changes Summary Grid */
+  .change-grid {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .change-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .change-card {
+    background: var(--f-bg);
+    color: var(--f-fg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .change-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: var(--border-thin) solid var(--f-line);
+  }
+  .change-title { font-size: 15px; font-weight: 500; color: var(--f-fg); }
+  .change-num { font-size: 13px; font-weight: 500; color: var(--f-mute); }
+  .change-body { font-size: 14px; font-weight: 300; color: var(--f-fg); line-height: 1.6; }
+
+  /* 5-Color Reference Strip */
+  .palette-strip {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: var(--border-thin) solid var(--hairline);
+  }
+  @media (max-width: 720px) {
+    .palette-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .pal-cell {
+    background: var(--f-bg);
+    color: var(--f-fg);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .pal-cell strong { font-weight: 500; color: var(--f-fg); }
+  .pal-cell span { color: var(--f-mute); }
+
+  /* Quick Jump Nav */
+  .jump-nav {
+    margin-top: 24px;
+    padding: 8px 0;
+    border-top: var(--border-thin) solid var(--hairline);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .jump-link {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .jump-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+  /* Section Headers */
+  .sec-head {
+    margin: 44px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sec-title { font-size: 18px; font-weight: 400; color: var(--ink); }
+  .sec-title .paren { font-family: var(--font-editorial); font-size: 24px; font-weight: 300; margin: 0 3px; }
+  .sec-meta { font-size: 13px; color: var(--mute); }
+
+  /* Mobile Screens Gallery */
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+    gap: 32px 24px;
+    align-items: start;
+  }
+  @media (max-width: 440px) {
+    .mobile-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .screen-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .unit-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+  }
+  .unit-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .unit-open {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .unit-open span { border-bottom: var(--border-thin) solid var(--hairline); padding-bottom: 2px; }
+  .unit-open:hover span { border-bottom-color: var(--ink); }
+  .unit-note { font-size: 13px; color: var(--mute); }
+
+  .frame-mobile {
+    width: 390px;
+    max-width: 100%;
+    height: 844px;
+    border: var(--border-thin) solid var(--ink);
+    background: var(--canvas);
+    display: block;
+  }
+
+  /* Desktop Screen Frame */
+  .desktop-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: var(--border-thin) solid var(--ink);
+    background: var(--surface);
+  }
+  .frame-desktop {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+    background: var(--canvas);
+  }
+
+  .colophon {
+    margin-top: 56px;
+    padding-top: 16px;
+    border-top: var(--border-thin) solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <h1 class="brand-wordmark">my craves</h1>
+      <div class="meta-line num-tab">SCRAVE 7차 시안 · 전면 색면 포스터 · 2026.12.07</div>
+    </div>
+    <p class="hero-sub"><span class="paren">(</span>6차 다듬기 — 숫자 글꼴 · 대비 4.5:1+ · 실제 휴대폰 캡처 견본<span class="paren">)</span></p>
+    <p class="hero-desc">
+      6차 시안의 레퍼런스 문법(모서리 0px · 알약 없음 · 그림자 없음 · 핵심 12색 UI 팔레트 · 모바일 기본 2열 모아보기)은 그대로 두고,
+      숫자 가독성, 색면 위 작은 글자 대비, 그리고 실제 휴대폰 스크린샷처럼 보이는 HTML+CSS 캡처 견본과 카드 색면 매칭을 다듬었어요.
+    </p>
+
+    <div class="change-grid">
+      <article class="change-card field-sky">
+        <div class="change-head">
+          <span class="change-title">숫자 글꼴 통일</span>
+          <span class="change-num num-tab">01</span>
+        </div>
+        <p class="change-body">
+          분류 개수·일련번호·날짜 숫자(01, 08, 12.07 등)를 Pretendard 고정폭·라인 숫자(tabular-nums lining-nums)로 바꿨어요.
+          워드마크 my craves와 괄호 기호 ( )만 세리프를 유지해요.
+        </p>
+      </article>
+
+      <article class="change-card field-charcoal">
+        <div class="change-head">
+          <span class="change-title">전 화면 대비 4.5:1+ 보강</span>
+          <span class="change-num num-tab">02</span>
+        </div>
+        <p class="change-body">
+          03번 추가·분석 화면 각 단계 패널에 자체 색면 배경과 var(--f-fg)/var(--f-mute)를 연결해 465~466번째 줄의 정적 대비 누락을 고치고,
+          코발트 경고(5.7:1)·어두운 색면 틴트(6.4~13.5:1)·완료/비활성 글자 대비까지 모두 확인했어요.
+        </p>
+      </article>
+
+      <article class="change-card field-butter">
+        <div class="change-head">
+          <span class="change-title">실제 같은 캡처 견본 · 팔레트 분리</span>
+          <span class="change-num num-tab">03</span>
+        </div>
+        <p class="change-body">
+          피드 게시물·항공권 메일·숙소 예약·지도 장소·쇼핑 상품·블로그 비교표·서점 피드·메모 레시피 8종을 HTML+CSS로 직접 그렸어요.
+          견본 색은 sample-captures.css에 분리하고, 8장 카드 색면도 주된 색에 맞게 다시 골랐어요.
+        </p>
+      </article>
+    </div>
+
+    <div class="palette-strip num-tab" aria-label="레퍼런스 5색면 검증 대비">
+      <div class="pal-cell field-sky"><strong>옅은 하늘</strong><span>13.1:1 / 9.6:1</span></div>
+      <div class="pal-cell field-cobalt"><strong>코발트</strong><span>5.7:1 / 5.4:1</span></div>
+      <div class="pal-cell field-charcoal"><strong>차콜</strong><span>12.7:1 / 10.6:1</span></div>
+      <div class="pal-cell field-butter"><strong>버터</strong><span>11.8:1 / 8.7:1</span></div>
+      <div class="pal-cell field-forest"><strong>숲 초록</strong><span>9.5:1 / 8.2:1</span></div>
+    </div>
+
+    <nav class="jump-nav num-tab" aria-label="화면 바로가기">
+      <a class="jump-link" href="#s01">01 모바일 보관함</a>
+      <a class="jump-link" href="#s02">02 캡처 상세</a>
+      <a class="jump-link" href="#s03">03 캡처 추가·분석</a>
+      <a class="jump-link" href="#s04">04 지도·장소</a>
+      <a class="jump-link" href="#s05">05 동선 가이드</a>
+      <a class="jump-link" href="#s06">06 빈 보관함</a>
+      <a class="jump-link" href="#s07">07 검색 결과</a>
+      <a class="jump-link" href="#s08">08 모아보기</a>
+      <a class="jump-link" href="#s09">09 설정·계정</a>
+      <a class="jump-link" href="#s01d">10 데스크톱 보관함</a>
+    </nav>
+  </header>
+
+  <section aria-label="모바일 9개 화면">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="paren">(</span>모바일 화면 시안<span class="paren">)</span></h2>
+      <span class="sec-meta num-tab">390 × 844 · 09개 화면</span>
+    </div>
+
+    <div class="mobile-grid">
+      <article class="screen-unit" id="s01">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">01 · 보관함 메인 (모바일)</h3>
+          <a href="screens/01-vault-mobile.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">기본 2열 모아보기 · 8종 실제 휴대폰 캡처 견본 · 주색 매칭 색면 · 한 장씩 전환</p>
+        <iframe class="frame-mobile" src="screens/01-vault-mobile.html" title="01 모바일 보관함"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s02">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">02 · 캡처 상세</h3>
+          <a href="screens/02-capture-detail.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">전면 색면 상세(하늘·버터·숲 전환) · 내 캡처↔게시물 원본 전환 · 원본 라이트박스</p>
+        <iframe class="frame-mobile" src="screens/02-capture-detail.html" title="02 캡처 상세"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s03">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">03 · 캡처 추가와 AI 분석</h3>
+          <a href="screens/03-add-and-analyze.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">단계별 독립 색면(버터→차콜→하늘→숲) · 465~466줄 대비 교정 · 실제 카페 캡처 스캔</p>
+        <iframe class="frame-mobile" src="screens/03-add-and-analyze.html" title="03 캡처 추가와 AI 분석"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s04">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">04 · 지도와 장소 팝업</h3>
+          <a href="screens/04-map-and-place.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">0px 사각 핀 5곳 · 가는 길 경유 추천(+07분) · Pretendard 고정폭 숫자</p>
+        <iframe class="frame-mobile" src="screens/04-map-and-place.html" title="04 지도와 장소 팝업"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s05">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">05 · 동선 가이드 초안·공유·목록</h3>
+          <a href="screens/05-guide-draft-and-share.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">AI 초안 편집 · 공개 공유 포스터 카드(실제 카페·서점 캡처 견본) · 내 가이드 02/20</p>
+        <iframe class="frame-mobile" src="screens/05-guide-draft-and-share.html" title="05 동선 가이드"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s06">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">06 · 빈 보관함 첫 실행</h3>
+          <a href="screens/06-empty-state.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">분류 탭별 5색면 전환 · 비로그인 체험 10/10 · 모든 번호 고정폭 숫자</p>
+        <iframe class="frame-mobile" src="screens/06-empty-state.html" title="06 빈 보관함"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s07">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">07 · 검색 결과</h3>
+          <a href="screens/07-search-results.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">실시간 검색 · 일치 항목 근거와 발췌 · 재매칭된 카드 색면 띠 반영</p>
+        <iframe class="frame-mobile" src="screens/07-search-results.html" title="07 검색 결과"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s08">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">08 · 장소·텍스트 모아보기</h3>
+          <a href="screens/08-places-collection.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">장소 05 · 텍스트 03 · 2~10장 선택 가이드 만들기 · 고대비 비활성 버튼 교정</p>
+        <iframe class="frame-mobile" src="screens/08-places-collection.html" title="08 장소·텍스트 모아보기"></iframe>
+      </article>
+
+      <article class="screen-unit" id="s09">
+        <div class="unit-head">
+          <h3 class="unit-title num-tab">09 · 설정·계정·가져오기·스티커북</h3>
+          <a href="screens/09-settings-and-account.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="unit-note">전면 옅은 하늘 색면 · 기본 내비·무료 한도·로그인·JSON·스티커북·404 복구</p>
+        <iframe class="frame-mobile" src="screens/09-settings-and-account.html" title="09 설정과 계정"></iframe>
+      </article>
+    </div>
+  </section>
+
+  <section id="s01d" aria-label="데스크톱 화면 시안">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="paren">(</span>데스크톱 보관함 시안<span class="paren">)</span></h2>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span class="sec-meta num-tab">1440 × 900 · 01개 화면</span>
+        <a href="screens/01-vault-desktop.html" target="_blank" class="unit-open"><span>새 탭 열기 —</span></a>
+      </div>
+    </div>
+    <p class="unit-note" style="margin-bottom:14px;">기본 3열 포스터 모아보기 · 실제 휴대폰 캡처 견본 · 선택한 카드의 색면으로 전환되는 우측 인스펙터</p>
+    <div class="desktop-wrap">
+      <iframe class="frame-desktop" src="screens/01-vault-desktop.html" title="10 데스크톱 보관함"></iframe>
+    </div>
+  </section>
+
+  <footer class="colophon num-tab">
+    <span>MY CRAVES · SCRAVE V7 GALLERY</span>
+    <span>UI: palette.css · SPECIMENS: sample-captures.css · 2026.12</span>
+  </footer>
+</div>
+</body>
+</html>

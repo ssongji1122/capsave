@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 5차 시안 — 색면 포스터 보관함 (전 10개 화면 모음)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+    background: var(--surface);
+    color: var(--body);
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, a { font-family: inherit; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .num-tab { font-variant-numeric: tabular-nums; }
+
+  /* Sticky Top Navigation */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 64px;
+    background: var(--dock-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .top-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .top-wordmark {
+    font-family: var(--font-editorial);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: var(--track-editorial);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .top-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mute);
+  }
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-pill {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-pill:hover { background: var(--surface-alt); }
+  .nav-pill.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .nav-pill.primary:hover { background: var(--primary-pressed); }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 28px 80px;
+  }
+
+  /* Concept Intro */
+  .hero-block {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .hero-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+  .hero-title {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: var(--track-tight);
+    color: var(--ink);
+    margin-top: 8px;
+    line-height: 1.25;
+  }
+  .hero-desc {
+    font-size: 15px;
+    color: var(--body);
+    margin-top: 12px;
+    max-width: 780px;
+    line-height: 1.7;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .meta-pill {
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 40px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .section-head h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .section-head span {
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  /* 5 Poster Color-Field Swatches (Echoing reference-poster-cards.png) */
+  .poster-showcase-stage {
+    background: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+  }
+  .poster-5-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1080px) {
+    .poster-5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .poster-5-grid { grid-template-columns: 1fr; }
+  }
+
+  .tone-sky { --p-bg: var(--card-sky); --p-fg: var(--on-sky); --p-mute: var(--on-sky-mute); --p-line: var(--on-sky-line); }
+  .tone-cobalt { --p-bg: var(--card-cobalt); --p-fg: var(--on-cobalt); --p-mute: var(--on-cobalt-mute); --p-line: var(--on-cobalt-line); }
+  .tone-charcoal { --p-bg: var(--card-charcoal); --p-fg: var(--on-charcoal); --p-mute: var(--on-charcoal-mute); --p-line: var(--on-charcoal-line); }
+  .tone-butter { --p-bg: var(--card-butter); --p-fg: var(--on-butter); --p-mute: var(--on-butter-mute); --p-line: var(--on-butter-line); }
+  .tone-forest { --p-bg: var(--card-forest); --p-fg: var(--on-forest); --p-mute: var(--on-forest-mute); --p-line: var(--on-forest-line); }
+
+  .swatch-poster {
+    background: var(--p-bg);
+    color: var(--p-fg);
+    border-radius: var(--radius-poster);
+    padding: 18px 16px 16px;
+    min-height: 390px;
+    display: flex;
+    flex-direction: column;
+  }
+  .sp-brand {
+    font-family: var(--font-editorial);
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    margin-bottom: 14px;
+  }
+  .sp-art {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 14px;
+  }
+  .sp-art.a-sky { background: var(--art-flight); border: 1px solid var(--hairline); }
+  .sp-art.a-cobalt { background: var(--art-stay); }
+  .sp-art.a-charcoal { background: var(--art-tools); }
+  .sp-art.a-butter { background: var(--art-cafe); }
+  .sp-art.a-forest { background: var(--art-book); }
+
+  .sp-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .sp-title-row .paren {
+    font-family: var(--font-editorial);
+    font-size: 17px;
+    font-weight: 300;
+  }
+  .sp-num {
+    font-family: var(--font-editorial);
+    font-size: 17px;
+  }
+  .sp-body {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--p-fg);
+  }
+  .sp-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--p-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--p-mute);
+  }
+
+  /* 13 Core Palette Swatches */
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  .swatch-card {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .swatch-fill {
+    height: 68px;
+    border-bottom: 1px solid var(--hairline);
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .swatch-meta {
+    padding: 12px 14px;
+  }
+  .swatch-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .swatch-token { font-size: 12px; color: var(--mute); margin-top: 2px; }
+  .swatch-role { font-size: 12px; color: var(--body); margin-top: 4px; line-height: 1.45; }
+
+  /* Mobile Screens Gallery */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(404px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 480px) {
+    .screens-grid { grid-template-columns: 1fr; }
+  }
+  .screen-card {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .screen-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .screen-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .screen-sub { font-size: 12px; color: var(--mute); margin-top: 2px; }
+  .open-link {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    background: var(--secondary-bg);
+    color: var(--on-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .open-link:hover { background: var(--secondary-pressed); }
+
+  .phone-frame {
+    width: 100%;
+    max-width: 390px;
+    height: 844px;
+    margin: 0 auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--canvas);
+  }
+  .phone-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  /* Desktop Screen Frame */
+  .desktop-wrap {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .desktop-scroll {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+  }
+  .desktop-scroll iframe {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-brand">
+    <a href="index.html" class="top-wordmark">my craves</a>
+    <span class="top-tag">Scrave 5차 시안 · 색면 포스터 보관함</span>
+  </div>
+  <nav class="top-nav" aria-label="문서 및 빠른 이동">
+    <a href="#poster-swatches" class="nav-pill">카드 색면 5종</a>
+    <a href="#palette-swatches" class="nav-pill">전체 팔레트 13색</a>
+    <a href="#mobile-screens" class="nav-pill">모바일 9화면</a>
+    <a href="#desktop-screen" class="nav-pill">데스크톱 1화면</a>
+    <a href="screens/01-vault-mobile.html" class="nav-pill primary">보관함 바로 열기</a>
+  </nav>
+</header>
+
+<div class="container">
+  <section class="hero-block" aria-label="5차 컨셉 요약">
+    <div class="hero-kicker">5차 의뢰 결과물 · REFERENCE-POSTER-CARDS.PNG 반영</div>
+    <h1 class="hero-title">색면 포스터 보관함 (Color-Field Poster Archive)</h1>
+    <p class="hero-desc">
+      레퍼런스 이미지의 세로형 단색 포스터 카드를 Scrave의 캡처 보관함으로 옮겼습니다.
+      캡처 원본은 잘리지 않는 사각형 프레임으로 가운데 두고, 사진의 주된 색에서 고른 5가지 색면(옅은 하늘 · 코발트 · 차콜 · 버터 · 숲 초록)이 바깥 여백이 됩니다.
+      가는 세리프 워드마크 <code>my craves</code>, 괄호 제목 <code>( 제목 )</code>과 오른쪽 번호 <code>01</code>, 넓은 여백으로 조용하지만 발랄한 인상을 만들었습니다.
+    </p>
+    <div class="pill-row">
+      <span class="meta-pill">palette.css 단일 원천 · 전체 13색(14색 이하)</span>
+      <span class="meta-pill">색면 위 글자 대비 전부 4.5:1 이상</span>
+      <span class="meta-pill">본문 14px+ · 꼬리말 12px+ · 터치 44px+</span>
+      <span class="meta-pill">한 장씩 가로 넘기기 + 2열 모아보기</span>
+      <span class="meta-pill">상세 머리 영역 색면 연속</span>
+    </div>
+  </section>
+
+  <!-- 5 Poster Color-Field Swatches -->
+  <section id="poster-swatches" aria-label="카드 색면 5종 견본">
+    <div class="section-head">
+      <h2>카드 색면 5종 견본</h2>
+      <span>캡처 사진의 주된 색에서 자동 매칭 · 분류 4종과 무관 · 모든 조합 대비 4.5:1 이상</span>
+    </div>
+    <div class="poster-showcase-stage">
+      <div class="poster-5-grid">
+        <article class="swatch-poster tone-sky">
+          <div class="sp-brand">my craves</div>
+          <div class="sp-art a-sky" aria-hidden="true"></div>
+          <div class="sp-title-row">
+            <span><span class="paren">(</span> 옅은 하늘 <span class="paren">)</span></span>
+            <span class="sp-num num-tab">01</span>
+          </div>
+          <p class="sp-body">밝은 하늘·티켓·비교표 캡처에 어울리는 옅은 하늘 색면이에요. 글자는 <code>--on-sky</code>를 씁니다.</p>
+          <div class="sp-foot num-tab">
+            <span data-hex="--card-sky">--card-sky</span>
+            <span>대비 13.0:1</span>
+          </div>
+        </article>
+
+        <article class="swatch-poster tone-cobalt">
+          <div class="sp-brand">my craves</div>
+          <div class="sp-art a-cobalt" aria-hidden="true"></div>
+          <div class="sp-title-row">
+            <span><span class="paren">(</span> 코발트 <span class="paren">)</span></span>
+            <span class="sp-num num-tab">02</span>
+          </div>
+          <p class="sp-body">바다·파란 풍경 캡처에 쓰는 코발트 색면이에요. 대비 보정으로 백색 글자 <code>--on-cobalt</code>가 또렷해요.</p>
+          <div class="sp-foot num-tab">
+            <span data-hex="--card-cobalt">--card-cobalt</span>
+            <span>대비 5.7:1</span>
+          </div>
+        </article>
+
+        <article class="swatch-poster tone-charcoal">
+          <div class="sp-brand">my craves</div>
+          <div class="sp-art a-charcoal" aria-hidden="true"></div>
+          <div class="sp-title-row">
+            <span><span class="paren">(</span> 차콜 <span class="paren">)</span></span>
+            <span class="sp-num num-tab">03</span>
+          </div>
+          <p class="sp-body">어두운 매장·다크모드 문서 캡처에 쓰는 차콜 색면이에요. 글자는 <code>--on-charcoal</code>을 씁니다.</p>
+          <div class="sp-foot num-tab">
+            <span data-hex="--card-charcoal">--card-charcoal</span>
+            <span>대비 12.7:1</span>
+          </div>
+        </article>
+
+        <article class="swatch-poster tone-butter">
+          <div class="sp-brand">my craves</div>
+          <div class="sp-art a-butter" aria-hidden="true"></div>
+          <div class="sp-title-row">
+            <span><span class="paren">(</span> 버터 <span class="paren">)</span></span>
+            <span class="sp-num num-tab">04</span>
+          </div>
+          <p class="sp-body">따뜻한 카페·햇살·원목 사진에 어울리는 버터 색면이에요. 글자는 <code>--on-butter</code>를 씁니다.</p>
+          <div class="sp-foot num-tab">
+            <span data-hex="--card-butter">--card-butter</span>
+            <span>대비 11.6:1</span>
+          </div>
+        </article>
+
+        <article class="swatch-poster tone-forest">
+          <div class="sp-brand">my craves</div>
+          <div class="sp-art a-forest" aria-hidden="true"></div>
+          <div class="sp-title-row">
+            <span><span class="paren">(</span> 숲 초록 <span class="paren">)</span></span>
+            <span class="sp-num num-tab">05</span>
+          </div>
+          <p class="sp-body">식물·정원·초록 외관 사진에 쓰는 숲 초록 색면이에요. 완료 상태(<code>--success</code>)에도 함께 씁니다.</p>
+          <div class="sp-foot num-tab">
+            <span data-hex="--card-forest">--card-forest</span>
+            <span>대비 9.5:1</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full 13-Color Palette Swatches -->
+  <section id="palette-swatches" aria-label="전체 팔레트 13색 견본">
+    <div class="section-head">
+      <h2>전체 팔레트 견본 (13색 · 14색 이하 규칙 준수)</h2>
+      <span>모든 화면은 palette.css의 var(--토큰)만 참조하며 HEX · rgb() · 색 이름을 직접 쓰지 않습니다</span>
+    </div>
+    <div class="palette-grid" id="palette-grid"></div>
+  </section>
+
+  <!-- 9 Mobile Screens -->
+  <section id="mobile-screens" aria-label="모바일 9개 화면 시안">
+    <div class="section-head">
+      <h2>모바일 화면 시안 (390×844 · 9개 화면)</h2>
+      <span>모든 화면에서 390px 가로 넘침 0 · 카드 그림자 0 · 강조 버튼 화면당 1개</span>
+    </div>
+    <div class="screens-grid" id="mobile-grid"></div>
+  </section>
+
+  <!-- Desktop Screen -->
+  <section id="desktop-screen" aria-label="데스크톱 보관함 시안">
+    <div class="section-head">
+      <h2>데스크톱 보관함 시안 (1440×900)</h2>
+      <span>가로 포스터 줄 · 3열 모아보기 전환 + 우측 인스펙터 색면 연속</span>
+    </div>
+    <div class="desktop-wrap">
+      <div class="screen-meta">
+        <div>
+          <div class="screen-title">01-vault-desktop.html — 보관함 포스터 갤러리 (데스크톱)</div>
+          <div class="screen-sub">64px 스티키 상단 바 · 5색 포스터 줄 / 3열 모아보기 · 선택 카드 색면 인스펙터</div>
+        </div>
+        <a href="screens/01-vault-desktop.html" target="_blank" class="open-link">새 창으로 열기</a>
+      </div>
+      <div class="desktop-scroll">
+        <iframe src="screens/01-vault-desktop.html" title="Scrave 데스크톱 보관함"></iframe>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const PALETTE_LIST = [
+    { name:'옅은 하늘', token:'--card-sky', fg:'--on-sky', role:'카드 색면 1 (대비 13.0:1)' },
+    { name:'코발트 (강조)', token:'--card-cobalt', fg:'--on-cobalt', role:'카드 색면 2 · 단일 주요 CTA (5.7:1)' },
+    { name:'차콜', token:'--card-charcoal', fg:'--on-charcoal', role:'카드 색면 3 · 본문 · 암실 뷰어 (12.7:1)' },
+    { name:'버터', token:'--card-butter', fg:'--on-butter', role:'카드 색면 4 (대비 11.6:1)' },
+    { name:'숲 초록 (완료)', token:'--card-forest', fg:'--on-forest', role:'카드 색면 5 · 완료 상태 (9.5:1)' },
+    { name:'순백 바탕', token:'--canvas', fg:'--ink', role:'화면 바탕 · 사진 프레임 · 어두운 면 글자' },
+    { name:'갤러리 표면', token:'--surface', fg:'--ink', role:'보조 페이지 바탕 · 요약 상자' },
+    { name:'보조 버튼', token:'--surface-alt', fg:'--ink', role:'보조 버튼 · 칩 표면' },
+    { name:'구조 선', token:'--hairline', fg:'--ink', role:'1px 구분선 · 카드 테두리' },
+    { name:'입력 테두리', token:'--border-input', fg:'--canvas', role:'입력창·셀렉트 경계선 (3.3:1 AA)' },
+    { name:'보조 글자', token:'--mute', fg:'--canvas', role:'날짜 · 꼬리말 · 메타 (흰 바탕 7.4:1)' },
+    { name:'잉크', token:'--ink', fg:'--canvas', role:'제목 · 활성 탭 · 밝은 면 글자 (17.5:1)' },
+    { name:'경고 · 삭제', token:'--warning', fg:'--on-warning', role:'삭제 · 확인 필요 · 주의 안내 (6.1:1)' }
+  ];
+
+  const rootStyles = getComputedStyle(document.documentElement);
+
+  document.querySelectorAll('[data-hex]').forEach(el => {
+    const val = rootStyles.getPropertyValue(el.dataset.hex).trim();
+    if (val) el.textContent = `${el.dataset.hex} (${val})`;
+  });
+
+  document.getElementById('palette-grid').innerHTML = PALETTE_LIST.map(p => {
+    const val = rootStyles.getPropertyValue(p.token).trim();
+    return `
+      <div class="swatch-card">
+        <div class="swatch-fill" style="background:var(${p.token});color:var(${p.fg});">
+          <span>Aa 가나</span>
+          <span class="num-tab">${val}</span>
+        </div>
+        <div class="swatch-meta">
+          <div class="swatch-name">${p.name}</div>
+          <div class="swatch-token">var(${p.token})</div>
+          <div class="swatch-role">${p.role}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const MOBILE_SCREENS = [
+    { file:'01-vault-mobile.html', title:'01. 보관함 (모바일)', sub:'한 장씩 가로 포스터 줄 + 2열 모아보기 전환 · 5색 색면 · 분류 4종' },
+    { file:'02-capture-detail.html', title:'02. 캡처 상세', sub:'카드 색면 머리 영역 연속(하늘·버터·숲 전환) · 원본 확대 · 바로 할 일' },
+    { file:'03-add-and-analyze.html', title:'03. 캡처 추가 · AI 분석', sub:'4단계 전환 · 4차 대비·여백 개선 · 주색 추출 미리보기' },
+    { file:'04-map-and-place.html', title:'04. 지도 · 장소 팝업', sub:'5개 장소 핀 · 경유 추천 · 선택 장소 색면 띠 바텀시트 · 여백 개선' },
+    { file:'05-guide-draft-and-share.html', title:'05. 동선 가이드 초안·공유', sub:'AI 초안 · 포스터 색면 공개 공유 · 내 목록 (2/20) · 여백 개선' },
+    { file:'06-empty-state.html', title:'06. 빈 보관함 첫 실행', sub:'분류별 5종 빈 화면 문구 · 5색 견본 포스터 매트 · 비로그인 체험' },
+    { file:'07-search-results.html', title:'07. 검색 결과', sub:'실시간 검색 · 일치 필드 근거 + 발췌 강조 · 0건 안내' },
+    { file:'08-places-collection.html', title:'08. 장소·텍스트 모아보기', sub:'장소 5 / 텍스트 3 / 가이드 2 · 2~10장 선택 · 일정 길이 선택' },
+    { file:'09-settings-and-account.html', title:'09. 설정·계정·도구', sub:'내비 4종 · 무료 한도 · 로그인·이전 · JSON 가져오기 · 5색 스티커북 · 오류 복구' }
+  ];
+
+  document.getElementById('mobile-grid').innerHTML = MOBILE_SCREENS.map(s => `
+    <article class="screen-card">
+      <div class="screen-meta">
+        <div style="min-width:0;">
+          <div class="screen-title">${s.title}</div>
+          <div class="screen-sub">${s.sub}</div>
+        </div>
+        <a href="screens/${s.file}" target="_blank" class="open-link">단독 열기</a>
+      </div>
+      <div class="phone-frame">
+        <iframe src="screens/${s.file}" title="${s.title}"></iframe>
+      </div>
+    </article>
+  `).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Scrave의 영어 앱 이름 후보 5종과 짝 보관함 이름, 추천안을 [NAMING-EN.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/naming-en/NAMING-EN.md)에 정리했습니다.
+
+### 후보 5종 요약
+
+| 후보 | 한글 표기 | 글자 수 | 보관함 이름 | 방향 | 웹 검색 유사 확인 |
+|---|---|---|---|---|---|
+| **KeepDot** | 킵닷 | 7자 | `my keeps` | 깔끔한 표식 · 보관형 | 동명 상용 앱 미확인 (`Keepdo` · `Keydot` 인접) |
+| **PopSnap** | 팝스냅 | 7자 | `my snaps` | 찰칵 · 톡 꺼내기 동작형 | Google Play 사진 편집 앱 `Pop Snap` · `Vivitar Popsnap` 카메라 존재 |
+| **PinPack** | 핀팩 | 7자 | `my pins` | 장소 · 여행 묶음형 | 동명 앱 미확인 (파키스탄 휴대폰 쇼핑몰 [pinpack.pk](https://pinpack.pk) 존재) |
+| **CapZip** | 캡집 | 6자 | `my zip` | 캡처 묶음 · 한영 중의형 | 동명 앱 미확인 (단백질 용어 `CapZIP`만 검색됨) |
+| **ScrapPop** (`Scrave` 변형안) | 스크랩팝 | 8자 | `my scraps` | `Scrave` 계승 · 발음 개선형 | 동명 앱 미확인 (크래프트 블로그 [scrappop.com](https://scrappop.com) 존재) |
+
+### 추천 1개와 핵심 근거
+
+- **추천**: **`KeepDot` (킵닷)** / 보관함 **`my keeps` (마이 킵스)**
+- **근거**:
+  1. **4종 분류 전체 포괄**: 맛집 · 여행지뿐 아니라 항공권 예약번호 · 물건 · 글까지 한쪽으로 치우치지 않고 담아냅니다.
+  2. **「깔끔한데 발랄하게」 방향과 직결**: 둥근 모양 · 밝은 색 포인트 · 4종 분류 색 점 · 지도 핀을 `Dot`이라는 시각 상징 하나로 묶을 수 있습니다.
+  3. **읽기 · 호칭 · 충돌 위험 모두 안정적**: 한글 2음절(`킵닷`)로 오독 여지가 없고, 보관함 이름 `my keeps`도 자연스러우며, 웹 검색 및 스토어 인덱스 검색에서 동명의 주요 상용 앱이 확인되지 않았습니다.
+- **보완점**: 이름에 「캡처」 단어가 직접 들어 있지 않으므로 스토어 부제와 첫 화면에 「AI 캡처 보관함」을 함께 표기하는 구성을 권합니다. (캡처 동작을 이름에 직접 드러내고 싶다면 `CapZip`, 기존 `Scrave` 연속성이 우선이라면 `ScrapPop`이 대안입니다.)
+
+> KIPRIS(특허정보검색서비스) · USPTO(미국 특허상표청) 상표권 선등록 여부와 스토어 미색인 신규 앱 전수 중복 여부는 웹 일반 검색으로 확인할 수 없어 문서 하단 미확인 항목 표에 분리해 두었습니다.
+[NAMING-EN.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/naming-en/NAMING-EN.md#L85)의 `CapZip` 설명에서 「깔끔하게 자리 잡습니다」를 「깔끔하게 들어갑니다」로 고쳤습니다. 나머지 후보 5종과 추천안(`KeepDot` / `my keeps`)은 그대로 유지했습니다.

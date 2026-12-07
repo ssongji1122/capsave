@@ -1,0 +1,747 @@
+/* ==========================================================================
+   Scrave v7 Sample Captures — 실제 휴대폰 스크린샷 견본 전용 스타일시트
+   - UI 팔레트(palette.css)와 완전 분리된 사용자 콘텐츠 견본 전용 색(--sc-*)
+   - 이미지 생성·외부 사진 다운로드·실존 서비스 로고/상표 없이 HTML + CSS 도형/그라디언트로만 구현
+   - 모서리 0px · 그림자 없음 · 본문/라벨 12px 이상 · 모든 텍스트 대비 4.5:1 이상 유지
+   ========================================================================== */
+
+:root {
+  /* 공통 앱 화면 지면 · 글자 · 선 */
+  --sc-white: #FFFFFF;
+  --sc-paper: #FAF9F6;
+  --sc-line: #E0DFD9;
+  --sc-line-strong: #C4C4BC;
+  --sc-ink: #181A1D;
+  --sc-mute: #4A4E54;          /* 흰 바탕 8.2:1 · 연하늘 7.0:1 · 메모지 7.4:1 */
+  --sc-dark-bg: #1D2025;
+  --sc-dark-panel: #272B32;
+  --sc-dark-line: #454B54;
+  --sc-dark-mute: #D4D8DF;     /* 어두운 바탕 11.4:1 */
+  --sc-scrim: #181A1D;
+
+  /* 01 카페 (오전 햇살 · 원목 · 라떼 → 버터 색면 매칭) */
+  --sc-cafe-wall: #F3E4C6;
+  --sc-cafe-sun: #FBECC8;
+  --sc-cafe-shadow: #C79A63;
+  --sc-cafe-wood: #8A5B32;
+  --sc-cafe-wood-dark: #5C3A1E;
+  --sc-cafe-espresso: #3B2314;
+  --sc-cafe-cup: #FAF6EE;
+  --sc-cafe-glass: #DFC39D;
+  --sc-cafe-heart: #B83124;
+
+  /* 02 항공권 예약 확인 메일 (하늘빛 헤더 · E-TICKET → 옅은 하늘 색면 매칭) */
+  --sc-mail-band: #DCECF2;
+  --sc-mail-accent: #0B5691;   /* 흰 바탕 7.5:1 · 메일 띠 6.1:1 */
+  --sc-mail-soft: #F1F7FA;
+
+  /* 03 제주 바다 숙소 (코발트 바다 · 현무암 돌집 → 코발트 색면 매칭) */
+  --sc-sea-sky: #9AC8E8;
+  --sc-sea-horizon: #2678BA;
+  --sc-sea-deep: #0E4D8A;
+  --sc-sea-foam: #EAF4FB;
+  --sc-stone-dark: #2C3138;
+  --sc-stone-mid: #4B515A;
+  --sc-window-glow: #F4C96B;
+
+  /* 04 연남 우동 지도 앱 (숲초록 타일 · 먹색 그릇 · 면 · 쪽파 → 숲 초록 색면 매칭) */
+  --sc-udon-tile: #264A36;
+  --sc-udon-tile-light: #35634A;
+  --sc-udon-bowl: #22252A;
+  --sc-udon-broth: #7A5428;
+  --sc-udon-noodle: #F5E7C6;
+  --sc-udon-scallion: #63A357;
+  --sc-udon-tempura: #D99B38;
+  --sc-udon-lemon: #F1D35E;
+  --sc-map-open: #1F5738;      /* 흰 바탕 8.4:1 */
+
+  /* 05 무선 이어폰 쇼핑 상세 (매트 차콜 스튜디오 · 실버 메탈 → 차콜 색면 매칭) */
+  --sc-tech-studio: #242830;
+  --sc-tech-spot: #3B414D;
+  --sc-tech-metal: #C9CFD8;
+  --sc-tech-body: #14171C;
+  --sc-tech-accent: #5FA8DC;
+  --sc-shop-bar: #E5E7EB;
+  --sc-shop-fill: #181A1D;
+  --sc-shop-fill-2: #0B5691;
+
+  /* 06 AI 리서치 툴 블로그 (하늘빛 강조 표 · 깔끔한 문서 → 옅은 하늘 색면 매칭) */
+  --sc-blog-band: #E4F0F5;
+  --sc-blog-line: #C7DCE6;
+  --sc-blog-accent: #0B5691;
+
+  /* 07 한남 서점 페이퍼룸 (숲초록 외벽 · 따뜻한 서가 → 숲 초록 색면 매칭) */
+  --sc-book-facade: #244532;
+  --sc-book-trim: #193123;
+  --sc-book-glow: #EFE0BE;
+  --sc-book-shelf: #6D4B2C;
+  --sc-book-spine-1: #B84C35;
+  --sc-book-spine-2: #2A5B7C;
+  --sc-book-spine-3: #D4A44C;
+  --sc-book-spine-4: #4A6F52;
+
+  /* 08 토마토 된장 파스타 메모 (노란 메모지 · 토마토·바질 → 버터 색면 매칭) */
+  --sc-memo-bg: #FCF3D9;
+  --sc-memo-band: #F3E2B3;
+  --sc-memo-rule: #DEC992;
+  --sc-pasta-cloth: #E6C885;
+  --sc-pasta-plate: #FAF7F0;
+  --sc-pasta-sauce: #C85A32;
+  --sc-pasta-noodle: #EAB854;
+  --sc-pasta-tomato: #C73322;
+  --sc-pasta-basil: #31693B;
+}
+
+/* ==========================================================================
+   공통 휴대폰 캡처 프레임 (0px 직각 · 그림자 없음 · 잘림 방지)
+   ========================================================================== */
+
+.sc-shot {
+  width: 100%;
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-line-strong);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.sc-shot.sc-dark {
+  background: var(--sc-dark-bg);
+  color: var(--sc-white);
+  border-color: var(--sc-dark-line);
+}
+
+.sc-shot.sc-memo {
+  background: var(--sc-memo-bg);
+  color: var(--sc-ink);
+  border-color: var(--sc-memo-rule);
+}
+
+/* 상태바 (상세·표준 캡처에 표시, compact에서는 생략해 사진과 핵심 UI에 집중) */
+.sc-status {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sc-ink);
+  border-bottom: 1px solid var(--sc-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sc-dark .sc-status {
+  color: var(--sc-white);
+  border-bottom-color: var(--sc-dark-line);
+}
+.sc-memo .sc-status {
+  border-bottom-color: var(--sc-memo-rule);
+}
+
+/* 앱 상단 줄 (인스타 계정 · 메일 헤더 · 지도 헤더 · 쇼핑 헤더 · 블로그 · 메모) */
+.sc-bar {
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid var(--sc-line);
+  min-width: 0;
+}
+.sc-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.sc-avatar {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1px solid var(--sc-line-strong);
+}
+.sc-av-cafe { background: var(--sc-cafe-wood); }
+.sc-av-book { background: var(--sc-book-facade); }
+.sc-av-stay { background: var(--sc-sea-deep); }
+.sc-av-udon { background: var(--sc-udon-tile); }
+.sc-av-tech { background: var(--sc-tech-studio); }
+.sc-av-blog { background: var(--sc-blog-accent); }
+.sc-av-memo { background: var(--sc-pasta-tomato); }
+
+.sc-mini-thumb {
+  width: 78px;
+  border: 1px solid var(--sc-line-strong);
+  background: var(--sc-white);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sc-mini-thumb .sc-photo { height: 42px; }
+.sc-mini-thumb-lbl {
+  padding: 3px 5px;
+  font-size: 12px;
+  color: var(--sc-ink);
+  border-top: 1px solid var(--sc-line);
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sc-handle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sc-mute);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sc-dark .sc-bar { border-bottom-color: var(--sc-dark-line); }
+.sc-dark .sc-handle { color: var(--sc-white); }
+.sc-dark .sc-sub { color: var(--sc-dark-mute); }
+.sc-memo .sc-bar { background: var(--sc-memo-band); border-bottom-color: var(--sc-memo-rule); }
+
+/* 컴팩트(2열 모바일 모아보기) 미세 여백 조정 */
+.sc-compact .sc-status { display: none; }
+.sc-compact .sc-bar { padding: 5px 7px; }
+.sc-compact .sc-foot { padding: 5px 7px; }
+.sc-compact .sc-extra { display: none; }
+
+/* 하단 앱 액션/본문/요약 줄 */
+.sc-foot {
+  padding: 7px 9px;
+  border-top: 1px solid var(--sc-line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sc-dark .sc-foot { border-top-color: var(--sc-dark-line); }
+.sc-memo .sc-foot { border-top-color: var(--sc-memo-rule); }
+
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.sc-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* 미세 텍스트 줄 흉내 (컴팩트 2열 카드에서 작은 본문 인상을 12px 미만 글자 없이 표현) */
+.sc-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+}
+.sc-lines span {
+  display: block;
+  height: 3px;
+  background: var(--sc-line-strong);
+}
+.sc-lines span.short { width: 68%; }
+
+/* ==========================================================================
+   장면 01: 성수 카페 내부 (오전 사선 햇살 · 오크 원목 바 · 유리 드립 서버 · 라떼잔)
+   ========================================================================== */
+
+.sc-photo {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sc-photo-cafe {
+  height: 112px;
+  background:
+    /* 천장 따뜻한 펜던트 조명 빛 번짐 */
+    radial-gradient(circle at 78% 14%, var(--sc-cafe-sun) 0%, transparent 34%),
+    /* 벽면 사선 오전 햇살 기둥 */
+    linear-gradient(124deg,
+      transparent 0%, transparent 18%,
+      var(--sc-cafe-sun) 18%, var(--sc-cafe-sun) 44%,
+      var(--sc-cafe-wall) 44%, var(--sc-cafe-wall) 52%,
+      var(--sc-cafe-sun) 52%, var(--sc-cafe-sun) 64%,
+      transparent 64%),
+    /* 하단 오크 원목 바 카운터 */
+    linear-gradient(180deg,
+      var(--sc-cafe-wall) 0%, var(--sc-cafe-wall) 64%,
+      var(--sc-cafe-shadow) 64%, var(--sc-cafe-shadow) 67%,
+      var(--sc-cafe-wood) 67%, var(--sc-cafe-wood-dark) 100%);
+}
+.sc-compact .sc-photo-cafe { height: 74px; }
+.sc-detail .sc-photo-cafe { height: 158px; }
+
+/* 카페 창문 살 & 바 위 유리 서버/커피잔 */
+.sc-photo-cafe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 창문 세로 프레임 */
+    linear-gradient(90deg, transparent 16%, var(--sc-cafe-wood-dark) 16%, var(--sc-cafe-wood-dark) 18%, transparent 18%),
+    linear-gradient(90deg, transparent 48%, var(--sc-cafe-wood-dark) 48%, var(--sc-cafe-wood-dark) 50%, transparent 50%),
+    /* 펜던트 전등 줄과 갓 */
+    linear-gradient(90deg, transparent 77%, var(--sc-cafe-wood-dark) 77%, var(--sc-cafe-wood-dark) 78.5%, transparent 78.5%) 0 0 / 100% 18% no-repeat,
+    linear-gradient(180deg, var(--sc-cafe-wood-dark), var(--sc-cafe-wood-dark)) 72% 16% / 12% 6% no-repeat;
+}
+.sc-photo-cafe::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background:
+    /* 커피잔 내부 에스프레소 크레마 */
+    radial-gradient(ellipse 14% 12% at 34% 48%, var(--sc-cafe-espresso) 0%, var(--sc-cafe-espresso) 68%, var(--sc-cafe-cup) 70%, var(--sc-cafe-cup) 95%, transparent 98%),
+    /* 세라믹 머그 몸통 */
+    linear-gradient(180deg, var(--sc-cafe-cup) 0%, var(--sc-cafe-wall) 100%) 28% 49% / 16% 32% no-repeat,
+    /* 유리 핸드드립 서버 속 추출 커피 */
+    linear-gradient(180deg, var(--sc-cafe-glass) 0%, var(--sc-cafe-glass) 42%, var(--sc-cafe-espresso) 42%, var(--sc-cafe-wood-dark) 100%) 62% 28% / 15% 52% no-repeat,
+    /* 드리퍼 상단 */
+    linear-gradient(180deg, var(--sc-cafe-cup), var(--sc-cafe-shadow)) 61% 14% / 17% 14% no-repeat;
+}
+
+.sc-ig-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sc-ink);
+}
+.sc-ig-heart { color: var(--sc-cafe-heart); }
+
+/* ==========================================================================
+   장면 02: 항공권 예약 확인 메일 (헤더 띠 · ICN → FUK · FK942M · 선명한 QR)
+   ========================================================================== */
+
+.sc-mail-head {
+  background: var(--sc-mail-band);
+  color: var(--sc-ink);
+  border-bottom: 1px solid var(--sc-line-strong);
+  padding: 6px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.sc-compact .sc-mail-head { padding: 5px 7px; }
+.sc-mail-brand {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sc-mail-accent);
+  white-space: nowrap;
+}
+.sc-mail-main {
+  padding: 9px;
+  background: var(--sc-white);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sc-compact .sc-mail-main { padding: 7px; gap: 6px; }
+.sc-detail .sc-mail-main { padding: 14px; gap: 12px; }
+
+.sc-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sc-airport {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--sc-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sc-compact .sc-airport { font-size: 14px; }
+.sc-detail .sc-airport { font-size: 22px; }
+
+.sc-route-track {
+  flex: 1;
+  height: 1px;
+  border-top: 1px dashed var(--sc-mail-accent);
+  min-width: 14px;
+}
+
+.sc-ticket-grid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--sc-line);
+}
+.sc-pnr {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sc-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sc-compact .sc-pnr { font-size: 12px; }
+.sc-detail .sc-pnr { font-size: 16px; }
+
+.sc-qr {
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  background: var(--sc-white);
+  border: 1px solid var(--sc-ink);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.sc-compact .sc-qr { width: 28px; height: 28px; padding: 2px; gap: 1px; }
+.sc-detail .sc-qr {
+  width: 78px;
+  height: 78px;
+  padding: 6px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.sc-qr i { display: block; background: var(--sc-ink); }
+.sc-qr i.w { background: var(--sc-white); }
+
+.sc-mail-foot {
+  background: var(--sc-mail-soft);
+  padding: 6px 9px;
+  border-top: 1px solid var(--sc-line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--sc-mute);
+}
+
+/* ==========================================================================
+   장면 03: 제주 애월 바다 숙소 (코발트 수평선 · 하얀 파도 · 현무암 돌집 & 창불)
+   ========================================================================== */
+
+.sc-photo-stay {
+  height: 112px;
+  background:
+    /* 해안 하늘 → 코발트 바다 수평선 → 깊은 바다 */
+    linear-gradient(180deg,
+      var(--sc-sea-sky) 0%,
+      var(--sc-sea-foam) 38%,
+      var(--sc-sea-horizon) 39%,
+      var(--sc-sea-deep) 66%,
+      var(--sc-stone-mid) 67%,
+      var(--sc-stone-dark) 100%);
+}
+.sc-compact .sc-photo-stay { height: 74px; }
+.sc-detail .sc-photo-stay { height: 158px; }
+
+.sc-photo-stay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 수평선 위 얇은 흰 파도결 2줄 */
+    linear-gradient(90deg, transparent 10%, var(--sc-sea-foam) 10%, var(--sc-sea-foam) 38%, transparent 38%) 0 51% / 100% 2px no-repeat,
+    linear-gradient(90deg, transparent 52%, var(--sc-sea-foam) 52%, var(--sc-sea-foam) 84%, transparent 84%) 0 58% / 100% 2px no-repeat,
+    /* 제주 돌집 본체 (우측 해안 위) */
+    linear-gradient(180deg, var(--sc-stone-mid), var(--sc-stone-dark)) 14% 48% / 44% 26% no-repeat,
+    /* 돌집 지붕선 */
+    linear-gradient(180deg, var(--sc-stone-dark), var(--sc-stone-dark)) 11% 43% / 50% 6% no-repeat;
+}
+.sc-photo-stay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 돌집의 따뜻한 노란 창문 2칸 */
+    linear-gradient(180deg, var(--sc-window-glow), var(--sc-window-glow)) 21% 55% / 11% 12% no-repeat,
+    linear-gradient(180deg, var(--sc-window-glow), var(--sc-window-glow)) 37% 55% / 11% 12% no-repeat,
+    /* 앞마당 현무암 돌담 */
+    repeating-linear-gradient(90deg, var(--sc-stone-mid) 0 12px, var(--sc-stone-dark) 12px 14px) 0 78% / 100% 10px no-repeat;
+}
+
+/* ==========================================================================
+   장면 04: 연남 우동 지도 앱 (숲초록 세라믹 타일 · 먹색 우동 그릇 · 면 · 쪽파 · 튀김)
+   ========================================================================== */
+
+.sc-photo-udon {
+  height: 112px;
+  background:
+    /* 짙은 숲초록 세라믹 타일 격자 테이블 */
+    repeating-linear-gradient(90deg, transparent 0 22px, var(--sc-udon-tile-light) 22px 23px),
+    repeating-linear-gradient(0deg, transparent 0 22px, var(--sc-udon-tile-light) 22px 23px),
+    var(--sc-udon-tile);
+}
+.sc-compact .sc-photo-udon { height: 74px; }
+.sc-detail .sc-photo-udon { height: 158px; }
+
+.sc-photo-udon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 송송 썬 쪽파 고명 */
+    radial-gradient(circle 4px at 42% 44%, var(--sc-udon-scallion) 0 80%, transparent 100%),
+    radial-gradient(circle 3.5px at 49% 49%, var(--sc-udon-scallion) 0 80%, transparent 100%),
+    radial-gradient(circle 3.5px at 38% 53%, var(--sc-udon-scallion) 0 80%, transparent 100%),
+    /* 레몬 조각 */
+    radial-gradient(circle 7px at 56% 38%, var(--sc-udon-lemon) 0 80%, transparent 100%),
+    /* 윤기 나는 우동 면발 원형 소용돌이 */
+    radial-gradient(circle 22px at 44% 52%, var(--sc-udon-noodle) 0 58%, var(--sc-udon-broth) 60% 82%, var(--sc-udon-bowl) 84% 100%, transparent 102%),
+    /* 우측 작은 접시 위 황금빛 닭튀김 */
+    radial-gradient(ellipse 14px 10px at 80% 60%, var(--sc-udon-tempura) 0 85%, transparent 90%),
+    radial-gradient(circle 18px at 80% 62%, var(--sc-udon-bowl) 0 88%, transparent 92%);
+}
+.sc-photo-udon::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 16%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sc-cafe-wood) 0 52%, transparent 52%);
+}
+
+.sc-map-open {
+  color: var(--sc-map-open);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   장면 05: 무선 이어폰 쇼핑 상세 (다크 스튜디오 · 매트 블랙 이어폰 · 비교 막대)
+   ========================================================================== */
+
+.sc-photo-earbud {
+  height: 104px;
+  background:
+    radial-gradient(circle at 50% 42%, var(--sc-tech-spot) 0%, var(--sc-tech-studio) 68%, var(--sc-tech-body) 100%);
+}
+.sc-compact .sc-photo-earbud { height: 68px; }
+.sc-detail .sc-photo-earbud { height: 152px; }
+
+.sc-photo-earbud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 좌측 이어버드 헤드 + 메탈 링 */
+    radial-gradient(circle 13px at 36% 42%, var(--sc-tech-metal) 0 38%, var(--sc-tech-body) 40% 95%, transparent 100%),
+    /* 좌측 스템 */
+    linear-gradient(180deg, var(--sc-tech-metal), var(--sc-tech-body)) 36% 48% / 6% 28% no-repeat,
+    /* 우측 이어버드 헤드 + 메탈 링 */
+    radial-gradient(circle 13px at 64% 42%, var(--sc-tech-metal) 0 38%, var(--sc-tech-body) 40% 95%, transparent 100%),
+    /* 우측 스템 */
+    linear-gradient(180deg, var(--sc-tech-metal), var(--sc-tech-body)) 58% 48% / 6% 28% no-repeat,
+    /* 중앙 하단 음향 파형 바 */
+    linear-gradient(90deg,
+      transparent 0 22%,
+      var(--sc-tech-accent) 22% 78%,
+      transparent 78%) 0 88% / 100% 2px no-repeat;
+}
+
+.sc-spec-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 3px;
+}
+.sc-spec-track {
+  height: 4px;
+  background: var(--sc-shop-bar);
+}
+.sc-spec-track span {
+  display: block;
+  height: 100%;
+  background: var(--sc-shop-fill);
+}
+.sc-spec-track span.alt {
+  background: var(--sc-shop-fill-2);
+}
+
+/* ==========================================================================
+   장면 06: 실무용 AI 리서치 툴 6종 블로그 캡처 (문서 헤더 · 비교 표)
+   ========================================================================== */
+
+.sc-blog-body {
+  padding: 8px 9px;
+  background: var(--sc-white);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sc-compact .sc-blog-body { padding: 6px 7px; gap: 5px; }
+.sc-detail .sc-blog-body { padding: 14px; gap: 10px; }
+
+.sc-blog-kicker {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--sc-blog-band);
+  color: var(--sc-blog-accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+}
+.sc-blog-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sc-ink);
+  line-height: 1.3;
+}
+.sc-compact .sc-blog-title { font-size: 12px; }
+.sc-detail .sc-blog-title { font-size: 16px; }
+
+.sc-blog-table {
+  border-top: 1px solid var(--sc-blog-line);
+  display: flex;
+  flex-direction: column;
+}
+.sc-blog-row {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--sc-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sc-ink);
+}
+.sc-blog-row span:last-child {
+  color: var(--sc-blog-accent);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   장면 07: 한남 서점 페이퍼룸 (숲초록 파사드 · 유리창 너머 목재 서가 & 책등)
+   ========================================================================== */
+
+.sc-photo-book {
+  height: 112px;
+  background:
+    /* 숲초록 외벽 테두리 */
+    linear-gradient(180deg,
+      var(--sc-book-facade) 0 14%,
+      var(--sc-book-trim) 14% 16%,
+      transparent 16% 84%,
+      var(--sc-book-trim) 84% 86%,
+      var(--sc-book-facade) 86% 100%),
+    linear-gradient(90deg,
+      var(--sc-book-facade) 0 12%,
+      var(--sc-book-trim) 12% 14%,
+      transparent 14% 86%,
+      var(--sc-book-trim) 86% 88%,
+      var(--sc-book-facade) 88% 100%),
+    /* 창 안쪽 따뜻한 조명 배경 */
+    radial-gradient(circle at 50% 34%, var(--sc-book-glow) 0%, var(--sc-cafe-wall) 78%);
+}
+.sc-compact .sc-photo-book { height: 74px; }
+.sc-detail .sc-photo-book { height: 158px; }
+
+.sc-photo-book::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 24%;
+  bottom: 18%;
+  background:
+    /* 1단 서가 책등 패턴 */
+    linear-gradient(90deg,
+      var(--sc-book-spine-1) 0 14%, transparent 14% 17%,
+      var(--sc-book-spine-2) 17% 30%, transparent 30% 34%,
+      var(--sc-book-spine-3) 34% 48%, transparent 48% 52%,
+      var(--sc-book-spine-4) 52% 68%, transparent 68% 72%,
+      var(--sc-book-spine-1) 72% 86%, transparent 86% 100%) 0 0 / 100% 34% no-repeat,
+    /* 1단 나무 선반 */
+    linear-gradient(180deg, var(--sc-book-shelf), var(--sc-book-shelf)) 0 36% / 100% 8% no-repeat,
+    /* 2단 서가 책등 패턴 */
+    linear-gradient(90deg,
+      var(--sc-book-spine-4) 0 18%, transparent 18% 22%,
+      var(--sc-book-spine-3) 22% 38%, transparent 38% 42%,
+      var(--sc-book-spine-1) 42% 58%, transparent 58% 62%,
+      var(--sc-book-spine-2) 62% 82%, transparent 82% 100%) 0 52% / 100% 36% no-repeat,
+    /* 2단 나무 선반 */
+    linear-gradient(180deg, var(--sc-book-shelf), var(--sc-book-shelf)) 0 92% / 100% 8% no-repeat;
+}
+
+/* ==========================================================================
+   장면 08: 토마토 된장 파스타 메모 (노란 메모지 · 완성 접시 · 체크리스트)
+   ========================================================================== */
+
+.sc-photo-recipe {
+  height: 92px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, var(--sc-memo-rule) 18px 19px),
+    var(--sc-pasta-cloth);
+}
+.sc-compact .sc-photo-recipe { height: 64px; }
+.sc-detail .sc-photo-recipe { height: 146px; }
+
+.sc-photo-recipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* 방울토마토 3알 + 바질 잎 2장 */
+    radial-gradient(circle 6px at 42% 42%, var(--sc-pasta-tomato) 0 85%, transparent 92%),
+    radial-gradient(circle 5.5px at 57% 46%, var(--sc-pasta-tomato) 0 85%, transparent 92%),
+    radial-gradient(circle 5px at 48% 61%, var(--sc-pasta-tomato) 0 85%, transparent 92%),
+    radial-gradient(ellipse 7px 4px at 52% 36%, var(--sc-pasta-basil) 0 82%, transparent 90%),
+    radial-gradient(ellipse 6px 4px at 39% 56%, var(--sc-pasta-basil) 0 82%, transparent 90%),
+    /* 파스타 면과 된장 토마토 소스 */
+    radial-gradient(circle 22px at 50% 50%, var(--sc-pasta-noodle) 0 58%, var(--sc-pasta-sauce) 60% 78%, var(--sc-pasta-plate) 80% 100%, transparent 102%);
+}
+
+.sc-memo-list {
+  padding: 6px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-top: 1px solid var(--sc-memo-rule);
+}
+.sc-compact .sc-memo-list { padding: 5px 7px; }
+.sc-memo-item {
+  font-size: 12px;
+  color: var(--sc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   원본 사진 단독 보기 변형 (상세 화면 '게시물 원본' 전환용)
+   ========================================================================== */
+
+.sc-shot.sc-raw .sc-status,
+.sc-shot.sc-raw .sc-bar,
+.sc-shot.sc-raw .sc-foot {
+  display: none;
+}
+.sc-shot.sc-raw .sc-photo {
+  height: 212px;
+}
+.sc-raw-caption {
+  padding: 9px 12px;
+  background: var(--sc-white);
+  border-top: 1px solid var(--sc-line);
+  font-size: 12px;
+  color: var(--sc-mute);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

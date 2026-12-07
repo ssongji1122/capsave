@@ -1,0 +1,32 @@
+4차 의뢰서(`06_v4-brief.md`)와 `pinterest-DESIGN.md` 원칙에 맞춰 `antigravity-v4/` 폴더 안에 **「탠저린 핀보드 (Tangerine Pinboard)」** 4차 시안 결과물을 모두 만들었습니다.
+
+### 브라우저에서 바로 보기
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/index.html
+```
+
+### 만든 결과물
+
+- **단일 색상·토큰 원천**: [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/palette.css) — 핵심 12색(Scrave 탠저린 `#C23E0E` 1개 + 따뜻한 무채색 11개)과 `color-mix()` 파생 토큰, 둥글기 3종(`16px` · `32px` · `9999px`), 모달·바텀시트 전용 그림자 1종(`--shadow-modal`), Pretendard 단일 글꼴 정의
+- **컨셉 문서**: [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/CONCEPT.md) — `pinterest-DESIGN.md` 규칙 적용 표, 3차(`ref-v3`) 대비 변경 표, 12색 팔레트 표, `02_screen-inventory.md` 기능 대응표
+- **모음 페이지**: [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/index.html) — 맨 위 12색 팔레트 실시간 견본 + 컨셉 요약 + 모바일 9화면·데스크톱 1화면
+- **요약 안내**: [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/README.md)
+- **화면 10종 (`screens/`)**:
+  - [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/01-vault-mobile.html) — 대형 핀 카드(`32px`) + `6px` 간격 2열 엇갈린 기둥 배치 + `48px` 원형 검색창 + 사진 위 알약
+  - [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/01-vault-desktop.html) — `64px` 스티키 상단 바 + 중앙 `48px` 검색창 + `8px` 간격 3열 엇갈린 기둥 배치 + 우측 인스펙터
+  - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/02-capture-detail.html) — 웜 차콜 고대비 원본 뷰어, `32px` 전체 확대 모달, 바로 할 일, 검증 후기·영상, 메모·출처 후보
+  - [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/03-add-and-analyze.html) — 4단계 추가·분석(흔들리는 손그림)·합침/분리·완료 흐름
+  - [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/04-map-and-place.html) — `48px` 지도 검색창, 5개 원형 핀, 경유 추천, `32px` 바텀시트
+  - [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/05-guide-draft-and-share.html) — AI 초안 편집, 비로그인 공개 공유 가이드, 내 목록(`2/20`)
+  - [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/06-empty-state.html) — 분류 5종 빈 화면 전환, `32px` 빈 상태 카드, 비로그인 체험 안내
+  - [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/07-search-results.html) — `48px` 포커스 원형 검색창, 일치 필드 근거 배지·발췌 강조, 0건 안내
+  - [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/08-places-collection.html) — 장소(`5`)·텍스트(`3`)·내 가이드(`2/20`), 2~10장 선택과 플로팅 초안 바
+  - [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4/screens/09-settings-and-account.html) — 기본 내비 4종, 무료 한도, 로그인·로컬 이전, JSON 가져오기, 스티커북, 404 복구
+
+### 핵심 규칙 점검 결과
+
+- **팔레트·토큰**: `palette.css` 12색 SSoT만 사용했고 모든 HTML에 HEX·`rgb()`·색 이름을 직접 적지 않았습니다. 분류 4종은 새 색 없이 도형·글자로 구분합니다.
+- **강조색 절제**: Scrave 탠저린(`#C23E0E`)은 워드마크, 선택된 탭 표시선, 각 화면(단계/뷰)당 주요 행동 버튼 1개에만 썼습니다.
+- **모양·그림자·글꼴**: UI 둥글기는 `16px`·`32px`·`9999px` 3종만, 그림자는 모달·바텀시트·플로팅 바·토스트에만 사용했습니다. 고정폭 글꼴을 제거하고 Pretendard Variable(`tabular-nums`, 큰 제목 `-1.2px` 자간, 본문 `14px` 이상, 라벨 `12px` 이상)로 통일했습니다.
+- **작업 범위**: `ref-v3/`와 `pinterest-DESIGN.md`는 읽기만 했고, `antigravity-v4/` 밖 파일과 터미널 명령은 사용하지 않았습니다.

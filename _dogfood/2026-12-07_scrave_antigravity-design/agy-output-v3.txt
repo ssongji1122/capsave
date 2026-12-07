@@ -1,0 +1,39 @@
+3차 의뢰서(`05_v3-brief.md`)에 맞춰 **「탠저린 탭 (Tangerine Tab)」** 디자인 시안과 문서를 `antigravity-v3/` 안에 모두 작성했습니다.
+
+### 핵심 변경 요약
+
+1. **단일 12색 팔레트 (`palette.css`)**
+   - 2차에 흩어졌던 88개 색 값을 **핵심 12색**으로 통합했습니다: 바탕 2(`#FAF6EE`, `#FFFFFF`), 글자 3(`#221C18`, `#544A42`, `#6B6057`), 선 1(`#E3DACD`), 주색과 연한 면 2(감귤 탠저린 `#C23E0E`, 살구 크림 `#FFF0E6`), 포인트 가족 2(햇살 버터 `#F7C948`, 깊은 허니 `#8A4F08`), 경고 1(`#B81D3A`), 완료 1(`#137A54`).
+   - 모든 투명도·연한 면·그림자·고대비 암실·모의 캡처 그라디언트·지도 바탕은 `palette.css` 안에서 `color-mix()`로만 파생했고, 10개 화면과 `index.html`은 `var(--토큰)`만 참조합니다(직접 HEX·`rgb()`·색 이름 미사용).
+   - 분류 4종(물건·갈 곳·궁금한 정보·여행)은 새 색 없이 팔레트 안의 4색 + 고유 도형(둥근 마름모·물방울 핀·책갈피·4각 반짝별) + 글자로 구분합니다.
+2. **Scrave만의 발랄한 표정 (화면당 2~3곳 절제 적용)**
+   - **2도 기운 스티커 탭**(호수·D-day·정리 완료·공개 공유·선택 요약), **가는 선의 손그림**(반짝 클립·달별 물결선·빈 화면 트레이·AI 분석 중 흔들리는 그림), **햇살 버터 형광펜**(검색 일치·핵심 인사이트)을 전 화면에 일관되게 적용했습니다.
+3. **2차 강점 및 글꼴 유지·보강**
+   - 390px 가로 넘침 0, 본문 14px+ · 라벨 12px+, 44px 터치 영역, 첫 화면 캡처 사진 우선 노출, 절취 액션 슬립, 에스프레소 고대비 원본 뷰어, 데스크톱 3단 워크벤치, 가벼운 스프링 반응을 유지했습니다.
+   - 한글 글꼴 `Pretendard Variable`(jsDelivr CDN)과 `Bricolage Grotesque`, `JetBrains Mono`(Google Fonts)를 `<link>` 태그로 불러옵니다.
+
+---
+
+### 만든 파일
+
+- 팔레트 원천: [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/palette.css)
+- 컨셉 문서(2차 대비 변경 표 · 팔레트 표 · 기능 대응표): [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/CONCEPT.md)
+- 전체 모음 페이지(상단 12색 견본 + 10개 화면 미리보기): [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/index.html)
+- 산출물 안내: [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/README.md)
+- 화면 시안 10개:
+  - [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/01-vault-mobile.html)
+  - [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/01-vault-desktop.html)
+  - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/02-capture-detail.html)
+  - [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/03-add-and-analyze.html)
+  - [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/04-map-and-place.html)
+  - [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/05-guide-draft-and-share.html)
+  - [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/06-empty-state.html)
+  - [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/07-search-results.html)
+  - [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/08-places-collection.html)
+  - [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/screens/09-settings-and-account.html)
+
+브라우저 주소창에 바로 붙여 넣어 확인하실 수 있습니다.
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v3/index.html
+```

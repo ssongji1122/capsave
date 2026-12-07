@@ -1,0 +1,245 @@
+I1207 15:44:58.074821       1 resolver.go:85] Model ID gemini-4-neon-high not in local config, defaulting to CCPA
+I1207 15:44:58.075004       1 resolver.go:111] Model resolved via default
+I1207 15:44:58.076935      51 server.go:2994] Starting language server process with pid 59132
+I1207 15:44:58.080508      51 workflow_python.go:21] run_workflow Python: interpreter "", embedded true
+I1207 15:44:58.082060      51 server.go:3069] Language server version: 1.5.25
+I1207 15:44:58.082081      51 server.go:1404] Language server will attempt to listen on host localhost
+I1207 15:44:58.085028      51 server.go:1419] Language server listening on random port at 62182 for HTTPS (gRPC)
+I1207 15:44:58.085607      51 server.go:1427] Language server listening on random port at 62183 for HTTP
+I1207 15:44:58.095774      40 model_configs.go:239] Auth mode is unspecified, skipping fetchAvailableModels and returning empty response
+W1207 15:44:58.096451      82 cache.go:269] Cache(userInfo): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+W1207 15:44:58.100388      41 cache.go:269] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1207 15:44:58.100496      41 errorreport.go:282] error getting token source: You are not logged into Antigravity.
+E1207 15:44:58.105113      62 errorreport.go:282] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+I1207 15:44:58.156151     100 store_client.go:615] summary store: starting background reconciliation (trigger=startup)
+W1207 15:44:58.178227      67 cache.go:269] Cache(peopleInfo): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1207 15:44:58.178320      67 errorreport.go:282] error getting token source: You are not logged into Antigravity.
+I1207 15:44:58.210763     100 store_client.go:665] summary store: reconciliation complete, synced 729 records
+W1207 15:44:58.227657      51 defaults.go:715] failed to get cs path: cs path /usr/bin/cs invalid
+I1207 15:44:58.228106      51 manager.go:172] Creating trajectory store manager with proto store and SQLite store
+I1207 15:44:58.319029      51 work_efficiently_override.go:26] work_efficiently prompt section and reminder disabled for this session
+I1207 15:44:58.324936      81 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1207 15:44:58.325832      81 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.325898      81 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1207 15:44:58.326662      81 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.326734      81 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1207 15:44:58.327709      81 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.327765      81 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1207 15:44:58.327784      81 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1207 15:44:58.327820      81 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1207 15:44:58.327839      81 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1207 15:44:58.327990      81 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.328011      81 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1207 15:44:58.328021      81 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2] is disabled, skipping entirely
+I1207 15:44:58.328060      81 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2_GE_CLEANUP] is disabled, skipping entirely
+I1207 15:44:58.424175      51 server.go:4579] initialized server successfully in 345.0735ms
+I1207 15:44:58.424828     196 server.go:5586] Auth succeeded, refreshing features and managers
+W1207 15:44:58.426154     183 rpcs_plugin_auth.go:110] Not reloading plugin MCP servers: cannot get the signed-in user: error getting token source: You are not logged into Antigravity.
+W1207 15:44:58.428096     185 cache.go:269] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1207 15:44:58.428186     185 errorreport.go:282] error getting token source: You are not logged into Antigravity.
+E1207 15:44:58.428453     196 errorreport.go:282] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+I1207 15:44:58.428688     196 server.go:5609] State refresh took 3ms
+I1207 15:44:58.428763     196 server.go:5625] [RemoteControl] Subscription callback triggered.
+I1207 15:44:58.429110     196 server.go:5628] [RemoteControl] RemoteControlEnabled value: false
+I1207 15:44:58.429126     196 server.go:7239] [RemoteControl] Session toggle is off, staying disconnected
+I1207 15:44:58.429139     196 server.go:6716] [RemoteControl] Resolved proxyServerURL: ""
+I1207 15:44:58.430281     168 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1207 15:44:58.430279     196 profiler.go:261] Continuous pprof profiling is disabled.
+I1207 15:44:58.430995     168 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.431112     168 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1207 15:44:58.431574     168 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.431607     168 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1207 15:44:58.431893     168 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.431927     168 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1207 15:44:58.431979     168 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1207 15:44:58.432037     168 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1207 15:44:58.432055     168 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1207 15:44:58.432393     168 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1207 15:44:58.432408     168 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1207 15:44:58.432436     168 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2] is disabled, skipping entirely
+I1207 15:44:58.432442     168 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2_GE_CLEANUP] is disabled, skipping entirely
+I1207 15:44:58.435764       1 auto_updater.go:372] Spawned background update process with PID 59159
+I1207 15:44:58.436468       1 common.go:196] Launching CLI mode
+I1207 15:44:58.437066     192 reconcile_summaries.go:94] [Summaries] reconcile checked 523 conversations, restored 0, cached 523, skipped 0, dropped 0, cancelled false in 7ms (resident: 0 -> 0)
+E1207 15:44:58.436694       1 launchsteps.go:122] Failed to resolve GeminiDir ".gemini": .gemini must be an absolute path: path is not absolute, falling back to default
+I1207 15:44:58.437657       1 common.go:217] CLI app data directory: /Users/ssongji/.gemini/antigravity-cli
+I1207 15:44:58.437838       1 server.go:315] Creating CLI server backend: product=antigravity workspaceDirs=[/Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4] appDataDir=/Users/ssongji/.gemini/antigravity-cli languageServer=true codeAssist=true
+I1207 15:44:58.439031       1 auth_provider.go:1323] [AuthProvider] SetEnableBusinessLogin called with enable: true
+I1207 15:44:58.446000       1 server.go:2399] Backend project ID updated dynamically to: default-cli-project
+I1207 15:44:58.446263       1 analytics.go:249] CLI startup completed (took 381.123291ms, phases [main_entered=2ms ls_start=10ms ls_ready=359ms launch_cli=371ms backend_created=379ms project_resolved=381ms])
+I1207 15:44:58.446701       1 printmode.go:209] Print mode: starting (promptLength=585, model="gemini-4-neon-high", conversationID="")
+I1207 15:44:58.447487       1 manager.go:634] Initializing CLI store manager for workspace /Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4
+I1207 15:44:58.450302       1 cli_setting_manager.go:169] applyUserSettings: no shared config permissions from /Users/ssongji/.gemini/config/config.json
+I1207 15:44:58.451057       1 cli_setting_manager.go:99] CLI settings initialized: permissions=&{Allow:[command(ls) command(cp) command(mkdir) command(file) command(sips) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-22_GBC_B불꽃_포즈조명보드_v1/captures/v4night/garden.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-22_GBC_B불꽃_포즈조명보드_v1/captures/v4night/colleagues.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-22_GBC_B불꽃_포즈조명보드_v1/captures/v4night/wide.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-22_GBC_B불꽃_포즈조명보드_v1/captures/v4night/connect.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-22_GBC_B불꽃_포즈조명보드_v1/captures/v4night/close.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B인물_beauty정리_Claude_v1/outputs/P3_beauty_claude_v1.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_전신원본기준_v2/outputs/P3_A_8p5_v1_fix_8p5fit.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_P4교체_P7비율_v1/outputs/P4_new_v1.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_전신원본기준_v2/outputs/P4_A_7p5_v1_7p5fit.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_헤드6방향_v1/outputs/P5_head6_v3_bow.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_전신원본기준_v2/outputs/P5_A_5p5_charcoal_bow_v1.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_P4교체_P7비율_v1/outputs/P7_new_v1.png) read_file(/Users/ssongji/Developer/Workspace/architecture/_gbc_artifacts/_dogfood/2026-10-10_GBC_B캐릭터_전신원본기준_v2/outputs/P7_A_7p5_v2_8p5fit.png)] Deny:[] Ask:[] V2Migrated:false}, toolPermission=request-review
+W1207 15:44:58.464280     125 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:44:58.496590       1 hooks_manager.go:54] loaded 2 named hooks from 1 hooks.json file(s)
+I1207 15:44:58.497049       1 manager.go:819] CLI store manager initialized successfully
+I1207 15:44:58.497157       1 session.go:90] Print mode: enabling terminal sandbox for this session
+E1207 15:44:58.940070       1 errorreport.go:282] Unable to start git event watcher for workspace file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v4: failed to create git event watcher for /Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd: core.repositoryformatversion does not support extension: worktreeconfig: core.repositoryformatversion does not support extension: worktreeconfig
+I1207 15:44:58.940759     304 manager.go:1787] Reloading system slash commands and skills
+I1207 15:44:58.941155     304 manager.go:1740] Reloading system slash commands
+I1207 15:44:58.941618     304 manager.go:1752] Slash commands unchanged, skipping update
+W1207 15:44:58.943145     438 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:44:58.951666       1 hooks_manager.go:54] loaded 2 named hooks from 1 hooks.json file(s)
+I1207 15:44:58.951733       1 printmode.go:922] Print mode: applying agent mode accept-edits
+I1207 15:44:58.951766       1 manager.go:1848] SetCycleMode called: accept-edits
+I1207 15:44:58.951826       1 printmode.go:410] Print mode: not authenticated, trying silent auth
+I1207 15:44:59.001134    1266 keyring.go:64] keyringAuth: loaded token, expiry=2026-12-07 16:20:13.126563 +0900 KST expired=false
+I1207 15:44:59.001199       1 auth.go:157] ChainedAuth: authenticated via keyring (effective: keyring)
+I1207 15:44:59.001212       1 server_oauth.go:221] applyAuthResult: email=liebe129@gmail.com, authMethod=consumer, quotaProject=
+I1207 15:44:59.001487       1 server_oauth.go:226] OAuth: authenticated successfully as liebe129@gmail.com
+I1207 15:44:59.001497       1 server_oauth.go:235] b.codeAssistClient.AuthProvider (0x443df89a100) is same as b.cliAuth (0x443df89a100)
+W1207 15:44:59.002373    2009 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+E1207 15:44:59.102366     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/dashboard-1440.png: bytes are not valid utf8
+E1207 15:44:59.102850     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/dashboard-390.png: bytes are not valid utf8
+E1207 15:44:59.103215     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/guides-390.png: bytes are not valid utf8
+E1207 15:44:59.103612     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/import-390.png: bytes are not valid utf8
+E1207 15:44:59.103902     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/map-390.png: bytes are not valid utf8
+E1207 15:44:59.104284     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/places-390.png: bytes are not valid utf8
+E1207 15:44:59.104611     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/settings-390.png: bytes are not valid utf8
+E1207 15:44:59.104976     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/texts-390.png: bytes are not valid utf8
+E1207 15:44:59.108592     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/0-scrave-c.png: bytes are not valid utf8
+E1207 15:44:59.109098     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/1-keepdot-c.png: bytes are not valid utf8
+E1207 15:44:59.109559     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/2-capzip-c.png: bytes are not valid utf8
+E1207 15:44:59.110010     300 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/3-scrappop-c.png: bytes are not valid utf8
+I1207 15:45:00.518620    1139 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0xe5ce100d6e73b217
+I1207 15:45:01.235184    1141 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0x808f2bbc4295f77b
+I1207 15:45:01.306127       1 model_resolver.go:107] Resolving model gemini-4-neon-high
+I1207 15:45:01.306570       1 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Neon (High)"
+I1207 15:45:01.306643       1 printmode.go:412] Print mode: silent auth succeeded
+I1207 15:45:01.306638     209 experiment_manager.go:66] Starting experiment refresh after login
+I1207 15:45:02.170902    2196 code_assist_client.go:823] CCPA routed this account to AICode; serving AICode FetchConfig flags after 864.214333ms
+I1207 15:45:02.172625     209 http_helpers.go:109] UseAICodeMendel routing switch changed: false -> true
+I1207 15:45:02.172686     209 code_assist_client.go:549] ShadowCallAICodeFetchLicenses switch changed: false -> true
+I1207 15:45:02.174159    2155 server.go:6414] [RemoteControl] Mendel flags or policy changed (remote-control-setting-enabled=true, remote-control-proxy-server-url="jetski-webchannel.googleapis.com:443", enable-desktop-remote-control-federation=false, remote-control-webrtc-mesh=false, admin_disabled=false), re-evaluating the connection
+I1207 15:45:02.176195    2155 server.go:7239] [RemoteControl] Session toggle is off, staying disconnected
+I1207 15:45:02.176231    2155 server.go:6716] [RemoteControl] Resolved proxyServerURL: ""
+I1207 15:45:02.176251     209 server.go:7239] [RemoteControl] Session toggle is off, staying disconnected
+I1207 15:45:02.176259     209 server.go:6716] [RemoteControl] Resolved proxyServerURL: ""
+I1207 15:45:02.176268     209 experiment_manager.go:70] Experiments refreshed after login
+W1207 15:45:02.192201    2183 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:45:02.212267    2172 manager.go:1740] Reloading system slash commands
+W1207 15:45:02.278689    2303 connector.go:131] MCP server structural-biology_structure_viewer_mcp: exec: "agy-node": executable file not found in $PATH
+W1207 15:45:02.364954    3066 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+W1207 15:45:02.399075    5275 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:45:02.626824    2149 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x9aab92a7762c2191
+I1207 15:45:02.956198    2195 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Neon (High)"
+I1207 15:45:02.956267     209 experiment_manager.go:66] Starting experiment refresh after login
+I1207 15:45:02.956767    5381 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Neon (High)"
+I1207 15:45:02.956808       1 model_resolver.go:107] Resolving model gemini-4-neon-high
+I1207 15:45:02.957293       1 conversation_manager.go:848] Starting new conversation (agent=false)
+I1207 15:45:02.957407       1 server.go:1223] Creating new cascade trajectory (agentScript=false)
+I1207 15:45:02.957421       1 server.go:1250] Conversation using project ID: default-cli-project
+I1207 15:45:02.957656     209 server.go:7239] [RemoteControl] Session toggle is off, staying disconnected
+I1207 15:45:02.957672     209 server.go:6716] [RemoteControl] Resolved proxyServerURL: ""
+I1207 15:45:02.957687     209 experiment_manager.go:70] Experiments refreshed after login
+I1207 15:45:02.957761     209 experiment_manager.go:66] Starting experiment refresh after login
+I1207 15:45:02.957764    5305 manager.go:1740] Reloading system slash commands
+I1207 15:45:02.958985     209 server.go:7239] [RemoteControl] Session toggle is off, staying disconnected
+I1207 15:45:02.959017     209 server.go:6716] [RemoteControl] Resolved proxyServerURL: ""
+I1207 15:45:02.959031     209 experiment_manager.go:70] Experiments refreshed after login
+I1207 15:45:02.959110    5313 manager.go:1740] Reloading system slash commands
+W1207 15:45:03.054547    8955 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+W1207 15:45:03.060143    9599 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+W1207 15:45:03.064760    9660 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:45:03.071082       1 server.go:1270] Created conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (backend=BACKEND_TYPE_UNSPECIFIED)
+I1207 15:45:03.071392       1 server.go:3678] GetConversationDetail: found conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (active=true)
+I1207 15:45:03.071550       1 server.go:3678] GetConversationDetail: found conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (active=true)
+I1207 15:45:03.071559       1 conversation_manager.go:912] project: switching to conversation belonging to project ID: default-cli-project
+I1207 15:45:03.071621       1 server.go:2399] Backend project ID updated dynamically to: default-cli-project
+I1207 15:45:03.071633       1 cli_setting_manager.go:238] ApplyProjectPermissionGrants: no grants for project "CLI Project", cleared project permissions
+I1207 15:45:03.071648       1 conversation_manager.go:928] project: synced active project to "CLI Project" (id=default-cli-project) from conversation switch
+I1207 15:45:03.071659       1 conversation_manager.go:1300] Streaming conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471
+I1207 15:45:03.071678    9976 manager.go:1787] Reloading system slash commands and skills
+I1207 15:45:03.071715    9976 manager.go:1740] Reloading system slash commands
+I1207 15:45:03.071742       1 server.go:3678] GetConversationDetail: found conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (active=true)
+I1207 15:45:03.072020       1 server.go:1288] Starting conversation update stream for 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471
+I1207 15:45:03.072061       1 session.go:204] Print mode: conversation=35a6bf40-a1cf-4d3d-85ed-d877d7ebc471, sending message
+I1207 15:45:03.072070       1 manager.go:1740] Reloading system slash commands
+I1207 15:45:03.072609    5305 manager.go:1752] Slash commands unchanged, skipping update
+I1207 15:45:03.083750    5313 manager.go:1752] Slash commands unchanged, skipping update
+W1207 15:45:03.124366   13503 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+W1207 15:45:03.144053   13683 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+W1207 15:45:03.155546   13633 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+I1207 15:45:03.168659       1 manager.go:1752] Slash commands unchanged, skipping update
+I1207 15:45:03.168904       1 conversation_manager.go:1097] Forwarding user message to conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (items=1, media=0)
+I1207 15:45:03.168924       1 server.go:1902] Sending user message to conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 (items=1, media=0)
+I1207 15:45:03.176788       1 latency_breakdown.go:168] SEND_USER_CASCADE_MESSAGE_LATENCY latency breakdown: map[active_user_state_latency_ms:0 blocking:false cascade_id:35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 cascade_send_latency_ms:2 hydrate_slash_commands_latency_ms:0 load_trajectory_latency_ms:0 media_count:0 media_summaries_latency_ms:0 message_origin:AGENT_MESSAGE_ORIGIN_UNSPECIFIED resolve_agent_config_latency_ms:0 save_media_latency_ms:0 saved_media_count:0 status:OK total_latency_ms:3 trajectory_id:978be558-2376-41c2-acdd-bc8165957e8c user_prompt_submit_hooks_latency_ms:0]
+I1207 15:45:03.194337    9976 manager.go:1752] Slash commands unchanged, skipping update
+W1207 15:45:03.223033   14415 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+E1207 15:45:03.305920   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/dashboard-1440.png: bytes are not valid utf8
+E1207 15:45:03.306053   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/dashboard-390.png: bytes are not valid utf8
+E1207 15:45:03.306144   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/guides-390.png: bytes are not valid utf8
+E1207 15:45:03.306226   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/import-390.png: bytes are not valid utf8
+E1207 15:45:03.306309   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/map-390.png: bytes are not valid utf8
+E1207 15:45:03.306391   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/places-390.png: bytes are not valid utf8
+E1207 15:45:03.306469   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/settings-390.png: bytes are not valid utf8
+E1207 15:45:03.306557   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/current/texts-390.png: bytes are not valid utf8
+E1207 15:45:03.307957   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/0-scrave-c.png: bytes are not valid utf8
+E1207 15:45:03.308098   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/1-keepdot-c.png: bytes are not valid utf8
+E1207 15:45:03.308207   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/2-capzip-c.png: bytes are not valid utf8
+E1207 15:45:03.308351   10963 repo.go:539] failed to create patch for untracked file _dogfood/2026-12-07_scrave_antigravity-design/naming-en/preview/shots/3-scrappop-c.png: bytes are not valid utf8
+W1207 15:45:03.501946   17540 plugins.go:439] Truncating suggested_prompts from 5 to 3 in file:///Users/ssongji/.gemini/config/plugins/firebase/plugin.json
+E1207 15:45:03.517311   10964 rules.go:596] Global rule truncated from 29366 characters to 23740 characters
+W1207 15:45:03.519262   18166 connector.go:131] MCP server structural-biology_structure_viewer_mcp: exec: "agy-node": executable file not found in $PATH
+I1207 15:45:03.991753    5380 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x80ae0f8972249a4a
+I1207 15:45:08.213849   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x8cc886d49cb9bab3 ResponseID: 8FUWa_jRLY791e8PsoP--AE
+I1207 15:45:28.110593   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xf3443490391ca228 ResponseID: _1UWa57CLN2G2roPu8-DqQY
+I1207 15:45:38.849867   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x406850c466798893 ResponseID: DlYWa9LSB5Xt2roPiqyA-AE
+I1207 15:45:56.979787   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x7e8b81b88158e8fb ResponseID: GlYWa-eAJKiC2roPwarAiQk
+I1207 15:46:19.879871   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x68025eea879f8334 ResponseID: LFYWa8u5A9q32roPz9en0QQ
+I1207 15:46:39.306282   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x1d4c5ee3bc3eedee ResponseID: P1YWa6T4H_Ss1e8PzKqt4Qg
+I1207 15:48:16.157808    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 29
+I1207 15:48:16.157918   19469 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 29 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:48:23.614265   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xec8abc49628f3a4e ResponseID: sVYWa9XGH92G2roPzMr_4AQ
+I1207 15:50:59.013072   19687 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0x99707f40b475eebd
+I1207 15:50:59.690434   19688 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x92a623776c5a378d
+I1207 15:52:39.825673    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 32
+I1207 15:52:39.825792   19976 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 32 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:52:40.398105    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 33
+I1207 15:52:40.398205   20005 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 33 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:52:50.996730   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xa89ca9b3be44085f ResponseID: uVcWa5W_Ofuzvr0Pgu_Y8QY
+I1207 15:56:21.245677   20248 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0xbf65f9d74c6605fe
+I1207 15:56:21.401598    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 36
+I1207 15:56:21.401676   20410 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 36 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:56:21.960659   20338 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x5a7954f51fcd3fab
+I1207 15:56:21.962916    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 37
+I1207 15:56:21.962970   20438 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 37 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:56:22.637907    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 38
+I1207 15:56:22.638018   20518 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 38 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:56:31.742215   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x1c50c214a0165dc ResponseID: mFgWa_6vJKf81e8Ps4-f-QU
+I1207 15:58:47.676337    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 41
+I1207 15:58:47.676458   20788 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 41 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:58:48.238817    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 42
+I1207 15:58:48.238877   20868 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 42 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:58:48.757942    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 43
+I1207 15:58:48.758033   20921 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 43 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 15:58:57.294886   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xc1536f5ea747b8dc ResponseID: KlkWa427FIaX1e8P3IS7mQI
+I1207 16:00:10.681379    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 46
+I1207 16:00:10.681445   21134 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 46 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:00:11.219026    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 47
+I1207 16:00:11.219100   21153 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 47 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:00:21.182029   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x6991583a611b719d ResponseID: fVkWa5v6AYaX1e8P3IS7mQI
+I1207 16:01:58.935782   21323 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0x307965a719d7df0d
+I1207 16:01:59.650832   21324 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x2ca1dd306354991a
+I1207 16:02:19.208991    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 50
+I1207 16:02:19.209092   21486 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 50 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:02:19.768303    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 51
+I1207 16:02:19.768387   21538 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 51 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:02:20.340713    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 52
+I1207 16:02:20.340810   21590 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 52 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:02:37.044703   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xff03cea800095a9a ResponseID: _lkWa-uNCKe21e8PwJ_6gAc
+I1207 16:03:02.844627    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 54
+I1207 16:03:02.844719   21700 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 54 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:03:03.397648    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 55
+I1207 16:03:03.397739   21757 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 55 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:03:03.976515    9978 tool_confirmation_manager.go:186] accept-edits mode: auto-approving file write "Edit" at step 56
+I1207 16:03:03.976592   21662 server.go:2907] Tool confirmation for conversation 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471 step 56 (type=*gemini_coder_go_proto.Step_Generic approved=true)
+I1207 16:03:15.152656   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x11df98005ca58fd ResponseID: KVoWa43PLNLq2roP29zlgQE
+I1207 16:03:24.848481   10964 http_helpers.go:817] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x52acf5c680c531e5 ResponseID: OFoWa7fbHIaz2roP1dWcuAk
+I1207 16:03:42.506576       1 manager.go:1034] CLI store manager shutting down
+I1207 16:03:42.508784       1 conversation_manager.go:1236] Stopping conversation stream
+I1207 16:03:42.509177    9979 server.go:1352] Stream goroutine exited for 35a6bf40-a1cf-4d3d-85ed-d877d7ebc471, sending completion signal
+E1207 16:03:42.581500   22202 telemetry.go:142] error recording trajectory segment analytics: context canceled
+I1207 16:03:42.587789   21791 server.go:5144] Language server shutting down
+I1207 16:03:42.588874   21791 server.go:5198] Waiting for migrations to complete to prevent partial migration state...

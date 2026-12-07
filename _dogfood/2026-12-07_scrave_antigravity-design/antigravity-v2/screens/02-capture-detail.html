@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 캡처 상세 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: "Wanted Sans Variable";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/complete/WantedSansVariable.woff2") format("woff2-variations");
+  }
+  :root {
+    --bg-stage: #EAF1F9;
+    --bg-canvas: #F7FAFD;
+    --bg-surface: #FFFFFF;
+    --bg-soft: #EFF5FC;
+    --bg-viewer: #101827;
+    --brand-primary: #2563EB;
+    --brand-soft: #EBF3FF;
+    --accent-coral: #D63D1C;
+    --accent-coral-soft: #FFF0EC;
+    --accent-mint: #0D7C5F;
+    --accent-mint-soft: #E8F8F2;
+    --accent-butter: #FDE68A;
+    --ink-primary: #162338;
+    --ink-secondary: #475870;
+    --ink-muted: #5B6D86;
+    --line-soft: #DCE6F2;
+    --line-dashed: #B6C7DE;
+    --cat-place: #D42B46;
+    --cat-place-bg: #FFEDF0;
+    --cat-travel: #6838D8;
+    --cat-travel-bg: #F2ECFF;
+    --shadow-card: 0 4px 14px rgba(22, 35, 56, 0.05);
+    --font-sans: "Wanted Sans Variable", "Wanted Sans", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Bricolage Grotesque", "Wanted Sans Variable", sans-serif;
+    --font-code: "Fira Code", ui-monospace, SFMono-Regular, monospace;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg-stage);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-soft);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(22, 35, 56, 0.10);
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--bg-canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; border-radius: 0; box-shadow: none; }
+
+  button, a, textarea {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  button:active, a:active { transform: scale(0.96); }
+  button:focus-visible, a:focus-visible, textarea:focus-visible {
+    outline: 2.5px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+  .code-mono { font-family: var(--font-code); font-weight: 600; }
+
+  /* Overflow-proof Topbar */
+  .topbar {
+    min-height: 58px;
+    padding: 6px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-pill {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-pill.primary {
+    background: var(--brand-soft);
+    border-color: #C5DCFF;
+    color: var(--brand-primary);
+  }
+  .topbar-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Sample specimen switcher */
+  .demo-switch {
+    padding: 8px 14px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sw-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sw-btn.active {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    border-color: var(--brand-primary);
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 96px;
+  }
+
+  /* High-Contrast Midnight Original Viewer Stage */
+  .specimen-stage {
+    background: var(--bg-viewer);
+    padding: 14px 16px 16px;
+    color: #FFFFFF;
+  }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #CBD7E8;
+    font-weight: 600;
+  }
+  .stage-toggle {
+    display: inline-flex;
+    background: #1D293E;
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .stage-toggle button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #CBD7E8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .stage-toggle button.active {
+    background: #FFFFFF;
+    color: var(--ink-primary);
+  }
+  .original-frame {
+    background: #FFFFFF;
+    color: var(--ink-primary);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stage-actions {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .dark-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #354764;
+    border-radius: 12px;
+    background: #1A263A;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .dark-btn.accent {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+  }
+
+  /* Section Cards */
+  .section {
+    margin: 12px 16px 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .sec-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+  .sec-body { padding: 14px; }
+
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .cat-place { color: var(--cat-place); background: var(--cat-place-bg); }
+  .cat-travel { color: var(--cat-travel); background: var(--cat-travel-bg); }
+
+  .detail-title {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    margin-top: 8px;
+  }
+  .detail-summary {
+    font-size: 14px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+  .insight-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    background: var(--brand-soft);
+    border-left: 3.5px solid var(--brand-primary);
+    border-radius: 0 12px 12px 0;
+    font-size: 13px;
+    color: var(--ink-primary);
+    line-height: 1.5;
+  }
+
+  /* Perforated Action Slip */
+  .slip-list {
+    border-top: 1.5px dashed var(--line-dashed);
+    background: #FBFDFF;
+  }
+  .slip-row {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slip-row:last-child { border-bottom: none; }
+  .slip-row.done { background: var(--accent-mint-soft); }
+  .slip-row.done .slip-val { text-decoration: line-through; color: var(--accent-mint); }
+  .slip-info { flex: 1; min-width: 140px; }
+  .slip-key { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+  .slip-val { font-size: 14px; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+  .slip-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+  .mini-btn.done-btn.active {
+    background: var(--accent-mint);
+    border-color: var(--accent-mint);
+    color: #FFFFFF;
+  }
+
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .chip-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+  }
+  .chip-btn:hover { border-color: var(--brand-primary); background: var(--brand-soft); color: var(--brand-primary); }
+  .chip-btn.selected { background: var(--brand-primary); color: #FFFFFF; border-color: var(--brand-primary); }
+
+  /* Verified Reviews & Video */
+  .filter-note {
+    font-size: 12px;
+    color: var(--accent-mint);
+    background: var(--accent-mint-soft);
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .review-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .review-entry:last-child { border-bottom: none; padding-bottom: 0; }
+  .entry-title { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .entry-meta { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+  .scene-tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent-mint-soft);
+    color: var(--accent-mint);
+  }
+  .excluded-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-canvas);
+    border: 1.5px dashed var(--line-dashed);
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+
+  .memo-area {
+    width: 100%;
+    min-height: 82px;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    font-size: 14px;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    resize: vertical;
+  }
+  .pin-toggle {
+    margin-top: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pin-toggle[aria-pressed="true"] {
+    border-color: var(--cat-travel);
+    background: var(--cat-travel-bg);
+    color: var(--cat-travel);
+  }
+
+  .ocr-box {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    background: var(--bg-canvas);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    white-space: pre-wrap;
+  }
+
+  /* Opt-in sticker tray */
+  .sticker-tray { display: none; }
+  .sticker-tray.open { display: block; }
+  .placed-sticker {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-coral);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    transform: rotate(-4deg);
+    display: none;
+  }
+  .placed-sticker.visible { display: block; }
+
+  /* Bottom Action Bar */
+  .detail-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 72px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line-soft);
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    z-index: 20;
+  }
+  .dock-btn {
+    min-height: 48px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .dock-btn:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+  .dock-btn.danger { color: var(--accent-coral); border-color: #F7C7BA; background: var(--accent-coral-soft); }
+
+  /* Fullscreen High-Contrast Lightbox Modal */
+  .lightbox-modal {
+    position: absolute;
+    inset: 0;
+    background: #0A101C;
+    color: #FFFFFF;
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+  }
+  .lightbox-modal.open { display: flex; }
+  .lb-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid #22304A;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lb-body {
+    flex: 1;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .qr-big {
+    width: 104px;
+    height: 104px;
+    flex-shrink: 0;
+    border: 2px solid var(--ink-primary);
+    border-radius: 8px;
+    padding: 6px;
+    background: #FFFFFF;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .qr-big i { display: block; background: var(--ink-primary); }
+  .qr-big i.w { background: #FFFFFF; }
+
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 82px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    z-index: 50;
+  }
+  .toast.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 캡처 상세">
+  <header class="topbar">
+    <a href="01-vault-mobile.html" class="btn-pill" aria-label="보관함으로 돌아가기">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span>보관함</span>
+    </a>
+    <span class="topbar-title" id="top-label">항공권 예약</span>
+    <button type="button" class="btn-pill primary" id="open-lb-top">원본 전체</button>
+  </header>
+
+  <div class="demo-switch" role="tablist" aria-label="샘플 캡처 전환">
+    <button type="button" class="sw-btn active" id="sw-flight" role="tab" aria-selected="true">항공권 · QR 예시</button>
+    <button type="button" class="sw-btn" id="sw-cafe" role="tab" aria-selected="false">성수 카페 · 후기 예시</button>
+  </div>
+
+  <main class="viewport" id="detail-content"></main>
+
+  <div class="detail-dock" role="toolbar" aria-label="캡처 작업">
+    <button type="button" class="dock-btn" id="act-share">공유</button>
+    <button type="button" class="dock-btn" id="act-export">메모 저장</button>
+    <button type="button" class="dock-btn" id="act-sticker">꾸미기</button>
+    <button type="button" class="dock-btn danger" id="act-delete">삭제</button>
+  </div>
+
+  <!-- Fullscreen High-Contrast Viewer -->
+  <div class="lightbox-modal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="원본 전체 화면">
+    <div class="lb-head">
+      <div style="min-width:0;">
+        <div style="font-size:15px;font-weight:800;">원본 전체 화면</div>
+        <div style="font-size:12px;color:#CBD7E8;">글자와 예약번호·QR 코드가 잘리지 않는 원본 전체 화면</div>
+      </div>
+      <button type="button" class="dark-btn" id="close-lb" style="flex-shrink:0;">닫기</button>
+    </div>
+    <div class="lb-body" id="lb-body"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const qrCells = [
+    1,1,1,0,1,1,1,
+    1,0,1,1,1,0,1,
+    1,1,1,0,1,1,1,
+    0,1,0,1,0,1,0,
+    1,1,1,1,0,1,1,
+    1,0,1,0,1,0,1,
+    1,1,1,0,1,1,1
+  ].map(v => `<i class="${v ? '' : 'w'}"></i>`).join('');
+
+  const DATA = {
+    flight: {
+      topLabel: '항공권 예약 · 2/8',
+      catClass: 'cat-travel',
+      catIcon: '<svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="#6838D8"/></svg>',
+      catLabel: '여행 · 장소',
+      savedAt: '12.06 21:14 · 확신도 0.97',
+      source: '이메일 캡처 (이미지 2장 묶음)',
+      title: '인천 → 후쿠오카 항공권 예약 확인 (KR804)',
+      summary: '2026년 12월 9일 오전 08:25 제1여객터미널 출발이에요. 예약번호 FK942M, 위탁 수하물 15kg이 포함되어 있어요.',
+      insight: '핵심 인사이트: 출발 2시간 전(06:25) 수속 마감이에요. 오프라인 원본 화면에서 모바일 탑승권 QR을 바로 보여 줄 수 있어요.',
+      actions: [
+        { k: '예약번호', v: 'FK942M', act: '복사', mono: true },
+        { k: '출발 일정', v: '2026-12-09 08:25', act: '일정 추가', mono: false },
+        { k: '항공사 안내 전화', v: '1588-0100', act: '전화', mono: true },
+        { k: '체크인 링크', v: 'example.com/checkin/FK942M', act: '열기', mono: false }
+      ],
+      place: {
+        name: '인천국제공항 제1여객터미널 → 후쿠오카 공항',
+        date: '2026.12.09 (2일 뒤)',
+        addr: '인천 중구 공항로 272 (좌표 37.4602, 126.4407)'
+      },
+      reviews: [
+        { src: '네이버 후기', title: '제1터미널 오전 8시대 출국장 혼잡도와 셀프 백드롭 위치', meta: '2026.11 작성 · 협찬 글 제외 필터 통과' },
+        { src: '유튜브 영상', title: '후쿠오카 공항 국제선 → 하카타역 셔틀버스 15분 이동 실사', meta: '실제 탑승구·정류장 촬영 확인', verified: true }
+      ],
+      excluded: '제외된 영상 2건: AI 음성 나레이션 요약 채널 1건, 얼굴 토크 위주 브이로그 1건',
+      ocr: '예약 확인서 / E-TICKET\n편명: KR804 · 출발: ICN T1 08:25 · 도착: FUK 09:50\n예약번호: FK942M · 좌석: 14A\n위탁 수하물: 15KG 포함 / 기내 10KG',
+      keywords: ['인천공항 1터미널 셀프백드롭', '후쿠오카 공항 셔틀버스', 'KR804 수하물 규정'],
+      tags: ['#후쿠오카', '#항공권', '#예약확인', '#12월여행'],
+      reason: '예약·티켓 제시',
+      revisit: '이번 여행·외출 때',
+      memo: '공항 철도 첫차 시간 확인하고, 카운터에서 원본 확대 화면의 QR과 FK942M 바로 보여 주기.',
+      pinnedTrip: true,
+      sourceCandidate: '항공사 모바일 체크인 안내 페이지 (example.com/air-kr804)'
+    },
+    cafe: {
+      topLabel: '성수 오르빗 · 1/8',
+      catClass: 'cat-place',
+      catIcon: '<svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 1C3.8 1 2 2.8 2 5c0 2.8 4 6 4 6s4-3.2 4-6c0-2.2-1.8-4-4-4Z" fill="#D42B46"/><circle cx="6" cy="5" r="1.6" fill="#FFFFFF"/></svg>',
+      catLabel: '갈 곳 · 장소',
+      savedAt: '12.07 08:52 · 확신도 0.94',
+      source: '인스타그램 · @seongsu_archive_log',
+      title: '성수 로스터리 오르빗',
+      summary: '오전 햇빛이 들어오는 6인 바 좌석과 콘센트가 있는 성수동 로스터리예요. 에티오피아 게이샤 핸드드립 7,500원.',
+      insight: '핵심 인사이트: 평일 오전 9시~11시가 가장 한산하고, 연무장길 끝자락이라 한남동 방면 이동 전 들르기 좋아요.',
+      actions: [
+        { k: '전화번호', v: '02-555-0148', act: '전화', mono: true },
+        { k: '방문 예정일', v: '2026-12-10 10:00', act: '일정 추가', mono: false },
+        { k: '주소', v: '서울 성동구 연무장길 41-8', act: '복사', mono: false },
+        { k: '원본 게시물', v: 'instagram.com/p/example-orbit', act: '열기', mono: false }
+      ],
+      place: {
+        name: '성수 로스터리 오르빗',
+        date: '2026.12.10 (3일 뒤)',
+        addr: '서울 성동구 연무장길 41-8 (좌표 37.5446, 127.0561)'
+      },
+      reviews: [
+        { src: '네이버 후기', title: '성수 오르빗 게이샤 드립 내돈내산 방문기 (좌석 간격·콘센트)', meta: '2026.11 작성 · 협찬 글 제외 필터 통과' },
+        { src: '유튜브 영상', title: '성수동 작업하기 좋은 로스터리 3곳 현장 촬영 비교', meta: '매장 내부·메뉴판 직접 촬영 확인', verified: true }
+      ],
+      excluded: '제외된 영상 3건: AI 음성 숏폼 2건, 인물 중심 브이로그 1건',
+      ocr: '@seongsu_archive_log\nORBIT ROASTERY · 성수 연무장길 41-8\n매일 09:00-20:00 / 화요일 휴무\n에티오피아 게이샤 핸드드립 7,500원 / 바 좌석 콘센트 6구\n문의 02-555-0148',
+      keywords: ['성수 로스터리 오르빗 메뉴', '성수 작업 카페 콘센트', '연무장길 오전 카페'],
+      tags: ['#성수카페', '#로스터리', '#핸드드립', '#작업공간'],
+      reason: '방문 후보',
+      revisit: '이번 여행·외출 때',
+      memo: '목요일 오전 10시 전 방문해서 바 좌석 앉기. 원두 200g 패키지 선물용으로 확인.',
+      pinnedTrip: false,
+      sourceCandidate: '인스타그램 @seongsu_archive_log 2026.12.06 게시물'
+    }
+  };
+
+  let curKey = 'flight';
+  let imgMode = 'capture';
+  let stickerOn = false;
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function renderSpecimenGraphic(key, mode) {
+    if (key === 'flight') {
+      return `<div style="padding:14px;background:#FFFFFF;color:#162338;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#6838D8;font-weight:700;border-bottom:1px solid #DCE6F2;padding-bottom:8px;">
+          <span>${mode === 'capture' ? '내 캡처 · 1/2 예약 확인' : '게시물 원본 · 2/2 탑승권'}</span>
+          <span class="code-mono">KR804</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:-0.02em;">ICN → FUK</div>
+            <div style="font-size:13px;color:#475870;margin-top:4px;">12.09 · 08:25 출발 (T1)</div>
+            <div style="font-size:13px;font-weight:700;margin-top:5px;">예약 <span class="code-mono">FK942M</span> · 14A</div>
+          </div>
+          <div class="qr-big" aria-label="모바일 탑승권 QR 코드">${qrCells}</div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1.5px dashed #B6C7DE;display:flex;justify-content:space-between;font-size:12px;color:#475870;font-weight:600;">
+          <span>위탁 15kg · 기내 10kg</span>
+          <span style="color:#0D7C5F;">오프라인 저장됨</span>
+        </div>
+      </div>`;
+    }
+    return `<div style="padding:12px;background:#FFFFFF;color:#162338;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;">
+        <span>@seongsu_archive_log</span>
+        <span style="color:#5B6D86;">${mode === 'capture' ? '내 캡처' : '게시물 원본'}</span>
+      </div>
+      <div style="height:152px;background:linear-gradient(135deg,#25415B 0%,#4E7A96 52%,#E5B486 100%);border-radius:8px;padding:12px;display:flex;align-items:flex-end;color:#FFFFFF;">
+        <div style="width:100%;background:rgba(16,24,39,0.78);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;">
+          <span>ORBIT ROASTERY</span><span>09:00-20:00</span>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#475870;line-height:1.45;">연무장길 41-8 · 게이샤 핸드드립 7,500원 · 콘센트 6구 · 02-555-0148</div>
+    </div>`;
+  }
+
+  function render() {
+    const d = DATA[curKey];
+    document.getElementById('top-label').textContent = d.topLabel;
+    const reasons = ['방문 후보', '예약·티켓 제시', '연락·문의', '작업·디자인 참고', '색감·무드', '나중에 읽기'];
+    const revisits = ['지정 안 함', '이번 여행·외출 때', '작업 시작할 때', '일주일 뒤'];
+
+    document.getElementById('detail-content').innerHTML = `
+      <section class="specimen-stage" aria-label="원본 캡처 이미지">
+        <div class="stage-bar">
+          <span>원본 비율 · 잘림 없음</span>
+          <div class="stage-toggle">
+            <button type="button" class="${imgMode==='capture'?'active':''}" onclick="setImgMode('capture')">내 캡처</button>
+            <button type="button" class="${imgMode==='post'?'active':''}" onclick="setImgMode('post')">게시물 원본</button>
+          </div>
+        </div>
+        <div class="original-frame">
+          ${renderSpecimenGraphic(curKey, imgMode)}
+          <span class="placed-sticker ${stickerOn?'visible':''}" id="placed-sticker">체크 완료!</span>
+        </div>
+        <div class="stage-actions">
+          <button type="button" class="dark-btn accent" onclick="openLightbox()">원본 전체 확대</button>
+          <button type="button" class="dark-btn" onclick="toast('원본 게시물 링크를 열었어요')">게시물 열기</button>
+        </div>
+      </section>
+
+      <div class="section sticker-tray ${stickerOn?'open':''}" id="sticker-tray">
+        <div class="sec-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:13px;font-weight:800;">꾸미기 스티커 (기기에만 저장)</span>
+            <button type="button" class="mini-btn" onclick="toggleSticker(false)">스티커 지우기</button>
+          </div>
+          <p style="font-size:12px;color:var(--ink-muted);margin-top:6px;">스티커는 직접 붙일 때만 나타나요. 크기·회전 조절과 되돌리기를 지원해요.</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="sec-body">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <span class="cat-badge ${d.catClass}">${d.catIcon} ${d.catLabel}</span>
+            <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">${d.savedAt}</span>
+          </div>
+          <h1 class="detail-title">${d.title}</h1>
+          <p class="detail-summary">${d.summary}</p>
+          <div class="insight-box">${d.insight}</div>
+        </div>
+
+        <div class="slip-list" aria-label="바로 할 수 있는 일">
+          <div style="padding:10px 14px 4px;font-size:12px;font-weight:800;color:var(--brand-primary);">바로 할 수 있는 일 (복사 · 실행 · 완료)</div>
+          ${d.actions.map((a, idx) => `
+            <div class="slip-row" id="slip-${idx}">
+              <div class="slip-info">
+                <div class="slip-key">${a.k}</div>
+                <div class="slip-val ${a.mono ? 'code-mono' : ''}">${a.v}</div>
+              </div>
+              <div class="slip-btns">
+                <button type="button" class="mini-btn" onclick="toast('${a.k} ${a.act} 완료했어요')">${a.act}</button>
+                <button type="button" class="mini-btn done-btn" onclick="toggleDone(${idx}, this)" aria-pressed="false">완료</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-title">장소 · 지도 앱 · 리뷰</span>
+          <a href="04-map-and-place.html" style="font-size:13px;font-weight:700;color:var(--brand-primary);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;">지도에서 보기</a>
+        </div>
+        <div class="sec-body">
+          <div style="font-size:15px;font-weight:800;">${d.place.name}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent-coral);margin-top:4px;">일정: ${d.place.date}</div>
+          <div style="font-size:13px;color:var(--ink-secondary);margin-top:3px;">${d.place.addr}</div>
+          <div class="chip-grid" aria-label="지도 앱으로 열기">
+            <button type="button" class="chip-btn" onclick="toast('T map으로 열었어요')">T map</button>
+            <button type="button" class="chip-btn" onclick="toast('네이버 지도로 열었어요')">네이버 지도</button>
+            <button type="button" class="chip-btn" onclick="toast('Google Maps로 열었어요')">Google Maps</button>
+            <button type="button" class="chip-btn" onclick="toast('카카오맵으로 열었어요')">카카오맵</button>
+          </div>
+          <div class="chip-grid" aria-label="리뷰 바로가기">
+            <button type="button" class="chip-btn" onclick="toast('네이버 리뷰를 열었어요')">네이버 리뷰</button>
+            <button type="button" class="chip-btn" onclick="toast('Google 리뷰를 열었어요')">Google 리뷰</button>
+            <button type="button" class="chip-btn" onclick="toast('카카오 리뷰를 열었어요')">카카오 리뷰</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-title">후기 · 영상 (자동 검증)</span>
+        </div>
+        <div class="sec-body">
+          <div class="filter-note">네이버 후기 · 협찬 글 제외 / 유튜브 · AI 음성 채널과 얼굴 위주 영상 제외</div>
+          <div style="margin-top:8px;">
+            ${d.reviews.map(r => `
+              <div class="review-entry">
+                <div style="font-size:12px;font-weight:700;color:var(--brand-primary);">${r.src}</div>
+                <div class="entry-title">${r.title}</div>
+                <div class="entry-meta">${r.meta}</div>
+                ${r.verified ? '<span class="scene-tag">장면 확인 완료</span>' : ''}
+                <div style="margin-top:8px;"><button type="button" class="mini-btn" onclick="toast('외부 후기·영상 직접 보기를 열었어요')">직접 보기</button></div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="excluded-box">
+            <strong>뺀 영상 목록</strong>: ${d.excluded}
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-title">남긴 이유 · 다시 볼 때 · 메모</span>
+          <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">기기 저장</span>
+        </div>
+        <div class="sec-body">
+          <div style="font-size:13px;font-weight:700;">남긴 이유 (6종)</div>
+          <div class="chip-grid">
+            ${reasons.map(r => `<button type="button" class="chip-btn ${r===d.reason?'selected':''}" onclick="selectChip(this)">${r}</button>`).join('')}
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-top:14px;">다시 볼 때 (4종)</div>
+          <div class="chip-grid">
+            ${revisits.map(r => `<button type="button" class="chip-btn ${r===d.revisit?'selected':''}" onclick="selectChip(this)">${r}</button>`).join('')}
+          </div>
+          <label for="memo-input" style="display:block;font-size:13px;font-weight:700;margin-top:14px;">짧은 메모 (최대 600자)</label>
+          <textarea id="memo-input" class="memo-area" maxlength="600">${d.memo}</textarea>
+          <button type="button" class="pin-toggle" aria-pressed="${d.pinnedTrip}" onclick="togglePin(this)">
+            <span>여행·예약 묶음에 고정</span>
+            <span>${d.pinnedTrip ? '고정됨' : '꺼짐'}</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-title">본문 전문 · 관련 내용</span>
+          <button type="button" class="mini-btn" onclick="toast('본문 전문을 복사했어요')">복사</button>
+        </div>
+        <div class="sec-body">
+          <div class="ocr-box">${d.ocr}</div>
+          <div style="font-size:13px;font-weight:700;margin-top:12px;">관련 검색어</div>
+          <div class="chip-grid">
+            ${d.keywords.map(k => `<button type="button" class="chip-btn" onclick="toast('“${k}” 관련 검색을 열었어요')">${k}</button>`).join('')}
+          </div>
+          <div class="chip-grid" style="margin-top:8px;">
+            <button type="button" class="chip-btn" onclick="toast('Perplexity에서 검색해요')">Perplexity</button>
+            <button type="button" class="chip-btn" onclick="toast('Google에서 검색해요')">Google</button>
+            <button type="button" class="chip-btn" onclick="toast('YouTube에서 검색해요')">YouTube</button>
+            <button type="button" class="chip-btn" onclick="toast('네이버 블로그에서 검색해요')">네이버 블로그</button>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink-muted);line-height:1.6;">
+            태그: ${d.tags.join(' ')}<br/>출처: ${d.source}
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-title">원본·출처와 다음 행동</span>
+          <button type="button" class="mini-btn" onclick="toast('웹에서 출처 후보를 다시 찾고 있어요')">출처 다시 찾기</button>
+        </div>
+        <div class="sec-body">
+          <div style="font-size:14px;font-weight:700;">${d.sourceCandidate}</div>
+          <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;line-height:1.5;">웹에서 찾은 후보입니다. 원본과의 일치는 확인 전입니다.</p>
+        </div>
+      </section>
+    `;
+  }
+
+  window.setImgMode = (m) => { imgMode = m; render(); };
+  window.toggleDone = (idx, btn) => {
+    const row = document.getElementById('slip-' + idx);
+    const active = btn.classList.toggle('active');
+    row.classList.toggle('done', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.textContent = active ? '완료됨' : '완료';
+  };
+  window.selectChip = (el) => {
+    el.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  };
+  window.togglePin = (btn) => {
+    const next = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(next));
+    btn.lastElementChild.textContent = next ? '고정됨' : '꺼짐';
+  };
+  window.openLightbox = () => {
+    document.getElementById('lb-body').innerHTML = `
+      <div style="background:#FFFFFF;border-radius:12px;overflow:hidden;">${renderSpecimenGraphic(curKey, imgMode)}</div>
+      <div style="display:flex;justify-content:center;">
+        <button type="button" class="dark-btn accent" onclick="setImgMode(imgMode==='capture'?'post':'capture');openLightbox();">게시물 원본 ↔ 내 캡처 전환</button>
+      </div>
+    `;
+    document.getElementById('lightbox-modal').classList.add('open');
+  };
+  window.toggleSticker = (on) => {
+    stickerOn = on;
+    render();
+    toast(on ? '스티커를 붙였어요 (기기에만 저장)' : '스티커를 지웠어요');
+  };
+
+  document.getElementById('close-lb').onclick = () => document.getElementById('lightbox-modal').classList.remove('open');
+  document.getElementById('open-lb-top').onclick = () => openLightbox();
+
+  document.getElementById('sw-flight').onclick = () => {
+    curKey = 'flight';
+    document.getElementById('sw-flight').classList.add('active');
+    document.getElementById('sw-cafe').classList.remove('active');
+    render();
+  };
+  document.getElementById('sw-cafe').onclick = () => {
+    curKey = 'cafe';
+    document.getElementById('sw-cafe').classList.add('active');
+    document.getElementById('sw-flight').classList.remove('active');
+    render();
+  };
+
+  document.getElementById('act-share').onclick = () => toast('캡처 요약 텍스트를 클립보드에 복사했어요');
+  document.getElementById('act-export').onclick = () => toast('참고 메모(.txt)를 내려받았어요');
+  document.getElementById('act-sticker').onclick = () => toggleSticker(!stickerOn);
+  document.getElementById('act-delete').onclick = () => toast('삭제 전 확인: 한 번 더 누르면 이 캡처를 지워요');
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 3차 디자인 시안 — 탠저린 탭 (Tangerine Tab)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  a, button {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  a:active, button:active { transform: scale(0.97); }
+  a:focus-visible, button:focus-visible { outline: 2.5px solid var(--brand-primary); outline-offset: 2px; }
+
+  .code-mono { font-family: var(--font-code); font-weight: 600; }
+
+  /* Top Concept Hero */
+  .hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-border);
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tilted-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9px;
+    background: var(--accent-sun);
+    border: 1.5px solid var(--ink-primary);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 800;
+    transform: rotate(-2deg);
+    box-shadow: var(--shadow-tab);
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill-link {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-border);
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pill-link:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+  .pill-link.primary {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: var(--bg-surface);
+  }
+
+  .hero-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .hero-desc {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--ink-secondary);
+    max-width: 820px;
+    line-height: 1.65;
+  }
+  .hero-desc strong {
+    color: var(--ink-primary);
+    background: linear-gradient(transparent 58%, var(--accent-sun-highlight) 58%);
+    padding: 0 2px;
+  }
+
+  .pillars {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .pillar {
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .pillar-k { font-size: 12px; font-weight: 800; color: var(--brand-primary); }
+  .pillar-t { font-size: 15px; font-weight: 800; margin-top: 4px; }
+  .pillar-d { font-size: 13px; color: var(--ink-secondary); margin-top: 4px; line-height: 1.5; }
+
+  /* Section Headings with Fine-Line Wavy Rule */
+  .sec-head {
+    margin: 34px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sec-head h2 {
+    font-size: 20px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .sec-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-primary);
+    background: var(--brand-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sec-wave { flex: 1; height: 10px; display: flex; align-items: center; }
+
+  /* Palette Swatch Showcase (Top Priority per v3 brief) */
+  .palette-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .swatch-card {
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .swatch-chip {
+    height: 68px;
+    border-bottom: 1px solid var(--line-border);
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .swatch-chip-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-border);
+  }
+  .swatch-meta { padding: 10px 12px 12px; }
+  .swatch-group { font-size: 12px; font-weight: 700; color: var(--brand-primary); }
+  .swatch-token { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .swatch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .swatch-role { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+
+  /* Category 4-Type Mapping Strip */
+  .cat-strip {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--line-dashed);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cat-pill.item { background: var(--cat-item-soft); color: var(--cat-item); }
+  .cat-pill.place { background: var(--cat-place-soft); color: var(--cat-place); }
+  .cat-pill.info { background: var(--cat-info-soft); color: var(--cat-info); }
+  .cat-pill.travel { background: var(--cat-travel-soft); color: var(--cat-travel); }
+
+  /* Mobile Screens Gallery (390×844 Iframes) */
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(416px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .screen-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-border);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .screen-title { font-size: 15px; font-weight: 800; }
+  .screen-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .open-link {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-border);
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    color: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .open-link:hover { background: var(--brand-soft); border-color: var(--brand-primary); }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 844px;
+    border: 1px solid var(--line-border);
+    border-radius: 26px;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    box-shadow: var(--shadow-shell);
+  }
+  .phone-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  /* Desktop Showcase */
+  .desktop-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-border);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .desktop-frame-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line-border);
+    border-radius: 18px;
+    background: var(--bg-stage);
+  }
+  .desktop-frame-wrap iframe {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 16px 12px 48px; }
+    .hero { padding: 18px; }
+    .mobile-grid { grid-template-columns: minmax(0, 1fr); }
+    .screen-card { padding: 10px; }
+    .phone-frame { width: 100%; height: 760px; border-radius: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- CONCEPT SUMMARY -->
+  <header class="hero">
+    <div class="hero-top">
+      <span class="tilted-tab">Scrave 3차 디자인 시안 · 2026.12.07</span>
+      <nav class="hero-links" aria-label="문서 및 빠른 이동">
+        <a href="#palette-section" class="pill-link">팔레트 견본 (12색)</a>
+        <a href="#mobile-section" class="pill-link">모바일 9화면</a>
+        <a href="#desktop-section" class="pill-link">데스크톱 3단</a>
+        <a href="./screens/01-vault-mobile.html" class="pill-link primary">모바일 첫 화면 열기</a>
+      </nav>
+    </div>
+
+    <div class="hero-title-row">
+      <h1 class="hero-title">탠저린 탭 (Tangerine Tab)</h1>
+      <svg width="28" height="26" viewBox="0 0 26 24" fill="none" aria-hidden="true">
+        <path d="M9.5 14.5V7.5a3.2 3.2 0 0 1 6.4 0v8.2a5.2 5.2 0 0 1-10.4 0V9" stroke="var(--brand-primary)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M19.5 4.2L20.5 6.8L23.2 7.8L20.5 8.8L19.5 11.4L18.5 8.8L15.8 7.8L18.5 6.8Z" fill="var(--accent-sun)" stroke="var(--ink-primary)" stroke-width="1.2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <p class="hero-desc">
+      2차 시안에 흩어졌던 88개의 색 값을 <strong>palette.css 단일 12색</strong>으로 통합하고, 파랑 대신 따뜻한 <strong>감귤 탠저린 · 햇살 버터 · 허니</strong> 가족 팔레트로 Scrave만의 발랄한 표정을 만들었습니다. 모든 화면은 <strong>살짝 기운 스티커 탭</strong>과 <strong>가는 선의 손그림</strong>을 한 화면당 두세 곳만 절제해 써서, 캡처 원본 사진이 주인공으로 살아납니다.
+    </p>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-k">01 · 팔레트 단일화</div>
+        <div class="pillar-t">12색 SSoT + color-mix()</div>
+        <div class="pillar-d">HTML과 화면 스타일에 HEX·rgb()·색 이름을 쓰지 않고 오직 palette.css의 var(--토큰)만 참조합니다.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">02 · 고유한 표정</div>
+        <div class="pillar-t">기운 탭 + 가는 손그림</div>
+        <div class="pillar-d">호수·D-day·완료 라벨의 2도 기울임, 달별 물결선, 분석 중 흔들리는 손그림을 전 화면에 일관되게 씁니다.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">03 · 검증된 구조 유지</div>
+        <div class="pillar-t">사진 우선 · 390px 무넘침</div>
+        <div class="pillar-d">첫 화면 캡처 사진 우선 노출, 절취선 즉시 실행 슬립, 고대비 원본 확대, 데스크톱 3단 워크벤치를 그대로 살렸습니다.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">04 · 확실한 글꼴·접근성</div>
+        <div class="pillar-t">Pretendard CDN + AA 대비</div>
+        <div class="pillar-d">Pretendard Variable·Bricolage Grotesque·JetBrains Mono를 link 태그로 불러오고 본문 14px·라벨 12px·44px 터치를 지킵니다.</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PALETTE SWATCH SHOWCASE (MANDATORY TOP SECTION) -->
+  <section id="palette-section" aria-label="팔레트 12색 견본">
+    <div class="sec-head">
+      <h2>팔레트 견본 (palette.css)</h2>
+      <span class="sec-badge">핵심 12색 · 파생은 color-mix() 전용</span>
+      <div class="sec-wave">
+        <svg width="100%" height="10" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 15 1 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5 T 390 5 T 420 5 T 450 5 T 480 5 T 510 5 T 540 5 T 570 5 T 600 5" fill="none" stroke="var(--line-dashed)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="palette-panel">
+      <div class="swatch-grid" id="swatch-grid"></div>
+
+      <div class="cat-strip" aria-label="분류 4종 팔레트와 도형 구분">
+        <span style="font-size:13px;font-weight:800;color:var(--ink-secondary);">분류 4종 (새 색 0개 · 팔레트 토큰 + 고유 도형 + 글자):</span>
+        <span class="cat-pill item">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="1" width="7" height="7" rx="1.5" transform="rotate(45 6 1)" fill="var(--cat-item)"/></svg>
+          물건 · 둥근 마름모 (--accent-honey)
+        </span>
+        <span class="cat-pill place">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1C3.8 1 2 2.8 2 5c0 2.8 4 6 4 6s4-3.2 4-6c0-2.2-1.8-4-4-4Z" fill="var(--cat-place)"/><circle cx="6" cy="5" r="1.6" fill="var(--bg-surface)"/></svg>
+          갈 곳 · 물방울 핀 (--brand-primary)
+        </span>
+        <span class="cat-pill info">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h7a1 1 0 0 1 1 1v8L6 8.2 1.5 10.5v-8a1 1 0 0 1 1-1Z" fill="var(--cat-info)"/></svg>
+          궁금한 정보 · 책갈피 (--ink-primary)
+        </span>
+        <span class="cat-pill travel">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="var(--cat-travel)"/></svg>
+          여행 · 4각 반짝별 (--state-done)
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE 9 SCREENS -->
+  <section id="mobile-section" aria-label="모바일 시안 9화면">
+    <div class="sec-head">
+      <h2>모바일 화면 시안 (390×844)</h2>
+      <span class="sec-badge">9개 화면 · 인터랙티브 미리보기</span>
+      <div class="sec-wave">
+        <svg width="100%" height="10" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 15 1 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5 T 390 5 T 420 5 T 450 5 T 480 5 T 510 5 T 540 5 T 570 5 T 600 5" fill="none" stroke="var(--line-dashed)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="mobile-grid" id="mobile-grid"></div>
+  </section>
+
+  <!-- DESKTOP 3-COLUMN WORKBENCH -->
+  <section id="desktop-section" aria-label="데스크톱 보관함 워크벤치">
+    <div class="sec-head">
+      <h2>데스크톱 3단 워크벤치 (1440×900)</h2>
+      <span class="sec-badge">1개 화면 · 좌측 레일 · 중앙 그리드 · 우측 인스펙터</span>
+      <div class="sec-wave">
+        <svg width="100%" height="10" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 15 1 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5 T 390 5 T 420 5 T 450 5 T 480 5 T 510 5 T 540 5 T 570 5 T 600 5" fill="none" stroke="var(--line-dashed)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="desktop-card">
+      <div class="screen-bar">
+        <div>
+          <div class="screen-title">01-vault-desktop.html · 보관함 3단 워크벤치</div>
+          <div class="screen-sub">분류·렌즈·무료 한도 레일, 3열 사진 카드 그리드, 우측 고대비 프리뷰·액션 슬립 인스펙터</div>
+        </div>
+        <a href="./screens/01-vault-desktop.html" target="_blank" rel="noopener" class="open-link">새 창으로 열기</a>
+      </div>
+      <div class="desktop-frame-wrap">
+        <iframe src="./screens/01-vault-desktop.html" title="Scrave 데스크톱 보관함 워크벤치" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const SWATCHES = [
+    { group: '바탕 1', token: '--bg-canvas', role: '밝은 크림 종이 바탕', contrast: '흰 바탕 1.08:1' },
+    { group: '바탕 2', token: '--bg-surface', role: '캡처 카드 · 시트 순백면', contrast: '기준 1.00:1' },
+    { group: '글자 1', token: '--ink-primary', role: '본문 · 제목 · 고대비 뷰어 바탕', contrast: '흰 바탕 16.8:1' },
+    { group: '글자 2', token: '--ink-secondary', role: '요약 · 주소 · 보조 설명', contrast: '흰 바탕 8.6:1' },
+    { group: '글자 3', token: '--ink-muted', role: '날짜 · 출처 · 메타 텍스트', contrast: '흰 바탕 6.1:1' },
+    { group: '선 1', token: '--line-border', role: '카드 테두리 · 구분선', contrast: '흰 바탕 1.38:1' },
+    { group: '주색 1', token: '--brand-primary', role: '감귤 탠저린 · 활성 탭 · 주요 버튼 · 갈 곳', contrast: '흰 바탕 5.3:1' },
+    { group: '주색 연한 면', token: '--brand-soft', role: '살구 크림 · 활성 도크 · 갈 곳 배지', contrast: '흰 바탕 1.11:1' },
+    { group: '포인트 1', token: '--accent-sun', role: '햇살 버터 · 기운 탭 · 검색 형광펜 · 카카오', contrast: '본문 대비 10.8:1' },
+    { group: '포인트 2', token: '--accent-honey', role: '깊은 허니 · 물건 분류 · 버터 가족 강조', contrast: '흰 바탕 6.6:1' },
+    { group: '경고 1', token: '--state-danger', role: '베리 크림슨 · 삭제 · 확인 필요 · D-day', contrast: '흰 바탕 6.4:1' },
+    { group: '완료 1', token: '--state-done', role: '클로버 그린 · 완료 · 검증 칩 · 여행', contrast: '흰 바탕 5.3:1' }
+  ];
+
+  const rootStyle = getComputedStyle(document.documentElement);
+  document.getElementById('swatch-grid').innerHTML = SWATCHES.map(s => {
+    const hex = rootStyle.getPropertyValue(s.token).trim().toUpperCase();
+    return `
+      <div class="swatch-card">
+        <div class="swatch-chip" style="background:var(${s.token});">
+          <span class="swatch-chip-tag code-mono">${hex || s.token}</span>
+        </div>
+        <div class="swatch-meta">
+          <div class="swatch-group">${s.group}</div>
+          <div class="swatch-token code-mono">${s.token}</div>
+          <div class="swatch-row"><span>${s.contrast}</span></div>
+          <div class="swatch-role">${s.role}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const MOBILE_SCREENS = [
+    { file: '01-vault-mobile.html', title: '01. 보관함 (모바일 첫 화면)', sub: '캡처 사진 우선 노출 · 기운 호수/D-day 탭 · 물결 달별 구분 · 접이식 도구 칩' },
+    { file: '02-capture-detail.html', title: '02. 캡처 상세 & 원본 고대비 뷰어', sub: '항공권 QR/카페 전환 · 절취 액션 슬립 · 검증 후기 · 남긴 이유 · 메모' },
+    { file: '03-add-and-analyze.html', title: '03. 캡처 추가 & AI 분석 4단계', sub: '사진 10장 · 링크 저장 · 흔들리는 손그림 스캔 · 합침/분리 · 저장 완료' },
+    { file: '04-map-and-place.html', title: '04. 지도 & 장소 바텀시트', sub: '5개 장소 핀 · 기본/네이버/구글 전환 · 가는 길 경유 추천(+7분)' },
+    { file: '05-guide-draft-and-share.html', title: '05. 동선 가이드 초안 & 공개 공유', sub: 'AI 초안 순서 편집 · 공개 공유 요약/번호 핀/확인 자료 · 내 가이드 목록' },
+    { file: '06-empty-state.html', title: '06. 빈 보관함 첫 실행', sub: '분류 5종 빈 화면 문구 전환 · 손그림 트레이 · 비로그인 체험 안내' },
+    { file: '07-search-results.html', title: '07. 검색 결과 & 일치 근거', sub: '햇살 버터 형광펜 발췌 · 일치 필드 배지 · 0건 안내' },
+    { file: '08-places-collection.html', title: '08. 장소·텍스트 모아보기', sub: '2~10장 선택 · 당일~7박 선택 · 초안 만들기 플로팅 바' },
+    { file: '09-settings-and-account.html', title: '09. 설정·계정·JSON·스티커북·오류', sub: '기본 내비 4종 · 무료 한도 · 로그인/이전 · JSON 미리보기 · 스티커북' }
+  ];
+
+  document.getElementById('mobile-grid').innerHTML = MOBILE_SCREENS.map(m => `
+    <article class="screen-card">
+      <div class="screen-bar">
+        <div style="min-width:0;">
+          <div class="screen-title">${m.title}</div>
+          <div class="screen-sub">${m.sub}</div>
+        </div>
+        <a href="./screens/${m.file}" target="_blank" rel="noopener" class="open-link">단독 열기</a>
+      </div>
+      <div class="phone-frame">
+        <iframe src="./screens/${m.file}" title="${m.title}" loading="lazy"></iframe>
+      </div>
+    </article>
+  `).join('');
+</script>
+</body>
+</html>

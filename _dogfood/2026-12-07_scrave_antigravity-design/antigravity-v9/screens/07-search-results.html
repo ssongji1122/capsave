@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 검색 결과 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, input {
+    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 1px solid var(--f-title);
+    outline-offset: 2px;
+  }
+
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .top-link {
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .search-head {
+    padding: var(--card-pad-top) var(--pad-x) 8px;
+    border-bottom: var(--border-thin) solid var(--f-line);
+  }
+  .wordmark-head {
+    font-family: var(--font-serif);
+    font-size: var(--type-wordmark);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    letter-spacing: var(--track-wordmark);
+    color: var(--f-title);
+    margin-bottom: var(--card-gap-wordmark);
+  }
+
+  .search-line {
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-line input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    outline: none;
+  }
+  .search-line input::placeholder { color: var(--f-body); opacity: 0.72; }
+
+  .quick-list {
+    margin-top: 6px;
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .quick-list::-webkit-scrollbar { display: none; }
+  .q-item {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .q-item.active {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 22px var(--pad-x) var(--card-pad-bottom);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .res-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    margin-bottom: 8px;
+  }
+  .res-head-title,
+  .res-head-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+  }
+
+  .res-item {
+    padding: 18px 0;
+    border-bottom: var(--border-thin) solid var(--f-line);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .res-item:hover .res-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .res-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+  .res-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+    margin-top: 6px;
+  }
+  .excerpt {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--f-tint);
+    border-left: var(--border-thin) solid var(--f-line-strong);
+    line-height: 1.5;
+  }
+  mark {
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    padding: 1px 4px;
+  }
+
+  .empty-search {
+    margin-top: 16px;
+    padding: 24px 16px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+  }
+
+  .colophon {
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .colophon-inner {
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell field-charcoal" role="application" aria-label="Scrave 검색 결과">
+  <header class="top-bar">
+    <a href="01-vault-mobile.html" class="top-link">← 보관함</a>
+    <span>검색</span>
+  </header>
+
+  <section class="search-head">
+    <div class="wordmark-head">my craves</div>
+    <div class="search-line">
+      <input type="text" id="q-input" value="예약" placeholder="캡처 검색..." aria-label="검색어 입력" />
+    </div>
+    <div class="quick-list" aria-label="예시 검색어">
+      <button type="button" class="q-item num-tab active" data-q="예약">예약</button>
+      <button type="button" class="q-item num-tab" data-q="성수">성수</button>
+      <button type="button" class="q-item num-tab" data-q="FK942M">FK942M</button>
+      <button type="button" class="q-item num-tab" data-q="콘센트">콘센트</button>
+      <button type="button" class="q-item num-tab" data-q="오사카">오사카 00</button>
+    </div>
+  </section>
+
+  <main class="viewport" id="results-root"></main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CORPUS = [
+    { num: '06', cat: '여행', date: '2026.12.02', title: '인천 → 후쿠오카 항공권', sub: '편명 KR804 · 예약번호 FK942M',
+      fields: [
+        { name: '예약번호 · 제목', text: '편명 KR804 · 예약번호 FK942M · 2026.12.09 제1여객터미널 08:25 출발 예약 확인서' },
+        { name: '본문 전문', text: '편명: KR804 / 예약번호: FK942M / 위탁 수하물 15KG 포함 / 모바일 탑승권 QR' }
+      ] },
+    { num: '02', cat: '여행', date: '2026.12.06', title: '제주 애월 스테이 모래결', sub: '예약번호 ST-2026-8841',
+      fields: [
+        { name: '예약번호 · 메모', text: '예약번호 ST-2026-8841 · 12월 19일 체크인 16:00, 당일 오전 도어락 문자 확인' }
+      ] },
+    { num: '01', cat: '갈 곳', date: '2026.12.07', title: '성수 로스터리 오르빗', sub: '',
+      fields: [
+        { name: '주소 · 본문 전문', text: '서울 성동구 연무장길 41-8 · 성수 로스터리 · 오전 바 좌석 콘센트 6구, 게이샤 7,500원' }
+      ] },
+    { num: '05', cat: '갈 곳', date: '2026.12.03', title: '한남 서점 페이퍼룸', sub: '',
+      fields: [
+        { name: '내 메모', text: '성수 오르빗 들른 뒤 한남 방면 동선으로 묶기 좋음. 건축·사진집 서가.' }
+      ] },
+    { num: '03', cat: '물건', date: '2026.12.05', title: '무선 이어폰 S-400', sub: '',
+      fields: [
+        { name: '본문 · 메모', text: '멀티포인트 2대, 통화 잡음 억제 46dB, 무게 5.4g. 12월 세일 때 결정 예정.' }
+      ] }
+  ];
+
+  const COLOPHON = `<footer class="colophon"><div class="colophon-inner num-tab"><span>SCRAVE</span><span class="num-unit">2026.12</span></div></footer>`;
+
+  function escapeReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function renderResults(q) {
+    const root = document.getElementById('results-root');
+    const term = q.trim();
+    if (!term) {
+      root.innerHTML = `<div class="empty-search">
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">(검색어를 입력해 보세요)</div>
+        <p style="margin-top:8px;">제목, 이미지 본문, 예약번호, 주소, 내 메모에서 함께 찾아요.</p>
+      </div>${COLOPHON}`;
+      return;
+    }
+
+    const matches = [];
+    CORPUS.forEach(item => {
+      const hit = item.fields.find(f => (item.title + ' ' + item.sub + ' ' + f.text).toLowerCase().includes(term.toLowerCase()));
+      if (hit) matches.push({ item, hit });
+    });
+
+    if (matches.length === 0) {
+      root.innerHTML = `
+        <div class="res-head">
+          <h1 class="res-head-title">(검색 결과)</h1>
+          <span class="res-head-num num-unit">00</span>
+        </div>
+        <div class="empty-search">
+          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">“${term}” 검색 결과가 없어요</div>
+          <p style="margin-top:8px;">철자를 확인하거나 장소 이름·예약번호·저장한 달로 다시 찾아보세요.</p>
+        </div>${COLOPHON}`;
+      return;
+    }
+
+    const re = new RegExp(`(${escapeReg(term)})`, 'gi');
+    root.innerHTML = `
+      <div class="res-head">
+        <h1 class="res-head-title">(검색 결과)</h1>
+        <span class="res-head-num num-unit">${String(matches.length).padStart(2, '0')}</span>
+      </div>
+      <p style="margin-bottom:6px;">어느 항목에서 맞았는지 발췌와 함께 보여 드려요.</p>
+      ${matches.map(({ item, hit }) => `
+        <a href="02-capture-detail.html" class="res-item">
+          <div class="res-meta">
+            <span class="num-unit">${item.num} · ${item.cat} · ${item.date}</span>
+            <span>${hit.name} 일치</span>
+          </div>
+          <div class="res-title">(${item.title.replace(re, '<mark>$1</mark>')})</div>
+          ${item.sub ? `<div class="num-tab" style="margin-top:4px;">${item.sub.replace(re, '<mark>$1</mark>')}</div>` : ''}
+          <div class="excerpt num-tab">${hit.text.replace(re, '<mark>$1</mark>')}</div>
+        </a>
+      `).join('')}
+      ${COLOPHON}
+    `;
+  }
+
+  const input = document.getElementById('q-input');
+  input.oninput = (e) => renderResults(e.target.value);
+  document.querySelectorAll('.q-item').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.q-item').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      input.value = c.dataset.q;
+      renderResults(c.dataset.q);
+    };
+  });
+
+  renderResults(input.value);
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 캡처 추가와 AI 분석 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.55;
+    background: var(--bg-stage);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Whole-Screen Color Field per Step:
+     Step 1 = Butter · Step 2 = Charcoal · Step 3 = Sky · Step 4 = Forest
+     ZERO gray text on colored background — every token ≥ 5.7:1 (8.5–13.0:1 on light/dark fields) */
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--f-bg);
+    color: var(--f-fg);
+    border: var(--border-thin) solid var(--hairline);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, input {
+    font-family: inherit;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--f-fg);
+    outline-offset: 2px;
+  }
+  .num-tab { font-variant-numeric: tabular-nums; }
+
+  /* 1. Editorial Topbar */
+  .topbar {
+    min-height: 58px;
+    padding: 6px 24px;
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .top-link {
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--f-fg);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .top-link span { border-bottom: var(--border-thin) solid var(--f-line-strong); padding-bottom: 2px; }
+  .topbar-brand {
+    font-family: var(--font-editorial);
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--f-fg);
+  }
+  .limit-label { font-size: 12px; color: var(--f-mute); white-space: nowrap; }
+
+  /* 2. Typographic Step Index (Zero Pills) */
+  .step-tabs {
+    padding: 0 24px;
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .step-tab {
+    min-height: 46px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-mute);
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+  .step-tab.active { color: var(--f-fg); font-weight: 500; }
+  .step-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--f-fg);
+  }
+
+  /* 3. Generous Editorial Viewport (Fixes v5 Narrow Margin) */
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 26px 24px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel { display: none; flex: 1; flex-direction: column; }
+  .panel.active { display: flex; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    margin-bottom: 20px;
+  }
+  .sec-title { font-size: 17px; font-weight: 400; color: var(--f-fg); line-height: 1.35; }
+  .sec-title .paren { font-family: var(--font-editorial); font-size: 22px; font-weight: 300; margin: 0 3px; }
+  .sec-num { font-family: var(--font-editorial); font-size: 21px; color: var(--f-fg); flex-shrink: 0; }
+
+  .quota-note {
+    font-size: 13px;
+    color: var(--f-mute);
+    margin-bottom: 22px;
+    line-height: 1.6;
+  }
+  .quota-note strong { color: var(--f-fg); font-weight: 500; }
+
+  /* Single Primary Color-Field Action Rectangle */
+  .cta-block {
+    width: 100%;
+    min-height: 76px;
+    padding: 18px 20px;
+    border: none;
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+  }
+  .cta-block-title { font-size: 16px; font-weight: 500; color: var(--f-cta-fg); }
+  .cta-block-sub { font-size: 13px; font-weight: 400; color: var(--f-cta-fg); margin-top: 4px; }
+
+  .cta-inline {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 18px;
+    border: none;
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* Hairline-Separated Blocks (No Rounded Cards) */
+  .ed-block {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .kicker { font-size: 12px; font-weight: 400; color: var(--f-mute); letter-spacing: var(--track-meta); }
+  .row-title { font-size: 15px; font-weight: 500; color: var(--f-fg); margin-top: 4px; line-height: 1.4; }
+  .row-desc { font-size: 14px; font-weight: 300; color: var(--f-mute); margin-top: 4px; line-height: 1.6; }
+
+  .link-row { display: flex; gap: 10px; margin-top: 12px; }
+  .flat-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    font-size: 14px;
+    color: var(--f-fg);
+  }
+  .line-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--clear);
+    color: var(--f-fg);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .line-btn:hover { background: var(--f-tint); }
+
+  .row-action-btn {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: var(--clear);
+    color: var(--f-fg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    min-height: 54px;
+  }
+
+  /* Step 2: AI Scanning on Charcoal Color Field */
+  .poster-preview-mat {
+    background: var(--card-butter);
+    color: var(--on-butter);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-photo {
+    height: 164px;
+    background: var(--art-cafe);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--canvas);
+  }
+  .scrim-tag {
+    align-self: flex-start;
+    background: var(--photo-scrim);
+    color: var(--canvas);
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+  .scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--art-scan-beam);
+    animation: scanMove 2.1s ease-in-out infinite;
+  }
+  @keyframes scanMove {
+    0% { top: 8%; }
+    50% { top: 90%; }
+    100% { top: 8%; }
+  }
+  .doodle-reading { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .doodle-wobble { flex-shrink: 0; animation: wobble 1.4s ease-in-out infinite; transform-origin: center; }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  .scan-bar { height: 2px; background: var(--f-line); margin-top: 16px; }
+  .scan-bar span { display: block; height: 100%; width: 72%; background: var(--card-butter); }
+
+  /* Step 3: Merge / Split Result on Sky Color Field */
+  .swatch-rect {
+    width: 12px;
+    height: 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .thumb-strip { display: flex; gap: 10px; margin-top: 12px; }
+  .mini-shot {
+    width: 68px;
+    height: 54px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--f-fg);
+  }
+
+  /* Step 4: Saved Complete on Forest Color Field */
+  .saved-poster {
+    margin-top: 18px;
+    background: var(--card-butter);
+    color: var(--on-butter);
+    padding: 20px;
+  }
+  .saved-photo {
+    height: 144px;
+    background: var(--art-cafe);
+    padding: 12px;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--canvas);
+  }
+
+  .colophon {
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .colophon-inner {
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: var(--track-meta);
+    color: var(--f-mute);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan-beam { animation: none; top: 50%; }
+    .doodle-wobble { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell field-butter" id="app-shell" role="application" aria-label="Scrave 캡처 추가와 AI 분석">
+  <header class="topbar">
+    <a href="01-vault-mobile.html" class="top-link"><span>← 닫기</span></a>
+    <span class="topbar-brand">my craves</span>
+    <span class="limit-label num-tab">최대 10장</span>
+  </header>
+
+  <div class="step-tabs" role="tablist" aria-label="추가 및 분석 단계 전환">
+    <button type="button" class="step-tab active" data-step="1" role="tab" aria-selected="true">( 01 추가 )</button>
+    <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">02 분석</button>
+    <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">03 결과</button>
+    <button type="button" class="step-tab" data-step="4" role="tab" aria-selected="false">04 완료</button>
+  </div>
+
+  <main class="viewport">
+    <!-- STEP 1: Whole-Screen Butter Color Field (High Contrast Ink + Cobalt CTA) -->
+    <section class="panel active" id="step-1" aria-label="캡처 추가 방법 선택">
+      <div class="sec-head">
+        <h1 class="sec-title"><span class="paren">(</span>캡처 추가<span class="paren">)</span></h1>
+        <span class="sec-num num-tab">01</span>
+      </div>
+
+      <p class="quota-note num-tab">
+        무료 보관함 <strong>08 / 100</strong>장 사용 중 · 비로그인 체험 분석 오늘 <strong>03 / 10</strong>회
+      </p>
+
+      <button type="button" class="cta-block" onclick="goStep(2)">
+        <div style="min-width:0;">
+          <div class="cta-block-title">( 사진 고르기 · 최대 10장 )</div>
+          <div class="cta-block-sub">사진의 주된 색으로 포스터 색면을 골라 정리해 드려요</div>
+        </div>
+        <span style="font-size:18px;flex-shrink:0;">→</span>
+      </button>
+
+      <div class="ed-block">
+        <div class="kicker">링크로 저장 · 모바일</div>
+        <div class="row-title">인스타그램 또는 스레드 게시물 주소</div>
+        <div class="link-row">
+          <input type="url" class="flat-input" value="https://instagram.com/p/example-orbit" aria-label="게시물 주소 입력" />
+          <button type="button" class="line-btn" onclick="goStep(2)">분석 —</button>
+        </div>
+      </div>
+
+      <div class="ed-block">
+        <button type="button" class="row-action-btn" onclick="location.href='09-settings-and-account.html'">
+          <div style="min-width:0;">
+            <div class="kicker">JSON 가져오기</div>
+            <div class="row-title">정리한 캡처 가져오기</div>
+            <div class="row-desc">미리 정리한 파일을 AI 분석 없이 바로 저장해요</div>
+          </div>
+          <span style="font-size:16px;flex-shrink:0;">→</span>
+        </button>
+      </div>
+
+      <div class="ed-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div style="min-width:0;">
+            <div class="kicker">스크린샷 자동 가져오기</div>
+            <div class="row-title">새 스크린샷 자동 정리 켜짐</div>
+            <div class="row-desc">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석해요.</div>
+          </div>
+          <button type="button" class="line-btn" onclick="this.textContent=this.textContent==='켜짐'?'꺼짐':'켜짐'">켜짐</button>
+        </div>
+      </div>
+
+      <div class="ed-block">
+        <p class="row-desc">웹에서는 화면 어디서나 붙여넣기(Ctrl/Cmd+V)와 드래그 앤 드롭으로 올릴 수 있어요.</p>
+      </div>
+
+      <footer class="colophon"><div class="colophon-inner num-tab"><span>MY CRAVES</span><span>2026.12</span></div></footer>
+    </section>
+
+    <!-- STEP 2: Whole-Screen Charcoal Color Field (High Contrast White + Butter CTA) -->
+    <section class="panel" id="step-2" aria-label="AI 분석 중">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="paren">(</span>캡처를 읽고 있어요<span class="paren">)</span></h2>
+        <span class="sec-num num-tab">02</span>
+      </div>
+
+      <div class="poster-preview-mat">
+        <div class="scan-beam" aria-hidden="true"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
+          <span style="font-family:var(--font-editorial);font-size:18px;font-weight:300;letter-spacing:0.04em;">my craves</span>
+          <span style="font-size:12px;color:var(--on-butter-mute);">주색 · 버터</span>
+        </div>
+        <div class="scan-photo">
+          <span class="scrim-tag">@seongsu_archive_log · 1/3</span>
+          <span class="scrim-tag">ORBIT 성수 · 연무장길 41-8</span>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--on-butter);">
+          <span>( 성수 로스터리 오르빗 )</span>
+          <span style="font-family:var(--font-editorial);font-size:16px;" class="num-tab">01</span>
+        </div>
+      </div>
+
+      <div class="doodle-reading">
+        <svg class="doodle-wobble" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="4" y="7" width="24" height="22" stroke="var(--canvas)" stroke-width="1.4"/>
+          <path d="M10 15h12M10 20h8" stroke="var(--canvas)" stroke-width="1.4"/>
+          <path d="M28 5L29.5 8.5L33 10L29.5 11.5L28 15L26.5 11.5L23 10L26.5 8.5Z" fill="var(--card-butter)"/>
+        </svg>
+        <div>
+          <div style="font-size:15px;font-weight:500;color:var(--on-charcoal);">사진 속 장소와 글을 살펴보고 있어요</div>
+          <div style="font-size:12px;color:var(--on-charcoal-mute);margin-top:3px;" class="num-tab">사진 3장 · Gemini AI · 72%</div>
+        </div>
+      </div>
+
+      <div class="scan-bar"><span></span></div>
+
+      <div class="ed-block">
+        <div class="kicker">방금 찾아낸 정보</div>
+        <div style="font-size:14px;font-weight:300;color:var(--on-charcoal);line-height:1.85;margin-top:8px;">
+          상호명 · 성수 로스터리 오르빗<br/>
+          주소 · 서울 성동구 연무장길 41-8<br/>
+          전화번호 · <span class="num-tab">02-555-0148</span><br/>
+          추천 색면 · 버터 (사진 속 원목·햇살 주색 기준)
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button type="button" class="line-btn" onclick="goStep(1)">취소 —</button>
+        <button type="button" class="cta-inline" style="flex:1;" onclick="goStep(3)">( 결과 확인 ) →</button>
+      </div>
+
+      <footer class="colophon"><div class="colophon-inner num-tab"><span>MY CRAVES</span><span>2026.12</span></div></footer>
+    </section>
+
+    <!-- STEP 3: Whole-Screen Sky Color Field (High Contrast Ink + Cobalt CTA) -->
+    <section class="panel" id="step-3" aria-label="여러 장 분석 결과">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="paren">(</span>합침 · 분리 결과<span class="paren">)</span></h2>
+        <span class="sec-num num-tab">03</span>
+      </div>
+
+      <p class="quota-note">
+        <strong>3장이 2개의 다른 콘텐츠로 분리되었어요.</strong> 같은 게시물 2장은 하나로 합쳤어요.
+      </p>
+
+      <div style="padding:18px 0;border-top:1px solid var(--f-line-strong);border-bottom:1px solid var(--f-line);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--f-mute);">
+          <span>갈 곳 · 장소</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--f-fg);">
+            <span class="swatch-rect" style="background:var(--card-butter);"></span>
+            버터 · 2장 합침
+          </span>
+        </div>
+        <div style="font-size:17px;font-weight:400;color:var(--f-fg);margin-top:8px;">( 성수 로스터리 오르빗 )</div>
+        <div class="row-desc">연무장길 41-8 · 전화 <span class="num-tab">02-555-0148</span> · 방문 후보</div>
+        <div class="thumb-strip" aria-label="원본 스크린샷 출처 썸네일">
+          <div class="mini-shot">사진 01</div>
+          <div class="mini-shot">사진 02</div>
+        </div>
+      </div>
+
+      <div style="padding:18px 0;border-bottom:1px solid var(--f-line);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--f-mute);">
+          <span>궁금한 정보 · 텍스트</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--f-fg);">
+            <span class="swatch-rect" style="background:var(--card-charcoal);"></span>
+            차콜 · 단독 1장
+          </span>
+        </div>
+        <div style="font-size:17px;font-weight:400;color:var(--f-fg);margin-top:8px;">( 실무용 AI 리서치 툴 6종 )</div>
+        <div class="row-desc">출처 인용 검증과 PDF 대조 도구 무료 한도를 요약했어요</div>
+        <div class="thumb-strip">
+          <div class="mini-shot">사진 03</div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <button type="button" class="cta-inline" onclick="goStep(4)">( 02개 모두 저장 ) →</button>
+      </div>
+
+      <footer class="colophon"><div class="colophon-inner num-tab"><span>MY CRAVES</span><span>2026.12</span></div></footer>
+    </section>
+
+    <!-- STEP 4: Whole-Screen Forest Color Field (High Contrast White + Butter CTA) -->
+    <section class="panel" id="step-4" aria-label="저장 완료">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="paren">(</span>갈 곳에 넣어 뒀어요<span class="paren">)</span></h2>
+        <span class="sec-num num-tab">04</span>
+      </div>
+
+      <p style="font-size:14px;font-weight:300;color:var(--on-forest);line-height:1.65;">
+        원본 이미지를 잘리지 않게 보관했고, 전화번호와 주소를 바로 쓸 수 있게 꺼내 두었어요.
+      </p>
+
+      <div class="saved-poster">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-family:var(--font-editorial);font-size:20px;font-weight:300;letter-spacing:0.04em;">my craves</span>
+          <span style="font-family:var(--font-editorial);font-size:19px;" class="num-tab">01</span>
+        </div>
+        <div class="saved-photo">
+          <span class="scrim-tag">ORBIT ROASTERY</span>
+          <span class="scrim-tag">연무장길 41-8 · 게이샤 드립</span>
+        </div>
+        <div style="font-size:15px;font-weight:400;color:var(--on-butter);">( 성수 로스터리 오르빗 )</div>
+        <div style="font-size:12px;color:var(--on-butter-mute);margin-top:6px;" class="num-tab">
+          전화 02-555-0148 · 보관함 08 / 100 · 외 1건 함께 저장됨
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <a href="02-capture-detail.html" class="cta-inline" style="flex:1;">( 보러 가기 ) →</a>
+        <a href="01-vault-mobile.html" class="line-btn">닫기 —</a>
+      </div>
+
+      <footer class="colophon"><div class="colophon-inner num-tab"><span>MY CRAVES</span><span>2026.12</span></div></footer>
+    </section>
+  </main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+  const STEP_META = {
+    '1': { field: 'field-butter', label: '01 추가' },
+    '2': { field: 'field-charcoal', label: '02 분석' },
+    '3': { field: 'field-sky', label: '03 결과' },
+    '4': { field: 'field-forest', label: '04 완료' }
+  };
+
+  function goStep(num) {
+    const key = String(num);
+    document.getElementById('app-shell').className = 'app-shell ' + STEP_META[key].field;
+    document.querySelectorAll('.step-tab').forEach(b => {
+      const k = b.dataset.step;
+      const active = k === key;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+      b.textContent = active ? `( ${STEP_META[k].label} )` : STEP_META[k].label;
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step-' + key).classList.add('active');
+  }
+  document.querySelectorAll('.step-tab').forEach(b => { b.onclick = () => goStep(b.dataset.step); });
+</script>
+</body>
+</html>

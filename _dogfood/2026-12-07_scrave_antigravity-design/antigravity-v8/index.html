@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave v8 — 10개 화면 시안 인덱스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.6;
+    background: var(--canvas);
+    color: var(--body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, a {
+    font-family: inherit;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 36px 36px 72px;
+  }
+  @media (max-width: 720px) {
+    .page { padding: 24px 18px 56px; }
+  }
+
+  /* Header */
+  .top {
+    padding-bottom: 24px;
+    border-bottom: var(--border-thin) solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+  }
+  .wordmark {
+    font-family: var(--font-editorial);
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+  .doc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .link-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: var(--border-thin) solid var(--ink);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .link-btn:hover { background: var(--ink); color: var(--canvas); }
+  .link-btn.primary {
+    background: var(--card-cobalt);
+    border-color: var(--card-cobalt);
+    color: var(--on-cobalt);
+    font-weight: 500;
+  }
+  .link-btn.primary:hover { background: var(--primary-pressed); border-color: var(--primary-pressed); }
+
+  /* 5 Measured Swatches Strip */
+  .palette-strip {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 760px) {
+    .palette-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .swatch-card {
+    background: var(--f-bg);
+    color: var(--f-fg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: var(--border-thin) solid var(--f-line);
+  }
+  .swatch-name { font-size: 13px; font-weight: 500; color: var(--f-fg); }
+  .swatch-hex { font-size: 12px; color: var(--f-mute); }
+  .swatch-ratio { font-size: 12px; color: var(--f-fg); margin-top: 4px; }
+
+  /* 6 Changes Grid */
+  .section {
+    margin-top: 40px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    margin-bottom: 18px;
+  }
+  .sec-title { font-size: 16px; font-weight: 400; color: var(--ink); }
+  .sec-title .paren { font-family: var(--font-editorial); font-size: 22px; font-weight: 300; margin: 0 3px; }
+  .sec-num { font-size: 14px; font-weight: 500; color: var(--mute); }
+
+  .changes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .changes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .changes-grid { grid-template-columns: 1fr; }
+  }
+  .change-box {
+    border: var(--border-thin) solid var(--hairline);
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .change-idx { font-size: 12px; font-weight: 500; color: var(--mute); }
+  .change-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-top: 4px; }
+  .change-desc { font-size: 13px; color: var(--body); margin-top: 6px; line-height: 1.6; }
+
+  /* Interactive Preview Workspace */
+  .viewer-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .viewer-layout { grid-template-columns: 1fr; }
+  }
+
+  .screen-list {
+    border-top: var(--border-thin) solid var(--ink);
+  }
+  .screen-item {
+    width: 100%;
+    border: none;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    background: var(--canvas);
+    color: var(--ink);
+    padding: 12px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+  }
+  .screen-item:hover { background: var(--surface); }
+  .screen-item.active {
+    background: var(--card-charcoal);
+    color: var(--on-charcoal);
+    border-bottom-color: var(--card-charcoal);
+  }
+  .screen-item.active .scr-meta { color: var(--on-charcoal-mute); }
+  .scr-left { min-width: 0; }
+  .scr-title { font-size: 14px; font-weight: 500; }
+  .scr-meta { font-size: 12px; color: var(--mute); margin-top: 2px; }
+  .scr-tag { font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+
+  .stage-box {
+    border: var(--border-thin) solid var(--hairline);
+    background: var(--bg-stage);
+    padding: 20px;
+  }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+  }
+  .stage-name { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .stage-file { font-size: 12px; color: var(--mute); margin-top: 2px; }
+
+  .frame-wrap {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .preview-frame {
+    width: 390px;
+    height: 844px;
+    border: var(--border-thin) solid var(--hairline);
+    background: var(--canvas);
+    display: block;
+    flex-shrink: 0;
+  }
+  .preview-frame.desktop-mode {
+    width: 100%;
+    min-width: 960px;
+    height: 900px;
+  }
+
+  /* Full Screen Links Table */
+  .screen-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--border-thin) solid var(--ink);
+  }
+  .screen-table th,
+  .screen-table td {
+    padding: 12px 10px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+  }
+  .screen-table th { font-weight: 500; color: var(--ink); background: var(--surface); }
+  .screen-table a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  .colophon {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: var(--border-thin) solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1 class="wordmark">my craves</h1>
+      <p class="subtitle">Scrave 8차 시안 — 레퍼런스 실측 5색 · 화면 문구 정리 · 10개 전체 화면 (HTML · CSS)</p>
+    </div>
+    <div class="doc-links">
+      <a href="screens/01-vault-mobile.html" class="link-btn primary">( 모바일 보관함 열기 ) →</a>
+      <a href="screens/01-vault-desktop.html" class="link-btn">데스크톱 보관함</a>
+      <a href="CONCEPT.md" class="link-btn">CONCEPT.md</a>
+      <a href="README.md" class="link-btn">README.md</a>
+    </div>
+  </header>
+
+  <section class="palette-strip" aria-label="레퍼런스 실측 5색 팔레트">
+    <div class="swatch-card field-sky">
+      <span class="swatch-name">01 · 하늘</span>
+      <span class="swatch-hex num-unit">--card-sky · #D2E4E8</span>
+      <span class="swatch-ratio num-unit">본문 13.1:1 · 보조 9.8:1</span>
+    </div>
+    <div class="swatch-card field-cobalt">
+      <span class="swatch-name">02 · 코발트</span>
+      <span class="swatch-hex num-unit">--card-cobalt · #0273C3</span>
+      <span class="swatch-ratio num-unit">흰 글자 4.95:1 · 보조 4.7:1</span>
+    </div>
+    <div class="swatch-card field-charcoal">
+      <span class="swatch-name">03 · 차콜</span>
+      <span class="swatch-hex num-unit">--card-charcoal · #2F3237</span>
+      <span class="swatch-ratio num-unit">흰 글자 12.9:1 · 보조 10.7:1</span>
+    </div>
+    <div class="swatch-card field-butter">
+      <span class="swatch-name">04 · 버터</span>
+      <span class="swatch-hex num-unit">--card-butter · #EED38F</span>
+      <span class="swatch-ratio num-unit">본문 11.8:1 · 보조 8.8:1</span>
+    </div>
+    <div class="swatch-card field-forest">
+      <span class="swatch-name">05 · 숲 초록</span>
+      <span class="swatch-hex num-unit">--card-forest · #2A4E37</span>
+      <span class="swatch-ratio num-unit">흰 글자 9.4:1 · 보조 8.1:1</span>
+    </div>
+  </section>
+
+  <section class="section" aria-label="7차 대비 8차 변경 6가지">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="paren">(</span>7차 대비 8차 변경 <span class="num-unit">06가지</span><span class="paren">)</span></h2>
+      <span class="sec-num num-unit">01 — 06</span>
+    </div>
+    <div class="changes-grid">
+      <div class="change-box">
+        <div class="change-idx num-unit">01 · 실측 5색</div>
+        <div class="change-title">카드 5색 원값 적용과 대비 재계산</div>
+        <p class="change-desc">코발트 <span class="num-unit">#0273C3</span>(흰 글자 <span class="num-unit">4.95:1</span>), 차콜 <span class="num-unit">#2F3237</span>, 버터 <span class="num-unit">#EED38F</span>, 숲 초록 <span class="num-unit">#2A4E37</span>, 하늘 <span class="num-unit">#D2E4E8</span>로 맞추고 모든 주석 대비를 다시 계산했어요.</p>
+      </div>
+      <div class="change-box">
+        <div class="change-idx num-unit">02 · 화면 문구</div>
+        <div class="change-title">디자인 내부 용어 제거</div>
+        <p class="change-desc">색 이름과 색면 설명 대신 분류와 캡처 종류를 쓰고, 안내 문구도 「사진을 읽고 알맞게 정리해 드려요」처럼 쉽게 바꿨어요.</p>
+      </div>
+      <div class="change-box">
+        <div class="change-idx num-unit">03 · 개발 수치 제거</div>
+        <div class="change-title">확신도 수치 제거와 쉬운 안내</div>
+        <p class="change-desc">「확신도 0.97」·「확신도 0.5 미만」 같은 개발 수치를 빼고 「분류를 확인해 주세요」로 고쳤어요.</p>
+      </div>
+      <div class="change-box">
+        <div class="change-idx num-unit">04 · 카드 머리 정리</div>
+        <div class="change-title">카드 머리에서 워드마크 분리</div>
+        <p class="change-desc">모든 카드 머리의 「my craves」를 빼고 분류(도형 + 이름)와 날짜를 두었으며, 「my craves」는 화면 맨 위 워드마크에만 남겼어요.</p>
+      </div>
+      <div class="change-box">
+        <div class="change-idx num-unit">05 · 괄호 겹침 해소</div>
+        <div class="change-title">중첩 괄호 제거와 부제 분리</div>
+        <p class="change-desc">항공권 제목 안의 (KR804)를 괄호 제목 밖 다음 줄이나 꼬리말로 빼서 괄호 안에 괄호가 겹치지 않게 했어요.</p>
+      </div>
+      <div class="change-box">
+        <div class="change-idx num-unit">06 · 숫자 줄바꿈</div>
+        <div class="change-title">숫자와 단위 묶음 보호</div>
+        <p class="change-desc">「<span class="num-unit">03 / 10회</span>」「<span class="num-unit">08 / 100장</span>」 등 숫자와 단위가 줄바꿈으로 갈라지지 않게 <span class="num-unit">.num-unit</span> 규칙을 전 화면에 적용했어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="화면 미리보기">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="paren">(</span>전체 화면 미리보기 · <span class="num-unit">10개</span><span class="paren">)</span></h2>
+      <span class="sec-num num-unit">01 — 10</span>
+    </div>
+
+    <div class="viewer-layout">
+      <div class="screen-list" id="screen-list" role="tablist" aria-label="화면 선택"></div>
+      <div class="stage-box">
+        <div class="stage-bar">
+          <div>
+            <div class="stage-name" id="stage-name">01 · 보관함 (모바일)</div>
+            <div class="stage-file num-tab" id="stage-file">screens/01-vault-mobile.html · 390×844</div>
+          </div>
+          <a href="screens/01-vault-mobile.html" target="_blank" rel="noopener" class="link-btn" id="stage-open">새 창으로 열기 →</a>
+        </div>
+        <div class="frame-wrap">
+          <iframe src="screens/01-vault-mobile.html" title="선택한 화면 미리보기" class="preview-frame" id="preview-frame"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="전체 화면 목록">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="paren">(</span>화면별 파일과 8차 수정 요약<span class="paren">)</span></h2>
+      <span class="sec-num num-unit">10 Files</span>
+    </div>
+    <table class="screen-table">
+      <thead>
+        <tr>
+          <th style="width:68px;">번호</th>
+          <th style="width:220px;">화면 파일</th>
+          <th style="width:110px;">기준 크기</th>
+          <th>8차 주요 반영 내역</th>
+        </tr>
+      </thead>
+      <tbody id="screen-tbody"></tbody>
+    </table>
+  </section>
+
+  <footer class="colophon num-tab">
+    <span>SCRAVE · V8 DESIGN SPEC</span>
+    <span class="num-unit">2026.12.07</span>
+  </footer>
+</div>
+
+<script>
+  const SCREENS = [
+    { num:'01', name:'보관함 (모바일)', file:'screens/01-vault-mobile.html', size:'390×844', desktop:false, note:'카드 머리 분류+날짜 전환 · 확인 필요 쉬운 문구 · 숫자/단위 줄바꿈 보호' },
+    { num:'02', name:'보관함 (데스크톱)', file:'screens/01-vault-desktop.html', size:'1440×900', desktop:true, note:'우측 패널·카드 머리 워드마크/색 이름 제거 · 확신도 제거 · 항공권 괄호 분리' },
+    { num:'03', name:'캡처 상세', file:'screens/02-capture-detail.html', size:'390×844', desktop:false, note:'상세 탭·상단 띠 색 이름 제거 · 확신도 0.97 제거 · 항공권 편명/예약번호 다음 줄 분리' },
+    { num:'04', name:'캡처 추가와 AI 분석', file:'screens/03-add-and-analyze.html', size:'390×844', desktop:false, note:'03 / 10회·08 / 100장 줄바꿈 방지 · 색면 안내 문구 교체 · 미리보기/완료 카드 머리 정리' },
+    { num:'05', name:'지도와 장소 팝업', file:'screens/04-map-and-place.html', size:'390×844', desktop:false, note:'하단 시트 색 이름 제거 · 항공권 괄호 겹침 해소 · 경유 시간/좌표 줄바꿈 보호' },
+    { num:'06', name:'동선 가이드와 공유', file:'screens/05-guide-draft-and-share.html', size:'390×844', desktop:false, note:'공개 공유 장소 카드 머리 분류+날짜 전환 · 장소 수·시간·한도 줄바꿈 보호' },
+    { num:'07', name:'빈 보관함 첫 실행', file:'screens/06-empty-state.html', size:'390×844', desktop:false, note:'포스터/색면 설명 문구를 쉬운 문구로 교체 · 한도/매수 줄바꿈 보호' },
+    { num:'08', name:'검색 결과', file:'screens/07-search-results.html', size:'390×844', desktop:false, note:'항공권 검색 결과 괄호 겹침 해소 및 편명·예약번호 다음 줄 배치' },
+    { num:'09', name:'장소·텍스트 모아보기', file:'screens/08-places-collection.html', size:'390×844', desktop:false, note:'항공권 항목 괄호 겹침 해소 · 선택 개수·단위 줄바꿈 보호' },
+    { num:'10', name:'설정·계정·스티커북', file:'screens/09-settings-and-account.html', size:'390×844', desktop:false, note:'무료 한도 08 / 100장 · 02 / 20개 · 03 / 10회 줄바꿈 보호 · 실측 5색 스와치 반영' }
+  ];
+
+  const listEl = document.getElementById('screen-list');
+  const tbodyEl = document.getElementById('screen-tbody');
+  const frameEl = document.getElementById('preview-frame');
+  const nameEl = document.getElementById('stage-name');
+  const fileEl = document.getElementById('stage-file');
+  const openEl = document.getElementById('stage-open');
+
+  function selectScreen(idx) {
+    const s = SCREENS[idx];
+    document.querySelectorAll('.screen-item').forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    nameEl.textContent = `${s.num} · ${s.name}`;
+    fileEl.textContent = `${s.file} · ${s.size}`;
+    openEl.href = s.file;
+    frameEl.src = s.file;
+    frameEl.classList.toggle('desktop-mode', s.desktop);
+  }
+
+  listEl.innerHTML = SCREENS.map((s, idx) => `
+    <button type="button" class="screen-item ${idx === 0 ? 'active' : ''}" role="tab" aria-selected="${idx === 0}" onclick="selectScreen(${idx})">
+      <div class="scr-left">
+        <div class="scr-title num-tab">${s.num} · ${s.name}</div>
+        <div class="scr-meta">${s.file}</div>
+      </div>
+      <span class="scr-tag num-unit">${s.size}</span>
+    </button>
+  `).join('');
+
+  tbodyEl.innerHTML = SCREENS.map(s => `
+    <tr>
+      <td class="num-unit">${s.num}</td>
+      <td><a href="${s.file}">${s.name}</a></td>
+      <td class="num-unit">${s.size}</td>
+      <td>${s.note}</td>
+    </tr>
+  `).join('');
+</script>
+</body>
+</html>

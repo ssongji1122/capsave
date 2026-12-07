@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 보관함 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    --bg-stage: #E4E6E1;
+    --bg-canvas: #F3F4F1;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E9ECE7;
+    --bg-dark: #111315;
+    --ink-primary: #111315;
+    --ink-secondary: #4A5056;
+    --ink-muted: #5D646B;
+    --line-hairline: #D5D8D3;
+    --line-strong: #111315;
+    --line-dashed: #A7AEA6;
+    --accent-signal: #C83219;
+    --accent-signal-bg: #FDECE9;
+    --accent-verified: #0F6B4E;
+    --accent-verified-bg: #E7F4EF;
+    --cat-item: #B84A00;
+    --cat-item-bg: #FFF1E6;
+    --cat-place: #C4292B;
+    --cat-place-bg: #FDECEC;
+    --cat-info: #1552B3;
+    --cat-info-bg: #EAF1FC;
+    --cat-travel: #5338B8;
+    --cat-travel-bg: #F0ECFD;
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Space Grotesk", "Pretendard Variable", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-stage);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.in-iframe {
+    padding: 0;
+    background: var(--bg-canvas);
+  }
+
+  .device {
+    width: 390px;
+    min-height: 844px;
+    background: var(--bg-canvas);
+    border: 1px solid #C6CAC3;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 48px rgba(17, 19, 21, 0.12);
+  }
+
+  body.in-iframe .device {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 844px;
+    height: 100%;
+  }
+
+  /* Focus ring */
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  /* Status bar */
+  .statusbar {
+    height: 36px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--line-hairline);
+    flex-shrink: 0;
+  }
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Scroll viewport */
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 92px;
+  }
+
+  /* Top index header */
+  .header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-hairline);
+    padding: 14px 16px 12px;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-meta .quota-pill {
+    padding: 2px 6px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 4px;
+    background: var(--bg-canvas);
+    color: var(--ink-secondary);
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-top: 3px;
+  }
+  .brand-sub {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-sub .dot-sep {
+    width: 3px;
+    height: 3px;
+    background: var(--ink-muted);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .header-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line-hairline);
+    background: var(--bg-surface);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-primary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease);
+  }
+  .icon-btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--ink-primary);
+  }
+
+  /* Quick search slot */
+  .search-slot {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: border-color 180ms var(--ease);
+  }
+  .search-slot:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+  .search-slot .kbd {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 4px;
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+  }
+
+  /* Guest notice strip */
+  .guest-strip {
+    margin: 10px 16px 0;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .guest-strip a {
+    color: var(--ink-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* Urgent ticket strip */
+  .urgent-ticket {
+    margin: 10px 16px 0;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--ink-primary);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .urgent-top {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dday-stamp {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--accent-signal);
+    color: #FFFFFF;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .urgent-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .urgent-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .urgent-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .urgent-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--ink-primary);
+    border-radius: 6px;
+    background: var(--bg-dark);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .urgent-slip {
+    border-top: 1px dashed var(--line-dashed);
+    padding: 6px 12px;
+    background: #FAFBF9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-secondary);
+  }
+
+  /* Auto-import collapsible bar (mobile exclusive) */
+  .auto-import {
+    margin: 10px 16px 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .auto-title {
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-verified);
+    display: inline-block;
+  }
+  .auto-sub {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-top: 3px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--bg-subtle);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 66%;
+    background: var(--ink-primary);
+    transition: width 240ms var(--ease);
+  }
+  .auto-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .micro-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .micro-btn:hover {
+    border-color: var(--ink-primary);
+  }
+  .auto-notice {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Category Index Tabs */
+  .tabs-wrap {
+    margin-top: 14px;
+    padding: 0 16px;
+  }
+  .cat-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+
+  .cat-tab {
+    min-height: 44px;
+    padding: 0 11px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 180ms var(--ease);
+  }
+  .cat-tab .cnt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .cat-tab[aria-selected="true"] {
+    background: var(--bg-dark);
+    color: #FFFFFF;
+    border-color: var(--bg-dark);
+  }
+  .cat-tab[aria-selected="true"] .cnt {
+    color: #C8CDD2;
+  }
+
+  /* Lens row */
+  .lens-row {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lens-row::-webkit-scrollbar { display: none; }
+  .lens-chip {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px dashed var(--line-dashed);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lens-chip[aria-pressed="true"] {
+    background: var(--bg-surface);
+    border-style: solid;
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  /* Needs review queue */
+  .review-queue {
+    margin: 12px 16px 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-signal);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .review-head {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--accent-signal-bg);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-signal);
+    cursor: pointer;
+    text-align: left;
+  }
+  .review-list {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .review-list.collapsed { display: none; }
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-hairline);
+  }
+  .review-item:first-child { padding-top: 0; border-top: none; }
+  .review-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .review-item-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .review-btns {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .rev-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 9px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 5px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rev-btn:hover { border-color: var(--ink-primary); background: var(--bg-subtle); }
+  .rev-btn.del { color: var(--accent-signal); border-color: #E7B7AF; }
+
+  /* Toolbar: view mode + sort */
+  .toolbar {
+    margin: 14px 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .seg-control {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .seg-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 2px rgba(17,19,21,0.08);
+  }
+  .sort-select {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Related sort banner */
+  .related-banner {
+    margin: 8px 16px 0;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--ink-primary);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    display: none;
+  }
+  .related-banner.visible { display: block; }
+  .related-banner strong { color: var(--ink-primary); }
+
+  /* Section ruler */
+  .month-ruler {
+    margin: 16px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .month-label {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+  .month-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .ruler-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line-hairline);
+  }
+
+  /* Hero Featured Capture (Latest) */
+  .hero-mount {
+    margin: 12px 16px 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .mount-bar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .cat-item { color: var(--cat-item); background: var(--cat-item-bg); }
+  .cat-place { color: var(--cat-place); background: var(--cat-place-bg); }
+  .cat-info { color: var(--cat-info); background: var(--cat-info-bg); }
+  .cat-travel { color: var(--cat-travel); background: var(--cat-travel-bg); }
+
+  /* Original capture canvas: NEVER clipped or covered by decorative elements */
+  .specimen-frame {
+    padding: 10px 12px;
+    background: #F8F9F7;
+  }
+  .specimen-inner {
+    border: 1px solid var(--line-hairline);
+    border-radius: 2px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  /* Realistic CSS mock captures */
+  .mock-ig {
+    padding: 12px;
+    background: #FFFFFF;
+  }
+  .mock-ig-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+  }
+  .mock-ig-photo {
+    height: 146px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #2D3134 0%, #4E555A 48%, #B9A38A 100%);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 10px;
+    color: #FFFFFF;
+  }
+  .mock-ig-photo-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: rgba(17,19,21,0.72);
+    padding: 5px 8px;
+    border-radius: 2px;
+  }
+  .mock-ig-caption {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  .hero-body {
+    padding: 12px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .card-summary {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+  .card-meta-row {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .overlap-tag {
+    display: inline-flex;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-verified-bg);
+    color: var(--accent-verified);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .card-slip {
+    border-top: 1px dashed var(--line-dashed);
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: #FAFBF9;
+  }
+  .slip-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .slip-btn:hover { background: var(--bg-subtle); }
+
+  /* 2-col precision archival grid */
+  .grid-2 {
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .grid-2.single-mode {
+    grid-template-columns: 1fr;
+  }
+  .grid-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .grid-card-top {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .slide-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+  .thumb-box {
+    padding: 8px;
+    background: #F8F9F7;
+  }
+  .thumb-art {
+    height: 108px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 2px;
+    background: #FFFFFF;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .grid-2.single-mode .thumb-art {
+    height: 190px;
+    padding: 14px;
+  }
+  .grid-card-body {
+    padding: 9px 10px 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .grid-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--ink-primary);
+  }
+  .grid-summary {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.4;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .grid-footer {
+    border-top: 1px dashed var(--line-dashed);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+    background: #FAFBF9;
+  }
+  .grid-link {
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Single slide pager */
+  .pager-row {
+    margin: 10px 16px 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-hairline);
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+  .pager-row.visible { display: flex; }
+
+  /* Load more button */
+  .load-more-wrap {
+    padding: 16px;
+  }
+  .load-more-btn {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line-hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .load-more-btn:hover { border-color: var(--ink-primary); }
+
+  /* 4-Dock Archive Rail (Bottom Nav) */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 70px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--ink-primary);
+    padding: 8px 12px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 1.15fr;
+    gap: 6px;
+    align-items: center;
+  }
+  .dock-item {
+    min-height: 48px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dock-item.active {
+    background: var(--bg-canvas);
+    border-color: var(--line-hairline);
+    color: var(--ink-primary);
+  }
+  .dock-add {
+    min-height: 48px;
+    border-radius: 6px;
+    border: 1px solid var(--bg-dark);
+    background: var(--bg-dark);
+    color: #FFFFFF;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dock-add:hover { background: #262A2E; }
+
+  /* Mini mock art inside thumbnails */
+  .flight-mini {
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .flight-route {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--ink-primary);
+  }
+  .qr-mini {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--ink-primary);
+    background:
+      repeating-linear-gradient(90deg, #111315 0 3px, #FFF 3px 6px),
+      repeating-linear-gradient(0deg, #111315 0 3px, transparent 3px 6px);
+    background-blend-mode: multiply;
+  }
+  .stay-banner {
+    height: 52px;
+    background: linear-gradient(135deg, #3B525E 0%, #7C929C 60%, #C6C1B5 100%);
+    border-radius: 2px;
+  }
+  .spec-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .spec-bar {
+    height: 8px;
+    background: var(--bg-subtle);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .spec-bar span {
+    display: block;
+    height: 100%;
+    background: var(--ink-primary);
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 80px;
+    background: var(--bg-dark);
+    color: #FFFFFF;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+  }
+  .toast.show { display: flex; }
+  .toast button {
+    min-height: 44px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="device" role="application" aria-label="Scrave 모바일 보관함">
+  <div class="statusbar">
+    <span>09:41</span>
+    <span>LIGHTBOX · 2026.12</span>
+    <span class="status-right">5G · 88%</span>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <!-- Top Index Header -->
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <div class="brand-meta">
+            <span>2026 · 12월 인덱스</span>
+            <span class="quota-pill" id="quota-pill">8 / 100</span>
+          </div>
+          <h1 class="brand-title">my craves</h1>
+          <p class="brand-sub">
+            <span>AI 캡처 오거나이저</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span id="monthly-copy">이번 달에 6장을 모았어요</span>
+          </p>
+        </div>
+        <div class="header-actions">
+          <a href="07-search-results.html" class="icon-btn" aria-label="캡처 검색">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </a>
+          <a href="09-settings-and-account.html" class="icon-btn" aria-label="설정 및 계정">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <a href="07-search-results.html" class="search-slot" aria-label="캡처 검색 열기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>캡처 검색... (글자 · 장소 · 예약번호)</span>
+        <span class="kbd">8장</span>
+      </a>
+    </header>
+
+    <!-- Non-login device storage notice -->
+    <div class="guest-strip" role="status">
+      <span>이 기기에 보관하고 있어요.</span>
+      <a href="09-settings-and-account.html">로그인해서 내 캡처 불러오기</a>
+    </div>
+
+    <!-- Urgent Capture Ticket Strip (Within 7 days: 2026-12-09, 2일 뒤) -->
+    <section class="urgent-ticket" aria-label="곧 필요한 캡처">
+      <div class="urgent-top">
+        <span class="dday-stamp">2일 뒤</span>
+        <div class="urgent-info">
+          <div class="urgent-label">곧 필요한 캡처 · 2026.12.09</div>
+          <div class="urgent-title">인천 → 후쿠오카 항공권 예약 확인 (KR804)</div>
+        </div>
+        <a href="02-capture-detail.html" class="urgent-btn">보기</a>
+      </div>
+      <div class="urgent-slip">
+        <span>예약번호 FK942M · QR 포함 2장</span>
+        <span>오프라인 원본 준비됨</span>
+      </div>
+    </section>
+
+    <!-- Mobile Screenshot Auto-Import Panel -->
+    <section class="auto-import" aria-label="스크린샷 자동 가져오기">
+      <div class="auto-row">
+        <div class="auto-title">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="auto-status-text">새 스크린샷 정리 중 2장 남음</span>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);" id="auto-pct">4/6</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" id="auto-fill"></div>
+      </div>
+      <div class="auto-controls">
+        <button type="button" class="micro-btn" id="auto-toggle-btn">일시정지</button>
+        <button type="button" class="micro-btn" id="auto-retry-btn">실패 1장 다시 시도</button>
+        <a href="05-guide-draft-and-share.html" class="micro-btn" style="text-decoration:none;">내 가이드 2</a>
+      </div>
+      <p class="auto-notice">사진 접근 허용됨 · 이미지는 AI(Gemini)로 보내 분석합니다. 일일 한도 초과 시 남은 장은 내일 정리합니다.</p>
+    </section>
+
+    <!-- Category Tabs (Sum = 1 + 3 + 2 + 2 = 8) -->
+    <nav class="tabs-wrap" aria-label="보관함 분류와 다시 꺼내 보기">
+      <div class="cat-tabs" role="tablist">
+        <button class="cat-tab" role="tab" aria-selected="true" data-cat="all">
+          <span>전체</span><span class="cnt">8</span>
+        </button>
+        <button class="cat-tab" role="tab" aria-selected="false" data-cat="item">
+          <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="1" width="7" height="7" transform="rotate(45 6 1)" fill="#B84A00"/></svg>
+          <span>물건</span><span class="cnt">1</span>
+        </button>
+        <button class="cat-tab" role="tab" aria-selected="false" data-cat="place">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="#C4292B" stroke-width="1.6"/><circle cx="6" cy="6" r="2" fill="#C4292B"/></svg>
+          <span>갈 곳</span><span class="cnt">3</span>
+        </button>
+        <button class="cat-tab" role="tab" aria-selected="false" data-cat="info">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1.5 11,10.5 1,10.5" fill="#1552B3"/></svg>
+          <span>궁금한 정보</span><span class="cnt">2</span>
+        </button>
+        <button class="cat-tab" role="tab" aria-selected="false" data-cat="travel">
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1L7.4 4.6L11 6L7.4 7.4L6 11L4.6 7.4L1 6L4.6 4.6Z" fill="#5338B8"/></svg>
+          <span>여행</span><span class="cnt">2</span>
+        </button>
+      </div>
+
+      <!-- Re-visit Lenses -->
+      <div class="lens-row" aria-label="다시 꺼내 보기 렌즈">
+        <button class="lens-chip" aria-pressed="false" data-lens="trip">여행·예약 묶음 (2)</button>
+        <button class="lens-chip" aria-pressed="false" data-lens="action">할 일·행동 (4)</button>
+        <button class="lens-chip" aria-pressed="false" data-lens="ref">다시 발견·취향 (4)</button>
+      </div>
+    </nav>
+
+    <!-- Needs Review Queue (confidence < 0.5: 2 items) -->
+    <section class="review-queue" id="review-queue" aria-label="분류 확인 필요 목록">
+      <button type="button" class="review-head" id="review-toggle" aria-expanded="true">
+        <span id="review-count-label">확인 필요 2개 · 확신도 0.5 미만</span>
+        <span style="font-family:var(--font-mono);font-size:11px;">접기</span>
+      </button>
+      <div class="review-list" id="review-list">
+        <div class="review-item" data-review-id="7">
+          <div>
+            <div class="review-item-title">#07 한남 빈티지 서점 페이퍼룸</div>
+            <div class="review-item-meta">확신도 0.42 · 현재: 갈 곳(place)</div>
+          </div>
+          <div class="review-btns">
+            <button type="button" class="rev-btn" data-resolve="7" data-type="장소">장소</button>
+            <button type="button" class="rev-btn" data-resolve="7" data-type="텍스트">텍스트</button>
+            <button type="button" class="rev-btn del" data-resolve="7" data-type="삭제" aria-label="한남 빈티지 서점 삭제">삭제</button>
+          </div>
+        </div>
+        <div class="review-item" data-review-id="8">
+          <div>
+            <div class="review-item-title">#08 토마토 된장 파스타 레시피</div>
+            <div class="review-item-meta">확신도 0.46 · 현재: 궁금한 정보(text)</div>
+          </div>
+          <div class="review-btns">
+            <button type="button" class="rev-btn" data-resolve="8" data-type="장소">장소</button>
+            <button type="button" class="rev-btn" data-resolve="8" data-type="텍스트">텍스트</button>
+            <button type="button" class="rev-btn del" data-resolve="8" data-type="삭제" aria-label="토마토 된장 파스타 삭제">삭제</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Mode & Sort Toolbar -->
+    <div class="toolbar">
+      <div class="seg-control" role="group" aria-label="보기 방식">
+        <button type="button" class="seg-btn" id="view-grid" aria-pressed="true">모아보기</button>
+        <button type="button" class="seg-btn" id="view-single" aria-pressed="false">한 장씩</button>
+      </div>
+      <select class="sort-select" id="sort-select" aria-label="정렬 방식">
+        <option value="recent">최근 저장순</option>
+        <option value="schedule">일정 가까운순</option>
+        <option value="related">연관순 (기준: #01 성수 오르빗)</option>
+      </select>
+    </div>
+
+    <div class="related-banner" id="related-banner">
+      기준 카드 <strong>#01 성수 로스터리 오르빗</strong>과 태그·지역·출처가 겹치는 순서로 정렬했어요.
+    </div>
+
+    <!-- Single-card pager (visible in 한 장씩 mode) -->
+    <div class="pager-row" id="pager-row">
+      <button type="button" class="micro-btn" id="prev-slide">이전 장</button>
+      <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;" id="slide-counter">1 / 8</span>
+      <button type="button" class="micro-btn" id="next-slide">다음 장</button>
+    </div>
+
+    <!-- Dynamic Capture List Container -->
+    <div id="capture-feed"></div>
+
+    <div class="load-more-wrap">
+      <button type="button" class="load-more-btn" id="load-more-btn">더 보기 (현재 8장 모두 표시됨)</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-close">닫기</button>
+  </div>
+
+  <!-- 4-Dock Archive Rail -->
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-item active" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+      <span>보관함</span>
+    </a>
+    <a href="04-map-and-place.html" class="dock-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>지도</span>
+    </a>
+    <a href="08-places-collection.html" class="dock-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>
+      <span>모아보기·동선</span>
+    </a>
+    <a href="03-add-and-analyze.html" class="dock-add" aria-label="새 캡처 추가">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
+      <span>담기</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CAPTURES = [
+    {
+      id: 1, num: '#01', month: '12월', date: '2026.12.07', schedule: '2026.12.10', scheduleDays: 3,
+      cat: 'place', catLabel: '갈 곳', dataType: 'place',
+      title: '성수 로스터리 오르빗',
+      summary: '핸드드립 에티오피아 게이샤와 바 좌석 콘센트. 연무장길 41-8, 09:00-20:00.',
+      source: 'instagram · @seongsu_archive_log',
+      lenses: ['action', 'ref'],
+      overlap: '기준 카드 · 서울 장소 · #성수카페',
+      relScore: 100,
+      hasMap: true,
+      artType: 'cafe'
+    },
+    {
+      id: 2, num: '#02', month: '12월', date: '2026.12.06', schedule: '2026.12.09', scheduleDays: 2,
+      cat: 'travel', catLabel: '여행', dataType: 'place',
+      title: '인천 → 후쿠오카 항공권 예약 확인 (KR804)',
+      summary: '제1터미널 08:25 출발 · 예약번호 FK942M · 모바일 탑승권 QR 포함.',
+      source: 'other · 이메일 캡처',
+      lenses: ['trip', 'action'],
+      overlap: '12월 일정 겹침 (2일 뒤)',
+      relScore: 60,
+      hasMap: true,
+      artType: 'flight'
+    },
+    {
+      id: 3, num: '#03', month: '12월', date: '2026.12.05', schedule: '2026.12.19', scheduleDays: 12,
+      cat: 'travel', catLabel: '여행', dataType: 'place',
+      title: '제주 애월 돌집 스테이 모래결',
+      summary: '체크인 16:00 · 예약번호 ST-2026-8841 · 애월해안로 612, 전용 주차.',
+      source: 'instagram · @jeju_stay_note',
+      lenses: ['trip', 'action'],
+      overlap: '출처 앱 겹침 (instagram)',
+      relScore: 72,
+      hasMap: true,
+      artType: 'stay'
+    },
+    {
+      id: 4, num: '#04', month: '12월', date: '2026.12.04', schedule: null, scheduleDays: 999,
+      cat: 'place', catLabel: '갈 곳', dataType: 'place',
+      title: '연남 우동 공방 하루',
+      summary: '붓카케 우동과 닭튀김. 점심 웨이팅 11:20 테이블링 등록 추천.',
+      source: 'naver · 연남식탁노트',
+      lenses: ['action'],
+      overlap: '같은 분류(갈 곳) · 서울 지역',
+      relScore: 88,
+      hasMap: true,
+      artType: 'udon'
+    },
+    {
+      id: 5, num: '#05', month: '12월', date: '2026.12.03', schedule: null, scheduleDays: 999,
+      cat: 'item', catLabel: '물건', dataType: 'text',
+      title: '노이즈 캔슬링 무선 이어폰 S-400 비교표',
+      summary: '멀티포인트 2대, 통화 잡음 억제 수치, 무게 5.4g 비교 정리.',
+      source: 'youtube · 사운드체크랩',
+      lenses: ['ref'],
+      overlap: '메모 남긴 비교 자료',
+      relScore: 30,
+      hasMap: false,
+      artType: 'spec'
+    },
+    {
+      id: 6, num: '#06', month: '12월', date: '2026.12.02', schedule: null, scheduleDays: 999,
+      cat: 'info', catLabel: '궁금한 정보', dataType: 'text',
+      title: '2026 실무용 AI 리서치 툴 6종 정리',
+      summary: '출처 인용 검증·PDF 요약·문서 비교 도구별 무료 한도 요약.',
+      source: 'threads · @workflow_daily',
+      lenses: ['ref'],
+      overlap: '작업 참고 이유 겹침',
+      relScore: 45,
+      hasMap: false,
+      artType: 'tools'
+    },
+    {
+      id: 7, num: '#07', month: '11월', date: '2026.11.28', schedule: null, scheduleDays: 999,
+      cat: 'place', catLabel: '갈 곳', dataType: 'place',
+      title: '한남 빈티지 서점 페이퍼룸',
+      summary: '건축·사진집 큐레이션 서점. 이태원로54길 18, 월요일 휴무.',
+      source: 'threads · @bookwalk_kr',
+      lenses: ['ref'],
+      overlap: '같은 분류(갈 곳) · 서울 지역 · 작업 참고',
+      relScore: 92,
+      hasMap: true,
+      artType: 'book'
+    },
+    {
+      id: 8, num: '#08', month: '11월', date: '2026.11.24', schedule: null, scheduleDays: 999,
+      cat: 'info', catLabel: '궁금한 정보', dataType: 'text',
+      title: '팬 하나로 끝내는 토마토 된장 파스타 레시피',
+      summary: '방울토마토 15알, 된장 반 큰술, 마늘 4쪽, 면수 120ml 10분 조리.',
+      source: 'instagram · @table_tenmin',
+      lenses: [],
+      overlap: '출처 앱 겹침 (instagram)',
+      relScore: 68,
+      hasMap: false,
+      artType: 'recipe'
+    }
+  ];
+
+  const CAT_ICON = {
+    item: '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="1" width="7" height="7" transform="rotate(45 6 1)" fill="#B84A00"/></svg>',
+    place: '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#C4292B" stroke-width="1.6"/><circle cx="6" cy="6" r="1.8" fill="#C4292B"/></svg>',
+    info: '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1.5 11,10.5 1,10.5" fill="#1552B3"/></svg>',
+    travel: '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1L7.4 4.6L11 6L7.4 7.4L6 11L4.6 7.4L1 6L4.6 4.6Z" fill="#5338B8"/></svg>'
+  };
+
+  function renderThumbArt(type) {
+    if (type === 'flight') {
+      return `<div class="thumb-art">
+        <div class="flight-mini" style="color:#5338B8;font-weight:600;">KR804 · 2026.12.09</div>
+        <div class="flight-route"><span>ICN</span><span>→</span><span>FUK</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+          <div class="flight-mini"><div>예약 FK942M</div><div style="color:#5D646B;">08:25 · T1</div></div>
+          <div class="qr-mini" aria-hidden="true"></div>
+        </div>
+      </div>`;
+    }
+    if (type === 'stay') {
+      return `<div class="thumb-art">
+        <div class="stay-banner"></div>
+        <div style="font-size:10px;font-family:var(--font-mono);color:#4A5056;">JEJU · AEWOEL</div>
+        <div style="font-size:11px;font-weight:700;">체크인 12.19 · ST-8841</div>
+      </div>`;
+    }
+    if (type === 'udon') {
+      return `<div class="thumb-art" style="background:#FAF8F4;">
+        <div style="font-size:10px;font-family:var(--font-mono);color:#5D646B;">NAVER BLOG</div>
+        <div style="height:44px;border-radius:2px;background:linear-gradient(120deg,#C9985A,#8F5D2E);display:flex;align-items:center;justify-content:center;color:#FFF;font-size:11px;font-weight:600;">냉붓카케 · 11,000원</div>
+        <div style="font-size:10px;color:#4A5056;">연남동 · 11:20 웨이팅</div>
+      </div>`;
+    }
+    if (type === 'spec') {
+      return `<div class="thumb-art">
+        <div style="font-size:10px;font-family:var(--font-mono);color:#B84A00;font-weight:600;">SPEC TABLE · S-400</div>
+        <div class="spec-bars">
+          <div class="spec-bar"><span style="width:88%;"></span></div>
+          <div class="spec-bar"><span style="width:74%;"></span></div>
+          <div class="spec-bar"><span style="width:94%;background:#B84A00;"></span></div>
+        </div>
+        <div style="font-size:10px;font-family:var(--font-mono);color:#4A5056;">ANC 46dB · 5.4g</div>
+      </div>`;
+    }
+    if (type === 'tools') {
+      return `<div class="thumb-art" style="background:#F7FAFF;">
+        <div style="font-size:10px;font-family:var(--font-mono);color:#1552B3;font-weight:600;">THREADS · 6 TOOLS</div>
+        <div style="font-size:11px;line-height:1.45;color:#111315;">1. 인용 검증 검색<br/>2. 논문 PDF 대조<br/>3. 표 자동 추출</div>
+        <div style="font-size:10px;font-family:var(--font-mono);color:#5D646B;">@workflow_daily</div>
+      </div>`;
+    }
+    if (type === 'book') {
+      return `<div class="thumb-art" style="background:#F5F3EE;">
+        <div style="height:54px;background:linear-gradient(135deg,#3A3D39,#6A7068);border-radius:2px;padding:6px;color:#FFF;font-size:10px;font-family:var(--font-mono);">PAPER ROOM<br/>HANNAM</div>
+        <div style="font-size:10px;color:#4A5056;">건축·사진집 · 월 휴무</div>
+      </div>`;
+    }
+    if (type === 'recipe') {
+      return `<div class="thumb-art" style="background:#FFFBF7;">
+        <div style="font-size:10px;font-family:var(--font-mono);color:#C83219;font-weight:600;">10 MIN RECIPE</div>
+        <div style="font-size:11px;line-height:1.45;">토마토 15알 + 된장 0.5T<br/>마늘 4쪽 · 면수 120ml</div>
+        <div style="font-size:10px;color:#5D646B;">원팬 파스타</div>
+      </div>`;
+    }
+    return `<div class="thumb-art"><div style="font-size:11px;">성수 로스터리 오르빗</div></div>`;
+  }
+
+  let state = { cat: 'all', lens: null, view: 'grid', sort: 'recent', slideIdx: 0 };
+
+  function getFiltered() {
+    let list = CAPTURES.filter(c => {
+      if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.lens && !c.lenses.includes(state.lens)) return false;
+      return true;
+    });
+    if (state.sort === 'schedule') {
+      list = [...list].sort((a, b) => a.scheduleDays - b.scheduleDays);
+    } else if (state.sort === 'related') {
+      list = [...list].sort((a, b) => b.relScore - a.relScore);
+    }
+    return list;
+  }
+
+  function renderFeed() {
+    const feed = document.getElementById('capture-feed');
+    const items = getFiltered();
+    const pager = document.getElementById('pager-row');
+    document.getElementById('related-banner').classList.toggle('visible', state.sort === 'related');
+
+    if (items.length === 0) {
+      pager.classList.remove('visible');
+      feed.innerHTML = `<div style="margin:20px 16px;padding:24px;background:#FFF;border:1px solid var(--line-hairline);border-radius:8px;text-align:center;">
+        <p style="font-size:14px;font-weight:600;">조건에 맞는 캡처가 없어요</p>
+        <p style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">선택한 분류나 렌즈를 해제해 보세요.</p>
+      </div>`;
+      return;
+    }
+
+    if (state.view === 'single') {
+      pager.classList.add('visible');
+      if (state.slideIdx >= items.length) state.slideIdx = 0;
+      const item = items[state.slideIdx];
+      document.getElementById('slide-counter').textContent = `${state.slideIdx + 1} / ${items.length}`;
+      feed.innerHTML = `<div class="grid-2 single-mode" style="margin-top:10px;">${renderCard(item)}</div>`;
+      return;
+    }
+
+    pager.classList.remove('visible');
+    let html = '';
+
+    // Show hero featured card only when all & recent & no lens
+    let rest = items;
+    if (state.cat === 'all' && !state.lens && state.sort === 'recent') {
+      const hero = items[0];
+      rest = items.slice(1);
+      html += `
+      <article class="hero-mount" aria-label="가장 최근 캡처">
+        <div class="mount-bar">
+          <span>${hero.num} · 최신 캡처 · ${hero.date}</span>
+          <span class="cat-badge cat-${hero.cat}">${CAT_ICON[hero.cat]} ${hero.catLabel}</span>
+        </div>
+        <div class="specimen-frame">
+          <div class="specimen-inner">
+            <div class="mock-ig">
+              <div class="mock-ig-head">
+                <span>@seongsu_archive_log</span>
+                <span style="font-family:var(--font-mono);color:var(--ink-muted);">INSTAGRAM</span>
+              </div>
+              <div class="mock-ig-photo">
+                <div class="mock-ig-photo-bar">
+                  <span>ORBIT ROASTERY · 성수 연무장길 41-8</span>
+                  <span>09:00-20:00</span>
+                </div>
+              </div>
+              <div class="mock-ig-caption">오전 햇빛 들어오는 바 좌석, 콘센트 6구. 에티오피아 게이샤 핸드드립 7,500원. 전화 02-555-0148</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-body">
+          <h2 class="card-title">${hero.title}</h2>
+          <p class="card-summary">${hero.summary}</p>
+          <div class="card-meta-row">
+            <span>방문 예정 2026.12.10</span>
+            <span>·</span>
+            <span>방문 후보</span>
+          </div>
+        </div>
+        <div class="card-slip">
+          <a href="04-map-and-place.html" class="slip-btn">지도 보기</a>
+          <a href="02-capture-detail.html" class="slip-btn">원본 확대</a>
+          <a href="02-capture-detail.html" class="slip-btn">상세 보기</a>
+        </div>
+      </article>`;
+    }
+
+    // Group remaining by month
+    const byMonth = {};
+    rest.forEach(item => {
+      if (!byMonth[item.month]) byMonth[item.month] = [];
+      byMonth[item.month].push(item);
+    });
+
+    Object.keys(byMonth).forEach(month => {
+      const monthTotal = state.cat === 'all' && !state.lens && state.sort === 'recent' && month === '12월'
+        ? byMonth[month].length + 1
+        : byMonth[month].length;
+      html += `
+        <div class="month-ruler">
+          <span class="month-label">${month}</span>
+          <span class="month-count">${monthTotal}장</span>
+          <span class="ruler-line" aria-hidden="true"></span>
+        </div>
+        <div class="grid-2">${byMonth[month].map(renderCard).join('')}</div>
+      `;
+    });
+
+    feed.innerHTML = html;
+  }
+
+  function renderCard(item) {
+    const overlapHtml = state.sort === 'related'
+      ? `<div style="margin-top:6px;"><span class="overlap-tag">${item.overlap}</span></div>` : '';
+    const schedHtml = item.schedule
+      ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--accent-signal);margin-top:4px;">일정 ${item.schedule}</div>` : '';
+    return `
+      <article class="grid-card">
+        <div class="grid-card-top">
+          <span class="slide-num">${item.num}</span>
+          <span class="cat-badge cat-${item.cat}">${CAT_ICON[item.cat]} ${item.catLabel}</span>
+        </div>
+        <div class="thumb-box">${renderThumbArt(item.artType)}</div>
+        <div class="grid-card-body">
+          <h3 class="grid-title">${item.title}</h3>
+          <p class="grid-summary">${item.summary}</p>
+          ${schedHtml}
+          ${overlapHtml}
+        </div>
+        <div class="grid-footer">
+          ${item.hasMap ? '<a href="04-map-and-place.html" class="grid-link">지도</a>' : '<span class="slide-num" style="padding-left:8px;">텍스트</span>'}
+          <a href="02-capture-detail.html" class="grid-link">원본·상세</a>
+        </div>
+      </article>
+    `;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  document.getElementById('toast-close').onclick = () => document.getElementById('toast').classList.remove('show');
+
+  // Category tabs
+  document.querySelectorAll('.cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.cat = btn.dataset.cat;
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  // Lenses
+  document.querySelectorAll('.lens-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.lens-chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!active) {
+        btn.setAttribute('aria-pressed', 'true');
+        state.lens = btn.dataset.lens;
+      } else {
+        state.lens = null;
+      }
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  // View toggle
+  document.getElementById('view-grid').onclick = () => {
+    state.view = 'grid';
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'true');
+    document.getElementById('view-single').setAttribute('aria-pressed', 'false');
+    renderFeed();
+  };
+  document.getElementById('view-single').onclick = () => {
+    state.view = 'single';
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'false');
+    document.getElementById('view-single').setAttribute('aria-pressed', 'true');
+    renderFeed();
+  };
+  document.getElementById('prev-slide').onclick = () => {
+    const len = getFiltered().length;
+    state.slideIdx = (state.slideIdx - 1 + len) % len;
+    renderFeed();
+  };
+  document.getElementById('next-slide').onclick = () => {
+    const len = getFiltered().length;
+    state.slideIdx = (state.slideIdx + 1) % len;
+    renderFeed();
+  };
+
+  // Sort select
+  document.getElementById('sort-select').onchange = (e) => {
+    state.sort = e.target.value;
+    state.slideIdx = 0;
+    renderFeed();
+  };
+
+  // Review queue toggle & resolve
+  const revToggle = document.getElementById('review-toggle');
+  const revList = document.getElementById('review-list');
+  revToggle.onclick = () => {
+    const collapsed = revList.classList.toggle('collapsed');
+    revToggle.setAttribute('aria-expanded', String(!collapsed));
+    revToggle.lastElementChild.textContent = collapsed ? '펼치기' : '접기';
+  };
+  let remainingReview = 2;
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      const row = btn.closest('.review-item');
+      row.remove();
+      remainingReview -= 1;
+      showToast(`확인을 마쳤어요 (${btn.dataset.type} 처리됨)`);
+      if (remainingReview === 0) {
+        document.getElementById('review-queue').style.display = 'none';
+      } else {
+        document.getElementById('review-count-label').textContent = `확인 필요 ${remainingReview}개 · 확신도 0.5 미만`;
+      }
+    };
+  });
+
+  // Auto-import pause / retry
+  let paused = false;
+  document.getElementById('auto-toggle-btn').onclick = (e) => {
+    paused = !paused;
+    e.target.textContent = paused ? '다시 시작' : '일시정지';
+    document.getElementById('auto-status-text').textContent = paused
+      ? '자동 가져오기를 잠시 멈췄어요'
+      : '새 스크린샷 정리 중 2장 남음';
+  };
+  document.getElementById('auto-retry-btn').onclick = (e) => {
+    e.target.textContent = '다시 시도 완료';
+    e.target.disabled = true;
+    document.getElementById('auto-fill').style.width = '83%';
+    document.getElementById('auto-pct').textContent = '5/6';
+    showToast('실패한 1장을 다시 분석 대기열에 올렸어요');
+  };
+
+  renderFeed();
+</script>
+</body>
+</html>

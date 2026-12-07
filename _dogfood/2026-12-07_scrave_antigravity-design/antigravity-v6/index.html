@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 6차 시안 — 전면 색면 포스터 (my craves)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.6;
+    background: var(--canvas);
+    color: var(--body);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .num-tab { font-variant-numeric: tabular-nums; }
+
+  .wrap {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 40px 36px 80px;
+  }
+
+  /* 1. Editorial Masthead */
+  .masthead {
+    padding-bottom: 28px;
+    border-bottom: var(--border-thin) solid var(--ink);
+  }
+  .mast-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .mast-brand {
+    font-family: var(--font-editorial);
+    font-size: 48px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--ink);
+    line-height: 1;
+  }
+  .mast-meta {
+    font-size: 13px;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+  .mast-title {
+    margin-top: 18px;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .mast-title .paren { font-family: var(--font-editorial); font-size: 26px; font-weight: 300; margin: 0 3px; }
+  .mast-desc {
+    margin-top: 10px;
+    max-width: 780px;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--body);
+    line-height: 1.7;
+  }
+
+  /* 5-Color Reference Swatch Bar */
+  .five-bar {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .five-tile {
+    padding: 18px 16px 14px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .five-tile .word { font-family: var(--font-editorial); font-size: 18px; font-weight: 300; letter-spacing: var(--track-editorial); }
+  .five-tile .meta { display: flex; justify-content: space-between; font-size: 12px; margin-top: 14px; }
+
+  /* Key Grammar Rules Row */
+  .rule-grid {
+    margin-top: 28px;
+    border-top: var(--border-thin) solid var(--hairline);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rule-cell {
+    padding: 18px 20px 18px 0;
+    margin-right: 20px;
+    border-right: var(--border-thin) solid var(--hairline);
+  }
+  .rule-cell:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+  .rule-num { font-family: var(--font-editorial); font-size: 20px; color: var(--ink); }
+  .rule-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-top: 4px; }
+  .rule-text { font-size: 13px; color: var(--mute); margin-top: 4px; line-height: 1.55; }
+
+  /* Quick Index Jump Links */
+  .jump-nav {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .jump-link {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .jump-link span { border-bottom: var(--border-thin) solid var(--hairline); padding-bottom: 2px; }
+  .jump-link:hover span { border-bottom-color: var(--ink); }
+
+  /* 2. Mobile Screens Exhibition Grid */
+  .sec-head {
+    margin-top: 48px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--ink);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sec-head h2 { font-size: 18px; font-weight: 400; color: var(--ink); }
+  .sec-head h2 .paren { font-family: var(--font-editorial); font-size: 24px; font-weight: 300; margin: 0 3px; }
+  .sec-head .num { font-family: var(--font-editorial); font-size: 24px; color: var(--ink); }
+
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(392px, 1fr));
+    gap: 44px 32px;
+    align-items: start;
+  }
+  .screen-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .screen-cap {
+    width: 392px;
+    max-width: 100%;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .screen-title { font-size: 15px; font-weight: 400; color: var(--ink); }
+  .screen-title .paren { font-family: var(--font-editorial); font-size: 19px; font-weight: 300; margin: 0 2px; }
+  .open-link {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .open-link span { border-bottom: var(--border-thin) solid var(--ink); padding-bottom: 2px; }
+  .screen-note {
+    width: 392px;
+    max-width: 100%;
+    font-size: 13px;
+    color: var(--mute);
+    margin-bottom: 14px;
+    min-height: 40px;
+  }
+  .phone-frame {
+    width: 392px;
+    max-width: 100%;
+    height: 846px;
+    border: var(--border-thin) solid var(--ink);
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .phone-frame iframe {
+    width: 390px;
+    height: 844px;
+    border: none;
+    display: block;
+  }
+
+  /* 3. Desktop Frame */
+  .desktop-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: var(--border-thin) solid var(--ink);
+    background: var(--surface);
+  }
+  .desktop-scroll iframe {
+    width: 1440px;
+    height: 900px;
+    border: none;
+    display: block;
+  }
+
+  .colophon {
+    margin-top: 56px;
+    padding-top: 16px;
+    border-top: var(--border-thin) solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+
+  @media (max-width: 960px) {
+    .wrap { padding: 24px 18px 60px; }
+    .five-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rule-grid { grid-template-columns: 1fr; }
+    .rule-cell { border-right: none; border-bottom: var(--border-thin) solid var(--hairline); margin-right: 0; padding: 14px 0; }
+    .rule-cell:last-child { border-bottom: none; }
+    .mobile-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="mast-top">
+      <h1 class="mast-brand">my craves</h1>
+      <div class="mast-meta num-tab">SCRAVE DESIGN V6 · 10 SCREENS · 12 CORE COLORS</div>
+    </div>
+    <p class="mast-title"><span class="paren">(</span>화면 전체를 레퍼런스 문법으로 — 전면 색면 포스터<span class="paren">)</span></p>
+    <p class="mast-desc">
+      5차에서 포스터 카드에만 적용되었던 레퍼런스(reference-poster-cards.png) 문법을 머리말·검색·분류·일정 띠·버튼·하단 탭·상세·추가·지도·가이드·빈 화면·설정·데스크톱까지 모든 화면의 모든 요소로 확장했습니다. 모서리 0px, 그림자 없음, 1px 가는 선, 알약·둥근 요소 0개를 원칙으로 삼고, 단일 팔레트 파일(palette.css · 12색)의 토큰만 참조합니다.
+    </p>
+
+    <div class="five-bar" aria-label="레퍼런스 5색 색면">
+      <div class="five-tile field-sky" style="background:var(--f-bg);color:var(--f-fg);">
+        <span class="word">my craves</span>
+        <div class="meta num-tab"><span>( 옅은 하늘 )</span><span>01</span></div>
+      </div>
+      <div class="five-tile field-cobalt" style="background:var(--f-bg);color:var(--f-fg);">
+        <span class="word">my craves</span>
+        <div class="meta num-tab"><span>( 코발트 )</span><span>02</span></div>
+      </div>
+      <div class="five-tile field-charcoal" style="background:var(--f-bg);color:var(--f-fg);">
+        <span class="word">my craves</span>
+        <div class="meta num-tab"><span>( 차콜 )</span><span>03</span></div>
+      </div>
+      <div class="five-tile field-butter" style="background:var(--f-bg);color:var(--f-fg);">
+        <span class="word">my craves</span>
+        <div class="meta num-tab"><span>( 버터 )</span><span>04</span></div>
+      </div>
+      <div class="five-tile field-forest" style="background:var(--f-bg);color:var(--f-fg);">
+        <span class="word">my craves</span>
+        <div class="meta num-tab"><span>( 숲 초록 )</span><span>05</span></div>
+      </div>
+    </div>
+
+    <div class="rule-grid">
+      <div class="rule-cell">
+        <div class="rule-num num-tab">01</div>
+        <div class="rule-title">모서리 0 · 그림자 0</div>
+        <p class="rule-text">알약·둥근 칩·원형 버튼·둥근 입력창·바텀시트·그림자를 모두 제거하고 사각형과 1px 선만 사용합니다.</p>
+      </div>
+      <div class="rule-cell">
+        <div class="rule-num num-tab">02</div>
+        <div class="rule-title">글자 목록 · 밑줄 · 괄호</div>
+        <p class="rule-text">분류·필터·하단 탭을 칩 대신 「( 전체 08 ) · 갈 곳 03」 꼴의 글자 목록과 가는 선으로 정렬합니다.</p>
+      </div>
+      <div class="rule-cell">
+        <div class="rule-num num-tab">03</div>
+        <div class="rule-title">화면 단위 색면 확장</div>
+        <p class="rule-text">상세(하늘·버터·숲), 추가(버터→차콜→하늘→숲), 빈 화면(5색 전환), 설정(하늘) 전체 바탕에 색면을 씁니다.</p>
+      </div>
+      <div class="rule-cell">
+        <div class="rule-num num-tab">04</div>
+        <div class="rule-title">5차 결함 전량 수정</div>
+        <p class="rule-text">모바일 기본 모아보기(2열), 이전/다음 가로 고정, 전 화면 여백 22~36px 확대, 색 바탕 위 고대비 글자(5.3~13.0:1).</p>
+      </div>
+    </div>
+
+    <nav class="jump-nav" aria-label="화면 바로가기">
+      <a href="#s01" class="jump-link"><span>01 모바일 보관함</span></a>
+      <a href="#s02" class="jump-link"><span>02 캡처 상세</span></a>
+      <a href="#s03" class="jump-link"><span>03 캡처 추가·분석</span></a>
+      <a href="#s04" class="jump-link"><span>04 지도·장소</span></a>
+      <a href="#s05" class="jump-link"><span>05 동선 가이드</span></a>
+      <a href="#s06" class="jump-link"><span>06 빈 보관함</span></a>
+      <a href="#s07" class="jump-link"><span>07 검색 결과</span></a>
+      <a href="#s08" class="jump-link"><span>08 모아보기</span></a>
+      <a href="#s09" class="jump-link"><span>09 설정·계정</span></a>
+      <a href="#s10" class="jump-link"><span>10 데스크톱 보관함</span></a>
+    </nav>
+  </header>
+
+  <section aria-label="모바일 9개 화면">
+    <div class="sec-head">
+      <h2><span class="paren">(</span>모바일 화면 · 390×844<span class="paren">)</span></h2>
+      <span class="num num-tab">01 — 09</span>
+    </div>
+
+    <div class="mobile-grid">
+      <article class="screen-item" id="s01">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>01 모바일 보관함<span class="paren">)</span></h3>
+          <a href="screens/01-vault-mobile.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">기본 2열 모아보기 + 한 장씩 선택(이전/다음 가로 고정), 글자 분류 목록, 접이식 정리 도구, 글자 하단 탭.</p>
+        <div class="phone-frame"><iframe src="screens/01-vault-mobile.html" title="01 모바일 보관함"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s02">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>02 캡처 상세<span class="paren">)</span></h3>
+          <a href="screens/02-capture-detail.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">캡처의 색면(하늘·버터·숲)이 화면 전체 바탕으로 확장. 1px 구분선 위 번호 섹션, 원본 확대 라이트박스.</p>
+        <div class="phone-frame"><iframe src="screens/02-capture-detail.html" title="02 캡처 상세"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s03">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>03 캡처 추가 · AI 분석<span class="paren">)</span></h3>
+          <a href="screens/03-add-and-analyze.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">단계별 전면 색면(버터→차콜→하늘→숲), 24px 여유 여백, 색 바탕 위 고대비 글자(회색 텍스트 완전 제거).</p>
+        <div class="phone-frame"><iframe src="screens/03-add-and-analyze.html" title="03 캡처 추가와 AI 분석"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s04">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>04 지도와 장소 팝업<span class="paren">)</span></h3>
+          <a href="screens/04-map-and-place.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">각진 0px 사각 핀·경유 패널·하단 장소 시트(그림자 0), 글자 지도 전환, 색면 상단 띠.</p>
+        <div class="phone-frame"><iframe src="screens/04-map-and-place.html" title="04 지도와 장소 팝업"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s05">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>05 동선 가이드 · 공유<span class="paren">)</span></h3>
+          <a href="screens/05-guide-draft-and-share.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">AI 초안·공개 공유·내 목록 3모드. 24px 여백, 세리프 번호 순서, 공개 공유 포스터 색면 카드.</p>
+        <div class="phone-frame"><iframe src="screens/05-guide-draft-and-share.html" title="05 동선 가이드"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s06">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>06 빈 보관함 첫 실행<span class="paren">)</span></h3>
+          <a href="screens/06-empty-state.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">전면 색면 바탕(기본 하늘 · 분류 탭 선택 시 5색 전환), 01~03 시작 안내, 비로그인 체험.</p>
+        <div class="phone-frame"><iframe src="screens/06-empty-state.html" title="06 빈 보관함"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s07">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>07 검색 결과<span class="paren">)</span></h3>
+          <a href="screens/07-search-results.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">1px 밑줄 검색창, 글자 추천 검색어, 좌측 6px 색면 띠와 일치 필드·발췌 강조, 0건 안내.</p>
+        <div class="phone-frame"><iframe src="screens/07-search-results.html" title="07 검색 결과"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s08">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>08 장소·텍스트 모아보기<span class="paren">)</span></h3>
+          <a href="screens/08-places-collection.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">각진 0px 사각 체크박스, 글자 일정 길이 선택, 좌측 색면 띠, 하단 차콜 초안 바.</p>
+        <div class="phone-frame"><iframe src="screens/08-places-collection.html" title="08 장소·텍스트 모아보기"></iframe></div>
+      </article>
+
+      <article class="screen-item" id="s09">
+        <div class="screen-cap">
+          <h3 class="screen-title"><span class="paren">(</span>09 설정 · 계정 · 도구<span class="paren">)</span></h3>
+          <a href="screens/09-settings-and-account.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+        </div>
+        <p class="screen-note">전면 옅은 하늘 색면 바탕. 번호 매긴 6개 섹션(내비·한도·로그인/이전·JSON·스티커북·404 복구).</p>
+        <div class="phone-frame"><iframe src="screens/09-settings-and-account.html" title="09 설정 및 계정"></iframe></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="s10" aria-label="데스크톱 보관함">
+    <div class="sec-head">
+      <h2><span class="paren">(</span>10 데스크톱 보관함 · 1440×900<span class="paren">)</span></h2>
+      <a href="screens/01-vault-desktop.html" target="_blank" class="open-link"><span>새 탭 열기 —</span></a>
+    </div>
+    <p style="font-size:13px;color:var(--mute);margin-bottom:16px;">
+      36px 여유 여백, 글자 내비게이션과 분류 목록, 기본 3열 포스터 모아보기(+ 한 장씩 전환), 선택 카드 색면이 우측 인스펙터 전체 바탕으로 이어지는 구조.
+    </p>
+    <div class="desktop-scroll">
+      <iframe src="screens/01-vault-desktop.html" title="10 데스크톱 보관함"></iframe>
+    </div>
+  </section>
+
+  <footer class="colophon num-tab">
+    <span>MY CRAVES · V6 FULL-SCREEN COLOR-FIELD POSTER</span>
+    <span>2026.12</span>
+  </footer>
+</div>
+</body>
+</html>

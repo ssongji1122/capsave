@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 보관함 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--stage-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, input, select {
+    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 1px solid var(--f-title);
+    outline-offset: 2px;
+  }
+
+  /* 1. Collapsed Single-Line Top Bar (<= 56px: 52px) */
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    background: var(--stage-bg);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .top-link {
+    min-height: 44px;
+    padding: 0 2px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    font-weight: var(--weight-ui);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .top-link[aria-expanded="true"],
+  .top-link[aria-pressed="true"],
+  .top-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  /* 2. Folded Utility Drawer (Search, Categories, Lenses, Sort, Schedule, Review, Auto-Import) */
+  .drawer {
+    display: none;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    padding: 20px var(--pad-x) 24px;
+  }
+  .drawer.open { display: block; }
+
+  .drawer-panel { display: none; }
+  .drawer-panel.active { display: block; }
+
+  .drawer-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .drawer-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.2;
+    color: var(--f-title);
+  }
+  .drawer-meta {
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    color: var(--f-body);
+    white-space: nowrap;
+  }
+
+  .drawer-sec {
+    padding: 16px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .drawer-sec:first-child { padding-top: 0; border-top: none; }
+  .drawer-sec:last-child { padding-bottom: 0; }
+
+  .search-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+  }
+  .search-line input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    outline: none;
+  }
+  .search-line input::placeholder { color: var(--f-body); opacity: 1; }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .opt-link {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-body);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+  .opt-link[aria-selected="true"],
+  .opt-link[aria-pressed="true"],
+  .opt-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .flat-select {
+    width: 100%;
+    height: 44px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    cursor: pointer;
+  }
+
+  .urgent-box {
+    padding: 14px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .review-item {
+    padding: 12px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .review-item:first-child { padding-top: 0; border-top: none; }
+  .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .rect-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--clear);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rect-btn:hover { background: var(--f-tint); }
+  .rect-btn.solid {
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    border-color: var(--f-cta-bg);
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--f-line);
+    margin: 10px 0 12px;
+  }
+  .progress-track span {
+    display: block;
+    height: 100%;
+    width: 66%;
+    background: var(--f-title);
+  }
+
+  /* 3. Scrollable Viewport & Poster Feed */
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 64px;
+    background: var(--stage-bg);
+  }
+
+  .related-note {
+    display: none;
+    padding: 12px var(--pad-x);
+    background: var(--card-charcoal);
+    color: var(--charcoal-title);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    font-size: var(--type-body);
+  }
+  .related-note.visible { display: block; }
+
+  /* Default Mode: Full-Width Vertical Poster List (390x1004, 22px gap) */
+  .poster-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-gap);
+  }
+
+  /* Toggle Mode: 2-Column 모아보기 (Exact 1:2.58 Ratio + Strictly 4 Elements) */
+  .poster-grid-2 {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .poster-card-mini {
+    width: 100%;
+    aspect-ratio: var(--card-ratio);
+    background: var(--f-bg);
+    color: var(--f-body);
+    padding: 12px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-wordmark {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    color: var(--f-title);
+    margin-bottom: 9px;
+    white-space: nowrap;
+  }
+  .poster-card-mini .mini-title-row {
+    margin-top: 7px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .poster-card-mini .mini-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-body);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .poster-card-mini .mini-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-body);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+    font-variant-numeric: lining-nums tabular-nums;
+    flex-shrink: 0;
+  }
+  .poster-card-mini .mini-body {
+    margin-top: 32px;
+    width: 82%;
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.4;
+    color: var(--f-body);
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-body p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-body p + p {
+    margin-top: 6px;
+    -webkit-line-clamp: 1;
+  }
+  .poster-card-mini .mini-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: var(--type-footer);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--f-body);
+  }
+  .poster-card-mini .photo-plate {
+    padding: 10px;
+  }
+  .poster-card-mini .photo-plate-display {
+    font-size: var(--type-title);
+  }
+
+  /* Empty Search Result */
+  .empty-box {
+    margin: 22px;
+    padding: 28px 22px;
+    background: var(--card-charcoal);
+    color: var(--charcoal-body);
+  }
+
+  /* Feed Footer on #141414 */
+  .feed-footer {
+    padding: 28px var(--pad-x) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--charcoal-body);
+  }
+  .guest-row {
+    padding: 16px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .colophon {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+    color: var(--charcoal-body);
+  }
+
+  /* 4. Minimal Bottom Navigation Bar (48px on #141414) */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    padding: 0 var(--pad-x);
+    background: var(--stage-bg);
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .dock-link {
+    min-height: 44px;
+    color: var(--charcoal-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dock-link.active,
+  .dock-link:hover {
+    color: var(--charcoal-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .toast {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 60px;
+    background: var(--card-charcoal);
+    color: var(--charcoal-title);
+    border: var(--border-thin) solid var(--f-line-strong);
+    padding: 12px 14px;
+    font-size: var(--type-body);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 30;
+  }
+  .toast.show { display: flex; }
+</style>
+</head>
+<body>
+<div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
+  <header class="top-bar">
+    <button type="button" class="top-link" data-panel="search" aria-expanded="false" aria-controls="tools-drawer">검색</button>
+    <button type="button" class="top-link" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">분류 <span class="num-unit">08</span></button>
+    <button type="button" class="top-link" id="toggle-grid" aria-pressed="false">모아보기</button>
+    <button type="button" class="top-link" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정·확인</button>
+    <a href="03-add-and-analyze.html" class="top-link">추가</a>
+  </header>
+
+  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
+    <!-- Panel 1: Search -->
+    <div class="drawer-panel" id="panel-search">
+      <div class="drawer-head">
+        <h2 class="drawer-title">(캡처 검색)</h2>
+        <a href="07-search-results.html" class="opt-link">상세 검색</a>
+      </div>
+      <div class="search-line">
+        <input type="text" id="quick-search" placeholder="장소, 예약번호, 본문, 메모 검색..." aria-label="캡처 검색" />
+        <button type="button" class="opt-link" id="clear-search">지우기</button>
+      </div>
+    </div>
+
+    <!-- Panel 2: Category, Lens, Sort, View -->
+    <div class="drawer-panel" id="panel-filter">
+      <div class="drawer-sec">
+        <div class="drawer-head">
+          <h2 class="drawer-title">(분류)</h2>
+          <span class="drawer-meta num-unit">이번 달 06장 · 전체 08장</span>
+        </div>
+        <div class="link-row" role="tablist" aria-label="보관함 분류">
+          <button type="button" class="opt-link num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
+          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
+          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
+          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
+          <button type="button" class="opt-link num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
+        </div>
+      </div>
+
+      <div class="drawer-sec">
+        <div class="drawer-head">
+          <h2 class="drawer-title">(다시 꺼내 보기)</h2>
+          <span class="drawer-meta">정렬 · 렌즈</span>
+        </div>
+        <div class="link-row">
+          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="trip">여행·예약 02</button>
+          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="action">할 일·행동 04</button>
+          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="ref">다시 발견 04</button>
+        </div>
+        <select class="flat-select" id="sort-select" aria-label="정렬 방식">
+          <option value="recent">최근 저장순</option>
+          <option value="schedule">일정 가까운순</option>
+          <option value="related">연관순 (성수 로스터리 오르빗 기준)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Panel 3: Urgent Schedule, Review Queue, Auto-Import -->
+    <div class="drawer-panel" id="panel-schedule">
+      <div class="drawer-sec">
+        <div class="drawer-head">
+          <h2 class="drawer-title">(곧 필요한 일정)</h2>
+          <span class="drawer-meta num-unit">D-02</span>
+        </div>
+        <div class="urgent-box">
+          <div style="min-width:0;">
+            <div style="color:var(--f-title);">인천 → 후쿠오카 항공권</div>
+            <div class="num-tab" style="margin-top:2px;"><span class="num-unit">12.09 08:25</span> · 편명 <span class="num-unit">KR804</span> · <span class="num-unit">FK942M</span></div>
+          </div>
+          <a href="02-capture-detail.html" class="rect-btn">보기</a>
+        </div>
+      </div>
+
+      <div class="drawer-sec">
+        <div class="drawer-head">
+          <h2 class="drawer-title">(확인 필요)</h2>
+          <span class="drawer-meta num-unit" id="review-cnt">02건</span>
+        </div>
+        <div id="review-list">
+          <div class="review-item" data-review-id="5">
+            <div style="color:var(--f-title);">한남 서점 페이퍼룸</div>
+            <div style="margin-top:2px;">분류를 확인해 주세요 · 현재 갈 곳(장소)</div>
+            <div class="review-actions">
+              <button type="button" class="rect-btn" data-resolve="5" data-type="장소 확정">장소</button>
+              <button type="button" class="rect-btn" data-resolve="5" data-type="텍스트 변경">텍스트</button>
+              <button type="button" class="rect-btn" data-resolve="5" data-type="삭제">삭제</button>
+            </div>
+          </div>
+          <div class="review-item" data-review-id="4">
+            <div style="color:var(--f-title);">토마토 된장 파스타</div>
+            <div style="margin-top:2px;">분류를 확인해 주세요 · 현재 궁금한 정보(텍스트)</div>
+            <div class="review-actions">
+              <button type="button" class="rect-btn" data-resolve="4" data-type="장소 변경">장소</button>
+              <button type="button" class="rect-btn" data-resolve="4" data-type="텍스트 확정">텍스트</button>
+              <button type="button" class="rect-btn" data-resolve="4" data-type="삭제">삭제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-sec">
+        <div class="drawer-head">
+          <h2 class="drawer-title">(스크린샷 자동 정리)</h2>
+          <span class="drawer-meta num-unit">04 / 06장</span>
+        </div>
+        <div id="auto-status-text" style="color:var(--f-title);">새 스크린샷 정리 중 <span class="num-unit">2장</span> 남음</div>
+        <div class="progress-track" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
+          <span id="auto-fill"></span>
+        </div>
+        <div class="review-actions">
+          <button type="button" class="rect-btn" id="auto-toggle-btn">일시정지</button>
+          <button type="button" class="rect-btn" id="auto-retry-btn">실패 1장 다시 시도</button>
+          <a href="05-guide-draft-and-share.html" class="rect-btn num-tab">내 가이드 02</a>
+        </div>
+        <p style="margin-top:10px;">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석하며, 하루 한도가 넘으면 남은 장은 내일 정리해요.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="related-note" id="related-note">
+    기준 카드 (성수 로스터리 오르빗)과 태그·지역·출처가 겹치는 순서예요.
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div id="capture-feed"></div>
+
+    <footer class="feed-footer">
+      <button type="button" class="rect-btn num-tab" id="load-more-btn" style="width:100%;">더 보기 — 현재 <span class="num-unit">08장</span> 모두 표시됨</button>
+
+      <div class="guest-row" role="status">
+        <div style="min-width:0;">
+          <div style="color:var(--charcoal-title);">이 기기에 보관하고 있어요.</div>
+          <div class="num-tab" style="margin-top:2px;">무료 보관함 <span class="num-unit">08 / 100장</span> · 이번 달 <span class="num-unit">06장</span></div>
+        </div>
+        <a href="09-settings-and-account.html" class="opt-link" style="color:var(--charcoal-title);text-decoration:underline;text-underline-offset:5px;">로그인</a>
+      </div>
+
+      <div class="colophon num-tab">
+        <span>SCRAVE · 2026.12</span>
+        <a href="06-empty-state.html" style="color:var(--charcoal-body);text-decoration:none;">빈 보관함 보기</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="opt-link" id="toast-close" style="color:var(--charcoal-title);">닫기</button>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-link active" aria-current="page">보관함</a>
+    <a href="04-map-and-place.html" class="dock-link">지도</a>
+    <a href="08-places-collection.html" class="dock-link">모아보기</a>
+    <a href="05-guide-draft-and-share.html" class="dock-link">가이드</a>
+    <a href="09-settings-and-account.html" class="dock-link">설정</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CAPTURES = [
+    {
+      id: 1, num: '01', date: '2026.12.07', shortDate: '12.07',
+      field: 'field-sky', cat: 'place', catRegion: '갈 곳 · 성수동',
+      title: '성수 로스터리 오르빗',
+      photoClass: 'photo-cafe-01', plateText: '',
+      p1: '오전 햇살이 깊게 드는 6인 바 좌석과 좌석마다 콘센트가 있는 성수동 로스터리예요. 에티오피아 게이샤 핸드드립과 자체 로스팅 원두를 함께 다뤄요.',
+      p2: '방문 후보로 남겨 두었어요. 목요일 오전 열 시 전에 들러 바 좌석에 앉아 보고 원두 이백 그램 패키지도 확인해 보려고 해요.',
+      lenses: ['action', 'ref'], scheduleDays: 3, relScore: 100
+    },
+    {
+      id: 2, num: '02', date: '2026.12.06', shortDate: '12.06',
+      field: 'field-cobalt', cat: 'travel', catRegion: '여행 · 제주 애월',
+      title: '제주 애월 스테이 모래결',
+      photoClass: 'photo-jeju-stay', plateText: '',
+      p1: '애월해안로 바다 바로 앞에 위치한 돌집 숙소 예약 확인이에요. 체크인은 오후 네 시, 예약번호는 ST-2026-8841로 확정되어 있어요.',
+      p2: '이번 여행에서 바로 꺼내 볼 예약 묶음에 고정해 두었어요. 입실 당일 오전 문자로 오는 도어락 비밀번호를 도착 전에 다시 확인해야 해요.',
+      lenses: ['trip', 'action'], scheduleDays: 12, relScore: 72
+    },
+    {
+      id: 3, num: '03', date: '2026.12.05', shortDate: '12.05',
+      field: 'field-charcoal', cat: 'item', catRegion: '물건 · 오디오',
+      title: '무선 이어폰 S-400',
+      photoClass: 'photo-earphones', plateText: '',
+      p1: '멀티포인트 두 대 동시 연결과 통화 잡음 억제 사십육 데시벨, 한쪽 무게 오 점 사 그램을 정리한 스펙 비교표예요.',
+      p2: '일주일 뒤 다시 보기로 남겨 두었어요. 지하철 통화 품질 후기를 한 번 더 읽어 보고 십이월 행사 기간에 구매를 결정하려고 해요.',
+      lenses: ['ref'], scheduleDays: 999, relScore: 30
+    },
+    {
+      id: 4, num: '04', date: '2026.12.04', shortDate: '12.04',
+      field: 'field-butter', cat: 'info', catRegion: '궁금한 정보 · 레시피',
+      title: '토마토 된장 파스타',
+      photoClass: 'photo-recipe', plateText: '',
+      p1: '방울토마토 열다섯 알과 된장 반 큰술, 마늘 네 쪽, 면수 백이십 밀리리터를 팬 하나에 볶아 십 분 만에 끝내는 파스타 레시피예요.',
+      p2: '나중에 읽기로 저장해 두었어요. 토요일 점심에 만들어 볼 예정이고 시판 된장 염도에 맞춰 간을 조금씩 보며 조절해야 해요.',
+      lenses: [], scheduleDays: 999, relScore: 55
+    },
+    {
+      id: 5, num: '05', date: '2026.12.03', shortDate: '12.03',
+      field: 'field-forest', cat: 'place', catRegion: '갈 곳 · 한남동',
+      title: '한남 서점 페이퍼룸',
+      photoClass: 'photo-bookstore', plateText: '',
+      p1: '건축 서적과 빈티지 사진집을 중심으로 서가를 꾸리는 한남동 독립 서점이에요. 이태원로 오십사길에 있고 매주 월요일은 쉬어요.',
+      p2: '작업과 디자인 참고로 남겨 두었어요. 성수 오르빗에 들른 뒤 이층 사진집 코너를 보러 가는 반나절 산책 동선으로 묶기 좋아요.',
+      lenses: ['ref'], scheduleDays: 999, relScore: 92
+    },
+    {
+      id: 6, num: '06', date: '2026.12.02', shortDate: '12.02',
+      field: 'field-sky', cat: 'travel', catRegion: '여행 · 인천 → 후쿠오카',
+      title: '인천 → 후쿠오카 항공권',
+      photoClass: '', plateText: 'ICN → FUK',
+      p1: '십이월 구일 오전 여덟 시 이십오 분 제1여객터미널 출발 항공권이에요. 편명 KR804, 예약번호 FK942M과 위탁 수하물 십오 킬로그램이 포함되어 있어요.',
+      p2: '공항 카운터에서 바로 제시하려고 묶어 두었어요. 출발 두 시간 전 수속 마감이라 오프라인 원본 화면으로 탑승권 QR을 곧장 열 수 있어요.',
+      lenses: ['trip', 'action'], scheduleDays: 2, relScore: 60
+    },
+    {
+      id: 7, num: '07', date: '2026.11.28', shortDate: '11.28',
+      field: 'field-butter', cat: 'place', catRegion: '갈 곳 · 연남동',
+      title: '연남 커피 바 하루',
+      photoClass: 'photo-cafe-02', plateText: '',
+      p1: '동교로 골목 안쪽에 위치한 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려 대기 시간을 줄일 수 있어요.',
+      p2: '방문 후보로 저장해 두었어요. 한남 페이퍼룸을 둘러본 뒤 오후 일정 마무리로 들러 시그니처 필터 커피와 디저트를 맛보려고 해요.',
+      lenses: ['action'], scheduleDays: 999, relScore: 86
+    },
+    {
+      id: 8, num: '08', date: '2026.11.24', shortDate: '11.24',
+      field: 'field-charcoal', cat: 'info', catRegion: '궁금한 정보 · 리서치',
+      title: '실무용 AI 리서치 툴 6종',
+      photoClass: '', plateText: 'AI · 06',
+      p1: '출처 인용 검증과 피디에프 대조, 긴 문서 비교까지 실무에서 자주 쓰는 리서치 도구 여섯 가지의 무료 한도와 장단점을 정리한 글이에요.',
+      p2: '작업 시작할 때 다시 보려고 보관했어요. 다음 자료 조사 단계에서 인용 검증이 정확한 두 번째와 네 번째 도구를 먼저 써 볼 예정이에요.',
+      lenses: ['ref'], scheduleDays: 999, relScore: 45
+    }
+  ];
+
+  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: false, activePanel: null };
+
+  function getFiltered() {
+    let list = CAPTURES.filter(c => {
+      if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.lens && !c.lenses.includes(state.lens)) return false;
+      if (state.q) {
+        const hay = (c.title + ' ' + c.catRegion + ' ' + c.p1 + ' ' + c.p2 + ' ' + c.plateText).toLowerCase();
+        if (!hay.includes(state.q.toLowerCase())) return false;
+      }
+      return true;
+    });
+    if (state.sort === 'schedule') list = [...list].sort((a, b) => a.scheduleDays - b.scheduleDays);
+    else if (state.sort === 'related') list = [...list].sort((a, b) => b.relScore - a.relScore);
+    return list;
+  }
+
+  function renderMedia(item) {
+    if (item.photoClass) {
+      return `<div class="photo-fill ${item.photoClass}" role="img" aria-label="${item.title} 사진"></div>`;
+    }
+    return `<div class="photo-plate" aria-label="${item.title} 요약 화면"><span class="photo-plate-display">${item.plateText}</span></div>`;
+  }
+
+  function renderFullPoster(item) {
+    return `
+      <a href="02-capture-detail.html" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
+        <div class="poster-wordmark">my craves</div>
+        <div class="poster-media">${renderMedia(item)}</div>
+        <div class="poster-title-row">
+          <h2 class="poster-title">(${item.title})</h2>
+          <span class="poster-number">${item.num}</span>
+        </div>
+        <div class="poster-body">
+          <p>${item.p1}</p>
+          <p>${item.p2}</p>
+        </div>
+        <div class="poster-footer">
+          <span class="poster-footer-left">${item.catRegion}</span>
+          <span class="poster-footer-right">${item.date}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderMiniPoster(item) {
+    return `
+      <a href="02-capture-detail.html" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
+        <div class="mini-wordmark">my craves</div>
+        <div class="poster-media">${renderMedia(item)}</div>
+        <div class="mini-title-row">
+          <h2 class="mini-title">(${item.title})</h2>
+          <span class="mini-num">${item.num}</span>
+        </div>
+        <div class="mini-body">
+          <p>${item.p1}</p>
+          <p>${item.p2}</p>
+        </div>
+        <div class="mini-footer">
+          <span class="poster-footer-left">${item.catRegion}</span>
+          <span class="poster-footer-right">${item.shortDate}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderFeed() {
+    const root = document.getElementById('capture-feed');
+    const items = getFiltered();
+    document.getElementById('related-note').classList.toggle('visible', state.sort === 'related');
+
+    if (items.length === 0) {
+      root.innerHTML = `
+        <div class="empty-box">
+          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">(${state.q ? `“${state.q}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'})</div>
+          <p style="margin-top:12px;">선택한 분류나 검색어를 바꿔 다시 찾아보세요.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.grid) {
+      root.innerHTML = `<div class="poster-grid-2">${items.map(renderMiniPoster).join('')}</div>`;
+    } else {
+      root.innerHTML = `<div class="poster-stack">${items.map(renderFullPoster).join('')}</div>`;
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._vt);
+    window._vt = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  document.getElementById('toast-close').onclick = () => document.getElementById('toast').classList.remove('show');
+
+  // Folded Header Drawer Controls
+  const drawer = document.getElementById('tools-drawer');
+  document.querySelectorAll('[data-panel]').forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.panel;
+      const isSame = state.activePanel === target && drawer.classList.contains('open');
+      document.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.drawer-panel').forEach(p => p.classList.remove('active'));
+      if (isSame) {
+        drawer.classList.remove('open');
+        state.activePanel = null;
+      } else {
+        drawer.classList.add('open');
+        document.getElementById('panel-' + target).classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+        state.activePanel = target;
+      }
+    };
+  });
+
+  document.getElementById('toggle-grid').onclick = (e) => {
+    state.grid = !state.grid;
+    e.currentTarget.setAttribute('aria-pressed', String(state.grid));
+    e.currentTarget.textContent = state.grid ? '세로 보기' : '모아보기';
+    renderFeed();
+  };
+
+  document.getElementById('quick-search').oninput = (e) => {
+    state.q = e.target.value.trim();
+    renderFeed();
+  };
+  document.getElementById('clear-search').onclick = () => {
+    document.getElementById('quick-search').value = '';
+    state.q = '';
+    renderFeed();
+  };
+
+  document.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.cat = btn.dataset.cat;
+      renderFeed();
+    };
+  });
+
+  document.querySelectorAll('[data-lens]').forEach(btn => {
+    btn.onclick = () => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('[data-lens]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!active) {
+        btn.setAttribute('aria-pressed', 'true');
+        state.lens = btn.dataset.lens;
+      } else {
+        state.lens = null;
+      }
+      renderFeed();
+    };
+  });
+
+  document.getElementById('sort-select').onchange = (e) => {
+    state.sort = e.target.value;
+    renderFeed();
+  };
+
+  let reviewLeft = 2;
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      const row = document.querySelector(`[data-review-id="${btn.dataset.resolve}"]`);
+      if (row) row.remove();
+      reviewLeft = Math.max(0, reviewLeft - 1);
+      const pad = String(reviewLeft).padStart(2, '0');
+      document.getElementById('review-cnt').textContent = `${pad}건`;
+      showToast(`${btn.dataset.type} 처리했어요`);
+    };
+  });
+
+  let paused = false;
+  document.getElementById('auto-toggle-btn').onclick = () => {
+    paused = !paused;
+    document.getElementById('auto-toggle-btn').textContent = paused ? '다시 시작' : '일시정지';
+    document.getElementById('auto-status-text').innerHTML = paused ? '자동 정리를 잠시 멈췄어요' : '새 스크린샷 정리 중 <span class="num-unit">2장</span> 남음';
+    showToast(paused ? '자동 정리를 일시정지했어요' : '자동 정리를 다시 시작했어요');
+  };
+  document.getElementById('auto-retry-btn').onclick = () => {
+    document.getElementById('auto-fill').style.width = '84%';
+    showToast('실패한 스크린샷 1장을 다시 분석하고 있어요');
+  };
+  document.getElementById('load-more-btn').onclick = () => showToast('저장한 08장을 모두 불러왔어요');
+
+  renderFeed();
+</script>
+</body>
+</html>

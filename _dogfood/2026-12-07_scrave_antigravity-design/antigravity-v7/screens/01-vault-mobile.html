@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 보관함 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<link rel="stylesheet" href="../sample-captures.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.55;
+    background: var(--bg-stage);
+    color: var(--body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--canvas);
+    border: var(--border-thin) solid var(--hairline);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, select, input {
+    font-family: inherit;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+  }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .serif { font-family: var(--font-editorial); }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 84px;
+    background: var(--canvas);
+  }
+
+  /* 1. Editorial Header (Zero Circular Icons — Pure Serif Wordmark + Text Links) */
+  .header {
+    padding: 22px 22px 16px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    background: var(--canvas);
+  }
+  .header-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-title {
+    font-family: var(--font-editorial);
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .header-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .text-link-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    background: var(--clear);
+    border: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .text-link-btn span {
+    border-bottom: var(--border-thin) solid var(--hairline);
+    padding-bottom: 2px;
+  }
+  .text-link-btn:hover span { border-bottom-color: var(--ink); }
+
+  .brand-meta {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+  .brand-meta strong { color: var(--ink); font-weight: 500; }
+
+  /* 2. Hairline Underline Search (Zero Pill Input) */
+  .search-wrap { padding: 10px 22px 0; }
+  .search-line {
+    min-height: 46px;
+    width: 100%;
+    border-bottom: var(--border-thin) solid var(--border-input);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-line:focus-within { border-bottom-color: var(--ink); }
+  .search-line input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-line input::placeholder { color: var(--mute); opacity: 1; }
+
+  /* 3. Urgent Schedule Color-Field Strip (Sky Poster Field, 0px Corners) */
+  .urgent-strip {
+    margin: 18px 22px 0;
+    background: var(--card-sky);
+    color: var(--on-sky);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .urgent-body { flex: 1; min-width: 0; }
+  .urgent-kicker {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--on-sky-mute);
+  }
+  .urgent-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--on-sky);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .urgent-go {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 4px;
+    color: var(--on-sky);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .urgent-go span { border-bottom: var(--border-thin) solid var(--on-sky); padding-bottom: 2px; }
+
+  /* 4. Typographic Category Index (Zero Chips — Parentheses + Pretendard Tabular Count) */
+  .cat-nav {
+    margin-top: 16px;
+    padding: 0 22px;
+    border-top: var(--border-thin) solid var(--hairline);
+    border-bottom: var(--border-thin) solid var(--hairline);
+  }
+  .cat-scroll {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-item {
+    min-height: 46px;
+    border: none;
+    background: var(--clear);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    padding: 0 2px;
+  }
+  .cat-item .cnt {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .cat-item .br { display: none; font-family: var(--font-editorial); font-size: 16px; font-weight: 300; }
+  .cat-item[aria-selected="true"] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .cat-item[aria-selected="true"] .br { display: inline; }
+  .cat-item[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--ink);
+  }
+  .cat-glyph { width: 10px; height: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* 5. View Mode + Single Folded Utility Text Line */
+  .sub-bar {
+    padding: 4px 22px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mode-group { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .mode-link {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0 2px;
+    position: relative;
+  }
+  .mode-link[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+  .mode-link[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .mode-sep { color: var(--mute); font-size: 12px; }
+
+  .tools-fold-btn {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--body);
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tools-fold-btn .warn-mark { color: var(--warning); font-weight: 500; }
+
+  /* Folded Utility Drawer (Pure Hairline Sheet, Zero Pills) */
+  .tools-drawer {
+    display: none;
+    background: var(--surface);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    padding: 20px 22px;
+  }
+  .tools-drawer.open { display: block; }
+  .drawer-block { padding: 16px 0; border-top: var(--border-thin) solid var(--hairline); }
+  .drawer-block:first-child { padding-top: 0; border-top: none; }
+  .drawer-block:last-child { padding-bottom: 0; }
+  .drawer-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .drawer-title { font-size: 13px; font-weight: 400; color: var(--ink); }
+  .drawer-title .paren { font-family: var(--font-editorial); font-size: 16px; font-weight: 300; margin: 0 2px; }
+  .drawer-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mute);
+  }
+
+  .text-toggle-list { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .text-toggle {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+  .text-toggle[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .flat-select {
+    margin-top: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--border-input);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .review-row { padding: 12px 0; border-top: var(--border-thin) solid var(--hairline); }
+  .review-row:first-of-type { border-top: none; padding-top: 4px; }
+  .review-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .review-meta { font-size: 12px; color: var(--mute); margin-top: 2px; }
+  .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+  .hairline-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--border-input);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .hairline-btn:hover { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .hairline-btn.warn { border-color: var(--warning); color: var(--warning); }
+  .hairline-btn.warn:hover { background: var(--warning); color: var(--on-warning); }
+
+  .progress-line { height: 2px; background: var(--hairline); margin: 10px 0 12px; }
+  .progress-line span { display: block; height: 100%; width: 66%; background: var(--ink); transition: width 240ms ease; }
+  .auto-note { font-size: 12px; color: var(--mute); margin-top: 8px; line-height: 1.6; }
+
+  .related-banner {
+    display: none;
+    padding: 14px 22px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--body);
+  }
+  .related-banner.visible { display: block; }
+
+  /* =========================================================================
+     6. MODE 1 (DEFAULT): 2-COLUMN POSTER GRID (모아보기)
+     ========================================================================= */
+  .month-row {
+    margin: 26px 22px 14px;
+    padding-bottom: 10px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .month-heading {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .month-heading .paren {
+    font-family: var(--font-editorial);
+    font-size: 20px;
+    font-weight: 300;
+    margin: 0 3px;
+  }
+  .month-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .poster-grid-2 {
+    padding: 0 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .poster-mini {
+    background: var(--f-bg);
+    color: var(--f-fg);
+    padding: 12px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .poster-wordmark {
+    font-family: var(--font-editorial);
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--f-fg);
+    line-height: 1;
+  }
+  .poster-mini .poster-wordmark { margin-bottom: 10px; }
+
+  .poster-photo-stage {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .poster-mini .poster-photo-stage { min-height: 132px; }
+
+  .poster-title-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .poster-title {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.38;
+    color: var(--f-fg);
+    min-width: 0;
+  }
+  .poster-mini .poster-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .poster-title .paren {
+    font-family: var(--font-editorial);
+    font-size: 16px;
+    font-weight: 300;
+    margin: 0 2px;
+  }
+  .poster-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--f-fg);
+    flex-shrink: 0;
+  }
+
+  .poster-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--f-mute);
+  }
+  .poster-mini .poster-footer { margin-top: 12px; padding-top: 10px; }
+  .poster-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--f-fg);
+    font-weight: 400;
+  }
+
+  /* =========================================================================
+     7. MODE 2 (OPTIONAL): SINGLE POSTER STRIP (한 장씩 — Tall Reference Ratio)
+     ========================================================================= */
+  .strip-section { margin-top: 20px; }
+  .poster-strip {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 22px 12px;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .poster-strip::-webkit-scrollbar { display: none; }
+
+  .poster-card {
+    flex: 0 0 296px;
+    min-height: 492px;
+    scroll-snap-align: center;
+    background: var(--f-bg);
+    color: var(--f-fg);
+    padding: 22px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .poster-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .poster-card .poster-wordmark { font-size: 21px; }
+  .poster-card .poster-photo-stage { min-height: 196px; }
+  .poster-card .poster-title-row { margin-top: 18px; }
+  .poster-card .poster-title { font-size: 15px; }
+  .poster-card .poster-title .paren { font-size: 19px; }
+  .poster-card .poster-num { font-size: 14px; }
+  .poster-summary {
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--f-fg);
+  }
+  .poster-overlap {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: var(--border-thin) solid var(--f-line);
+    font-size: 12px;
+    color: var(--f-mute);
+  }
+
+  /* Pager — Pure Non-Wrapping Horizontal Row */
+  .strip-pager {
+    margin: 8px 22px 0;
+    padding: 8px 0;
+    border-top: var(--border-thin) solid var(--hairline);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pager-btn {
+    min-height: 44px;
+    min-width: 68px;
+    padding: 0 8px;
+    border: none;
+    background: var(--clear);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pager-btn:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .pager-idx {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .strip-actions {
+    margin: 0 22px;
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .strip-act {
+    min-height: 46px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    border-right: var(--border-thin) solid var(--hairline);
+  }
+  .strip-act:last-child { border-right: none; }
+  .strip-act:hover { background: var(--surface); }
+
+  .empty-filter {
+    margin: 24px 22px;
+    padding: 36px 20px;
+    border: var(--border-thin) solid var(--hairline);
+    background: var(--surface);
+  }
+
+  /* 8. Feed Footer + Signature Colophon (MY CRAVES · 2026.12) */
+  .feed-footer {
+    padding: 28px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .load-more-row {
+    width: 100%;
+    min-height: 46px;
+    border: var(--border-thin) solid var(--hairline);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: center;
+  }
+  .load-more-row:hover { background: var(--surface); }
+
+  .guest-strip {
+    padding: 16px 0;
+    border-top: var(--border-thin) solid var(--hairline);
+    border-bottom: var(--border-thin) solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .colophon {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+
+  /* 9. Bottom Navigation Bar */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: var(--canvas);
+    border-top: var(--border-thin) solid var(--hairline);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.15fr;
+    align-items: stretch;
+    z-index: 20;
+  }
+  .dock-item {
+    min-height: 44px;
+    color: var(--mute);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    position: relative;
+  }
+  .dock-item.active { color: var(--ink); font-weight: 500; }
+  .dock-item.active::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 14px;
+    right: 14px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .dock-add {
+    min-height: 44px;
+    background: var(--card-cobalt);
+    color: var(--on-cobalt);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .dock-add:hover { background: var(--primary-pressed); }
+
+  /* Toast (Sharp 0px, 1px Border, Zero Shadow) */
+  .toast {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 72px;
+    background: var(--card-charcoal);
+    color: var(--on-charcoal);
+    border: var(--border-thin) solid var(--on-charcoal-line-strong);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 400;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 30;
+  }
+  .toast.show { display: flex; }
+  .toast button {
+    min-height: 44px;
+    min-width: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--card-butter);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 모바일 보관함">
+  <main class="viewport" id="viewport">
+    <header class="header">
+      <div class="header-row">
+        <h1 class="brand-title">my craves</h1>
+        <div class="header-links">
+          <a href="07-search-results.html" class="text-link-btn"><span>검색</span></a>
+          <a href="09-settings-and-account.html" class="text-link-btn"><span>설정</span></a>
+        </div>
+      </div>
+      <div class="brand-meta num-tab">
+        <span>2026 · 12월호</span>
+        <span>이번 달 <strong>06장</strong>을 모았어요</span>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <div class="search-line">
+        <input type="text" id="quick-search" placeholder="캡처 검색..." aria-label="캡처 검색" />
+        <a href="07-search-results.html" class="text-link-btn"><span>상세 —</span></a>
+      </div>
+    </div>
+
+    <section class="urgent-strip" aria-label="곧 필요한 캡처">
+      <div class="urgent-body">
+        <div class="urgent-kicker num-tab">D-02 · 12.09 · FK942M</div>
+        <div class="urgent-title">인천 → 후쿠오카 항공권 예약 확인</div>
+      </div>
+      <a href="02-capture-detail.html" class="urgent-go"><span>보기 —</span></a>
+    </section>
+
+    <!-- Typographic Category Index (Sum: 01 + 03 + 02 + 02 = 08) -->
+    <nav class="cat-nav" aria-label="보관함 분류">
+      <div class="cat-scroll" role="tablist">
+        <button type="button" class="cat-item" role="tab" aria-selected="true" data-cat="all">
+          <span class="br">(</span><span>전체</span><span class="cnt num-tab">08</span><span class="br">)</span>
+        </button>
+        <button type="button" class="cat-item" role="tab" aria-selected="false" data-cat="item">
+          <span class="br">(</span>
+          <span class="cat-glyph" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12"><rect x="6" y="1" width="7" height="7" transform="rotate(45 6 1)" fill="currentColor"/></svg></span>
+          <span>물건</span><span class="cnt num-tab">01</span><span class="br">)</span>
+        </button>
+        <button type="button" class="cat-item" role="tab" aria-selected="false" data-cat="place">
+          <span class="br">(</span>
+          <span class="cat-glyph" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12"><path d="M6 1L10 6L6 11L2 6Z" fill="currentColor"/><rect x="5" y="5" width="2" height="2" fill="var(--canvas)"/></svg></span>
+          <span>갈 곳</span><span class="cnt num-tab">03</span><span class="br">)</span>
+        </button>
+        <button type="button" class="cat-item" role="tab" aria-selected="false" data-cat="info">
+          <span class="br">(</span>
+          <span class="cat-glyph" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12"><path d="M2 1.5h8v9L6 8.2L2 10.5Z" fill="currentColor"/></svg></span>
+          <span>궁금한 정보</span><span class="cnt num-tab">02</span><span class="br">)</span>
+        </button>
+        <button type="button" class="cat-item" role="tab" aria-selected="false" data-cat="travel">
+          <span class="br">(</span>
+          <span class="cat-glyph" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="currentColor"/></svg></span>
+          <span>여행</span><span class="cnt num-tab">02</span><span class="br">)</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- View Mode (Default: 모아보기 2-Column Grid) + Single Folded Utility Line -->
+    <div class="sub-bar">
+      <div class="mode-group" role="group" aria-label="보기 방식 전환">
+        <button type="button" class="mode-link" id="view-grid" aria-pressed="true">모아보기</button>
+        <span class="mode-sep" aria-hidden="true">/</span>
+        <button type="button" class="mode-link" id="view-single" aria-pressed="false">한 장씩</button>
+      </div>
+      <button type="button" class="tools-fold-btn" id="toggle-tools" aria-expanded="false" aria-controls="tools-drawer">
+        <span>정리 도구</span>
+        <span class="warn-mark num-tab" id="review-inline">확인 02</span>
+        <span id="tools-plus">+</span>
+      </button>
+    </div>
+
+    <!-- Single Folded Editorial Utility Sheet (Lens · Sort · Review · Auto-Import) -->
+    <section class="tools-drawer" id="tools-drawer" aria-label="렌즈, 정렬, 확인 필요, 자동 정리">
+      <div class="drawer-block">
+        <div class="drawer-head">
+          <span class="drawer-title"><span class="paren">(</span>다시 꺼내 보기 · 정렬<span class="paren">)</span></span>
+          <span class="drawer-num num-tab">01</span>
+        </div>
+        <div class="text-toggle-list">
+          <button type="button" class="text-toggle num-tab" aria-pressed="false" data-lens="trip">여행·예약 02</button>
+          <button type="button" class="text-toggle num-tab" aria-pressed="false" data-lens="action">할 일·행동 04</button>
+          <button type="button" class="text-toggle num-tab" aria-pressed="false" data-lens="ref">다시 발견 04</button>
+        </div>
+        <select class="flat-select" id="sort-select" aria-label="정렬 방식">
+          <option value="recent">최근 저장순</option>
+          <option value="schedule">일정 가까운순</option>
+          <option value="related">연관순 (성수 오르빗 기준)</option>
+        </select>
+      </div>
+
+      <div class="drawer-block">
+        <div class="drawer-head">
+          <span class="drawer-title"><span class="paren">(</span>확인 필요<span class="paren">)</span></span>
+          <span class="drawer-num num-tab" id="review-drawer-cnt">02</span>
+        </div>
+        <div id="review-list">
+          <div class="review-row" data-review-id="7">
+            <div class="review-title">한남 빈티지 서점 페이퍼룸</div>
+            <div class="review-meta num-tab">확신도 0.42 · 현재 갈 곳(장소)</div>
+            <div class="inline-actions">
+              <button type="button" class="hairline-btn" data-resolve="7" data-type="장소">장소 확정</button>
+              <button type="button" class="hairline-btn" data-resolve="7" data-type="텍스트">텍스트 변경</button>
+              <button type="button" class="hairline-btn warn" data-resolve="7" data-type="삭제">삭제</button>
+            </div>
+          </div>
+          <div class="review-row" data-review-id="8">
+            <div class="review-title">토마토 된장 파스타 10분 레시피</div>
+            <div class="review-meta num-tab">확신도 0.46 · 현재 궁금한 정보(텍스트)</div>
+            <div class="inline-actions">
+              <button type="button" class="hairline-btn" data-resolve="8" data-type="장소">장소 변경</button>
+              <button type="button" class="hairline-btn" data-resolve="8" data-type="텍스트">텍스트 확정</button>
+              <button type="button" class="hairline-btn warn" data-resolve="8" data-type="삭제">삭제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-block">
+        <div class="drawer-head">
+          <span class="drawer-title"><span class="paren">(</span>스크린샷 자동 정리<span class="paren">)</span></span>
+          <span class="drawer-num num-tab">04 / 06</span>
+        </div>
+        <div style="font-size:14px;color:var(--ink);" id="auto-status-text">새 스크린샷 정리 중 2장 남음</div>
+        <div class="progress-line" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
+          <span id="auto-fill"></span>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="hairline-btn" id="auto-toggle-btn">일시정지</button>
+          <button type="button" class="hairline-btn" id="auto-retry-btn">실패 1장 다시 시도</button>
+          <a href="05-guide-draft-and-share.html" class="hairline-btn num-tab">내 가이드 02 →</a>
+        </div>
+        <p class="auto-note">
+          사진 접근 허용됨 · 이미지는 AI(Gemini)로 보내 분석하며, 하루 한도가 넘으면 남은 장은 내일 정리해요.
+        </p>
+      </div>
+    </section>
+
+    <div class="related-banner" id="related-banner">
+      기준 카드 <strong>( 성수 로스터리 오르빗 )</strong>과 태그·지역·출처가 겹치는 순서예요.
+    </div>
+
+    <!-- Poster Feed (Default: 2-Column Poster Grid) -->
+    <div id="capture-feed"></div>
+
+    <footer class="feed-footer">
+      <button type="button" class="load-more-row num-tab" id="load-more-btn">더 보기 — 현재 08장 모두 표시됨</button>
+
+      <div class="guest-strip" role="status">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:14px;font-weight:400;color:var(--ink);">이 기기에 보관하고 있어요.</div>
+          <div style="font-size:12px;color:var(--mute);margin-top:2px;" class="num-tab">무료 보관함 08 / 100</div>
+        </div>
+        <a href="09-settings-and-account.html" class="text-link-btn"><span>로그인 —</span></a>
+      </div>
+
+      <div class="colophon num-tab">
+        <span>MY CRAVES</span>
+        <span>2026.12</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-close">닫기</button>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-item active" aria-current="page">( 보관함 )</a>
+    <a href="04-map-and-place.html" class="dock-item">지도</a>
+    <a href="08-places-collection.html" class="dock-item">모아보기</a>
+    <a href="03-add-and-analyze.html" class="dock-add" aria-label="새 캡처 추가">( 담기 ) →</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  /* v7: 각 카드 색면은 실제 휴대폰 캡처 견본의 주된 색과 어울리는 5색 중 하나로 재선정 */
+  const CAPTURES = [
+    {
+      id: 1, num: '01', month: '12월', date: '2026.12.07', shortDate: '12.07',
+      schedule: '12.10 방문', scheduleDays: 3, field: 'field-butter',
+      cat: 'place', catLabel: '갈 곳',
+      title: '성수 로스터리 오르빗',
+      summary: '오전 햇살이 드는 6인 바 좌석과 콘센트가 있는 성수동 로스터리예요. 연무장길 41-8.',
+      lenses: ['action', 'ref'], overlap: '기준 카드 · 서울 장소 · #성수카페',
+      relScore: 100, hasMap: true, artType: 'cafe'
+    },
+    {
+      id: 2, num: '02', month: '12월', date: '2026.12.06', shortDate: '12.06',
+      schedule: 'D-02 · 12.09', scheduleDays: 2, field: 'field-sky',
+      cat: 'travel', catLabel: '여행',
+      title: '인천 → 후쿠오카 항공권',
+      summary: '제1터미널 08:25 출발, 예약번호 FK942M과 모바일 탑승권 QR이 원본 그대로 담겨 있어요.',
+      lenses: ['trip', 'action'], overlap: '12월 일정 겹침 (D-02)',
+      relScore: 60, hasMap: true, artType: 'flight'
+    },
+    {
+      id: 3, num: '03', month: '12월', date: '2026.12.05', shortDate: '12.05',
+      schedule: '12.19 입실', scheduleDays: 12, field: 'field-cobalt',
+      cat: 'travel', catLabel: '여행',
+      title: '제주 애월 스테이 모래결',
+      summary: '체크인 16:00, 예약번호 ST-2026-8841. 바다 앞 애월해안로 612에 자리한 돌집이에요.',
+      lenses: ['trip', 'action'], overlap: '출처 앱 겹침 (피드 캡처)',
+      relScore: 72, hasMap: true, artType: 'stay'
+    },
+    {
+      id: 4, num: '04', month: '12월', date: '2026.12.04', shortDate: '12.04',
+      schedule: null, scheduleDays: 999, field: 'field-forest',
+      cat: 'place', catLabel: '갈 곳',
+      title: '연남 우동 공방 하루',
+      summary: '냉붓카케 우동과 닭튀김. 점심 웨이팅은 11:20 원격 줄서기를 미리 걸어 두면 좋아요.',
+      lenses: ['action'], overlap: '같은 분류(갈 곳) · 서울 지역',
+      relScore: 88, hasMap: true, artType: 'udon'
+    },
+    {
+      id: 5, num: '05', month: '12월', date: '2026.12.03', shortDate: '12.03',
+      schedule: null, scheduleDays: 999, field: 'field-charcoal',
+      cat: 'item', catLabel: '물건',
+      title: '무선 이어폰 S-400 비교표',
+      summary: '멀티포인트 2대 연결, 통화 잡음 억제 46dB, 무게 5.4g 스펙 비교표를 잘림 없이 보관했어요.',
+      lenses: ['ref'], overlap: '메모 남긴 비교 자료',
+      relScore: 30, hasMap: false, artType: 'spec'
+    },
+    {
+      id: 6, num: '06', month: '12월', date: '2026.12.02', shortDate: '12.02',
+      schedule: null, scheduleDays: 999, field: 'field-sky',
+      cat: 'info', catLabel: '궁금한 정보',
+      title: '실무용 AI 리서치 툴 6종',
+      summary: '출처 인용 검증, PDF 요약, 문서 비교 도구별 무료 한도를 한눈에 정리한 글이에요.',
+      lenses: ['ref'], overlap: '작업 참고 이유 겹침',
+      relScore: 45, hasMap: false, artType: 'tools'
+    },
+    {
+      id: 7, num: '07', month: '11월', date: '2026.11.28', shortDate: '11.28',
+      schedule: null, scheduleDays: 999, field: 'field-forest',
+      cat: 'place', catLabel: '갈 곳',
+      title: '한남 서점 페이퍼룸',
+      summary: '건축·사진집을 다루는 큐레이션 서점이에요. 이태원로54길 18, 월요일은 쉬어요.',
+      lenses: ['ref'], overlap: '같은 분류(갈 곳) · 서울 지역',
+      relScore: 92, hasMap: true, artType: 'book'
+    },
+    {
+      id: 8, num: '08', month: '11월', date: '2026.11.24', shortDate: '11.24',
+      schedule: null, scheduleDays: 999, field: 'field-butter',
+      cat: 'info', catLabel: '궁금한 정보',
+      title: '토마토 된장 파스타 레시피',
+      summary: '방울토마토 15알, 된장 반 큰술, 마늘 4쪽, 면수 120ml로 팬 하나에 끝내는 레시피예요.',
+      lenses: [], overlap: '메모·레시피 저장본',
+      relScore: 68, hasMap: false, artType: 'recipe'
+    }
+  ];
+
+  const CAT_ICON = {
+    item: '<svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="1" width="7" height="7" transform="rotate(45 6 1)" fill="currentColor"/></svg>',
+    place: '<svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1L10 6L6 11L2 6Z" fill="currentColor"/><rect x="5" y="5" width="2" height="2" fill="var(--f-bg)"/></svg>',
+    info: '<svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5h8v9L6 8.2L2 10.5Z" fill="currentColor"/></svg>',
+    travel: '<svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="currentColor"/></svg>'
+  };
+
+  const QR_MINI = [1,1,0,1, 1,0,1,0, 0,1,1,1, 1,0,0,1].map(v => `<i class="${v ? '' : 'w'}"></i>`).join('');
+
+  const HEART_SVG = '<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 14L2.2 8.4A3.6 3.6 0 0 1 7.4 3.4L8 4l.6-.6a3.6 3.6 0 0 1 5.2 5L8 14z"/></svg>';
+  const COMMENT_SVG = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3h11v8.5h-6L4 14v-2.5H2.5V3z"/></svg>';
+  const SAVE_SVG = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2.5h8v11L8 10.5 4 13.5v-11z"/></svg>';
+
+  /* v7: 실제 휴대폰 스크린샷 구조 HTML+CSS 견본 렌더러 (외부 이미지·실존 로고 없음) */
+  function renderCaptureArt(item, compact) {
+    const cls = compact ? 'sc-shot sc-compact' : 'sc-shot';
+
+    if (item.artType === 'cafe') {
+      return `<div class="${cls}" aria-label="소셜 피드 카페 게시물 캡처">
+        <div class="sc-status"><span>9:41</span><span>피드</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-cafe" aria-hidden="true"></span><span class="sc-handle">${compact ? '@seongsu_log' : '@seongsu_archive_log'}</span></div>
+          <span class="sc-sub">···</span>
+        </div>
+        <div class="sc-photo sc-photo-cafe" aria-hidden="true"></div>
+        <div class="sc-foot">
+          <div class="sc-row">
+            <span class="sc-ig-icons"><span class="sc-ig-heart">${HEART_SVG}</span>${compact ? '' : COMMENT_SVG}</span>
+            <span class="sc-sub num-tab">${compact ? '412' : '좋아요 412'}</span>
+          </div>
+          ${compact ? '<div class="sc-lines" aria-hidden="true"><span></span><span class="short"></span></div>' : '<div class="sc-ellipsis">연무장길 41-8 · 오전 바 좌석 · 게이샤 드립</div>'}
+        </div>
+      </div>`;
+    }
+
+    if (item.artType === 'flight') {
+      return `<div class="${cls}" aria-label="항공권 예약 확인 메일 캡처">
+        <div class="sc-status"><span>9:41</span><span>메일</span></div>
+        <div class="sc-mail-head">
+          <span class="sc-mail-brand">예약 확인</span>
+          <span class="sc-sub num-tab">KR804</span>
+        </div>
+        <div class="sc-mail-main">
+          <div class="sc-route-row">
+            <span class="sc-airport">ICN</span>
+            <span class="sc-route-track" aria-hidden="true"></span>
+            <span class="sc-airport">FUK</span>
+          </div>
+          <div class="sc-sub num-tab">${compact ? '12.09 08:25' : '12.09 · 08:25 제1터미널'}</div>
+          <div class="sc-ticket-grid">
+            <div style="min-width:0;">
+              <div class="sc-sub">예약번호</div>
+              <div class="sc-pnr">FK942M</div>
+            </div>
+            <div class="sc-qr" aria-label="탑승권 QR 코드">${QR_MINI}</div>
+          </div>
+        </div>
+        <div class="sc-mail-foot sc-extra num-tab"><span>좌석 14A</span><span>수하물 15kg</span></div>
+      </div>`;
+    }
+
+    if (item.artType === 'stay') {
+      return `<div class="${cls}" aria-label="숙소 예약 화면 캡처">
+        <div class="sc-status"><span>9:41</span><span>숙소 예약</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-stay" aria-hidden="true"></span><span class="sc-handle">${compact ? '애월 모래결' : '애월해안로 612'}</span></div>
+          <span class="sc-sub num-tab">12.19</span>
+        </div>
+        <div class="sc-photo sc-photo-stay" aria-hidden="true"></div>
+        <div class="sc-foot">
+          <div class="sc-row num-tab">
+            <span class="sc-handle">${compact ? '입실 16:00' : '체크인 16:00'}</span>
+            <span class="sc-sub">${compact ? '8841' : 'ST-2026-8841'}</span>
+          </div>
+          ${compact ? '<div class="sc-lines" aria-hidden="true"><span class="short"></span></div>' : '<div class="sc-sub">바다 전망 돌집 · 당일 도어락 안내</div>'}
+        </div>
+      </div>`;
+    }
+
+    if (item.artType === 'udon') {
+      return `<div class="${cls}" aria-label="지도 앱 장소 상세 캡처">
+        <div class="sc-status"><span>9:41</span><span>지도</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-udon" aria-hidden="true"></span><span class="sc-handle">${compact ? '동교로 243' : '동교로 243-12'}</span></div>
+          <span class="sc-sub num-tab">★ 4.8</span>
+        </div>
+        <div class="sc-photo sc-photo-udon" aria-hidden="true"></div>
+        <div class="sc-foot">
+          <div class="sc-row num-tab">
+            <span class="sc-map-open">영업 중</span>
+            <span class="sc-sub">11:20 줄서기</span>
+          </div>
+          ${compact ? '<div class="sc-lines" aria-hidden="true"><span></span></div>' : '<div class="sc-ellipsis">냉붓카케 우동 · 닭튀김 · 마포구</div>'}
+        </div>
+      </div>`;
+    }
+
+    if (item.artType === 'spec') {
+      return `<div class="${cls}" aria-label="쇼핑몰 상품 상세 캡처">
+        <div class="sc-status"><span>9:41</span><span>상품 상세</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-tech" aria-hidden="true"></span><span class="sc-handle">S-400</span></div>
+          <span class="sc-sub num-tab">★ 4.9</span>
+        </div>
+        <div class="sc-photo sc-photo-earbud" aria-hidden="true"></div>
+        <div class="sc-foot">
+          <div class="sc-row num-tab">
+            <span class="sc-handle">219,000원</span>
+            <span class="sc-sub">${compact ? '46dB' : 'ANC 46dB · 5.4g'}</span>
+          </div>
+          <div class="sc-spec-bars" aria-hidden="true">
+            <div class="sc-spec-track"><span style="width:88%;"></span></div>
+            <div class="sc-spec-track"><span class="alt" style="width:94%;"></span></div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (item.artType === 'tools') {
+      return `<div class="${cls}" aria-label="블로그 아티클 비교표 캡처">
+        <div class="sc-status"><span>9:41</span><span>블로그</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-blog" aria-hidden="true"></span><span class="sc-handle">${compact ? '@workflow' : '@workflow_daily'}</span></div>
+          <span class="sc-sub num-tab">12.02</span>
+        </div>
+        <div class="sc-blog-body">
+          <span class="sc-blog-kicker">비교 정리</span>
+          <div class="sc-blog-title">${compact ? 'AI 리서치 6종' : '실무용 AI 리서치 툴 6종'}</div>
+          <div class="sc-blog-table">
+            <div class="sc-blog-row"><span>인용 검증</span><span>무료</span></div>
+            <div class="sc-blog-row"><span>PDF 대조</span><span>지원</span></div>
+            ${compact ? '' : '<div class="sc-blog-row"><span>문서 요약</span><span>1일 20회</span></div>'}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (item.artType === 'book') {
+      return `<div class="${cls}" aria-label="서점 피드 게시물 캡처">
+        <div class="sc-status"><span>9:41</span><span>게시물</span></div>
+        <div class="sc-bar">
+          <div class="sc-bar-left"><span class="sc-avatar sc-av-book" aria-hidden="true"></span><span class="sc-handle">@bookwalk_kr</span></div>
+          <span class="sc-sub">${SAVE_SVG}</span>
+        </div>
+        <div class="sc-photo sc-photo-book" aria-hidden="true"></div>
+        <div class="sc-foot">
+          <div class="sc-row num-tab">
+            <span class="sc-handle">${compact ? '한남 서가' : '이태원로54길 18'}</span>
+            <span class="sc-sub">월 휴무</span>
+          </div>
+          ${compact ? '<div class="sc-lines" aria-hidden="true"><span class="short"></span></div>' : '<div class="sc-ellipsis">건축·사진집 큐레이션 · 11:00-19:30</div>'}
+        </div>
+      </div>`;
+    }
+
+    return `<div class="${cls} sc-memo" aria-label="모바일 메모 레시피 캡처">
+      <div class="sc-status"><span>9:41</span><span>메모</span></div>
+      <div class="sc-bar">
+        <div class="sc-bar-left"><span class="sc-avatar sc-av-memo" aria-hidden="true"></span><span class="sc-handle">10분 레시피</span></div>
+        <span class="sc-sub num-tab">11.24</span>
+      </div>
+      <div class="sc-photo sc-photo-recipe" aria-hidden="true"></div>
+      <div class="sc-memo-list num-tab">
+        <div class="sc-memo-item">✓ 방울토마토 15알</div>
+        <div class="sc-memo-item">✓ 된장 0.5T · 면수 120ml</div>
+        ${compact ? '' : '<div class="sc-memo-item">✓ 마늘 4쪽 팬 하나 조리</div>'}
+      </div>
+    </div>`;
+  }
+
+  /* Default view: 'grid' (모아보기 2-Column Poster Cards) */
+  let state = { cat: 'all', lens: null, view: 'grid', sort: 'recent', q: '', slideIdx: 0 };
+
+  function getFiltered() {
+    let list = CAPTURES.filter(c => {
+      if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.lens && !c.lenses.includes(state.lens)) return false;
+      if (state.q && !(c.title + ' ' + c.summary).toLowerCase().includes(state.q.toLowerCase())) return false;
+      return true;
+    });
+    if (state.sort === 'schedule') list = [...list].sort((a, b) => a.scheduleDays - b.scheduleDays);
+    else if (state.sort === 'related') list = [...list].sort((a, b) => b.relScore - a.relScore);
+    return list;
+  }
+
+  function renderFullPoster(item) {
+    const overlapHtml = state.sort === 'related' ? `<div class="poster-overlap">${item.overlap}</div>` : '';
+    return `
+      <a href="02-capture-detail.html" class="poster-card ${item.field}" data-id="${item.id}" aria-label="${item.title} 상세 보기">
+        <div class="poster-top">
+          <span class="poster-wordmark">my craves</span>
+          <span style="font-size:12px;color:var(--f-mute);" class="num-tab">${item.schedule ? item.schedule : item.month}</span>
+        </div>
+        <div class="poster-photo-stage">${renderCaptureArt(item, false)}</div>
+        <div class="poster-title-row">
+          <h2 class="poster-title"><span class="paren">(</span>${item.title}<span class="paren">)</span></h2>
+          <span class="poster-num num-tab">${item.num}</span>
+        </div>
+        <p class="poster-summary">${item.summary}</p>
+        ${overlapHtml}
+        <div class="poster-footer">
+          <span class="poster-cat">${CAT_ICON[item.cat]}<span>${item.catLabel}</span></span>
+          <span class="num-tab">${item.date}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderMiniPoster(item) {
+    return `
+      <a href="02-capture-detail.html" class="poster-mini ${item.field}" aria-label="${item.title} 상세 보기">
+        <span class="poster-wordmark">my craves</span>
+        <div class="poster-photo-stage">${renderCaptureArt(item, true)}</div>
+        <div class="poster-title-row">
+          <h3 class="poster-title"><span class="paren">(</span>${item.title}<span class="paren">)</span></h3>
+          <span class="poster-num num-tab">${item.num}</span>
+        </div>
+        <div class="poster-footer">
+          <span class="poster-cat">${CAT_ICON[item.cat]}<span>${item.catLabel}</span></span>
+          <span class="num-tab">${item.shortDate}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderFeed() {
+    const feed = document.getElementById('capture-feed');
+    const items = getFiltered();
+    document.getElementById('related-banner').classList.toggle('visible', state.sort === 'related');
+
+    if (items.length === 0) {
+      feed.innerHTML = `<div class="empty-filter">
+        <p style="font-size:15px;font-weight:500;color:var(--ink);">${state.q ? `“${state.q}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</p>
+        <p style="font-size:14px;color:var(--mute);margin-top:6px;">선택한 분류나 검색어를 바꿔 보세요.</p>
+      </div>`;
+      return;
+    }
+
+    if (state.view === 'single') {
+      if (state.slideIdx >= items.length) state.slideIdx = 0;
+      const activeItem = items[state.slideIdx];
+      feed.innerHTML = `
+        <section class="strip-section" aria-label="포스터 한 장씩 보기">
+          <div class="poster-strip" id="poster-strip">
+            ${items.map(renderFullPoster).join('')}
+          </div>
+          <div class="strip-pager">
+            <button type="button" class="pager-btn" id="prev-slide">← 이전</button>
+            <span class="pager-idx num-tab">${String(state.slideIdx + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
+            <button type="button" class="pager-btn" id="next-slide">다음 →</button>
+          </div>
+          <div class="strip-actions">
+            ${activeItem.hasMap ? '<a href="04-map-and-place.html" class="strip-act">지도 보기 —</a>' : '<span class="strip-act" style="color:var(--mute);">텍스트 캡처</span>'}
+            <a href="02-capture-detail.html" class="strip-act">원본 확대 —</a>
+            <a href="02-capture-detail.html" class="strip-act">상세 보기 —</a>
+          </div>
+        </section>
+      `;
+
+      const strip = document.getElementById('poster-strip');
+      strip.scrollLeft = state.slideIdx * 310;
+
+      document.getElementById('prev-slide').onclick = () => {
+        state.slideIdx = (state.slideIdx - 1 + items.length) % items.length;
+        renderFeed();
+      };
+      document.getElementById('next-slide').onclick = () => {
+        state.slideIdx = (state.slideIdx + 1) % items.length;
+        renderFeed();
+      };
+      return;
+    }
+
+    const byMonth = {};
+    items.forEach(it => {
+      if (!byMonth[it.month]) byMonth[it.month] = [];
+      byMonth[it.month].push(it);
+    });
+    let html = '';
+    Object.keys(byMonth).forEach(month => {
+      html += `
+        <div class="month-row">
+          <h2 class="month-heading"><span class="paren">(</span>${month}<span class="paren">)</span></h2>
+          <span class="month-num num-tab">${String(byMonth[month].length).padStart(2,'0')}</span>
+        </div>
+        <div class="poster-grid-2">
+          ${byMonth[month].map(renderMiniPoster).join('')}
+        </div>
+      `;
+    });
+    feed.innerHTML = html;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  document.getElementById('toast-close').onclick = () => document.getElementById('toast').classList.remove('show');
+
+  document.getElementById('toggle-tools').onclick = () => {
+    const d = document.getElementById('tools-drawer');
+    const b = document.getElementById('toggle-tools');
+    const open = d.classList.toggle('open');
+    b.setAttribute('aria-expanded', String(open));
+    document.getElementById('tools-plus').textContent = open ? '−' : '+';
+  };
+
+  document.getElementById('quick-search').oninput = (e) => {
+    state.q = e.target.value.trim();
+    state.slideIdx = 0;
+    renderFeed();
+  };
+
+  document.querySelectorAll('.cat-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-item').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.cat = btn.dataset.cat;
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  document.querySelectorAll('.text-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.text-toggle').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!active) { btn.setAttribute('aria-pressed', 'true'); state.lens = btn.dataset.lens; }
+      else { state.lens = null; }
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  document.getElementById('view-grid').onclick = () => {
+    state.view = 'grid';
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'true');
+    document.getElementById('view-single').setAttribute('aria-pressed', 'false');
+    renderFeed();
+  };
+  document.getElementById('view-single').onclick = () => {
+    state.view = 'single';
+    document.getElementById('view-single').setAttribute('aria-pressed', 'true');
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'false');
+    renderFeed();
+  };
+
+  document.getElementById('sort-select').onchange = (e) => {
+    state.sort = e.target.value;
+    state.slideIdx = 0;
+    renderFeed();
+  };
+
+  let reviewLeft = 2;
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.resolve;
+      const act = btn.dataset.type;
+      const row = document.querySelector(`[data-review-id="${id}"]`);
+      if (row) row.remove();
+      reviewLeft = Math.max(0, reviewLeft - 1);
+      const pad = String(reviewLeft).padStart(2, '0');
+      document.getElementById('review-inline').textContent = reviewLeft > 0 ? `확인 ${pad}` : '확인 완료';
+      document.getElementById('review-drawer-cnt').textContent = pad;
+      showToast(`${act} 처리했어요`);
+    };
+  });
+
+  let paused = false;
+  document.getElementById('auto-toggle-btn').onclick = () => {
+    paused = !paused;
+    document.getElementById('auto-toggle-btn').textContent = paused ? '다시 시작' : '일시정지';
+    document.getElementById('auto-status-text').textContent = paused ? '자동 정리를 잠시 멈췄어요' : '새 스크린샷 정리 중 2장 남음';
+    showToast(paused ? '자동 정리를 일시정지했어요' : '자동 정리를 다시 시작했어요');
+  };
+  document.getElementById('auto-retry-btn').onclick = () => {
+    document.getElementById('auto-fill').style.width = '84%';
+    showToast('실패한 스크린샷 1장을 다시 분석하고 있어요');
+  };
+  document.getElementById('load-more-btn').onclick = () => showToast('저장한 08장을 모두 불러왔어요');
+
+  renderFeed();
+</script>
+</body>
+</html>

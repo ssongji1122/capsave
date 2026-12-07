@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave 2차 디자인 시안 모음 — 클리어 클립 (Clear Clip)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: "Wanted Sans Variable";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/complete/WantedSansVariable.woff2") format("woff2-variations");
+  }
+  :root {
+    --bg-canvas: #F3F7FC;
+    --bg-surface: #FFFFFF;
+    --bg-soft: #EBF3FF;
+    --brand-primary: #2563EB;
+    --accent-coral: #D63D1C;
+    --accent-mint: #0D7C5F;
+    --accent-butter: #FDE68A;
+    --ink-primary: #162338;
+    --ink-secondary: #475870;
+    --ink-muted: #5B6D86;
+    --line-soft: #DCE6F2;
+    --shadow-card: 0 8px 24px rgba(22, 35, 56, 0.06);
+    --font-sans: "Wanted Sans Variable", "Wanted Sans", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Bricolage Grotesque", "Wanted Sans Variable", sans-serif;
+    --font-code: "Fira Code", ui-monospace, SFMono-Regular, monospace;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    padding: 28px 20px 64px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a, button {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  a:active, button:active { transform: scale(0.97); }
+  a:focus-visible, button:focus-visible { outline: 2.5px solid var(--brand-primary); outline-offset: 2px; }
+
+  .wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+
+  /* Concept Hero Banner */
+  .hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 26px;
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--brand-primary);
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .hero-title {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    margin-top: 12px;
+  }
+  .hero-title .en {
+    font-family: var(--font-display);
+    color: var(--brand-primary);
+  }
+  .hero-desc {
+    font-size: 15px;
+    color: var(--ink-secondary);
+    max-width: 820px;
+    margin-top: 10px;
+  }
+
+  /* Swatches & Tokens */
+  .swatch-row {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-soft);
+    background: var(--bg-canvas);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .swatch i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(22, 35, 56, 0.14);
+    display: inline-block;
+  }
+  .code-mono { font-family: var(--font-code); font-weight: 600; }
+
+  /* 6-point revision summary */
+  .diff-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .diff-card {
+    background: #F9FBFF;
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .diff-card strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+  .diff-card p {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  /* Filter Toolbar */
+  .section-bar {
+    margin-top: 28px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .section-bar h2 { font-size: 20px; font-weight: 800; }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f-pill {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .f-pill.active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  /* Mobile Screens Gallery */
+  .screen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(418px, 1fr));
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 480px) {
+    body { padding: 14px 10px 48px; }
+    .hero { padding: 18px; }
+    .hero-title { font-size: 22px; }
+    .screen-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .screen-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen-card.hidden { display: none; }
+  .screen-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .screen-name { font-size: 16px; font-weight: 800; }
+  .screen-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .open-link {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--brand-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .open-link:hover { background: var(--brand-primary); color: #FFFFFF; }
+
+  .frame-shell {
+    width: 100%;
+    max-width: 390px;
+    height: 844px;
+    border: 1px solid var(--line-soft);
+    border-radius: 22px;
+    overflow: hidden;
+    background: #F7FAFD;
+  }
+  .frame-shell iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* Desktop Showcase */
+  .desktop-section {
+    margin-top: 32px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .desktop-section.hidden { display: none; }
+  .desktop-stage {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    background: #EAF1F9;
+    margin-top: 12px;
+  }
+  .desktop-stage iframe {
+    width: 1440px;
+    height: 900px;
+    border: 0;
+    transform-origin: top left;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    a:active, button:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="badge-pill">Scrave 2차 디자인 시안 · 클리어 클립 (Clear Clip)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="CONCEPT.md" class="open-link">CONCEPT.md 보기</a>
+        <a href="README.md" class="open-link">README.md 보기</a>
+      </div>
+    </div>
+    <h1 class="hero-title">깔끔한데 발랄하게 — <span class="en">Clear Clip</span></h1>
+    <p class="hero-desc">
+      1차 시안 「검판대 인덱스」의 차가운 무채색·고정폭 중심 분위기에서 벗어나, 맑은 스카이 화이트 캔버스와 코발트·코랄·민트 컬러 클립, 둥근 형태, 가벼운 스프링 반응으로 다시 설계했습니다. 보관함 첫 화면은 덜 급한 도구를 접어 캡처 원본 사진이 바로 먼저 보이도록 바꿨습니다.
+    </p>
+
+    <div class="swatch-row" aria-label="주요 컬러 토큰">
+      <span class="swatch"><i style="background:#F7FAFD;"></i>캔버스 <span class="code-mono">#F7FAFD</span></span>
+      <span class="swatch"><i style="background:#162338;"></i>주 잉크 <span class="code-mono">#162338</span></span>
+      <span class="swatch"><i style="background:#2563EB;"></i>코발트 <span class="code-mono">#2563EB</span></span>
+      <span class="swatch"><i style="background:#D63D1C;"></i>코랄 <span class="code-mono">#D63D1C</span></span>
+      <span class="swatch"><i style="background:#0D7C5F;"></i>민트 <span class="code-mono">#0D7C5F</span></span>
+      <span class="swatch"><i style="background:#FDE68A;"></i>버터 강조 <span class="code-mono">#FDE68A</span></span>
+    </div>
+
+    <div class="diff-grid">
+      <div class="diff-card">
+        <strong>1. 밝고 경쾌한 분위기</strong>
+        <p>회색·검정 대신 맑은 스카이 캔버스, 딥 네이비 잉크, 둥근 카드와 살짝 튀는 누름 반응을 적용했어요.</p>
+      </div>
+      <div class="diff-card">
+        <strong>2. 한글 중심 무료 웹폰트</strong>
+        <p>Wanted Sans Variable + Bricolage Grotesque 조합. 고정폭(Fira Code)은 예약번호·좌표에만 제한했어요.</p>
+      </div>
+      <div class="diff-card">
+        <strong>3. 첫 화면 사진 우선 노출</strong>
+        <p>렌즈·정렬, 확인 필요, 자동 정리를 1줄 접이식 칩으로 수납해 첫 화면에 대표 캡처 사진이 바로 보여요.</p>
+      </div>
+      <div class="diff-card">
+        <strong>4. 390px 가로 넘침 0건</strong>
+        <p>모든 모바일 화면에 min-width: 0, 줄바꿈·명확한 가로 스크롤을 적용해 오른쪽 잘림을 없앴어요.</p>
+      </div>
+      <div class="diff-card">
+        <strong>5. 글자 크기 12px 이상</strong>
+        <p>본문 14px 이상, 버튼·라벨·메타 12px 이상만 사용해 11px 이하 작은 글자를 모두 없앴어요.</p>
+      </div>
+      <div class="diff-card">
+        <strong>6. 기기 틀 없이 단독 열람</strong>
+        <p>화면 폭 430px 이하에서는 틀 없이 꽉 차고, 넓은 화면에서는 가운데 390px 틀로 깔끔하게 보여요.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-bar">
+    <h2>모바일 화면 시안 (390×844 · 9장)</h2>
+    <div class="filter-pills" role="group" aria-label="화면 필터">
+      <button type="button" class="f-pill active" data-filter="all">전체 10장</button>
+      <button type="button" class="f-pill" data-filter="core">필수 6장</button>
+      <button type="button" class="f-pill" data-filter="desktop">데스크톱만</button>
+    </div>
+  </div>
+
+  <section class="screen-grid" id="mobile-grid">
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">01. 보관함 첫 화면 (모바일)</div>
+          <div class="screen-sub">원본 사진 우선 · 접이식 도구 칩 · 임박 티켓 · 분류 4종</div>
+        </div>
+        <a href="screens/01-vault-mobile.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/01-vault-mobile.html" title="보관함 모바일"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">02. 캡처 상세</div>
+          <div class="screen-sub">원본 전체 고대비 확대 · 즉시 실행 슬립 · 검증 후기 · 메모</div>
+        </div>
+        <a href="screens/02-capture-detail.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/02-capture-detail.html" title="캡처 상세"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">03. 캡처 추가와 AI 분석</div>
+          <div class="screen-sub">입력 3종 · 분석 스캔 · 합침/분리 결과 · 저장 완료 알림</div>
+        </div>
+        <a href="screens/03-add-and-analyze.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/03-add-and-analyze.html" title="캡처 추가와 AI 분석"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">04. 지도와 장소 팝업</div>
+          <div class="screen-sub">지도 3종 전환 · 가는 길 경유 추천(+7분) · 장소 바텀시트</div>
+        </div>
+        <a href="screens/04-map-and-place.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/04-map-and-place.html" title="지도와 장소 팝업"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">05. 동선 가이드 초안 · 공유</div>
+          <div class="screen-sub">AI 초안 순서 편집 · 공개 공유 가이드 · 내 목록(2/20)</div>
+        </div>
+        <a href="screens/05-guide-draft-and-share.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/05-guide-draft-and-share.html" title="동선 가이드"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="core">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">06. 빈 보관함 첫 실행</div>
+          <div class="screen-sub">분류별 5종 빈 화면 문구 · 시작 안내 · 비로그인 체험</div>
+        </div>
+        <a href="screens/06-empty-state.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/06-empty-state.html" title="빈 보관함 첫 실행"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">07. 검색 결과</div>
+          <div class="screen-sub">실시간 검색 · 일치 필드 근거 배지 · 버터 하이라이트</div>
+        </div>
+        <a href="screens/07-search-results.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/07-search-results.html" title="검색 결과"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">08. 장소·텍스트 모아보기</div>
+          <div class="screen-sub">장소 5 · 텍스트 3 · 2~10장 선택 동선 가이드 빌더</div>
+        </div>
+        <a href="screens/08-places-collection.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/08-places-collection.html" title="장소 텍스트 모아보기"></iframe>
+      </div>
+    </article>
+
+    <article class="screen-card" data-group="extra">
+      <div class="screen-head">
+        <div>
+          <div class="screen-name">09. 설정·계정·도구</div>
+          <div class="screen-sub">내비 4종 · 무료 한도 · 로그인/이전 · JSON · 스티커북 · 404</div>
+        </div>
+        <a href="screens/09-settings-and-account.html" target="_blank" rel="noopener" class="open-link">새 탭 열기</a>
+      </div>
+      <div class="frame-shell">
+        <iframe src="screens/09-settings-and-account.html" title="설정 계정 도구"></iframe>
+      </div>
+    </article>
+  </section>
+
+  <!-- Desktop 1440x900 Showcase -->
+  <section class="desktop-section" id="desktop-section">
+    <div class="screen-head">
+      <div>
+        <div class="screen-name">01-D. 데스크톱 보관함 3단 워크벤치 (1440×900)</div>
+        <div class="screen-sub">좌측 분류·렌즈·한도 레일 / 중앙 캡처 그리드 / 우측 실시간 원본·행동·메모 인스펙터</div>
+      </div>
+      <a href="screens/01-vault-desktop.html" target="_blank" rel="noopener" class="open-link">원본 크기(1440px)로 열기</a>
+    </div>
+    <div class="desktop-stage" id="desktop-stage">
+      <iframe src="screens/01-vault-desktop.html" title="데스크톱 보관함 워크벤치" id="desktop-iframe"></iframe>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Scale 1440x900 desktop preview smoothly to fit container width without horizontal overflow
+  function fitDesktop() {
+    const stage = document.getElementById('desktop-stage');
+    const iframe = document.getElementById('desktop-iframe');
+    if (!stage || !iframe) return;
+    const scale = Math.min(1, stage.clientWidth / 1440);
+    iframe.style.transform = `scale(${scale})`;
+    stage.style.height = `${Math.round(900 * scale)}px`;
+  }
+  window.addEventListener('resize', fitDesktop);
+  fitDesktop();
+
+  // Filter buttons
+  document.querySelectorAll('.f-pill').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.filter;
+      const mobileCards = document.querySelectorAll('.screen-card');
+      const desk = document.getElementById('desktop-section');
+      if (mode === 'all') {
+        mobileCards.forEach(c => c.classList.remove('hidden'));
+        desk.classList.remove('hidden');
+      } else if (mode === 'core') {
+        mobileCards.forEach(c => c.classList.toggle('hidden', c.dataset.group !== 'core'));
+        desk.classList.remove('hidden');
+      } else {
+        mobileCards.forEach(c => c.classList.add('hidden'));
+        desk.classList.remove('hidden');
+      }
+      fitDesktop();
+    };
+  });
+</script>
+</body>
+</html>

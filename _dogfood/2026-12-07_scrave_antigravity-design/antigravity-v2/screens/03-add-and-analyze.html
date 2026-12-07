@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 캡처 추가와 AI 분석 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: "Wanted Sans Variable";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/complete/WantedSansVariable.woff2") format("woff2-variations");
+  }
+  :root {
+    --bg-stage: #EAF1F9;
+    --bg-canvas: #F7FAFD;
+    --bg-surface: #FFFFFF;
+    --bg-soft: #EFF5FC;
+    --bg-viewer: #101827;
+    --brand-primary: #2563EB;
+    --brand-primary-hover: #1D4ED8;
+    --brand-soft: #EBF3FF;
+    --accent-coral: #D63D1C;
+    --accent-coral-soft: #FFF0EC;
+    --accent-mint: #0D7C5F;
+    --accent-mint-soft: #E8F8F2;
+    --ink-primary: #162338;
+    --ink-secondary: #475870;
+    --ink-muted: #5B6D86;
+    --line-soft: #DCE6F2;
+    --line-dashed: #B6C7DE;
+    --cat-place: #D42B46;
+    --cat-place-bg: #FFEDF0;
+    --cat-info: #1D5FD6;
+    --cat-info-bg: #EAF2FF;
+    --shadow-card: 0 4px 14px rgba(22, 35, 56, 0.05);
+    --font-sans: "Wanted Sans Variable", "Wanted Sans", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-code: "Fira Code", ui-monospace, SFMono-Regular, monospace;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg-stage);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-soft);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(22, 35, 56, 0.10);
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--bg-canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; border-radius: 0; box-shadow: none; }
+
+  button, a, input {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  button:active, a:active { transform: scale(0.96); }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2.5px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+  .code-mono { font-family: var(--font-code); font-weight: 600; }
+
+  .topbar {
+    min-height: 58px;
+    padding: 6px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-pill {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--ink-primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 4-step interactive switcher */
+  .step-tabs {
+    padding: 8px 12px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .step-tab {
+    min-height: 44px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .step-tab.active {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    border-color: var(--brand-primary);
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-primary);
+  }
+  .title-lg { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 1.35; }
+  .desc { font-size: 14px; color: var(--ink-secondary); margin-top: 4px; line-height: 1.5; }
+
+  .quota-note {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding: 10px 14px;
+    background: var(--brand-soft);
+    border: 1px solid #C5DCFF;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+
+  .method-btn {
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 16px;
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--shadow-card);
+  }
+  .method-btn.primary {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    border-color: var(--brand-primary);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24);
+  }
+  .method-btn.primary .m-sub { color: #DCE9FF; }
+  .m-title { font-size: 15px; font-weight: 800; }
+  .m-sub { font-size: 13px; color: var(--ink-secondary); margin-top: 3px; }
+
+  .link-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .link-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: var(--bg-canvas);
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+  .cta-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cta-btn.outline {
+    background: var(--bg-soft);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-soft);
+  }
+
+  /* Lively Scan Stage (Step 2) */
+  .scanner-stage {
+    background: var(--bg-viewer);
+    border-radius: 20px;
+    padding: 16px;
+    color: #FFFFFF;
+  }
+  .scan-frame {
+    position: relative;
+    background: #FFFFFF;
+    color: var(--ink-primary);
+    border-radius: 12px;
+    padding: 12px;
+    overflow: hidden;
+  }
+  .scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2563EB, #D63D1C);
+    box-shadow: 0 0 16px rgba(37, 99, 235, 0.7);
+    animation: scanMove 2s ease-in-out infinite;
+  }
+  @keyframes scanMove {
+    0% { top: 6%; }
+    50% { top: 90%; }
+    100% { top: 6%; }
+  }
+  .scan-bar {
+    height: 8px;
+    background: #23324D;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .scan-bar span {
+    display: block;
+    height: 100%;
+    width: 72%;
+    background: linear-gradient(90deg, #60A5FA, #34D399);
+    border-radius: 999px;
+  }
+
+  /* Merge / Split Result (Step 3) */
+  .result-banner {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--accent-mint-soft);
+    color: var(--accent-mint);
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .thumb-strip { display: flex; gap: 8px; margin-top: 10px; }
+  .mini-shot {
+    width: 58px;
+    height: 54px;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  /* Saved Banner (Step 4) */
+  .verified-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-mint-soft);
+    color: var(--accent-mint);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .saved-toast-card {
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan-beam { animation: none; top: 50%; }
+    * { transition: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 캡처 추가와 AI 분석">
+  <header class="topbar">
+    <a href="01-vault-mobile.html" class="btn-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span>닫기</span>
+    </a>
+    <span style="font-size:15px;font-weight:800;">캡처 담기</span>
+    <span style="font-size:12px;font-weight:700;color:var(--brand-primary);background:var(--brand-soft);padding:4px 10px;border-radius:999px;">최대 10장</span>
+  </header>
+
+  <div class="step-tabs" role="tablist" aria-label="추가 및 분석 단계 전환">
+    <button type="button" class="step-tab active" data-step="1" role="tab" aria-selected="true">1. 추가</button>
+    <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">2. 분석 중</button>
+    <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">3. 합침·분리</button>
+    <button type="button" class="step-tab" data-step="4" role="tab" aria-selected="false">4. 완료</button>
+  </div>
+
+  <main class="viewport">
+    <!-- STEP 1 -->
+    <section class="panel active" id="step-1" aria-label="캡처 추가 방법 선택">
+      <div class="quota-note">
+        무료 보관함 8 / 100장 사용 중 · 비로그인 체험 분석 오늘 3 / 10회
+      </div>
+
+      <button type="button" class="method-btn primary" onclick="goStep(2)">
+        <div style="min-width:0;">
+          <div class="m-title">사진 고르기 (최대 10장 한 번에)</div>
+          <div class="m-sub">스크린샷·티켓·메뉴판을 AI가 읽고 정리해 드려요</div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="card">
+        <div class="kicker">링크로 저장 (모바일)</div>
+        <div style="font-size:15px;font-weight:800;margin-top:4px;">인스타그램 또는 스레드 게시물 주소</div>
+        <div class="link-box">
+          <input type="url" class="link-input" value="https://instagram.com/p/example-orbit" aria-label="게시물 주소 입력" />
+          <button type="button" class="cta-btn" onclick="goStep(2)">분석하기</button>
+        </div>
+      </div>
+
+      <button type="button" class="method-btn" onclick="location.href='09-settings-and-account.html'">
+        <div style="min-width:0;">
+          <div class="m-title">정리한 캡처 가져오기 (JSON)</div>
+          <div class="m-sub">미리 정리한 파일을 AI 분석 없이 바로 저장해요</div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="card">
+        <div class="kicker">스크린샷 자동 가져오기</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:15px;font-weight:800;">새 스크린샷 자동 정리 켜짐</div>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-top:3px;">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석해요.</div>
+          </div>
+          <button type="button" class="cta-btn outline" style="font-size:13px;" onclick="this.textContent=this.textContent==='켜짐'?'꺼짐':'켜짐'">켜짐</button>
+        </div>
+      </div>
+
+      <div style="padding:12px 14px;border:1.5px dashed var(--line-dashed);border-radius:14px;font-size:13px;color:var(--ink-muted);text-align:center;">
+        웹에서는 화면 어디서나 붙여넣기(Ctrl/Cmd+V)와 드래그 앤 드롭으로 올릴 수 있어요.
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" id="step-2" aria-label="AI 분석 중">
+      <div class="scanner-stage">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#CBD7E8;font-weight:700;margin-bottom:10px;">
+          <span>사진 3장 분석 중</span>
+          <span>Gemini AI</span>
+        </div>
+        <div class="scan-frame">
+          <div class="scan-beam" aria-hidden="true"></div>
+          <div style="font-size:12px;color:var(--ink-muted);font-weight:600;">@seongsu_archive_log · 1/3</div>
+          <div style="height:132px;margin-top:8px;background:linear-gradient(135deg,#25415B,#4E7A96 55%,#E5B486);border-radius:8px;padding:10px;display:flex;align-items:flex-end;color:#FFFFFF;font-size:12px;font-weight:700;">
+            ORBIT 성수 · 연무장길 41-8
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--ink-secondary);">에티오피아 게이샤 핸드드립 7,500원 · 02-555-0148</div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:17px;font-weight:800;">캡처를 읽고 있어요</div>
+          <div style="font-size:14px;color:#CBD7E8;margin-top:2px;">사진 속 장소와 글을 살펴보고 있어요</div>
+          <div class="scan-bar"><span></span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#CBD7E8;margin-top:6px;">
+            <span>글자·전화번호·주소 추출</span>
+            <span>72%</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+          <button type="button" class="cta-btn outline" style="background:#1A263A;color:#FFFFFF;border-color:#354764;" onclick="goStep(1)">취소</button>
+          <button type="button" class="cta-btn" style="background:#FFFFFF;color:var(--ink-primary);" onclick="goStep(3)">결과 확인하기</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="kicker">방금 찾아낸 정보</div>
+        <div style="font-size:13px;color:var(--ink-secondary);line-height:1.7;margin-top:6px;">
+          • 상호명: 성수 로스터리 오르빗<br/>
+          • 주소: 서울 성동구 연무장길 41-8<br/>
+          • 전화번호: <span class="code-mono">02-555-0148</span><br/>
+          • 같은 게시물 스크린샷 2장 묶음 여부 확인 중
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="panel" id="step-3" aria-label="여러 장 분석 결과">
+      <div class="result-banner">
+        3장이 2개의 다른 콘텐츠로 분리되었어요 (2장은 하나로 합쳤어요)
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--cat-place-bg);color:var(--cat-place);font-size:12px;font-weight:700;">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 1C3.8 1 2 2.8 2 5c0 2.8 4 6 4 6s4-3.2 4-6c0-2.2-1.8-4-4-4Z" fill="#D42B46"/><circle cx="6" cy="5" r="1.6" fill="#FFFFFF"/></svg>
+            갈 곳 · 장소
+          </span>
+          <span style="font-size:12px;font-weight:700;color:var(--accent-mint);">2장이 하나로 합쳐졌어요</span>
+        </div>
+        <div class="title-lg" style="font-size:16px;margin-top:8px;">성수 로스터리 오르빗</div>
+        <p class="desc">연무장길 41-8 · 전화 <span class="code-mono">02-555-0148</span> · 방문 후보로 분류했어요</p>
+        <div class="thumb-strip" aria-label="원본 스크린샷 출처 썸네일">
+          <div class="mini-shot">사진 1</div>
+          <div class="mini-shot">사진 2</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--cat-info-bg);color:var(--cat-info);font-size:12px;font-weight:700;">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 1.5h7a1 1 0 0 1 1 1v8L6 8.2 1.5 10.5v-8a1 1 0 0 1 1-1Z" fill="#1D5FD6"/></svg>
+            궁금한 정보 · 텍스트
+          </span>
+          <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">단독 콘텐츠 1장</span>
+        </div>
+        <div class="title-lg" style="font-size:16px;margin-top:8px;">2026 실무용 AI 리서치 툴 6종 정리</div>
+        <p class="desc">출처 인용 검증과 PDF 대조 도구 무료 한도를 요약했어요</p>
+        <div class="thumb-strip">
+          <div class="mini-shot">사진 3</div>
+        </div>
+      </div>
+
+      <button type="button" class="cta-btn" style="width:100%;min-height:48px;border-radius:999px;" onclick="goStep(4)">2개 모두 저장</button>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="panel" id="step-4" aria-label="저장 완료">
+      <div class="card" style="padding:18px;">
+        <span class="verified-stamp">정리 완료</span>
+        <h2 class="title-lg" style="margin-top:10px;">갈 곳에 넣어 뒀어요</h2>
+        <p class="desc">원본 이미지를 잘리지 않게 보관했고, 전화번호와 주소를 바로 쓸 수 있게 꺼내 두었어요.</p>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line-dashed);font-size:13px;color:var(--ink-secondary);line-height:1.75;">
+          • 제목: 성수 로스터리 오르빗<br/>
+          • 추출 행동: 전화 <span class="code-mono">02-555-0148</span> · 연무장길 41-8<br/>
+          • 보관함 현황: 8 / 100장
+        </div>
+      </div>
+
+      <div class="saved-toast-card" role="status">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:15px;font-weight:800;">갈 곳에 넣어 뒀어요</div>
+          <div style="font-size:13px;color:#CBD7E8;margin-top:2px;">성수 로스터리 오르빗 외 1건</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a href="02-capture-detail.html" class="cta-btn" style="background:#FFFFFF;color:var(--ink-primary);">보러 가기</a>
+          <a href="01-vault-mobile.html" class="cta-btn outline" style="background:transparent;color:#FFFFFF;border-color:#354764;">닫기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+  function goStep(num) {
+    document.querySelectorAll('.step-tab').forEach(b => {
+      const active = b.dataset.step === String(num);
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step-' + num).classList.add('active');
+  }
+  document.querySelectorAll('.step-tab').forEach(b => { b.onclick = () => goStep(b.dataset.step); });
+</script>
+</body>
+</html>

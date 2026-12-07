@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Scrave v5 Palette — 「색면 포스터 보관함 (Color-Field Poster Archive)」
+   단일 색상 원천 (SSoT): 핵심 13색(14색 이하) + color-mix() 파생 토큰만 정의
+   - 레퍼런스 카드 색면 5색: 옅은 하늘 · 코발트 · 차콜 · 버터 · 숲 초록
+   - 화면 바탕 · 선 · 글자 · 경고 포함 전체 원색 13색 (강조 버튼 = 코발트, 완료 = 숲 초록)
+   - 모든 색면 위 글자 대비 4.5:1 이상 확보
+   - 모든 화면 HTML은 이 파일만 <link>로 불러와 var(--토큰)만 참조합니다.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. 핵심 팔레트 13색 (Core 13 Colors — HEX 정의는 오직 이 블록에만 존재)
+     ------------------------------------------------------------------------ */
+
+  /* 포스터 카드 색면 5색 (사진의 주된 색에서 선택, 분류와 무관) */
+  --card-sky: #D2E4E8;         /* 옅은 하늘 (레퍼런스 원색 · 위 글자 --ink 대비 13.0:1) */
+  --card-cobalt: #0269B3;      /* 코발트 (레퍼런스 #0273C3 대비 보정 · 위 글자 --canvas 대비 5.7:1) */
+  --card-charcoal: #303338;    /* 차콜 (레퍼런스 원색 · 위 글자 --canvas 대비 12.7:1) */
+  --card-butter: #EED38E;      /* 버터 (레퍼런스 원색 · 위 글자 --ink 대비 11.6:1) */
+  --card-forest: #2A4D37;      /* 숲 초록 (레퍼런스 원색 · 위 글자 --canvas 대비 9.5:1) */
+
+  /* 화면 바탕 · 표면 · 선 · 글자 7색 */
+  --canvas: #FFFFFF;           /* 순백 바탕 · 어두운 색면 위 글자 · 사진 프레임 */
+  --surface: #F7F7F5;          /* 고요한 갤러리 바탕 · 보조 카드 표면 */
+  --surface-alt: #ECECE8;      /* 보조 버튼 바탕 · 필터 칩 바탕 */
+  --hairline: #D8D8D2;         /* 1px 구조 구분선 · 목록 경계선 */
+  --border-input: #8A8E94;     /* 입력창 테두리 (흰 바탕 비텍스트 대비 3.3:1 AA) */
+  --mute: #52565C;             /* 보조 글자 · 꼬리말 (흰 바탕 7.4:1 · 하늘 5.6:1 · 버터 5.0:1) */
+  --ink: #191B1E;              /* 제목 · 본문 글자 · 활성 칩 바탕 (흰 바탕 17.5:1 AAA) */
+
+  /* 경고 · 삭제 상태 1색 (완료 상태는 --card-forest, 강조 버튼은 --card-cobalt 공용) */
+  --warning: #B4321E;          /* 경고 · 삭제 · 확인 필요 (흰 바탕 6.1:1 AA+) */
+
+
+  /* ------------------------------------------------------------------------
+     2. 의미 역할 매핑 & 색면 위 글자 토큰 (모든 조합 대비 4.5:1 이상)
+     ------------------------------------------------------------------------ */
+
+  /* 단일 강조색 · 상태 의미 토큰 */
+  --primary: var(--card-cobalt);
+  --primary-pressed: color-mix(in srgb, var(--primary) 82%, var(--ink));
+  --primary-tint: color-mix(in srgb, var(--primary) 10%, var(--canvas));
+  --on-primary: var(--canvas);           /* 대비 5.7:1 AA+ */
+
+  --success: var(--card-forest);
+  --success-tint: color-mix(in srgb, var(--success) 10%, var(--canvas));
+  --on-success: var(--canvas);           /* 대비 9.5:1 AAA */
+
+  --warning-tint: color-mix(in srgb, var(--warning) 9%, var(--canvas));
+  --on-warning: var(--canvas);           /* 대비 6.1:1 AA+ */
+
+  /* 포스터 5색면 위 글자·보조 글자·구분선 토큰 (전부 4.5:1 이상 검증) */
+  --on-sky: var(--ink);                  /* 대비 13.0:1 AAA */
+  --on-sky-mute: var(--mute);            /* 대비 5.6:1 AA+ */
+  --on-sky-line: color-mix(in srgb, var(--ink) 18%, var(--card-sky));
+
+  --on-cobalt: var(--canvas);            /* 대비 5.7:1 AA+ */
+  --on-cobalt-mute: color-mix(in srgb, var(--canvas) 92%, var(--card-cobalt)); /* 대비 5.0:1 AA+ */
+  --on-cobalt-line: color-mix(in srgb, var(--canvas) 24%, var(--card-cobalt));
+
+  --on-charcoal: var(--canvas);          /* 대비 12.7:1 AAA */
+  --on-charcoal-mute: color-mix(in srgb, var(--canvas) 86%, var(--card-charcoal)); /* 대비 9.4:1 AAA */
+  --on-charcoal-line: color-mix(in srgb, var(--canvas) 22%, var(--card-charcoal));
+
+  --on-butter: var(--ink);               /* 대비 11.6:1 AAA */
+  --on-butter-mute: var(--mute);         /* 대비 5.0:1 AA+ */
+  --on-butter-line: color-mix(in srgb, var(--ink) 18%, var(--card-butter));
+
+  --on-forest: var(--canvas);            /* 대비 9.5:1 AAA */
+  --on-forest-mute: color-mix(in srgb, var(--canvas) 88%, var(--card-forest)); /* 대비 7.4:1 AAA */
+  --on-forest-line: color-mix(in srgb, var(--canvas) 24%, var(--card-forest));
+
+  /* 기본 중립 계층 파생 */
+  --body: var(--card-charcoal);          /* 본문 글자 (흰 바탕 12.7:1 AAA) */
+  --secondary-bg: var(--surface-alt);
+  --secondary-pressed: color-mix(in srgb, var(--surface-alt) 82%, var(--ink));
+  --on-secondary: var(--ink);
+  --surface-dark: var(--card-charcoal);
+  --on-dark: var(--canvas);
+  --on-dark-mute: var(--on-charcoal-mute);
+
+  /* 무대 · 뷰어 · 스크림 · 독 */
+  --bg-stage: color-mix(in srgb, var(--surface-alt) 64%, var(--surface));
+  --viewer-surface: color-mix(in srgb, var(--card-charcoal) 86%, var(--canvas));
+  --viewer-line: var(--on-charcoal-line);
+  --scrim: color-mix(in srgb, var(--ink) 56%, transparent);
+  --photo-scrim: color-mix(in srgb, var(--ink) 74%, transparent);
+  --dock-bg: color-mix(in srgb, var(--canvas) 96%, transparent);
+  --mark-bg: color-mix(in srgb, var(--card-butter) 64%, var(--canvas));
+
+  /* 모달·바텀시트·토스트 전용 그림자 (카드에는 그림자 미사용) */
+  --shadow-modal: 0 18px 42px color-mix(in srgb, var(--ink) 16%, transparent);
+
+
+  /* ------------------------------------------------------------------------
+     3. 캡처 원본 흉내 플레이트 & 지도 바탕 (13색의 color-mix 조합만 사용)
+     ------------------------------------------------------------------------ */
+
+  --art-cafe: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--card-charcoal) 62%, var(--warning)) 0%,
+    color-mix(in srgb, var(--card-butter) 58%, var(--warning)) 55%,
+    var(--card-butter) 100%
+  );
+  --art-flight: linear-gradient(
+    160deg,
+    var(--canvas) 0%,
+    color-mix(in srgb, var(--card-sky) 46%, var(--canvas)) 100%
+  );
+  --art-stay: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--card-cobalt) 78%, var(--card-charcoal)) 0%,
+    var(--card-cobalt) 52%,
+    var(--card-sky) 100%
+  );
+  --art-udon: linear-gradient(
+    145deg,
+    var(--ink) 0%,
+    var(--card-charcoal) 58%,
+    color-mix(in srgb, var(--card-butter) 38%, var(--card-charcoal)) 100%
+  );
+  --art-spec: linear-gradient(
+    150deg,
+    var(--canvas) 0%,
+    color-mix(in srgb, var(--card-sky) 42%, var(--surface)) 100%
+  );
+  --art-tools: linear-gradient(
+    150deg,
+    var(--ink) 0%,
+    var(--card-charcoal) 62%,
+    color-mix(in srgb, var(--card-cobalt) 32%, var(--card-charcoal)) 100%
+  );
+  --art-book: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--card-forest) 80%, var(--ink)) 0%,
+    var(--card-forest) 58%,
+    color-mix(in srgb, var(--card-butter) 30%, var(--card-forest)) 100%
+  );
+  --art-recipe: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--card-forest) 70%, var(--ink)) 0%,
+    color-mix(in srgb, var(--warning) 44%, var(--card-forest)) 62%,
+    color-mix(in srgb, var(--card-butter) 48%, var(--card-forest)) 100%
+  );
+  --art-scan-beam: linear-gradient(
+    90deg,
+    transparent,
+    var(--card-cobalt),
+    transparent
+  );
+
+  --map-bg-default: color-mix(in srgb, var(--surface) 74%, var(--hairline));
+  --map-bg-naver: color-mix(in srgb, var(--card-forest) 10%, var(--surface));
+  --map-bg-google: color-mix(in srgb, var(--card-sky) 22%, var(--surface));
+  --map-river: color-mix(in srgb, var(--card-sky) 86%, var(--card-cobalt));
+  --map-grid: color-mix(in srgb, var(--mute) 14%, transparent);
+
+
+  /* ------------------------------------------------------------------------
+     4. 글꼴 · 둥글기 · 간격 · 움직임
+     ------------------------------------------------------------------------ */
+
+  /* 에디토리얼 워드마크·번호용 가는 세리프 + 한글 본문 Pretendard */
+  --font-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+
+  /* 둥글기 규칙: 포스터 카드는 각지게(2px), UI 컨트롤은 단정하게(12·24·9999px) */
+  --radius-poster: 2px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* 간격 체계 (여유 있는 에디토리얼 여백) */
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 14px;
+  --space-lg: 18px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  /* 타이포 자간·움직임 */
+  --track-editorial: 0.04em;
+  --track-meta: 0.03em;
+  --track-tight: -0.02em;
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

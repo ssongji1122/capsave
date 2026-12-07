@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 보관함 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    background: var(--bg-stage);
+    color: var(--body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; border-radius: 0; }
+  }
+  body.in-iframe { padding: 0; background: var(--canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; border-radius: 0; }
+
+  button, a, select, input {
+    font-family: inherit;
+    transition: transform 160ms var(--ease-press), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  button:active, a:active { transform: scale(0.98); }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .num-tab { font-variant-numeric: tabular-nums; }
+  .editorial-serif { font-family: var(--font-editorial); }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 92px;
+    background: var(--canvas);
+  }
+
+  /* Quiet Editorial Header */
+  .header {
+    background: var(--canvas);
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-left { min-width: 0; flex: 1; }
+  .brand-title {
+    font-family: var(--font-editorial);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: var(--track-editorial);
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+    margin-top: 4px;
+  }
+  .brand-sub strong { color: var(--ink); font-weight: 600; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface); }
+
+  /* 48px Search Bar */
+  .search-wrap { padding: 12px 20px 0; }
+  .search-bar {
+    height: 48px;
+    width: 100%;
+    padding: 0 12px 0 16px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-bar:focus-within {
+    background: var(--canvas);
+    border-color: var(--border-input);
+  }
+  .search-bar input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-bar input::placeholder { color: var(--mute); }
+  .search-go-link {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-full);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .search-go-link:hover { color: var(--ink); }
+
+  /* Urgent Ticket Strip (Matches Sky Poster Card Color Field) */
+  .urgent-ticket {
+    margin: 12px 20px 0;
+    background: var(--card-sky);
+    color: var(--on-sky);
+    border-radius: var(--radius-poster);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dday-tag {
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .urgent-text { flex: 1; min-width: 0; }
+  .urgent-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--on-sky);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .urgent-meta {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--on-sky-mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .urgent-go {
+    min-height: 44px;
+    min-width: 52px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Category Filter Chips (Distinguished by Shape + Text, Zero Category Hue) */
+  .chip-strip-wrap { margin-top: 12px; padding: 0 20px; }
+  .scroll-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .filter-chip:hover { background: var(--surface); }
+  .filter-chip .cnt { font-size: 12px; font-weight: 400; color: var(--mute); }
+  .filter-chip[aria-selected="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+  .filter-chip[aria-selected="true"] .cnt { color: var(--on-charcoal-mute); }
+  .cat-glyph {
+    width: 13px;
+    height: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* View Switcher (Horizontal Poster Strip vs 2-Col Grid) + Utility Row */
+  .controls-bar {
+    margin-top: 10px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .view-seg {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .view-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .view-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .util-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .util-row::-webkit-scrollbar { display: none; }
+  .util-chip {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: var(--canvas);
+    color: var(--body);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .util-chip[aria-expanded="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+  .util-chip.warn-dot .dot-ind { background: var(--warning); }
+  .util-chip[aria-expanded="true"] .dot-ind { background: var(--canvas); }
+  .dot-ind {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    display: inline-block;
+  }
+
+  /* Collapsible Drawers */
+  .drawer {
+    display: none;
+    margin: 10px 20px 0;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .drawer.open { display: block; }
+  .drawer-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mute);
+    margin-bottom: 10px;
+  }
+  .chip-wrap-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lens-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-full);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .lens-chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+  .toolbar-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sort-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .review-item { padding: 12px 0; border-top: 1px solid var(--hairline); }
+  .review-item:first-child { padding-top: 0; border-top: none; }
+  .review-item-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .review-item-meta { font-size: 12px; color: var(--mute); margin-top: 3px; }
+  .review-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  .btn-sec-sm {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--secondary-bg);
+    color: var(--on-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-sec-sm:hover { background: var(--secondary-pressed); }
+  .btn-sec-sm.warn { background: var(--warning-tint); color: var(--warning); }
+
+  .auto-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink); }
+  .progress-track { height: 6px; background: var(--secondary-bg); border-radius: var(--radius-full); overflow: hidden; margin: 10px 0 12px; }
+  .progress-fill { height: 100%; width: 66%; background: var(--ink); border-radius: var(--radius-full); transition: width 260ms ease; }
+  .auto-note { font-size: 12px; color: var(--mute); margin-top: 10px; line-height: 1.55; }
+
+  .related-banner {
+    margin: 12px 20px 0;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    color: var(--body);
+    display: none;
+  }
+  .related-banner.visible { display: block; }
+
+  /* =========================================================================
+     POSTER COLOR-FIELD THEMES (Only 5 Fixed Reference Colors, Zero Shadow)
+     ========================================================================= */
+  .tone-sky {
+    --p-bg: var(--card-sky);
+    --p-fg: var(--on-sky);
+    --p-mute: var(--on-sky-mute);
+    --p-line: var(--on-sky-line);
+  }
+  .tone-cobalt {
+    --p-bg: var(--card-cobalt);
+    --p-fg: var(--on-cobalt);
+    --p-mute: var(--on-cobalt-mute);
+    --p-line: var(--on-cobalt-line);
+  }
+  .tone-charcoal {
+    --p-bg: var(--card-charcoal);
+    --p-fg: var(--on-charcoal);
+    --p-mute: var(--on-charcoal-mute);
+    --p-line: var(--on-charcoal-line);
+  }
+  .tone-butter {
+    --p-bg: var(--card-butter);
+    --p-fg: var(--on-butter);
+    --p-mute: var(--on-butter-mute);
+    --p-line: var(--on-butter-line);
+  }
+  .tone-forest {
+    --p-bg: var(--card-forest);
+    --p-fg: var(--on-forest);
+    --p-mute: var(--on-forest-mute);
+    --p-line: var(--on-forest-line);
+  }
+
+  /* =========================================================================
+     MODE 1: HORIZONTAL POSTER GALLERY STRIP (한 장씩 보기 — Reference Feel)
+     ========================================================================= */
+  .strip-section { margin-top: 14px; }
+  .poster-strip {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 20px 10px;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .poster-strip::-webkit-scrollbar { display: none; }
+
+  .poster-card {
+    flex: 0 0 296px;
+    min-height: 454px;
+    scroll-snap-align: center;
+    background: var(--p-bg);
+    color: var(--p-fg);
+    border-radius: var(--radius-poster);
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    position: relative;
+  }
+  .poster-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .poster-wordmark {
+    font-family: var(--font-editorial);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: var(--track-editorial);
+    color: var(--p-fg);
+    line-height: 1;
+  }
+  .poster-month-meta {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--p-mute);
+  }
+
+  /* Uncropped Rectangular Photo Frame Centered Inside Color-Field Margin */
+  .poster-photo-stage {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 204px;
+  }
+  .capture-plate {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+  }
+  .plate-portrait { aspect-ratio: 4 / 5; max-height: 224px; }
+  .plate-tall { aspect-ratio: 3 / 4; max-height: 232px; }
+  .plate-square { aspect-ratio: 1 / 1; max-height: 214px; }
+  .plate-landscape { aspect-ratio: 4 / 3; max-height: 186px; }
+
+  .art-cafe { background: var(--art-cafe); color: var(--canvas); }
+  .art-flight { background: var(--art-flight); color: var(--ink); border: 1px solid var(--hairline); }
+  .art-stay { background: var(--art-stay); color: var(--canvas); }
+  .art-udon { background: var(--art-udon); color: var(--canvas); }
+  .art-spec { background: var(--art-spec); color: var(--ink); border: 1px solid var(--hairline); }
+  .art-tools { background: var(--art-tools); color: var(--canvas); }
+  .art-book { background: var(--art-book); color: var(--canvas); }
+  .art-recipe { background: var(--art-recipe); color: var(--canvas); }
+
+  .plate-caption-line {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    opacity: 0.92;
+  }
+  .plate-scrim {
+    align-self: flex-start;
+    background: var(--photo-scrim);
+    color: var(--canvas);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+  }
+  .flight-code-big {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: var(--track-tight);
+    color: var(--ink);
+  }
+  .qr-plate {
+    width: 48px;
+    height: 48px;
+    background: var(--canvas);
+    padding: 6px;
+    border: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .qr-plate i { display: block; background: var(--ink); }
+  .qr-plate i.w { background: var(--canvas); }
+  .spec-bars { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .spec-bar { height: 7px; background: var(--surface-alt); overflow: hidden; }
+  .spec-bar span { display: block; height: 100%; background: var(--ink); }
+  .spec-bar span.mid { background: var(--card-cobalt); }
+
+  /* Parenthesized Editorial Title + Index Number (Reference Signature) */
+  .poster-title-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .poster-title {
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--p-fg);
+    min-width: 0;
+  }
+  .poster-title .paren {
+    font-family: var(--font-editorial);
+    font-size: 18px;
+    font-weight: 300;
+    margin: 0 2px;
+  }
+  .poster-num {
+    font-family: var(--font-editorial);
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--p-fg);
+    flex-shrink: 0;
+  }
+
+  .poster-summary {
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--p-fg);
+  }
+  .poster-overlap {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--p-mute);
+    padding-top: 8px;
+    border-top: 1px dashed var(--p-line);
+  }
+
+  .poster-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--p-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--track-meta);
+    color: var(--p-mute);
+  }
+  .poster-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--p-fg);
+    font-weight: 500;
+  }
+
+  /* Strip Pager + Active Card Actions */
+  .strip-controls {
+    margin: 10px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pager-nav { display: inline-flex; align-items: center; gap: 6px; }
+  .pager-idx {
+    font-family: var(--font-editorial);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+    min-width: 56px;
+    text-align: center;
+  }
+  .strip-actions {
+    margin: 10px 20px 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .strip-act-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .strip-act-btn:hover { background: var(--surface); }
+
+  /* =========================================================================
+     MODE 2: 2-COLUMN POSTER GRID (모아보기 — Monthly Grouped)
+     ========================================================================= */
+  .month-row {
+    margin: 22px 20px 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .month-heading {
+    font-family: var(--font-editorial);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .month-cnt {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: var(--track-meta);
+    color: var(--mute);
+  }
+
+  .poster-grid-2 {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  .poster-mini {
+    background: var(--p-bg);
+    color: var(--p-fg);
+    border-radius: var(--radius-poster);
+    padding: 12px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .poster-mini .poster-wordmark { font-size: 14px; margin-bottom: 10px; }
+  .poster-mini .poster-photo-stage { min-height: 118px; }
+  .poster-mini .capture-plate { padding: 8px; }
+  .poster-mini .plate-portrait,
+  .poster-mini .plate-tall { aspect-ratio: 4 / 5; max-height: 136px; }
+  .poster-mini .plate-square { aspect-ratio: 1 / 1; max-height: 124px; }
+  .poster-mini .plate-landscape { aspect-ratio: 4 / 3; max-height: 108px; }
+  .poster-mini .flight-code-big { font-size: 15px; }
+  .poster-mini .qr-plate { width: 34px; height: 34px; padding: 4px; }
+  .poster-mini .poster-title-row { margin-top: 10px; gap: 4px; }
+  .poster-mini .poster-title {
+    font-size: 14px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .poster-mini .poster-title .paren { font-size: 15px; }
+  .poster-mini .poster-num { font-size: 14px; }
+  .poster-mini .poster-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 12px;
+  }
+
+  .empty-filter {
+    margin: 20px;
+    padding: 32px 20px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+
+  /* Feed Footer */
+  .feed-footer {
+    padding: 24px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .load-more-btn {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .load-more-btn:hover { background: var(--surface); }
+  .guest-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .guest-link {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    background: var(--secondary-bg);
+    color: var(--on-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Bottom 4-Tab Dock (Single Primary Accent CTA Button: + 담기) */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 74px;
+    background: var(--dock-bg);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--hairline);
+    padding: 8px 14px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+    z-index: 20;
+  }
+  .dock-item {
+    min-height: 48px;
+    border-radius: var(--radius-md);
+    color: var(--mute);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+  }
+  .dock-item.active { color: var(--ink); font-weight: 600; }
+  .dock-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 18px;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+  }
+  /* THE ONLY Primary Accent CTA on Screen */
+  .dock-add {
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--primary);
+    color: var(--on-primary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .dock-add:hover { background: var(--primary-pressed); }
+
+  .toast {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 84px;
+    background: var(--surface-dark);
+    color: var(--on-dark);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 30;
+    box-shadow: var(--shadow-modal);
+  }
+  .toast.show { display: flex; }
+  .toast button {
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    background: transparent;
+    color: var(--on-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 모바일 보관함">
+  <main class="viewport" id="viewport">
+    <header class="header">
+      <div class="header-row">
+        <div class="brand-left">
+          <h1 class="brand-title">my craves</h1>
+          <p class="brand-sub num-tab">2026 · 12월호 · 이번 달 <strong>6장</strong>을 모았어요</p>
+        </div>
+        <div class="header-actions">
+          <a href="07-search-results.html" class="icon-btn" aria-label="상세 검색으로 이동">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </a>
+          <a href="09-settings-and-account.html" class="icon-btn" aria-label="설정 및 계정">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="quick-search" placeholder="캡처 검색..." aria-label="캡처 검색" />
+        <a href="07-search-results.html" class="search-go-link">상세</a>
+      </div>
+    </div>
+
+    <section class="urgent-ticket" aria-label="곧 필요한 캡처">
+      <span class="dday-tag num-tab">2일 뒤</span>
+      <div class="urgent-text">
+        <div class="urgent-title">인천 → 후쿠오카 항공권 예약 확인</div>
+        <div class="urgent-meta">예약번호 <span class="num-tab">FK942M</span> · 오프라인 QR 준비됨</div>
+      </div>
+      <a href="02-capture-detail.html" class="urgent-go">보기</a>
+    </section>
+
+    <!-- Category Tabs: Sum 1 + 3 + 2 + 2 = 8 (Shape + Label, Independent of Poster Color) -->
+    <nav class="chip-strip-wrap" aria-label="보관함 분류">
+      <div class="scroll-row" role="tablist">
+        <button type="button" class="filter-chip" role="tab" aria-selected="true" data-cat="all">
+          <span>전체</span><span class="cnt num-tab">8</span>
+        </button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-cat="item">
+          <span class="cat-glyph" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 12 12"><rect x="6" y="1" width="7" height="7" rx="1" transform="rotate(45 6 1)" fill="currentColor"/></svg>
+          </span>
+          <span>물건</span><span class="cnt num-tab">1</span>
+        </button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-cat="place">
+          <span class="cat-glyph" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 1C3.8 1 2 2.8 2 5c0 2.8 4 6 4 6s4-3.2 4-6c0-2.2-1.8-4-4-4Z" fill="currentColor"/><circle cx="6" cy="5" r="1.5" fill="var(--canvas)"/></svg>
+          </span>
+          <span>갈 곳</span><span class="cnt num-tab">3</span>
+        </button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-cat="info">
+          <span class="cat-glyph" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 1.5h7a1 1 0 0 1 1 1v8L6 8.2 1.5 10.5v-8a1 1 0 0 1 1-1Z" fill="currentColor"/></svg>
+          </span>
+          <span>궁금한 정보</span><span class="cnt num-tab">2</span>
+        </button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-cat="travel">
+          <span class="cat-glyph" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="currentColor"/></svg>
+          </span>
+          <span>여행</span><span class="cnt num-tab">2</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- View Mode Switcher (한 장씩 가로 줄 ↔ 2열 모아보기) + Utility Chips -->
+    <div class="controls-bar">
+      <div class="view-seg" role="group" aria-label="보기 방식 전환">
+        <button type="button" class="view-btn" id="view-single" aria-pressed="true">한 장씩</button>
+        <button type="button" class="view-btn" id="view-grid" aria-pressed="false">모아보기</button>
+      </div>
+      <div class="util-row" aria-label="추가 필터와 정리 도구">
+        <button type="button" class="util-chip" id="toggle-lens-drawer" aria-expanded="false" aria-controls="drawer-lens">렌즈 · 정렬</button>
+        <button type="button" class="util-chip warn-dot" id="toggle-review-drawer" aria-expanded="false" aria-controls="drawer-review">
+          <span class="dot-ind" aria-hidden="true"></span>
+          <span id="review-chip-label">확인 필요 2</span>
+        </button>
+        <button type="button" class="util-chip" id="toggle-auto-drawer" aria-expanded="false" aria-controls="drawer-auto">
+          <span class="dot-ind" aria-hidden="true"></span>
+          <span>자동 정리 중 2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer 1: Lenses + Sort -->
+    <section class="drawer" id="drawer-lens" aria-label="다시 꺼내 보기 렌즈와 정렬">
+      <div class="drawer-label">다시 꺼내 보기 렌즈</div>
+      <div class="chip-wrap-list">
+        <button type="button" class="lens-chip" aria-pressed="false" data-lens="trip">여행·예약 묶음 (2)</button>
+        <button type="button" class="lens-chip" aria-pressed="false" data-lens="action">할 일·행동 (4)</button>
+        <button type="button" class="lens-chip" aria-pressed="false" data-lens="ref">다시 발견·취향 (4)</button>
+      </div>
+      <div class="toolbar-row">
+        <select class="sort-select" id="sort-select" aria-label="정렬 방식">
+          <option value="recent">최근 저장순</option>
+          <option value="schedule">일정 가까운순</option>
+          <option value="related">연관순 (성수 오르빗)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Drawer 2: Needs Review Queue -->
+    <section class="drawer" id="drawer-review" aria-label="분류 확인 필요 목록">
+      <div class="drawer-label" id="review-header-text">분류 확신도가 낮은 캡처 2개를 확인해 주세요</div>
+      <div id="review-list">
+        <div class="review-item" data-review-id="7">
+          <div class="review-item-title">한남 빈티지 서점 페이퍼룸</div>
+          <div class="review-item-meta">확신도 0.42 · 현재 갈 곳(장소)</div>
+          <div class="review-btns">
+            <button type="button" class="btn-sec-sm" data-resolve="7" data-type="장소">장소로 확정</button>
+            <button type="button" class="btn-sec-sm" data-resolve="7" data-type="텍스트">텍스트로 변경</button>
+            <button type="button" class="btn-sec-sm warn" data-resolve="7" data-type="삭제">삭제</button>
+          </div>
+        </div>
+        <div class="review-item" data-review-id="8">
+          <div class="review-item-title">팬 하나로 끝내는 토마토 된장 파스타 레시피</div>
+          <div class="review-item-meta">확신도 0.46 · 현재 궁금한 정보(텍스트)</div>
+          <div class="review-btns">
+            <button type="button" class="btn-sec-sm" data-resolve="8" data-type="장소">장소로 변경</button>
+            <button type="button" class="btn-sec-sm" data-resolve="8" data-type="텍스트">텍스트로 확정</button>
+            <button type="button" class="btn-sec-sm warn" data-resolve="8" data-type="삭제">삭제</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drawer 3: Mobile Auto-Import -->
+    <section class="drawer" id="drawer-auto" aria-label="스크린샷 자동 가져오기">
+      <div class="auto-top">
+        <strong id="auto-status-text">새 스크린샷 정리 중 2장 남음</strong>
+        <span class="num-tab" style="font-size:12px;color:var(--mute);">4 / 6장</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" id="auto-fill"></div>
+      </div>
+      <div class="chip-wrap-list">
+        <button type="button" class="btn-sec-sm" id="auto-toggle-btn">일시정지</button>
+        <button type="button" class="btn-sec-sm" id="auto-retry-btn">실패 1장 다시 시도</button>
+        <a href="05-guide-draft-and-share.html" class="btn-sec-sm">내 가이드 2</a>
+      </div>
+      <p class="auto-note">
+        사진 접근이 허용되어 있어요. 이미지는 AI(Gemini)로 보내 분석하며, 하루 한도가 넘으면 남은 장은 내일 정리해요.
+      </p>
+    </section>
+
+    <div class="related-banner" id="related-banner">
+      기준 카드 <strong>성수 로스터리 오르빗</strong>과 태그·지역·출처가 겹치는 순서로 보여 드려요.
+    </div>
+
+    <!-- Poster Cards Feed (Horizontal Strip or 2-Col Monthly Grid) -->
+    <div id="capture-feed"></div>
+
+    <div class="feed-footer">
+      <button type="button" class="load-more-btn" id="load-more-btn">더 보기 (현재 8장 모두 보여 드렸어요)</button>
+      <div class="guest-card" role="status">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:14px;font-weight:600;color:var(--ink);">이 기기에 보관하고 있어요.</div>
+          <div style="font-size:12px;color:var(--mute);margin-top:2px;">무료 보관함 <span class="num-tab">8 / 100</span>장 사용 중</div>
+        </div>
+        <a href="09-settings-and-account.html" class="guest-link">로그인해서 불러오기</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-close">닫기</button>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-item active" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+      <span>보관함</span>
+    </a>
+    <a href="04-map-and-place.html" class="dock-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>지도</span>
+    </a>
+    <a href="08-places-collection.html" class="dock-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2.2"/></svg>
+      <span>모아보기</span>
+    </a>
+    <a href="03-add-and-analyze.html" class="dock-add" aria-label="새 캡처 추가">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>담기</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CAPTURES = [
+    {
+      id: 1, num: '01', month: '12월', date: '2026.12.07', shortDate: '12.07',
+      schedule: '12.10 방문', scheduleDays: 3, tone: 'tone-butter',
+      cat: 'place', catLabel: '갈 곳', dataType: 'place', ratio: 'plate-portrait',
+      title: '성수 로스터리 오르빗',
+      summary: '오전 햇살이 드는 6인 바 좌석과 콘센트가 있는 성수동 로스터리예요. 연무장길 41-8.',
+      lenses: ['action', 'ref'], overlap: '기준 카드 · 서울 장소 · #성수카페',
+      relScore: 100, hasMap: true, artType: 'cafe'
+    },
+    {
+      id: 2, num: '02', month: '12월', date: '2026.12.06', shortDate: '12.06',
+      schedule: '2일 뒤 · 12.09', scheduleDays: 2, tone: 'tone-sky',
+      cat: 'travel', catLabel: '여행', dataType: 'place', ratio: 'plate-tall',
+      title: '인천 → 후쿠오카 항공권 (KR804)',
+      summary: '제1터미널 08:25 출발, 예약번호 FK942M과 모바일 탑승권 QR이 원본 그대로 담겨 있어요.',
+      lenses: ['trip', 'action'], overlap: '12월 일정 겹침 (2일 뒤)',
+      relScore: 60, hasMap: true, artType: 'flight'
+    },
+    {
+      id: 3, num: '03', month: '12월', date: '2026.12.05', shortDate: '12.05',
+      schedule: '12.19 입실', scheduleDays: 12, tone: 'tone-cobalt',
+      cat: 'travel', catLabel: '여행', dataType: 'place', ratio: 'plate-square',
+      title: '제주 애월 돌집 스테이 모래결',
+      summary: '체크인 16:00, 예약번호 ST-2026-8841. 바다 앞 애월해안로 612에 자리한 돌집이에요.',
+      lenses: ['trip', 'action'], overlap: '출처 앱 겹침 (instagram)',
+      relScore: 72, hasMap: true, artType: 'stay'
+    },
+    {
+      id: 4, num: '04', month: '12월', date: '2026.12.04', shortDate: '12.04',
+      schedule: null, scheduleDays: 999, tone: 'tone-charcoal',
+      cat: 'place', catLabel: '갈 곳', dataType: 'place', ratio: 'plate-portrait',
+      title: '연남 우동 공방 하루',
+      summary: '냉붓카케 우동과 닭튀김. 점심 웨이팅은 11:20 원격 줄서기를 미리 걸어 두면 좋아요.',
+      lenses: ['action'], overlap: '같은 분류(갈 곳) · 서울 지역',
+      relScore: 88, hasMap: true, artType: 'udon'
+    },
+    {
+      id: 5, num: '05', month: '12월', date: '2026.12.03', shortDate: '12.03',
+      schedule: null, scheduleDays: 999, tone: 'tone-sky',
+      cat: 'item', catLabel: '물건', dataType: 'text', ratio: 'plate-landscape',
+      title: '무선 이어폰 S-400 비교표',
+      summary: '멀티포인트 2대 연결, 통화 잡음 억제 46dB, 무게 5.4g 스펙 비교표를 잘림 없이 보관했어요.',
+      lenses: ['ref'], overlap: '메모 남긴 비교 자료',
+      relScore: 30, hasMap: false, artType: 'spec'
+    },
+    {
+      id: 6, num: '06', month: '12월', date: '2026.12.02', shortDate: '12.02',
+      schedule: null, scheduleDays: 999, tone: 'tone-charcoal',
+      cat: 'info', catLabel: '궁금한 정보', dataType: 'text', ratio: 'plate-portrait',
+      title: '2026 실무용 AI 리서치 툴 6종',
+      summary: '출처 인용 검증, PDF 요약, 문서 비교 도구별 무료 한도를 한눈에 정리한 글이에요.',
+      lenses: ['ref'], overlap: '작업 참고 이유 겹침',
+      relScore: 45, hasMap: false, artType: 'tools'
+    },
+    {
+      id: 7, num: '07', month: '11월', date: '2026.11.28', shortDate: '11.28',
+      schedule: null, scheduleDays: 999, tone: 'tone-forest',
+      cat: 'place', catLabel: '갈 곳', dataType: 'place', ratio: 'plate-portrait',
+      title: '한남 빈티지 서점 페이퍼룸',
+      summary: '건축·사진집을 다루는 큐레이션 서점이에요. 이태원로54길 18, 월요일은 쉬어요.',
+      lenses: ['ref'], overlap: '같은 분류(갈 곳) · 서울 지역',
+      relScore: 92, hasMap: true, artType: 'book'
+    },
+    {
+      id: 8, num: '08', month: '11월', date: '2026.11.24', shortDate: '11.24',
+      schedule: null, scheduleDays: 999, tone: 'tone-forest',
+      cat: 'info', catLabel: '궁금한 정보', dataType: 'text', ratio: 'plate-square',
+      title: '토마토 된장 파스타 10분 레시피',
+      summary: '방울토마토 15알, 된장 반 큰술, 마늘 4쪽, 면수 120ml로 팬 하나에 끝내는 레시피예요.',
+      lenses: [], overlap: '출처 앱 겹침 (instagram)',
+      relScore: 68, hasMap: false, artType: 'recipe'
+    }
+  ];
+
+  const CAT_ICON = {
+    item: '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="1" width="7" height="7" rx="1" transform="rotate(45 6 1)" fill="currentColor"/></svg>',
+    place: '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1C3.8 1 2 2.8 2 5c0 2.8 4 6 4 6s4-3.2 4-6c0-2.2-1.8-4-4-4Z" fill="currentColor"/><circle cx="6" cy="5" r="1.4" fill="var(--p-bg)"/></svg>',
+    info: '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h7a1 1 0 0 1 1 1v8L6 8.2 1.5 10.5v-8a1 1 0 0 1 1-1Z" fill="currentColor"/></svg>',
+    travel: '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8L7.6 4.4L11.2 6L7.6 7.6L6 11.2L4.4 7.6L0.8 6L4.4 4.4Z" fill="currentColor"/></svg>'
+  };
+
+  const QR_MINI = [1,1,0,1, 1,0,1,0, 0,1,1,1, 1,0,0,1].map(v => `<i class="${v ? '' : 'w'}"></i>`).join('');
+
+  function renderCaptureArt(item, compact) {
+    if (item.artType === 'flight') {
+      return `<div class="capture-plate ${item.ratio} art-flight">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:500;">
+          <span>E-TICKET</span><span class="num-tab">KR804</span>
+        </div>
+        <div style="margin:auto 0;">
+          <div class="flight-code-big">ICN → FUK</div>
+          <div style="font-size:12px;color:var(--body);margin-top:2px;" class="num-tab">12.09 · 08:25 T1</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;">
+          <span style="font-size:12px;font-weight:600;color:var(--ink);" class="num-tab">FK942M</span>
+          <div class="qr-plate" aria-label="탑승권 QR 코드">${QR_MINI}</div>
+        </div>
+      </div>`;
+    }
+    if (item.artType === 'spec') {
+      return `<div class="capture-plate ${item.ratio} art-spec">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);">S-400 스펙 비교</div>
+        <div class="spec-bars">
+          <div class="spec-bar"><span style="width:88%;"></span></div>
+          <div class="spec-bar"><span class="mid" style="width:94%;"></span></div>
+        </div>
+        <div style="font-size:12px;color:var(--mute);" class="num-tab">ANC 46dB · 5.4g</div>
+      </div>`;
+    }
+    if (item.artType === 'tools') {
+      return `<div class="capture-plate ${item.ratio} art-tools">
+        <div class="plate-caption-line">@workflow_daily</div>
+        <div style="margin:auto 0;font-size:${compact ? '12px' : '14px'};line-height:1.55;">
+          <div style="font-weight:600;">AI 리서치 6종</div>
+          ${compact ? '<div style="font-size:12px;margin-top:2px;">인용·PDF·한도</div>' : '<div style="font-size:12px;margin-top:4px;color:var(--on-charcoal-mute);">01 인용 검증 검색<br/>02 논문 PDF 대조<br/>03 무료 한도 비교</div>'}
+        </div>
+        <div class="plate-caption-line">원본 텍스트 캡처</div>
+      </div>`;
+    }
+    if (item.artType === 'stay') {
+      return `<div class="capture-plate ${item.ratio} art-stay">
+        <div class="plate-caption-line">JEJU AEWOL</div>
+        <div class="plate-scrim num-tab">${compact ? 'ST-2026-8841' : '예약번호 ST-2026-8841'}</div>
+      </div>`;
+    }
+    if (item.artType === 'udon') {
+      return `<div class="capture-plate ${item.ratio} art-udon">
+        <div class="plate-caption-line">HARU YEONNAM</div>
+        <div class="plate-scrim">냉붓카케 · 11:20 웨이팅</div>
+      </div>`;
+    }
+    if (item.artType === 'book') {
+      return `<div class="capture-plate ${item.ratio} art-book">
+        <div class="plate-caption-line">PAPER ROOM</div>
+        <div class="plate-scrim">건축·사진집 · 월 휴무</div>
+      </div>`;
+    }
+    if (item.artType === 'recipe') {
+      return `<div class="capture-plate ${item.ratio} art-recipe">
+        <div class="plate-caption-line">@table_tenmin</div>
+        <div class="plate-scrim">토마토 15알 · 된장 0.5T</div>
+      </div>`;
+    }
+    return `<div class="capture-plate ${item.ratio} art-cafe">
+      <div class="plate-caption-line">ORBIT ROASTERY</div>
+      <div class="plate-scrim">${compact ? '게이샤 드립' : '연무장길 41-8 · 게이샤 드립'}</div>
+    </div>`;
+  }
+
+  let state = { cat: 'all', lens: null, view: 'single', sort: 'recent', q: '', slideIdx: 0 };
+
+  function getFiltered() {
+    let list = CAPTURES.filter(c => {
+      if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.lens && !c.lenses.includes(state.lens)) return false;
+      if (state.q && !(c.title + ' ' + c.summary).toLowerCase().includes(state.q.toLowerCase())) return false;
+      return true;
+    });
+    if (state.sort === 'schedule') list = [...list].sort((a, b) => a.scheduleDays - b.scheduleDays);
+    else if (state.sort === 'related') list = [...list].sort((a, b) => b.relScore - a.relScore);
+    return list;
+  }
+
+  function renderFullPoster(item) {
+    const overlapHtml = state.sort === 'related'
+      ? `<div class="poster-overlap">${item.overlap}</div>` : '';
+    return `
+      <a href="02-capture-detail.html" class="poster-card ${item.tone}" data-id="${item.id}" aria-label="${item.title} 상세 보기">
+        <div class="poster-top">
+          <span class="poster-wordmark">my craves</span>
+          <span class="poster-month-meta num-tab">${item.schedule ? item.schedule : item.month}</span>
+        </div>
+        <div class="poster-photo-stage">
+          ${renderCaptureArt(item, false)}
+        </div>
+        <div class="poster-title-row">
+          <h2 class="poster-title"><span class="paren">(</span>${item.title}<span class="paren">)</span></h2>
+          <span class="poster-num num-tab">${item.num}</span>
+        </div>
+        <p class="poster-summary">${item.summary}</p>
+        ${overlapHtml}
+        <div class="poster-footer">
+          <span class="poster-cat">${CAT_ICON[item.cat]}<span>${item.catLabel}</span></span>
+          <span class="num-tab">${item.date}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderMiniPoster(item) {
+    return `
+      <a href="02-capture-detail.html" class="poster-mini ${item.tone}" aria-label="${item.title} 상세 보기">
+        <span class="poster-wordmark">my craves</span>
+        <div class="poster-photo-stage">
+          ${renderCaptureArt(item, true)}
+        </div>
+        <div class="poster-title-row">
+          <h3 class="poster-title"><span class="paren">(</span>${item.title}<span class="paren">)</span></h3>
+          <span class="poster-num num-tab">${item.num}</span>
+        </div>
+        <div class="poster-footer">
+          <span class="poster-cat">${CAT_ICON[item.cat]}<span>${item.catLabel}</span></span>
+          <span class="num-tab">${item.shortDate}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderFeed() {
+    const feed = document.getElementById('capture-feed');
+    const items = getFiltered();
+    document.getElementById('related-banner').classList.toggle('visible', state.sort === 'related');
+
+    if (items.length === 0) {
+      feed.innerHTML = `<div class="empty-filter">
+        <p style="font-size:16px;font-weight:600;color:var(--ink);">${state.q ? `“${state.q}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</p>
+        <p style="font-size:14px;color:var(--mute);margin-top:6px;">선택한 분류나 검색어를 바꿔 보세요.</p>
+      </div>`;
+      return;
+    }
+
+    if (state.view === 'single') {
+      if (state.slideIdx >= items.length) state.slideIdx = 0;
+      const activeItem = items[state.slideIdx];
+      feed.innerHTML = `
+        <section class="strip-section" aria-label="포스터 카드 가로 넘기기">
+          <div class="poster-strip" id="poster-strip">
+            ${items.map(renderFullPoster).join('')}
+          </div>
+          <div class="strip-controls">
+            <span style="font-size:12px;color:var(--mute);">옆으로 넘겨 5가지 색면 카드를 보세요</span>
+            <div class="pager-nav">
+              <button type="button" class="btn-sec-sm" id="prev-slide" aria-label="이전 포스터">이전</button>
+              <span class="pager-idx num-tab" id="slide-counter">${String(state.slideIdx + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
+              <button type="button" class="btn-sec-sm" id="next-slide" aria-label="다음 포스터">다음</button>
+            </div>
+          </div>
+          <div class="strip-actions">
+            ${activeItem.hasMap ? '<a href="04-map-and-place.html" class="strip-act-btn">지도 보기</a>' : '<span class="strip-act-btn" style="color:var(--mute);">텍스트 캡처</span>'}
+            <a href="02-capture-detail.html" class="strip-act-btn">원본 확대</a>
+            <a href="02-capture-detail.html" class="strip-act-btn">상세 보기</a>
+          </div>
+        </section>
+      `;
+
+      const strip = document.getElementById('poster-strip');
+      const cardStep = 310;
+      strip.scrollLeft = state.slideIdx * cardStep;
+
+      document.getElementById('prev-slide').onclick = () => {
+        state.slideIdx = (state.slideIdx - 1 + items.length) % items.length;
+        renderFeed();
+      };
+      document.getElementById('next-slide').onclick = () => {
+        state.slideIdx = (state.slideIdx + 1) % items.length;
+        renderFeed();
+      };
+      return;
+    }
+
+    // 2-Column Monthly Grid (모아보기)
+    const byMonth = {};
+    items.forEach(it => {
+      if (!byMonth[it.month]) byMonth[it.month] = [];
+      byMonth[it.month].push(it);
+    });
+    let html = '';
+    Object.keys(byMonth).forEach(month => {
+      html += `
+        <div class="month-row">
+          <h2 class="month-heading">${month}</h2>
+          <span class="month-cnt num-tab">${byMonth[month].length}장의 포스터</span>
+        </div>
+        <div class="poster-grid-2">
+          ${byMonth[month].map(renderMiniPoster).join('')}
+        </div>
+      `;
+    });
+    feed.innerHTML = html;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  document.getElementById('toast-close').onclick = () => document.getElementById('toast').classList.remove('show');
+
+  const drawers = [
+    { btn: 'toggle-lens-drawer', box: 'drawer-lens' },
+    { btn: 'toggle-review-drawer', box: 'drawer-review' },
+    { btn: 'toggle-auto-drawer', box: 'drawer-auto' }
+  ];
+  drawers.forEach(({ btn, box }) => {
+    document.getElementById(btn).addEventListener('click', () => {
+      const b = document.getElementById(btn);
+      const d = document.getElementById(box);
+      const willOpen = !d.classList.contains('open');
+      drawers.forEach(x => {
+        document.getElementById(x.box).classList.remove('open');
+        document.getElementById(x.btn).setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        d.classList.add('open');
+        b.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.getElementById('quick-search').oninput = (e) => {
+    state.q = e.target.value.trim();
+    state.slideIdx = 0;
+    renderFeed();
+  };
+
+  document.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.cat = btn.dataset.cat;
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  document.querySelectorAll('.lens-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('.lens-chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!active) { btn.setAttribute('aria-pressed', 'true'); state.lens = btn.dataset.lens; }
+      else { state.lens = null; }
+      state.slideIdx = 0;
+      renderFeed();
+    });
+  });
+
+  document.getElementById('view-single').onclick = () => {
+    state.view = 'single';
+    document.getElementById('view-single').setAttribute('aria-pressed', 'true');
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'false');
+    renderFeed();
+  };
+  document.getElementById('view-grid').onclick = () => {
+    state.view = 'grid';
+    document.getElementById('view-grid').setAttribute('aria-pressed', 'true');
+    document.getElementById('view-single').setAttribute('aria-pressed', 'false');
+    renderFeed();
+  };
+
+  document.getElementById('sort-select').onchange = (e) => {
+    state.sort = e.target.value;
+    state.slideIdx = 0;
+    renderFeed();
+  };
+
+  let reviewLeft = 2;
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.resolve;
+      const act = btn.dataset.type;
+      const item = document.querySelector(`[data-review-id="${id}"]`);
+      if (item) item.remove();
+      reviewLeft = Math.max(0, reviewLeft - 1);
+      document.getElementById('review-chip-label').textContent = reviewLeft > 0 ? `확인 필요 ${reviewLeft}` : '확인 완료';
+      document.getElementById('review-header-text').textContent = reviewLeft > 0
+        ? `분류 확신도가 낮은 캡처 ${reviewLeft}개를 확인해 주세요`
+        : '확인 필요한 캡처를 모두 정리했어요.';
+      showToast(`${act} 처리했어요`);
+    };
+  });
+
+  let paused = false;
+  document.getElementById('auto-toggle-btn').onclick = () => {
+    paused = !paused;
+    document.getElementById('auto-toggle-btn').textContent = paused ? '다시 시작' : '일시정지';
+    document.getElementById('auto-status-text').textContent = paused ? '자동 정리를 잠시 멈췄어요' : '새 스크린샷 정리 중 2장 남음';
+    showToast(paused ? '자동 정리를 일시정지했어요' : '새 스크린샷 정리를 다시 시작했어요');
+  };
+  document.getElementById('auto-retry-btn').onclick = () => {
+    document.getElementById('auto-fill').style.width = '84%';
+    showToast('실패한 스크린샷 1장을 다시 분석하고 있어요');
+  };
+  document.getElementById('load-more-btn').onclick = () => showToast('저장한 8장을 모두 불러왔어요');
+
+  renderFeed();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+/* ==========================================================================
+   Scrave v9 Palette & Measured Poster Tokens (SSoT)
+   Reference: reference-poster-cards.png (1199x799, 1 card = 160x412, scale 2.4375 -> 390x1004)
+   - Zero border-radius (0px), zero shadows, 1px hairline borders only
+   - 4-step typography: 44px wordmark, 24px title/number, 12px body, 12px uppercase footer
+   - Weights strictly 300~400 (no 500/600/700)
+   - Every screen and card uses only the 5 measured reference card palettes + #141414 outer stage
+   - All HTML files reference tokens from this file only (zero raw HEX/rgb in HTML)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Exact Measured Reference Colors
+     ------------------------------------------------------------------------ */
+  --stage-bg: #141414;
+
+  /* 01 하늘 (Sky) — 본문 대비 4.6:1 */
+  --card-sky: #D2E4E8;
+  --sky-title: #53666A;
+  --sky-body: #53666A;
+
+  /* 02 코발트 (Cobalt) — 본문 대비 4.95:1 */
+  --card-cobalt: #0273C3;
+  --cobalt-title: #9DE5FF;
+  --cobalt-body: #FFFFFF;
+
+  /* 03 차콜 (Charcoal) — 본문 대비 4.6:1 */
+  --card-charcoal: #2F3237;
+  --charcoal-title: #C3D0D9;
+  --charcoal-body: #8E9DA5;
+
+  /* 04 버터 (Butter) — 본문 대비 4.66:1 */
+  --card-butter: #EED38F;
+  --butter-title: #7E6427;
+  --butter-body: #6E5822;
+
+  /* 05 숲 (Forest) — 본문 대비 5.03:1 */
+  --card-forest: #2A4E37;
+  --forest-title: #97C9AE;
+  --forest-body: #97C9AE;
+
+  --clear: transparent;
+
+  /* ------------------------------------------------------------------------
+     2. Typography (4 Steps Only · Weights 300~400 Only)
+     ------------------------------------------------------------------------ */
+  --font-serif: "Cormorant Garamond", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+
+  --type-wordmark: 44px;
+  --type-title: 24px;
+  --type-body: 12px;
+  --type-footer: 12px;
+
+  --weight-serif: 300;
+  --weight-body: 300;
+  --weight-ui: 400;
+
+  --track-wordmark: 0.01em;
+  --track-title: -0.01em;
+  --track-footer: 0.06em;
+
+  /* ------------------------------------------------------------------------
+     3. Measured Poster Geometry (Mobile 390 x 1004, Scale 2.4375)
+     ------------------------------------------------------------------------ */
+  --card-w: 390px;
+  --card-h: 1004px;
+  --card-ratio: 160 / 412;
+  --photo-ratio: 141 / 194;
+
+  --pad-x: 22px;
+  --card-pad-top: 24px;
+  --card-pad-bottom: 34px;
+  --card-gap-wordmark: 20px;
+  --card-gap-title: 15px;
+  --card-gap-body: 124px;
+  --card-body-w: 295px;
+  --card-stack-gap: 22px;
+
+  /* Desktop 5-Card Row (Gap = 12% of Card Width) */
+  --desk-card-w: 248px;
+  --desk-card-h: 639px;
+  --desk-card-gap: 30px;
+
+  /* Structural Primitives */
+  --radius: 0px;
+  --shadow: none;
+  --border-thin: 1px;
+  --header-h: 52px;
+
+  /* ------------------------------------------------------------------------
+     4. Photo Fallback Atmospheric Gradients (Shown When photos/*.jpg Is Empty)
+     ------------------------------------------------------------------------ */
+  --photo-cafe-01:
+    radial-gradient(ellipse 72% 48% at 62% 28%, rgba(236, 206, 166, 0.72), transparent 68%),
+    radial-gradient(circle 120px at 34% 68%, rgba(118, 76, 48, 0.68), transparent 72%),
+    linear-gradient(168deg, #3c2a1e 0%, #6b4c35 34%, #b88c64 56%, #4e3728 78%, #221811 100%);
+
+  --photo-cafe-02:
+    radial-gradient(ellipse 64% 46% at 38% 32%, rgba(229, 198, 152, 0.64), transparent 66%),
+    radial-gradient(circle 110px at 66% 70%, rgba(74, 52, 36, 0.72), transparent 72%),
+    linear-gradient(154deg, #2d231c 0%, #5e4736 38%, #a68462 60%, #3b2b20 82%, #1d1510 100%);
+
+  --photo-jeju-stay:
+    radial-gradient(ellipse 90% 42% at 50% 24%, rgba(212, 228, 236, 0.62), transparent 70%),
+    linear-gradient(180deg, #4b6d82 0%, #7d9fb3 34%, #2d4c63 54%, #57524b 72%, #2c2a27 100%);
+
+  --photo-earphones:
+    radial-gradient(circle 96px at 50% 44%, rgba(196, 208, 217, 0.44), transparent 68%),
+    radial-gradient(ellipse 68% 26% at 50% 74%, rgba(18, 20, 23, 0.78), transparent 70%),
+    linear-gradient(160deg, #1b1d21 0%, #3d424a 42%, #26292e 74%, #141619 100%);
+
+  --photo-recipe:
+    radial-gradient(circle 86px at 52% 48%, rgba(204, 96, 62, 0.64), transparent 66%),
+    radial-gradient(ellipse 76% 42% at 34% 28%, rgba(238, 208, 152, 0.52), transparent 68%),
+    linear-gradient(162deg, #4c3322 0%, #8f5634 38%, #c78b56 62%, #593924 84%, #2b1c12 100%);
+
+  --photo-bookstore:
+    radial-gradient(ellipse 66% 52% at 36% 30%, rgba(220, 198, 162, 0.56), transparent 68%),
+    repeating-linear-gradient(90deg, rgba(28, 24, 18, 0.14) 0px, rgba(28, 24, 18, 0.14) 18px, transparent 18px, transparent 34px),
+    linear-gradient(170deg, #222923 0%, #4b5446 36%, #8d7f66 64%, #3c362c 84%, #1b1f1c 100%);
+
+  /* Map Tonal Surface Tokens (Same-Hue, No Foreign Colors) */
+  --map-sky-base: color-mix(in srgb, #FFFFFF 18%, var(--card-sky));
+  --map-sky-naver: color-mix(in srgb, var(--card-forest) 12%, var(--card-sky));
+  --map-sky-google: color-mix(in srgb, var(--card-cobalt) 10%, var(--card-sky));
+  --map-sky-river: color-mix(in srgb, var(--sky-title) 18%, var(--card-sky));
+  --map-sky-road: color-mix(in srgb, #FFFFFF 46%, var(--card-sky));
+  --map-sky-grid: color-mix(in srgb, var(--sky-title) 12%, transparent);
+}
+
+/* ==========================================================================
+   5. Base Reset & Weight Guard (No 500/600/700 Anywhere)
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, strong, b, th {
+  font-weight: inherit;
+}
+
+button, a, input, select, textarea {
+  font-family: inherit;
+  font-weight: var(--weight-ui);
+}
+
+.num-unit {
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.num-tab {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   6. Measured Card Color Fields (Monochrome Tonal System)
+   ========================================================================== */
+.field-stage {
+  --f-bg: var(--stage-bg);
+  --f-title: var(--charcoal-title);
+  --f-body: var(--charcoal-body);
+  --f-line: color-mix(in srgb, var(--charcoal-body) 28%, var(--stage-bg));
+  --f-line-strong: color-mix(in srgb, var(--charcoal-title) 56%, var(--stage-bg));
+  --f-tint: color-mix(in srgb, var(--card-charcoal) 60%, var(--stage-bg));
+  --f-plate: var(--card-charcoal);
+  --f-cta-bg: var(--charcoal-title);
+  --f-cta-fg: var(--stage-bg);
+}
+
+.field-sky {
+  --f-bg: var(--card-sky);
+  --f-title: var(--sky-title);
+  --f-body: var(--sky-body);
+  --f-line: color-mix(in srgb, var(--sky-body) 28%, var(--card-sky));
+  --f-line-strong: color-mix(in srgb, var(--sky-body) 68%, var(--card-sky));
+  --f-tint: color-mix(in srgb, #FFFFFF 24%, var(--card-sky));
+  --f-plate: color-mix(in srgb, var(--sky-title) 16%, var(--card-sky));
+  --f-cta-bg: var(--sky-body);
+  --f-cta-fg: var(--card-sky);
+}
+
+.field-cobalt {
+  --f-bg: var(--card-cobalt);
+  --f-title: var(--cobalt-title);
+  --f-body: var(--cobalt-body);
+  --f-line: color-mix(in srgb, var(--cobalt-body) 30%, var(--card-cobalt));
+  --f-line-strong: color-mix(in srgb, var(--cobalt-body) 72%, var(--card-cobalt));
+  --f-tint: color-mix(in srgb, #000000 16%, var(--card-cobalt));
+  --f-plate: color-mix(in srgb, #000000 22%, var(--card-cobalt));
+  --f-cta-bg: var(--cobalt-body);
+  --f-cta-fg: var(--card-cobalt);
+}
+
+.field-charcoal {
+  --f-bg: var(--card-charcoal);
+  --f-title: var(--charcoal-title);
+  --f-body: var(--charcoal-body);
+  --f-line: color-mix(in srgb, var(--charcoal-body) 30%, var(--card-charcoal));
+  --f-line-strong: color-mix(in srgb, var(--charcoal-title) 62%, var(--card-charcoal));
+  --f-tint: color-mix(in srgb, #000000 18%, var(--card-charcoal));
+  --f-plate: color-mix(in srgb, #000000 26%, var(--card-charcoal));
+  --f-cta-bg: var(--charcoal-title);
+  --f-cta-fg: var(--card-charcoal);
+}
+
+.field-butter {
+  --f-bg: var(--card-butter);
+  --f-title: var(--butter-title);
+  --f-body: var(--butter-body);
+  --f-line: color-mix(in srgb, var(--butter-body) 28%, var(--card-butter));
+  --f-line-strong: color-mix(in srgb, var(--butter-body) 68%, var(--card-butter));
+  --f-tint: color-mix(in srgb, #FFFFFF 24%, var(--card-butter));
+  --f-plate: color-mix(in srgb, var(--butter-body) 16%, var(--card-butter));
+  --f-cta-bg: var(--butter-body);
+  --f-cta-fg: var(--card-butter);
+}
+
+.field-forest {
+  --f-bg: var(--card-forest);
+  --f-title: var(--forest-title);
+  --f-body: var(--forest-body);
+  --f-line: color-mix(in srgb, var(--forest-body) 30%, var(--card-forest));
+  --f-line-strong: color-mix(in srgb, var(--forest-body) 70%, var(--card-forest));
+  --f-tint: color-mix(in srgb, #000000 16%, var(--card-forest));
+  --f-plate: color-mix(in srgb, #000000 24%, var(--card-forest));
+  --f-cta-bg: var(--forest-body);
+  --f-cta-fg: var(--card-forest);
+}
+
+/* ==========================================================================
+   7. Photo Layers (Two-Layer url(photos/*.jpg), <token gradient>)
+   ========================================================================== */
+.photo-fill {
+  width: 100%;
+  aspect-ratio: var(--photo-ratio);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: block;
+}
+
+.photo-cafe-01 {
+  background-image: url(photos/cafe-01.jpg), var(--photo-cafe-01);
+}
+.photo-cafe-02 {
+  background-image: url(photos/cafe-02.jpg), var(--photo-cafe-02);
+}
+.photo-jeju-stay {
+  background-image: url(photos/jeju-stay.jpg), var(--photo-jeju-stay);
+}
+.photo-earphones {
+  background-image: url(photos/earphones.jpg), var(--photo-earphones);
+}
+.photo-recipe {
+  background-image: url(photos/recipe.jpg), var(--photo-recipe);
+}
+.photo-bookstore {
+  background-image: url(photos/bookstore.jpg), var(--photo-bookstore);
+}
+
+/* Photo-less Capture Plate (One-Step Darker Same-Hue Field + Large Thin Serif 300) */
+.photo-plate {
+  width: 100%;
+  aspect-ratio: var(--photo-ratio);
+  background: var(--f-plate);
+  color: var(--f-title);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+  gap: 12px;
+}
+
+.photo-plate-display {
+  font-family: var(--font-serif);
+  font-size: var(--type-wordmark);
+  font-weight: var(--weight-serif);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  color: var(--f-title);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.photo-plate-sub {
+  font-family: var(--font-sans);
+  font-size: var(--type-footer);
+  font-weight: var(--weight-body);
+  letter-spacing: var(--track-footer);
+  text-transform: uppercase;
+  color: var(--f-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ==========================================================================
+   8. Reusable Full-Measured Poster Card (Mobile 390x1004 Exact)
+   Strictly 4 Elements: Wordmark, Photo, Title+Number, Two-Paragraph Body + Footer
+   ========================================================================== */
+.poster-card {
+  width: 100%;
+  height: var(--card-h);
+  background: var(--f-bg);
+  color: var(--f-body);
+  padding: var(--card-pad-top) var(--pad-x) var(--card-pad-bottom);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.poster-wordmark {
+  font-family: var(--font-serif);
+  font-size: var(--type-wordmark);
+  font-weight: var(--weight-serif);
+  line-height: 1;
+  letter-spacing: var(--track-wordmark);
+  color: var(--f-title);
+  margin-bottom: var(--card-gap-wordmark);
+  white-space: nowrap;
+}
+
+.poster-media {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.poster-title-row {
+  margin-top: var(--card-gap-title);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.poster-title {
+  font-family: var(--font-serif);
+  font-size: var(--type-title);
+  font-weight: var(--weight-serif);
+  line-height: 1.2;
+  letter-spacing: var(--track-title);
+  color: var(--f-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.poster-number {
+  font-family: var(--font-serif);
+  font-size: var(--type-title);
+  font-weight: var(--weight-serif);
+  line-height: 1.2;
+  color: var(--f-title);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.poster-body {
+  margin-top: var(--card-gap-body);
+  width: var(--card-body-w);
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: var(--weight-body);
+  line-height: 1.5;
+  color: var(--f-body);
+  word-break: keep-all;
+}
+
+.poster-body p + p {
+  margin-top: 1.5em;
+}
+
+.poster-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--type-footer);
+  font-weight: var(--weight-ui);
+  line-height: 1.3;
+  letter-spacing: var(--track-footer);
+  text-transform: uppercase;
+  color: var(--f-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.poster-footer-left {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poster-footer-right {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   9. Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

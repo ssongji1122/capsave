@@ -1,0 +1,42 @@
+`antigravity-v6/` 폴더 안에 6차 의뢰서(`08_v6-brief.md`)의 결과물을 모두 작성했습니다. `palette.css`를 가장 먼저 만들고, 10개 화면과 모음 페이지가 그 토큰만 참조하도록 구성했습니다. (이 폴더 밖 파일은 생성·수정하지 않았으며 터미널 명령도 사용하지 않았습니다.)
+
+### 만든 파일
+
+- 팔레트 (핵심 12색 · 모서리 `0px` · 그림자 없음): [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/palette.css)
+- 컨셉·매핑·5차 대비 변경 표: [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/CONCEPT.md)
+- 모음 페이지 (모바일 9 + 데스크톱 1): [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/index.html)
+- 산출물 요약: [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/README.md)
+- 화면 10개 (`screens/`):
+  - [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/01-vault-mobile.html) · [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/01-vault-desktop.html)
+  - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/02-capture-detail.html) · [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/03-add-and-analyze.html)
+  - [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/04-map-and-place.html) · [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/05-guide-draft-and-share.html)
+  - [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/06-empty-state.html) · [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/07-search-results.html)
+  - [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/08-places-collection.html) · [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/09-settings-and-account.html)
+
+### 핵심 반영 사항
+
+- **모서리 0 · 그림자 0 · 알약 0**: 전 화면 모든 요소(버튼·입력창·분류·지도 핀·바텀시트·체크박스·진행 막대·모달·토스트)를 직각 사각형과 `1px` 가는 선으로 통일했습니다.
+- **레퍼런스 문법 전면 확장**: 분류·필터·탭은 `( 전체 08 ) · 물건 01 · 갈 곳 03 · 궁금한 정보 02 · 여행 02` 글자 목록(밑줄/괄호 표시), 버튼은 글자+밑줄 또는 `1px` 테두리(화면당 주요 행동 1개만 색면 사각형), 하단 탭은 `1px` 윗선 위 글자 탭, 전 화면 하단에 `MY CRAVES · 2026.12` 꼬리말을 배치했습니다.
+- **화면 단위 색면 확장**: 상세(`02` 하늘·버터·숲 전환), 캡처 추가(`03` 버터→차콜→하늘→숲), 빈 화면(`06` 기본 하늘·분류별 5색 전환), 설정(`09` 하늘), 데스크톱 우측 인스펙터 전체 바탕에 색면을 적용했습니다.
+- **5차 결함 수정**: 모바일·데스크톱 보관함 기본 보기를 「모아보기」(모바일 2열 / 데스크톱 3열)로 변경하고, `← 이전 / 다음 →` 가로 고정(`white-space: nowrap; flex-shrink: 0`), 전 화면 여백 `22~36px` 확대, 색 바탕 위 회색 글자를 `--card-charcoal`(8.5~9.5:1) 및 고혼합 백색(5.3~10.0:1)으로 교체했습니다.
+
+브라우저에서 바로 열 주소:
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/index.html
+```
+[CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/CONCEPT.md), [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/README.md), [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/index.html)의 전역 문체 지적 표현(`한 줄로`, `2자리 숫자`, `1줄`)을 모두 다듬었습니다.
+
+### 최종 산출물 (`antigravity-v6/`)
+
+- [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/palette.css) — 핵심 12색 단일 토큰, `--radius: 0px`, `--shadow: none`, 6종 `.field-*` 색면 테마
+- [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/CONCEPT.md) — 레퍼런스 문법→요소 적용 표, 5차 대비 변경 표, 12색 대비 표, 기능 대응표
+- [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/README.md) — 산출물 목록과 변경 요약
+- [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/index.html) — 모바일 9개 + 데스크톱 1개 모음 페이지
+- `screens/` 10개 화면: [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/01-vault-mobile.html) · [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/01-vault-desktop.html) · [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/02-capture-detail.html) · [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/03-add-and-analyze.html) · [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/04-map-and-place.html) · [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/05-guide-draft-and-share.html) · [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/06-empty-state.html) · [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/07-search-results.html) · [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/08-places-collection.html) · [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/screens/09-settings-and-account.html)
+
+브라우저에서 바로 열 주소:
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v6/index.html
+```

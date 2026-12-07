@@ -1,0 +1,16 @@
+한국어 사용자가 처음 봐도 뜻과 읽는 법이 바로 전해지는 앱 이름·보관함 이름 후보 3종을 정리하고, 현행 `Scrave / my craves`와 나란히 비교하는 화면을 `naming/` 폴더에 작성했습니다.
+
+### 제안 후보 3종 요약
+1. **캡처집** (보관함: **내 캡처집** · 부제: `AI 캡처 정리`) — *기능 직관형*. 스크린샷을 모아 엮는 개인 자료집(集)으로 첫눈에 용도가 가장 명확합니다.
+2. **찍어둔** (보관함: **찍어둔 모음** · 부제: `AI 캡처 보관함`) — *사용 장면·순우리말형*. 일단 캡처해 미뤄 둔 항목을 모아 꺼내 본다는 출발 서사를 그대로 담았습니다.
+3. **색인함** (보관함: **내 색인함** · 부제: `AI 캡처 인덱스`) — *검판대 인덱스 직결형*. 번호와 분류 기호(색인)로 바로 꺼내는 아카이브 도구 정체성과 가장 잘 맞물립니다.
+- 참고: 검토했던 「꺼내봄」은 웹 검색에서 동명의 AI 링크·메모 리마인드 서비스(`kknaebom.com`)와 디지털 앨범 서비스(`kkeonaebom.com`)가 이미 운영 중인 것으로 확인되어 제외했습니다. KIPRIS 상표권과 양대 앱스토어 전수 등록 여부는 확인하지 못했으며, [NAMING.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity/naming/NAMING.md)에 미확인 항목 표로 명시했습니다.
+
+### 만든 파일
+- [naming/NAMING.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity/naming/NAMING.md) — 후보 3종의 뜻·읽는 법·컨셉 연결·예상 약점·비교표·미확인 항목
+- [naming/compare.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity/naming/compare.html) — 현행 `Scrave` 판 + 후보 3개 판(모바일 390px × 4)을 이름과 머리말 문구만 바꿔 나란히 비교
+
+### 브라우저에서 바로 열기
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity/naming/compare.html
+```

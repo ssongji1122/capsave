@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 검색 결과 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    --bg-stage: #E4E6E1;
+    --bg-canvas: #F3F4F1;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E9ECE7;
+    --bg-dark: #111315;
+    --ink-primary: #111315;
+    --ink-secondary: #4A5056;
+    --ink-muted: #5D646B;
+    --line-hairline: #D5D8D3;
+    --line-dashed: #A7AEA6;
+    --accent-signal: #C83219;
+    --accent-verified: #0F6B4E;
+    --accent-verified-bg: #E7F4EF;
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans); background: var(--bg-stage); color: var(--ink-primary);
+    min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    padding: 24px 16px; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased;
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+
+  .device {
+    width: 390px; min-height: 844px; background: var(--bg-canvas);
+    border: 1px solid #C6CAC3; border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 20px 48px rgba(17,19,21,0.12);
+  }
+  body.in-iframe .device { border: none; border-radius: 0; box-shadow: none; }
+
+  .statusbar {
+    height: 36px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; background: var(--bg-surface); border-bottom: 1px solid var(--line-hairline);
+  }
+
+  .search-header {
+    background: var(--bg-surface); border-bottom: 1px solid var(--line-hairline);
+    padding: 10px 14px 12px;
+  }
+  .search-row { display: flex; align-items: center; gap: 8px; }
+  .back-btn {
+    min-width: 44px; min-height: 44px; border: 1px solid var(--line-hairline);
+    border-radius: 6px; background: var(--bg-surface); color: var(--ink-primary);
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+  }
+  .input-wrap {
+    flex: 1; min-height: 44px; padding: 0 10px;
+    border: 1.5px solid var(--ink-primary); border-radius: 6px;
+    background: var(--bg-canvas); display: flex; align-items: center; gap: 8px;
+  }
+  .input-wrap input {
+    border: none; background: transparent; width: 100%;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--ink-primary); outline: none;
+  }
+  .quick-chips {
+    margin-top: 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .quick-chips::-webkit-scrollbar { display: none; }
+  .q-chip {
+    min-height: 44px; padding: 0 10px; border: 1px solid var(--line-hairline);
+    border-radius: 6px; background: var(--bg-surface); color: var(--ink-secondary);
+    font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .q-chip.active { background: var(--bg-dark); color: #FFFFFF; border-color: var(--bg-dark); }
+
+  .viewport { flex: 1; overflow-y: auto; padding: 14px 16px 32px; }
+
+  .result-meta {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-bottom: 10px;
+  }
+  .res-card {
+    background: var(--bg-surface); border: 1px solid var(--line-hairline);
+    border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+    display: block; text-decoration: none; color: inherit;
+  }
+  .res-card:hover { border-color: var(--ink-primary); }
+  .res-top {
+    padding: 8px 12px; border-bottom: 1px solid var(--line-hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .field-badge {
+    padding: 2px 7px; border-radius: 4px;
+    background: var(--accent-verified-bg); color: var(--accent-verified);
+    font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  }
+  .res-body { padding: 12px; }
+  .res-title { font-size: 15px; font-weight: 700; }
+  .excerpt {
+    margin-top: 8px; padding: 8px 10px; border-radius: 4px;
+    background: var(--bg-canvas); border-left: 2.5px solid var(--ink-primary);
+    font-size: 12px; color: var(--ink-secondary); line-height: 1.5;
+  }
+  .excerpt mark {
+    background: #FDECE9; color: var(--accent-signal); font-weight: 700; padding: 0 2px; border-radius: 2px;
+  }
+
+  .empty-search {
+    padding: 36px 20px; background: var(--bg-surface);
+    border: 1px dashed var(--line-dashed); border-radius: 8px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="device" role="application" aria-label="Scrave 검색 결과">
+  <div class="statusbar">
+    <span>09:47</span>
+    <span>INDEX SEARCH</span>
+    <span>8 ITEMS</span>
+  </div>
+
+  <header class="search-header">
+    <div class="search-row">
+      <a href="01-vault-mobile.html" class="back-btn" aria-label="보관함으로 돌아가기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <div class="input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="q-input" value="예약" placeholder="캡처 검색..." aria-label="검색어 입력" />
+      </div>
+    </div>
+    <div class="quick-chips" aria-label="예시 검색어">
+      <button type="button" class="q-chip active" data-q="예약">예약</button>
+      <button type="button" class="q-chip" data-q="성수">성수</button>
+      <button type="button" class="q-chip" data-q="FK942M">FK942M</button>
+      <button type="button" class="q-chip" data-q="콘센트">콘센트</button>
+      <button type="button" class="q-chip" data-q="오사카">오사카 (0건)</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="results-root"></main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CORPUS = [
+    { num:'#02', cat:'여행', date:'2026.12.06', title:'인천 → 후쿠오카 항공권 예약 확인 (KR804)',
+      fields:[
+        { name:'예약번호 · 제목', text:'예약번호 FK942M · 2026.12.09 제1여객터미널 08:25 출발 예약 확인서' },
+        { name:'본문 전문', text:'예약번호: FK942M / 위탁 수하물 15KG 포함 / 모바일 탑승권 QR' }
+      ]},
+    { num:'#03', cat:'여행', date:'2026.12.05', title:'제주 애월 돌집 스테이 모래결',
+      fields:[
+        { name:'예약번호 · 메모', text:'예약번호 ST-2026-8841 · 12월 19일 체크인 16:00, 당일 오전 도어락 문자 확인' }
+      ]},
+    { num:'#01', cat:'갈 곳', date:'2026.12.07', title:'성수 로스터리 오르빗',
+      fields:[
+        { name:'주소 · 본문 전문', text:'서울 성동구 연무장길 41-8 · 성수 로스터리 · 오전 바 좌석 콘센트 6구, 게이샤 7,500원' }
+      ]},
+    { num:'#07', cat:'갈 곳', date:'2026.11.28', title:'한남 빈티지 서점 페이퍼룸',
+      fields:[
+        { name:'내 메모', text:'성수 오르빗 들른 뒤 한남 방면 동선으로 묶기 좋음. 건축·사진집 서가.' }
+      ]},
+    { num:'#05', cat:'물건', date:'2026.12.03', title:'노이즈 캔슬링 무선 이어폰 S-400 비교표',
+      fields:[
+        { name:'본문 · 메모', text:'멀티포인트 2대, ANC 46dB, 무게 5.4g. 12월 세일 때 결정 예정.' }
+      ]}
+  ];
+
+  function escapeReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function renderResults(q) {
+    const root = document.getElementById('results-root');
+    const term = q.trim();
+    if (!term) {
+      root.innerHTML = `<div class="empty-search"><p style="font-size:14px;font-weight:700;">검색어를 입력해 보세요</p><p style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">제목, 이미지 본문, 예약번호, 주소, 내 메모에서 함께 찾아요.</p></div>`;
+      return;
+    }
+
+    const matches = [];
+    CORPUS.forEach(item => {
+      const hit = item.fields.find(f => (item.title + ' ' + f.text).toLowerCase().includes(term.toLowerCase()));
+      if (hit) matches.push({ item, hit });
+    });
+
+    if (matches.length === 0) {
+      root.innerHTML = `
+        <div class="result-meta">검색 결과 0건</div>
+        <div class="empty-search">
+          <p style="font-size:16px;font-weight:700;">“${term}” 검색 결과가 없어요</p>
+          <p style="font-size:13px;color:var(--ink-secondary);margin-top:6px;line-height:1.5;">
+            철자를 확인하거나, 장소 이름·예약번호·저장한 달로 다시 찾아보세요.
+          </p>
+        </div>`;
+      return;
+    }
+
+    const re = new RegExp(`(${escapeReg(term)})`, 'gi');
+    root.innerHTML = `
+      <div class="result-meta">“${term}” 일치 ${matches.length}건 · 일치한 필드 근거 표시</div>
+      ${matches.map(({item, hit}) => `
+        <a href="02-capture-detail.html" class="res-card">
+          <div class="res-top">
+            <span>${item.num} · ${item.cat} · ${item.date}</span>
+            <span class="field-badge">${hit.name} 일치</span>
+          </div>
+          <div class="res-body">
+            <div class="res-title">${item.title.replace(re, '<mark style="background:#FDECE9;color:#C83219;padding:0 2px;">$1</mark>')}</div>
+            <div class="excerpt">${hit.text.replace(re, '<mark>$1</mark>')}</div>
+          </div>
+        </a>
+      `).join('')}
+    `;
+  }
+
+  const input = document.getElementById('q-input');
+  input.oninput = (e) => renderResults(e.target.value);
+  document.querySelectorAll('.q-chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.q-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      input.value = c.dataset.q;
+      renderResults(c.dataset.q);
+    };
+  });
+
+  renderResults(input.value);
+</script>
+</body>
+</html>

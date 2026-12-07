@@ -1,0 +1,35 @@
+[11_v9-brief.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/11_v9-brief.md)의 실측값과 규칙을 그대로 적용해 9차 시안 결과물을 모두 작성했습니다. `ref-v8/`와 레퍼런스 이미지는 읽기 전용으로 유지했고, `photos/` 폴더는 비워 두었습니다.
+
+### 브라우저에서 바로 열기
+
+```
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/index.html
+```
+
+### 만든 파일
+
+- [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/palette.css) — 실측 5색(`#D2E4E8`, `#0273C3`, `#2F3237`, `#EED38F`, `#2A4E37`)·바깥 바탕(`#141414`)·각 카드 같은 계열 글자색, 포스터 실측 치수(`390×1004`, 좌우 `22px`, 제목→본문 `124px`, 본문 폭 `295px`, 바닥 `34px`), 글자 4단계(`44/24/12/12`, 굵기 `300~400`), 2겹 사진 배경(`url(../photos/<이름>.jpg), <그라디언트>`) 단일 토큰 정의
+- [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/CONCEPT.md) — 레퍼런스 실측값 표, 8차 대비 변경 표, 기능 대응표
+- [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/README.md) — 파일 구성, 카드별 `photos/*.jpg` 대응표, 위치가 바뀐 기능 요약
+- [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/index.html) — 10개 화면 통합 미리보기 인덱스
+- `screens/` 10개 화면:
+  - [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/01-vault-mobile.html) — `390×1004` 세로 포스터 목록(`22px` 간격), 카드 4요소(`my craves`, 사진, `(제목) 번호`, 두 문단+바닥줄), `52px` 접이식 머리말, `1:2.58` 2열 모아보기 전환
+  - [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/01-vault-desktop.html) — `#141414` 바탕 위 5열 가로 포스터(간격 12%), 카드 클릭 시 슬라이드 상세
+  - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/02-capture-detail.html) — 캡처별 카드 색 바탕 상세, 원본 전체 확대, 6개 기능 섹션 유지
+  - [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/03-add-and-analyze.html) — 4단계 카드 색 전환, 3단계 썸네일 「사진 01·02·03」 안쪽 여백 `8px 10px` 확보
+  - [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/04-map-and-place.html) — 하늘 카드 바탕 지도, 5개 장소 핀, 지도 전환, 경유 추천 `+07분`
+  - [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/05-guide-draft-and-share.html) — 초안(버터)·공개 공유(숲)·목록(하늘) 3탭
+  - [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/06-empty-state.html) — 분류별 카드 5색 전환 빈 보관함 첫 실행
+  - [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/07-search-results.html) — 차콜 바탕 실시간 검색과 일치 항목 발췌
+  - [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/08-places-collection.html) — 숲 바탕 장소·텍스트 모아보기와 2~10장 가이드 만들기
+  - [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/09-settings-and-account.html) — 하늘 바탕 설정·한도·계정 이전·JSON 가져오기·스티커북·404 복구
+
+### 점검 결과
+
+- 모든 HTML 파일에 직접 색 값(`#`, `rgb()`) 0건, `palette.css` 토큰만 참조하도록 작성했습니다.
+- 전 화면 굵기 `300~400` 고정(500 이상 미사용), 모서리 `0px`, 터치 영역 `44px` 이상, 글자 `12px` 이상, 본문 대비 `4.6:1` 이상을 지켰습니다.
+- 10개 앱 화면 본문에 개발용 수치(확신도)와 디자인 내부 용어(색 이름·색면 설명)를 넣지 않았습니다.
+- 사진이 없는 2개 카드(`06 인천 → 후쿠오카 항공권`, `08 실무용 AI 리서치 툴 6종`)는 진한 같은 계열 색면 위 세리프 300 큰 글자(`ICN → FUK`, `AI · 06`)로 구성했고, 나머지 6개 카드(`cafe-01.jpg`, `jeju-stay.jpg`, `earphones.jpg`, `recipe.jpg`, `bookstore.jpg`, `cafe-02.jpg`)는 `README.md` 표에 정리했습니다.
+[CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/CONCEPT.md#L76)과 [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/index.html#L329)에서 문체 검사에 걸린 「한 줄」 표현을 각각 「상단 글자 링크 머리말」, 「52px 접이식 글자 링크」로 고쳤습니다.
+[README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/README.md#L49)의 「같은 자리 아래로 펼쳐져」를 「머리말 아래로 펼쳐져」로 수정했습니다.
+[01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/01-vault-mobile.html), [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/01-vault-desktop.html), [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/02-capture-detail.html), [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v9/screens/03-add-and-analyze.html)에서 「자리」·「한 줄씩」 표현을 각각 「6인 / 좌석 / 위치한」·「세로 보기」로 수정했습니다.

@@ -1,0 +1,42 @@
+7차 의뢰서([09_v7-brief.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/09_v7-brief.md))에 따라 6차 시안의 방향(모서리 `0px`, 알약·그림자 없음, 핵심 12색 UI 팔레트, 모바일 기본 2열 모아보기)을 유지하면서 세 가지만 다듬어 `antigravity-v7/` 안에 모든 결과물을 완성했습니다.
+
+### 6차 대비 고친 세 가지
+
+1. **숫자 글꼴 통일**
+   - 분류 개수(`08`, `01`, `03`, `02`), 카드·섹션 번호(`01`~`08`), 날짜(`12.07`, `2026.12`), 한도(`08 / 100`) 등 전 화면의 모든 숫자를 `Pretendard` 고정폭·라인 숫자(`font-variant-numeric: tabular-nums lining-nums`)로 바꿨습니다.
+   - 세리프(`Cormorant Garamond`)는 워드마크 `my craves`와 괄호 `( )`에만 유지했습니다.
+2. **전 화면 대비 4.5:1 이상 보강**
+   - [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/03-add-and-analyze.html): 6차 465~466번째 줄(및 474·546번째 줄)에서 초기 `.field-butter` 바탕 위에 흰색 토큰(`--on-charcoal`, `--on-forest`)이 직접 지정돼 정적 대비가 `1.46:1`로 떨어지던 문제를 고쳤습니다. 각 단계 패널(`#step-1`~`#step-4`)에 자체 색면 클래스와 `background: var(--f-bg)`를 두고 내부 글자를 모두 `var(--f-fg)`·`var(--f-mute)`로 통일했습니다.
+   - [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/palette.css): `.field-cobalt` 경고 색(`--f-warn`)을 `3.9:1`에서 `5.7:1`(`--on-cobalt`)로 교정하고, 어두운 3색면의 틴트(`--on-*-tint`)를 `--ink` 쪽으로 눌러 틴트 위 작은 글자도 `6.4~13.5:1`을 유지하도록 맞췄습니다.
+   - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/02-capture-detail.html) 완료 항목(`opacity: 0.65`)과 [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/08-places-collection.html) 비활성 버튼(`opacity: 0.45`)의 불투명도 흐림을 없애고 고대비 토큰으로 교체했습니다.
+3. **실제 휴대폰 캡처 견본 8종 & 팔레트 분리 & 색면 재선정**
+   - [sample-captures.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/sample-captures.css): 견본 전용 색(`--sc-*`)을 UI 팔레트(`palette.css`)에서 완전 분리하고, 외부 이미지·로고 없이 HTML+CSS 도형·그라디언트로만 8종 휴대폰 화면(소셜 피드 카페 · 항공권 예약 메일 · 바다 숙소 예약 · 지도 앱 우동 장소 · 쇼핑몰 이어폰 상세 · 블로그 AI 툴 비교표 · 서점 게시물 · 메모 레시피)을 그렸습니다. 화면 HTML에는 HEX·`rgb()`를 직접 쓰지 않았습니다.
+   - 각 카드 색면을 견본 주색에 맞게 다시 고르고 전 화면에 반영했습니다(`01` 버터 · `02` 옅은 하늘 · `03` 코발트 · `04` 숲 초록 · `05` 차콜 · `06` 옅은 하늘 · `07` 숲 초록 · `08` 버터).
+
+### 만든 파일 목록
+
+- 모음 페이지: [index.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/index.html)
+- 스타일시트: [palette.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/palette.css), [sample-captures.css](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/sample-captures.css)
+- 문서: [CONCEPT.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/CONCEPT.md), [README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/README.md)
+- 화면 10개:
+  - [01-vault-mobile.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/01-vault-mobile.html)
+  - [01-vault-desktop.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/01-vault-desktop.html)
+  - [02-capture-detail.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/02-capture-detail.html)
+  - [03-add-and-analyze.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/03-add-and-analyze.html)
+  - [04-map-and-place.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/04-map-and-place.html)
+  - [05-guide-draft-and-share.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/05-guide-draft-and-share.html)
+  - [06-empty-state.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/06-empty-state.html)
+  - [07-search-results.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/07-search-results.html)
+  - [08-places-collection.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/08-places-collection.html)
+  - [09-settings-and-account.html](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/screens/09-settings-and-account.html)
+
+브라우저 주소창에서 바로 열 수 있는 모음 페이지 주소입니다.
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/index.html
+```
+[README.md](file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/README.md#L45)의 문체 검사 항목(`한 줄로 접어 두고`)을 `접이식 버튼으로 접어 두고`로 고쳤습니다.
+
+```text
+file:///Users/ssongji/Developer/Workspace/scrave/.claude/worktrees/design-antigravity-73c1fd/_dogfood/2026-12-07_scrave_antigravity-design/antigravity-v7/index.html
+```

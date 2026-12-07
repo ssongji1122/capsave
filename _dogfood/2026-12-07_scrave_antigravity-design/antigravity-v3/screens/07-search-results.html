@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scrave — 검색 결과 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../palette.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg-stage);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-border);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: var(--shadow-shell);
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--bg-canvas); }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  }
+  body.in-iframe { padding: 0; background: var(--bg-canvas); }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; border-radius: 0; box-shadow: none; }
+
+  button, a, input {
+    font-family: inherit;
+    transition: transform 200ms var(--spring), background-color 180ms ease, border-color 180ms ease;
+  }
+  button:active, a:active { transform: scale(0.96); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2.5px solid var(--brand-primary); outline-offset: 2px; }
+
+  .search-header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line-border);
+    padding: 12px 14px;
+  }
+  .search-row { display: flex; align-items: center; gap: 8px; }
+  .back-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line-border);
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .input-wrap {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 2px solid var(--brand-primary);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-wrap input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    outline: none;
+  }
+  .quick-chips {
+    margin-top: 10px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .quick-chips::-webkit-scrollbar { display: none; }
+  .q-chip {
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1px solid var(--line-border);
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    color: var(--ink-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .q-chip.active {
+    background: var(--brand-primary);
+    color: var(--bg-surface);
+    border-color: var(--brand-primary);
+  }
+
+  .viewport { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 16px 32px; }
+
+  .result-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .result-sticker {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 7px;
+    background: var(--accent-sun);
+    border: 1.5px solid var(--ink-primary);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 800;
+    transform: rotate(-2deg);
+    box-shadow: var(--shadow-tab);
+    white-space: nowrap;
+  }
+  .result-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .res-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line-border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-card);
+  }
+  .res-card:hover { border-color: var(--brand-primary); }
+  .res-top {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .field-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--state-done-soft);
+    color: var(--state-done);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .res-body { padding: 12px 14px; }
+  .res-title { font-size: 16px; font-weight: 800; line-height: 1.35; }
+  .excerpt {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-canvas);
+    border-left: 3.5px solid var(--brand-primary);
+    font-size: 13px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+  /* Signature Sunny Butter Highlighter */
+  mark {
+    background: var(--accent-sun);
+    color: var(--ink-primary);
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+
+  .empty-search {
+    padding: 36px 20px;
+    background: var(--bg-surface);
+    border: 1.5px dashed var(--line-dashed);
+    border-radius: 18px;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    button:active, a:active { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="Scrave 검색 결과">
+  <header class="search-header">
+    <div class="search-row">
+      <a href="01-vault-mobile.html" class="back-btn" aria-label="보관함으로 돌아가기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <div class="input-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="q-input" value="예약" placeholder="캡처 검색..." aria-label="검색어 입력" />
+      </div>
+    </div>
+    <div class="quick-chips" aria-label="예시 검색어">
+      <button type="button" class="q-chip active" data-q="예약">예약</button>
+      <button type="button" class="q-chip" data-q="성수">성수</button>
+      <button type="button" class="q-chip" data-q="FK942M">FK942M</button>
+      <button type="button" class="q-chip" data-q="콘센트">콘센트</button>
+      <button type="button" class="q-chip" data-q="오사카">오사카 (0건)</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="results-root"></main>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CORPUS = [
+    { cat:'여행', date:'2026.12.06', title:'인천 → 후쿠오카 항공권 예약 확인 (KR804)',
+      fields:[
+        { name:'예약번호 · 제목', text:'예약번호 FK942M · 2026.12.09 제1여객터미널 08:25 출발 예약 확인서' },
+        { name:'본문 전문', text:'예약번호: FK942M / 위탁 수하물 15KG 포함 / 모바일 탑승권 QR' }
+      ]},
+    { cat:'여행', date:'2026.12.05', title:'제주 애월 돌집 스테이 모래결',
+      fields:[
+        { name:'예약번호 · 메모', text:'예약번호 ST-2026-8841 · 12월 19일 체크인 16:00, 당일 오전 도어락 문자 확인' }
+      ]},
+    { cat:'갈 곳', date:'2026.12.07', title:'성수 로스터리 오르빗',
+      fields:[
+        { name:'주소 · 본문 전문', text:'서울 성동구 연무장길 41-8 · 성수 로스터리 · 오전 바 좌석 콘센트 6구, 게이샤 7,500원' }
+      ]},
+    { cat:'갈 곳', date:'2026.11.28', title:'한남 빈티지 서점 페이퍼룸',
+      fields:[
+        { name:'내 메모', text:'성수 오르빗 들른 뒤 한남 방면 동선으로 묶기 좋음. 건축·사진집 서가.' }
+      ]},
+    { cat:'물건', date:'2026.12.03', title:'노이즈 캔슬링 무선 이어폰 S-400 비교표',
+      fields:[
+        { name:'본문 · 메모', text:'멀티포인트 2대, ANC 46dB, 무게 5.4g. 12월 세일 때 결정 예정.' }
+      ]}
+  ];
+
+  function escapeReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function renderResults(q) {
+    const root = document.getElementById('results-root');
+    const term = q.trim();
+    if (!term) {
+      root.innerHTML = `<div class="empty-search"><p style="font-size:15px;font-weight:800;">검색어를 입력해 보세요</p><p style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">제목, 이미지 본문, 예약번호, 주소, 내 메모에서 함께 찾아요.</p></div>`;
+      return;
+    }
+
+    const matches = [];
+    CORPUS.forEach(item => {
+      const hit = item.fields.find(f => (item.title + ' ' + f.text).toLowerCase().includes(term.toLowerCase()));
+      if (hit) matches.push({ item, hit });
+    });
+
+    if (matches.length === 0) {
+      root.innerHTML = `
+        <div class="result-meta-row">
+          <span class="result-sticker">0건</span>
+          <span class="result-meta">일치하는 캡처가 없어요</span>
+        </div>
+        <div class="empty-search">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;" aria-hidden="true">
+            <circle cx="16" cy="16" r="10" stroke="var(--brand-primary)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M23.5 23.5L30 30" stroke="var(--brand-primary)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13 13l6 6M19 13l-6 6" stroke="var(--ink-muted)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <p style="font-size:17px;font-weight:800;">“${term}” 검색 결과가 없어요</p>
+          <p style="font-size:14px;color:var(--ink-secondary);margin-top:6px;line-height:1.55;">
+            철자를 확인하거나, 장소 이름·예약번호·저장한 달로 다시 찾아보세요.
+          </p>
+        </div>`;
+      return;
+    }
+
+    const re = new RegExp(`(${escapeReg(term)})`, 'gi');
+    root.innerHTML = `
+      <div class="result-meta-row">
+        <span class="result-sticker">${matches.length}건 찾음</span>
+        <span class="result-meta">어느 항목에서 맞았는지 함께 보여 드려요</span>
+      </div>
+      ${matches.map(({item, hit}) => `
+        <a href="02-capture-detail.html" class="res-card">
+          <div class="res-top">
+            <span>${item.cat} · ${item.date}</span>
+            <span class="field-badge">${hit.name} 일치</span>
+          </div>
+          <div class="res-body">
+            <div class="res-title">${item.title.replace(re, '<mark>$1</mark>')}</div>
+            <div class="excerpt">${hit.text.replace(re, '<mark>$1</mark>')}</div>
+          </div>
+        </a>
+      `).join('')}
+    `;
+  }
+
+  const input = document.getElementById('q-input');
+  input.oninput = (e) => renderResults(e.target.value);
+  document.querySelectorAll('.q-chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.q-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      input.value = c.dataset.q;
+      renderResults(c.dataset.q);
+    };
+  });
+
+  renderResults(input.value);
+</script>
+</body>
+</html>
