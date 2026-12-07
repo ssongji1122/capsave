@@ -1,6 +1,6 @@
 // 화면 공용 선 아이콘. 1.5px 선, 각진 끝, 글자색을 따릅니다. window.ICON.home 처럼 씁니다.
 (function () {
-  const svg = d => '<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' + d + '</svg>';
+  const svg = d => '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' + d + '</svg>';
   window.ICON = {
     home: svg('<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>'),
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
@@ -11,4 +11,12 @@
     route: svg('<path d="M12 3 20 12l-8 9-8-9z"/><path d="M9.5 14v-2.5h5"/><path d="m12.5 9.5 2 2-2 2"/>'),
     expand: svg('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
   };
+  // 길찾기 앱. 실제 앱 아이콘 이미지를 받으면 mark 대신 이미지로 바꿉니다
+  window.NAV_APPS = [
+    { id: 'naver', name: '네이버 지도', mark: 'N' },
+    { id: 'kakao', name: '카카오맵', mark: 'K' },
+    { id: 'tmap', name: 'T map', mark: 'T' },
+    { id: 'google', name: 'Google 지도', mark: 'G' },
+  ];
+  window.appIcon = id => { const a = NAV_APPS.find(x => x.id === id); return '<span class="app-ico ' + id + '" aria-hidden="true">' + a.mark + '</span>'; };
 })();

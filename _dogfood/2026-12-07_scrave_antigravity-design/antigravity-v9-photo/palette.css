@@ -53,6 +53,11 @@
   --type-body: 12px;
   --type-footer: 12px;
   /* 상세 화면 제목(20)과 칸 제목(15): 2026-12-08 대표 요청으로 24보다 작게 */
+  /* 지도 앱 자리 표시 색. 실제 앱 아이콘 이미지를 받기 전까지 씁니다 */
+  --brand-naver: #03C75A;
+  --brand-kakao: #FEE500;
+  --brand-tmap: #3B4CF5;
+  --brand-google: #1A73E8;
   --type-head: 20px;
   --type-label: 15px;
 

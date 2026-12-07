@@ -100,6 +100,13 @@
     margin-bottom: var(--card-gap-wordmark);
   }
 
+  #main-my .ed-title, main .ed-title { font-size: var(--type-head); }
+  .more-box { margin-top: 8px; border-top: var(--border-thin) solid var(--f-line); }
+  .more-head { min-height: 56px; display: flex; align-items: center; justify-content: space-between; color: var(--f-title); font-size: var(--type-body); cursor: pointer; list-style: none; }
+  .more-head::-webkit-details-marker { display: none; }
+  .more-chev { width: 10px; height: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-right: 6px; transition: transform 0.15s; }
+  .more-box[open] .more-chev { transform: rotate(-135deg); }
+  .more-box .ed-sec:first-of-type { padding-top: 8px; }
   .soon-item { min-height: 56px; padding: 10px 0; display: flex; align-items: center; gap: 14px; color: var(--f-title); text-decoration: none; border-top: var(--border-thin) solid var(--f-line); }
   .soon-item:first-of-type { border-top: none; }
   .soon-when { flex-shrink: 0; min-width: 48px; color: var(--f-title); }
@@ -276,7 +283,7 @@
 
     <section class="ed-sec">
       <div class="ed-head">
-        <h2 class="ed-title">곧 필요한 일정</h2>
+        <h1 class="ed-title">곧 필요한 일정</h1>
         <span class="ed-num num-unit">02건</span>
       </div>
       <a href="02-capture-detail.html" class="soon-item">
@@ -296,23 +303,13 @@
       </div>
     </section>
 
-    <section class="ed-sec">
-      <div class="ed-head">
-        <h1 class="ed-title">기본 내비게이션 앱</h1>
-        <span class="ed-num">01</span>
-      </div>
-      <div class="nav-grid" role="radiogroup" aria-label="기본 내비게이션 앱 선택">
-        <button type="button" class="nav-opt active" aria-checked="true">네이버 지도</button>
-        <button type="button" class="nav-opt" aria-checked="false">T map</button>
-        <button type="button" class="nav-opt" aria-checked="false">Google Maps</button>
-        <button type="button" class="nav-opt" aria-checked="false">카카오맵</button>
-      </div>
-    </section>
-
+    <!-- 자주 쓰지 않는 기능은 한 칸에 접어 둡니다 (2026-12-08 대표 요청) -->
+    <details class="more-box">
+      <summary class="more-head"><span>계정 · 한도 · 가져오기</span><span class="more-chev" aria-hidden="true"></span></summary>
     <section class="ed-sec">
       <div class="ed-head">
         <h2 class="ed-title">무료 한도 현황</h2>
-        <span class="ed-num">02</span>
+        <span class="ed-num">01</span>
       </div>
       <div class="quota-row"><span>보관 캡처</span><span class="num-unit">08 / 100장</span></div>
       <div class="bar"><span style="width:8%;"></span></div>
@@ -326,7 +323,7 @@
     <section class="ed-sec">
       <div class="ed-head">
         <h2 class="ed-title">계정 · 로컬 캡처 이전</h2>
-        <span class="ed-num">03</span>
+        <span class="ed-num">02</span>
       </div>
       <p>소셜 계정으로 로그인하면 자동으로 계정이 생성됩니다. 모바일 앱은 Google 로그인을 지원해요.</p>
       <a href="10-landing-and-login.html#login" class="rect-btn solid">Google로 시작하기</a>
@@ -349,7 +346,7 @@
     <section class="ed-sec">
       <div class="ed-head">
         <h2 class="ed-title">정리한 캡처 가져오기</h2>
-        <span class="ed-num">04</span>
+        <span class="ed-num">03</span>
       </div>
       <p>미리 정리한 JSON(이미지 + 내용) 파일을 AI 분석 없이 저장해요.</p>
       <div class="framed-box num-tab">
@@ -358,11 +355,8 @@
       </div>
       <a href="13-import-captures.html" class="rect-btn">미리보기 열기</a>
     </section>
+    </details>
 
-    <footer class="colophon num-tab">
-      <span>my craves</span>
-      <span class="num-unit">2026.12</span>
-    </footer>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -377,6 +371,7 @@
     clearTimeout(window._st);
     window._st = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  // 기본 지도 앱은 캡처 상세의 길찾기에서 고릅니다
   document.querySelectorAll('.nav-opt').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.nav-opt').forEach(b => {

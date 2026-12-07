@@ -33,6 +33,17 @@
     const scrollers = [...shell.querySelectorAll('main, .viewport, .view, .view-panel')].filter(el => /auto|scroll/.test(getComputedStyle(el).overflowY));
     (scrollers.length ? scrollers : [shell]).forEach(el => { el.style.setProperty('--pb0', getComputedStyle(el).paddingBottom); el.classList.add('dock-pad'); });
   }
+  // 「← 홈」 같은 글자 뒤로 가기는 아이콘으로 바꿉니다 (back-icon)
+  document.querySelectorAll('a.top-link, button.top-link').forEach(el => {
+    const t = el.textContent.trim();
+    if (!t.startsWith('←')) return;
+    el.setAttribute('aria-label', t.replace('←', '').trim() + '으로');
+    el.classList.add('icon-btn');
+    el.innerHTML = ICON.back;
+  });
+  // 머리 오른쪽의 화면 이름 표기(예: 「마이」)는 아래 메뉴와 겹쳐 뺍니다
+  document.querySelectorAll('.top-bar > span:only-of-type').forEach(el => { if (el.textContent.trim() === '마이') el.remove(); });
+
   // ＋는 Claude의 첨부 창처럼 작은 창을 엽니다. 최근 사진을 누르면 바로 넣고, 아래 칸에 붙여 넣으면 바로 넣습니다.
   const READ_MS = 1400;
   const AUTO_KEY = 'scrave-auto-screenshot';

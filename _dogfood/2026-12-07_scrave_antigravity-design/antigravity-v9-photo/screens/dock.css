@@ -82,6 +82,13 @@
 .app-dock .dock-link { color: var(--charcoal-title); position: relative; }
 .app-dock .dock-link.active { text-decoration: none; }
 .app-dock .dock-link.active::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; background: currentColor; }
-.app-dock .dock-add { width: 44px; height: 36px; border-radius: calc(var(--radius-card) - 2px); }
+.app-dock .dock-add { width: 56px; height: 40px; border-radius: calc(var(--radius-card) - 2px); }
 .app-dock .dock-add .ico { color: var(--stage-bg); }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--f-title); cursor: pointer; text-decoration: none; }
+
+/* 지도 앱 아이콘(자리 표시) */
+.app-ico { width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-sans); font-size: var(--type-label); font-weight: 600; line-height: 1; color: #FFFFFF; }
+.app-ico.naver { background: var(--brand-naver); }
+.app-ico.kakao { background: var(--brand-kakao); color: var(--stage-bg); }
+.app-ico.tmap { background: var(--brand-tmap); }
+.app-ico.google { background: var(--brand-google); }
