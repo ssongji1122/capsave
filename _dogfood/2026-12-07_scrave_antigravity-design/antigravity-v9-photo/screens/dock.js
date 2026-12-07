@@ -8,7 +8,7 @@
     ['home', '01-vault-mobile.html', '홈'],
     ['map', '04-map-and-place.html', '지도'],
     ['add', '03-add-and-analyze.html', '<span aria-hidden="true">+</span>', '캡처 추가'],
-    ['guide', '05-guide-draft-and-share.html', '가이드'],
+    ['guide', '05-guide-draft-and-share.html#list', '가이드'],
     ['my', '09-settings-and-account.html', '마이'],
   ];
   const had = !!shell.querySelector('.bottom-dock');

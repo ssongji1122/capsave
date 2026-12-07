@@ -292,6 +292,7 @@
   .route-legs { display: flex; flex-direction: column; gap: 4px; margin: -12px 0 22px; color: var(--f-body); font-size: var(--type-footer); }
   .route-legs:empty { display: none; }
   
+  .toast-undo { margin-left: 12px; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .map-pin {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -593,11 +594,24 @@
     renderDraftStops();
     toast('장소 순서를 바꿨어요');
   };
+  const UNDO_MS = 6000;
+  let lastRemoved = null;
+  window.undoRemove = () => {
+    if (!lastRemoved) return;
+    stops.splice(lastRemoved.idx, 0, lastRemoved.stop);
+    lastRemoved = null;
+    renderDraftStops();
+    toast('장소를 다시 넣었어요');
+  };
   window.removeStop = (idx) => {
     if (stops.length <= 2) { toast('동선 가이드는 최소 2곳 이상 필요해요'); return; }
-    stops.splice(idx, 1);
+    lastRemoved = { idx, stop: stops.splice(idx, 1)[0] };
     renderDraftStops();
-    toast('장소를 동선에서 뺐어요');
+    const t = document.getElementById('toast');
+    t.innerHTML = '장소를 동선에서 뺐어요 <button type="button" class="toast-undo" onclick="undoRemove()">되돌리기</button>';
+    t.classList.add('show');
+    clearTimeout(window._gt);
+    window._gt = setTimeout(() => t.classList.remove('show'), UNDO_MS);
   };
   window.toggleAttach = (idx) => {
     stops[idx].attached = true;
@@ -626,6 +640,9 @@
 
   document.querySelectorAll('.mode-tab').forEach(b => { b.onclick = () => switchView(b.dataset.view); });
   renderDraftStops();
+  // 아래 메뉴의 가이드는 목록에서 시작합니다 (#list, #share, #draft)
+  const startView = location.hash.slice(1);
+  if (VIEW_FIELDS[startView]) switchView(startView);
 </script>
 <script src="route-cache.js"></script>
 <script src="route-map.js"></script>
