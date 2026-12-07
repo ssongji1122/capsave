@@ -1,7 +1,7 @@
 /* ==========================================================================
    Scrave v9 Palette & Measured Poster Tokens (SSoT)
    Reference: reference-poster-cards.png (1199x799, 1 card = 160x412, scale 2.4375 -> 390x1004)
-   - Zero border-radius (0px), zero shadows, 1px hairline borders only
+   - Zero border-radius (0px) except cards (--radius-card), zero shadows, 1px hairline borders only
    - 4-step typography: 44px wordmark, 24px title/number, 12px body, 12px uppercase footer
    - Weights strictly 300~400 (no 500/600/700)
    - Every screen and card uses only the 5 measured reference card palettes + #141414 outer stage
@@ -88,6 +88,8 @@
 
   /* Structural Primitives */
   --radius: 0px;
+  /* 카드 모서리만 아주 조금 둥글게 (2026-12-08 대표 요청). 버튼·입력칸·선은 0 그대로 */
+  --radius-card: 6px;
   --shadow: none;
   --border-thin: 1px;
   --header-h: 52px;
@@ -441,3 +443,10 @@ button, a, input, select, textarea {
     animation: none !important;
   }
 }
+
+/* 카드 상자: 갤러리 타일, 한 장 카드, 공유 카드, 추가 창, 지도 상자 */
+.poster-card, .poster-card-mini, .shared-card, .add-sheet, .place-map, .mini-map, .guide-cover {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.add-thumb { border-radius: calc(var(--radius-card) - 2px); }
