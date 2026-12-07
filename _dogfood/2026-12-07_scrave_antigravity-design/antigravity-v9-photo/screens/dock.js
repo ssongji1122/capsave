@@ -66,6 +66,12 @@
     chips.innerHTML = pending.map((src, i) => '<span class="add-chip" style="background-image:url(\'' + src + '\')"><button type="button" class="add-chip-x" data-i="' + i + '" aria-label="이 사진 빼기">' + ICON.close + '</button></span>').join('');
   };
   chips.addEventListener('click', e => { const x = e.target.closest('.add-chip-x'); if (!x) return; pending.splice(+x.dataset.i, 1); drawChips(); });
+  // 넣은 사진을 지우면 그 사진으로 가는 「보기」 안내도 지웁니다
+  window.addEventListener('uploads-changed', () => {
+    const a = status.querySelector('a[href*="#"]'); if (!a) return;
+    const id = a.getAttribute('href').split('#')[1];
+    if (!getUpload(id)) status.textContent = '';
+  });
   const open = () => { status.textContent = ''; field.value = ''; pending = []; drawChips(); back.classList.add('open'); };
   const close = () => back.classList.remove('open');
   const why = e => e && e.message === 'storage' ? '저장 공간이 모자라요' : e && e.message === 'decode' ? '이 사진 형식을 읽지 못했어요' : '다시 시도해 주세요';

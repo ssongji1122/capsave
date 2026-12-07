@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208n" />
+<link rel="stylesheet" href="../palette.css?v=20261208o" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -470,13 +470,15 @@
   /* 일정 알림은 분류를 옆으로 넘겨도 오른쪽에 붙어 있습니다 */
   .chip-alert { margin-left: auto; position: sticky; right: 0; background: var(--stage-bg); border: var(--border-thin) solid var(--f-line-strong); color: var(--f-title); }
   .viewport.is-gallery { scroll-snap-type: none; }
-  /* 갤러리: 사진 중심 타일 */
-  .poster-grid-2 { padding: 6px; gap: 6px; }
-  .poster-card-mini { aspect-ratio: auto; padding: 0 0 12px; }
+  /* 갤러리: 휴대폰 사진첩처럼 한 줄에 세 장, 정사각 사진 아래 제목 한 줄만 둡니다 */
+  .poster-grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px; gap: 2px; }
+  .poster-card-mini { aspect-ratio: auto; padding: 0 0 8px; }
   .poster-card-mini .poster-media > :not(.upload-x):not(.an-bar) { width: 100%; height: auto; aspect-ratio: 1 / 1; }
-  .poster-card-mini .mini-title-row { margin-top: 10px; padding: 0 10px; }
-  .poster-card-mini .mini-body { display: none; }
-  .poster-card-mini .mini-footer { margin-top: 6px; padding: 0 10px; }
+  .poster-card-mini .mini-title-row { margin-top: 6px; padding: 0 6px; }
+  .poster-card-mini .mini-num, .poster-card-mini .mini-body, .poster-card-mini .mini-footer { display: none; }
+  /* 분석 중인 사진은 제목 자리에 진행 글자(분석 중 N%)를 씁니다 */
+  .poster-card-mini .photo-plate-display { font-size: var(--type-body); }
+  .poster-card-mini .poster-media .upload-x { width: 28px; height: 28px; top: 4px; right: 4px; }
 
   /* 카드 한 장 = 휴대폰 한 화면 (머리말 52 + 분류 줄 48 + 카드 + 아래 메뉴 48) */
   .app-shell { --chips-h: 48px; --card-h: calc(var(--phone-h) - var(--header-h) - var(--chips-h) - var(--dock-h)); }
@@ -493,9 +495,9 @@
   .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
   .feed-footer { scroll-snap-align: end; }
 </style>
-<link rel="stylesheet" href="dock.css?v=20261208n" />
-<script src="uploads.js?v=20261208n"></script>
-<script src="icons.js?v=20261208n"></script>
+<link rel="stylesheet" href="dock.css?v=20261208o" />
+<script src="uploads.js?v=20261208o"></script>
+<script src="icons.js?v=20261208o"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
@@ -754,7 +756,7 @@
     return `
       <a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
         <div class="poster-media" style="position:relative">${media}<button type="button" class="upload-x" data-del="${escHtml(u.id)}" aria-label="이 캡처 지우기">${ICON.close}</button>${progressBar(u)}</div>
-        <div class="mini-title-row"><h2 class="mini-title">${escHtml(u.analysis ? u.analysis.title : u.kind === 'image' ? '방금 넣은 사진' : u.text)}</h2></div>
+        <div class="mini-title-row"><h2 class="mini-title">${u.analysis ? escHtml(u.analysis.title) : u.kind === 'image' ? progressText(u) : escHtml(u.text)}</h2></div>
         <div class="mini-footer"><span class="poster-footer-left">${progressText(u)}</span><span class="poster-footer-right">${escHtml(u.date)}</span></div>
       </a>`;
   }
@@ -880,6 +882,31 @@
     };
   });
 
+  // 사진 목록을 옆으로 밀면 이웃 분류 탭으로 넘어갑니다.
+  // 화면 가장자리에서 시작한 밀기는 브라우저의 뒤로 가기에 남겨 두고, 옆으로 뚜렷이 민 것만 셉니다.
+  const SWIPE_EDGE = 24;
+  const SWIPE_MIN = 60;
+  const SWIPE_RATIO = 1.5;
+  const SWIPE_MAX_MS = 600;
+  let swipeStart = null;
+  const feedView = document.querySelector('.viewport');
+  feedView.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    swipeStart = e.touches.length === 1 && t.clientX > SWIPE_EDGE && t.clientX < innerWidth - SWIPE_EDGE && !e.target.closest('input, textarea, .chip-row') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+  }, { passive: true });
+  feedView.addEventListener('touchend', e => {
+    if (!swipeStart) return;
+    const t = e.changedTouches[0]; const dx = t.clientX - swipeStart.x; const dy = t.clientY - swipeStart.y;
+    const quick = Date.now() - swipeStart.at < SWIPE_MAX_MS; swipeStart = null;
+    if (!quick || Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return;
+    const chips = [...document.querySelectorAll('[data-cat]')];
+    const next = chips[chips.findIndex(c => c.dataset.cat === state.cat) + (dx < 0 ? 1 : -1)];
+    if (!next) return;
+    next.click();
+    next.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    feedView.scrollTop = 0;
+  }, { passive: true });
+
   document.querySelectorAll('[data-lens]').forEach(btn => {
     btn.onclick = () => {
       const active = btn.getAttribute('aria-pressed') === 'true';
@@ -926,6 +953,6 @@
 
   renderFeed();
 </script>
-<script src="dock.js?v=20261208n"></script>
+<script src="dock.js?v=20261208o"></script>
 </body>
 </html>
