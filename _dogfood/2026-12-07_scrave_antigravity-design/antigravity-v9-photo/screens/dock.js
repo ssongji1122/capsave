@@ -44,44 +44,58 @@
   // 머리 오른쪽의 화면 이름 표기(예: 「마이」)는 아래 메뉴와 겹쳐 뺍니다
   document.querySelectorAll('.top-bar > span:only-of-type').forEach(el => { if (el.textContent.trim() === '마이') el.remove(); });
 
-  // ＋는 Claude의 첨부 창처럼 작은 창을 엽니다. 최근 사진을 누르면 바로 넣고, 아래 칸에 붙여 넣으면 바로 넣습니다.
-  const READ_MS = 1400;
+  // ＋는 Claude의 입력창처럼 작은 창을 엽니다. 사진을 고르거나 붙여 넣으면 위에 미리보기가 붙고(X로 뺄 수 있음), ↑을 누르면 보관함에 넣습니다.
   const AUTO_KEY = 'scrave-auto-screenshot';
-  const RECENT = ['cafe-01', 'jeju-stay', 'recipe', 'earphones', 'bookstore', 'cafe-02'];
   const back = document.createElement('div');
   back.className = 'add-backdrop';
   back.innerHTML = '<div class="add-sheet" role="dialog" aria-modal="true" aria-label="캡처 추가">'
-    + '<div class="add-photos" aria-label="최근 사진">'
-    + '<button type="button" class="add-thumb add-all" aria-label="사진·파일 전체에서 고르기">' + ICON.plus + '</button>'
-    + RECENT.map(n => '<button type="button" class="add-thumb" style="background-image:url(../photos/' + n + '.jpg)" aria-label="최근 사진 넣기"></button>').join('')
-    + '</div>'
-    + '<form class="add-input"><input type="text" placeholder="링크나 이미지를 붙여 넣으세요" aria-label="붙여넣기" /><button type="submit" aria-label="넣기">↑</button></form>'
+    + '<div class="add-chips" hidden></div>'
+    + '<form class="add-input"><button type="button" class="add-all" aria-label="사진 고르기">' + ICON.plus + '</button><input type="text" placeholder="링크나 이미지를 붙여 넣으세요" aria-label="붙여넣기" /><button type="submit" aria-label="보관함에 넣기">↑</button></form>'
     + '<div class="add-foot"><span class="add-status" role="status" aria-live="polite"></span>'
     + '<label class="add-auto"><span>스크린샷 자동</span><button type="button" class="add-switch" role="switch" aria-checked="false" aria-label="스크린샷 자동으로 가져오기"><i></i></button></label></div>'
     + '<input type="file" accept="image/*" multiple hidden />'
     + '</div>';
   document.body.appendChild(back);
-  const sw = back.querySelector('.add-switch'), picker = back.querySelector('input[type=file]'), form = back.querySelector('.add-input'), field = form.querySelector('input'), status = back.querySelector('.add-status');
+  const sw = back.querySelector('.add-switch'), picker = back.querySelector('input[type=file]'), form = back.querySelector('.add-input'), field = form.querySelector('input'), status = back.querySelector('.add-status'), chips = back.querySelector('.add-chips');
   const setAuto = on => { sw.setAttribute('aria-checked', String(on)); try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch (e) {} };
   try { setAuto(localStorage.getItem(AUTO_KEY) === '1'); } catch (e) {}
-  const open = () => { status.textContent = ''; field.value = ''; back.classList.add('open'); };
+  // 아직 저장하지 않은 첨부(이 창 안에만 있음)
+  let pending = [];
+  const drawChips = () => {
+    chips.hidden = !pending.length;
+    chips.innerHTML = pending.map((src, i) => '<span class="add-chip" style="background-image:url(\'' + src + '\')"><button type="button" class="add-chip-x" data-i="' + i + '" aria-label="이 사진 빼기">' + ICON.close + '</button></span>').join('');
+  };
+  chips.addEventListener('click', e => { const x = e.target.closest('.add-chip-x'); if (!x) return; pending.splice(+x.dataset.i, 1); drawChips(); });
+  const open = () => { status.textContent = ''; field.value = ''; pending = []; drawChips(); back.classList.add('open'); };
   const close = () => back.classList.remove('open');
-  // 넣는 즉시 저장하고, 같은 줄에 「보기」를 띄웁니다
-  const done = item => { status.innerHTML = '보관함에 넣었어요 <a href="02-capture-detail.html#' + item.id + '">보기</a>'; };
-  // 실패 이유를 짧게 알려 줍니다
-  const fail = e => { const why = e && e.message === 'storage' ? '저장 공간이 모자라요' : e && e.message === 'decode' ? '이 사진 형식을 읽지 못했어요' : '다시 시도해 주세요'; status.textContent = '넣지 못했어요. ' + why; };
-  const putImage = src => { status.textContent = '사진 넣는 중'; addUploadImage(src).then(done, fail); };
-  const putText = text => { status.textContent = '넣는 중'; try { done(addUploadText(text)); } catch (e) { fail(e); } };
+  const why = e => e && e.message === 'storage' ? '저장 공간이 모자라요' : e && e.message === 'decode' ? '이 사진 형식을 읽지 못했어요' : '다시 시도해 주세요';
+  // 사진을 줄여 첨부 줄에 붙입니다
+  const attach = list => {
+    if (!list.length) return;
+    status.textContent = '사진 ' + list.length + '장 불러오는 중';
+    list.reduce((p, f) => p.then(() => prepareImage(f).then(src => { pending.push(src); drawChips(); })), Promise.resolve())
+      .then(() => { status.textContent = ''; }, e => { reportUploadError('attach', e); status.textContent = '사진을 불러오지 못했어요. ' + why(e); });
+  };
+  // ↑: 첨부한 사진과 입력한 링크·글을 보관함에 넣습니다
+  const send = () => {
+    const text = field.value.trim();
+    const entries = pending.map(src => ({ kind: 'image', src }));
+    if (text) entries.push({ kind: /^https?:/.test(text) ? 'link' : 'text', text });
+    if (!entries.length) { status.textContent = '사진을 고르거나 링크를 붙여 넣으세요'; return; }
+    try {
+      const saved = saveUploads(entries);
+      pending = []; field.value = ''; drawChips();
+      status.innerHTML = '보관함에 넣었어요 <a href="02-capture-detail.html#' + saved[0].id + '">보기</a>';
+    } catch (e) { reportUploadError('save', e); status.textContent = '넣지 못했어요. ' + why(e); }
+  };
   sw.addEventListener('click', e => { e.preventDefault(); setAuto(sw.getAttribute('aria-checked') !== 'true'); });
-  back.querySelectorAll('.add-thumb:not(.add-all)').forEach(t => t.addEventListener('click', () => putImage(t.style.backgroundImage.slice(5, -2))));
   back.querySelector('.add-all').addEventListener('click', () => picker.click());
-  picker.addEventListener('change', () => { const files = [...picker.files]; picker.value = ''; if (!files.length) return; status.textContent = '사진 ' + files.length + '장 넣는 중'; addUploadImages(files).then(list => done(list[0]), fail); });
+  picker.addEventListener('change', () => { const files = [...picker.files]; picker.value = ''; attach(files); });
   field.addEventListener('paste', e => {
-    const img = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
-    if (img) { e.preventDefault(); putImage(img.getAsFile()); return; }
-    setTimeout(() => { if (field.value.trim()) { putText(field.value); field.value = ''; } }, 0);
+    const imgs = [...(e.clipboardData ? e.clipboardData.items : [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+    if (imgs.length) { e.preventDefault(); attach(imgs); }
   });
-  form.addEventListener('submit', e => { e.preventDefault(); if (field.value.trim()) { putText(field.value); field.value = ''; } });
+  form.addEventListener('submit', e => { e.preventDefault(); send(); });
   back.addEventListener('click', e => { if (e.target === back) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   // 아래 메뉴의 ＋와 화면 안의 「캡처 추가」 링크 모두 같은 창을 엽니다

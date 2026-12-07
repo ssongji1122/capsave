@@ -2,7 +2,9 @@
 // 새로 넣으면 이전에 넣은 것은 지우고 이번에 넣은 것만 남깁니다.
 // 사진은 긴 변 MAX_SIDE로 줄인 JPEG로 저장합니다. 휴대폰 원본(HEIC·대용량)도 바로 줄여서 읽습니다.
 (function () {
-  const KEY = 'scrave-uploads';
+  const KEY = 'scrave-uploads-v2';
+  // 예전 저장 이름에 남은 사진은 지웁니다
+  try { localStorage.removeItem('scrave-uploads'); } catch (e) { /* 무시 */ }
   const MAX_SIDE = 1000;
   const QUALITY = 0.8;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
@@ -55,6 +57,19 @@
       made.push({ id: newId(i), kind: 'image', src, date: today() });
     }
     return save(made);
+  };
+  // 넣은 항목을 지웁니다(상세 화면의 삭제)
+  window.removeUpload = id => {
+    const rest = load().filter(u => u.id !== id);
+    try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) { /* 무시 */ }
+    window.dispatchEvent(new Event('uploads-changed'));
+  };
+  // 첨부 창에서 쓰는 두 단계: 사진을 줄여 미리 만들고(prepareImage), ↑을 누르면 한꺼번에 저장합니다(saveUploads)
+  window.prepareImage = it => typeof it === 'string' ? viaImg(it) : shrinkFile(it);
+  window.saveUploads = entries => save(entries.map((e, i) => Object.assign({ id: newId(i), date: today() }, e)));
+  // 휴대폰에서 실패하면 이유를 미리보기 서버 기록에 남깁니다(같은 와이파이의 시안 서버에서만)
+  window.reportUploadError = (where, e) => {
+    try { if (/^(127\.|192\.168\.|localhost)/.test(location.hostname)) fetch('/__log?' + encodeURIComponent(where + ' ' + (e && (e.name + ':' + e.message) || e) + ' ua=' + navigator.userAgent.slice(0, 80)), { cache: 'no-store' }).catch(() => {}); } catch (x) { /* 무시 */ }
   };
   window.addUploadImage = async fileOrUrl => (await window.addUploadImages([fileOrUrl]))[0];
   window.addUploadText = text => {

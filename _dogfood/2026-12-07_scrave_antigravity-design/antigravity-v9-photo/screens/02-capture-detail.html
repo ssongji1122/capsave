@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208e" />
+<link rel="stylesheet" href="../palette.css?v=20261208g" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -501,10 +501,10 @@
   .ed-sec .ed-title { display: block; margin-bottom: 8px; }
 
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208e" />
-<link rel="stylesheet" href="dock.css?v=20261208e" />
-<script src="uploads.js?v=20261208e"></script>
-<script src="icons.js?v=20261208e"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208g" />
+<link rel="stylesheet" href="dock.css?v=20261208g" />
+<script src="uploads.js?v=20261208g"></script>
+<script src="icons.js?v=20261208g"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
@@ -782,6 +782,9 @@
   document.getElementById('act-share').onclick = () => toast('캡처 요약 텍스트를 클립보드에 복사했어요');
   const UNDO_MS = 6000;
   document.getElementById('act-delete').onclick = () => {
+    // 내가 넣은 사진은 바로 지우고 보관함으로 돌아갑니다
+    const upId = location.hash.slice(1);
+    if (window.getUpload && getUpload(upId)) { removeUpload(upId); location.href = '01-vault-mobile.html'; return; }
     // 확인 창 대신 지운 뒤 되돌릴 수 있게 합니다
     const t = document.getElementById('toast');
     document.body.classList.add('capture-deleted');
@@ -794,8 +797,8 @@
 
   render();
 </script>
-<script src="route-map.js?v=20261208e"></script>
-<script src="desktop.js?v=20261208e"></script>
-<script src="dock.js?v=20261208e"></script>
+<script src="route-map.js?v=20261208g"></script>
+<script src="desktop.js?v=20261208g"></script>
+<script src="dock.js?v=20261208g"></script>
 </body>
 </html>

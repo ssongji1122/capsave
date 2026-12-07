@@ -62,10 +62,19 @@
 .add-thumb { flex-shrink: 0; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 0; background: var(--stage-bg) center / cover no-repeat; cursor: pointer; position: relative; }
 .add-thumb.added { outline: 2px solid var(--card-sky); outline-offset: -2px; }
 .add-all { display: inline-flex; align-items: center; justify-content: center; color: var(--charcoal-title); font: inherit; font-size: var(--type-footer); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); background: none; }
-.add-input { margin-top: 6px; display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
+.add-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.add-chips[hidden] { display: none; }
+.add-chip { position: relative; width: 56px; height: 56px; background: var(--stage-bg) center / cover no-repeat; }
+.add-chip-x, .upload-x { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--card-charcoal) 85%, transparent); color: var(--charcoal-title); cursor: pointer; }
+.add-chip-x svg, .upload-x svg { width: 14px; height: 14px; }
+.poster-media .upload-x { top: 6px; right: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; z-index: 2; }
+.upload-x svg { width: 16px; height: 16px; }
+.add-input { display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
 .add-input input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--charcoal-title); font: inherit; font-size: var(--type-body); }
 .add-input input::placeholder { color: var(--charcoal-body); }
-.add-input button { width: 44px; height: 44px; background: var(--charcoal-title); color: var(--stage-bg); border: 0; border-radius: 0; font-size: var(--type-body); cursor: pointer; }
+.add-input .add-all { width: 44px; height: 44px; padding: 0; border: 0; border-right: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); background: none; color: var(--charcoal-title); cursor: pointer; }
+.add-input .add-all svg { width: 24px; height: 24px; }
+.add-input button[type=submit] { width: 44px; height: 44px; background: var(--charcoal-title); color: var(--stage-bg); border: 0; border-radius: 0; font-size: var(--type-body); cursor: pointer; }
 .add-foot { margin-top: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .add-status { color: var(--charcoal-title); }
 .add-status a { color: inherit; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-left: 6px; }

@@ -9,6 +9,7 @@
     share: svg('<path d="M12 4v11"/><path d="m8 8 4-4 4 4"/><path d="M6 12v8h12v-8"/>'),
     trash: svg('<path d="M5 7h14"/><path d="M10 7V4.5h4V7"/><path d="M7 7l1 13h8l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>'),
     route: svg('<path d="M12 3 20 12l-8 9-8-9z"/><path d="M9.5 14v-2.5h5"/><path d="m12.5 9.5 2 2-2 2"/>'),
+    close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
     expand: svg('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
   };
   // 길찾기 앱. 아이콘은 App Store 공개 아이콘을 96px로 줄인 사본입니다(app-icons/, 2026-12-08)
