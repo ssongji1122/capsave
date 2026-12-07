@@ -56,17 +56,17 @@
 /* ＋를 누르면 뜨는 작은 추가 창 (Claude 첨부 창처럼): 최근 사진 줄, 붙여넣기 칸, 스크린샷 자동 토글 */
 .add-backdrop { position: fixed; inset: 0; z-index: 60; display: none; }
 .add-backdrop.open { display: block; }
-.add-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom, 0px)); max-width: 414px; margin: 0 auto; padding: 10px; background: var(--card-charcoal); color: var(--charcoal-body); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 32%, var(--card-charcoal)); font-family: var(--font-sans); font-size: var(--type-footer); }
+.add-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom, 0px)); max-width: 414px; margin: 0 auto; padding: 8px; background: var(--card-charcoal); color: var(--charcoal-body); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 32%, var(--card-charcoal)); font-family: var(--font-sans); font-size: var(--type-footer); }
 .add-photos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .add-photos::-webkit-scrollbar { display: none; }
-.add-thumb { flex-shrink: 0; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 0; background: var(--stage-bg) center / cover no-repeat; cursor: pointer; position: relative; }
+.add-thumb { flex-shrink: 0; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 0; background: var(--stage-bg) center / cover no-repeat; cursor: pointer; position: relative; }
 .add-thumb.added { outline: 2px solid var(--card-sky); outline-offset: -2px; }
-.add-all { color: var(--charcoal-title); font: inherit; font-size: var(--type-footer); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); background: none; }
-.add-input { margin-top: 8px; display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
+.add-all { display: inline-flex; align-items: center; justify-content: center; color: var(--charcoal-title); font: inherit; font-size: var(--type-footer); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); background: none; }
+.add-input { margin-top: 6px; display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
 .add-input input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--charcoal-title); font: inherit; font-size: var(--type-body); }
 .add-input input::placeholder { color: var(--charcoal-body); }
 .add-input button { width: 44px; height: 44px; background: var(--charcoal-title); color: var(--stage-bg); border: 0; border-radius: 0; font-size: var(--type-body); cursor: pointer; }
-.add-foot { margin-top: 6px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.add-foot { margin-top: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .add-status { color: var(--charcoal-title); }
 .add-status a { color: inherit; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-left: 6px; }
 .add-auto { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; white-space: nowrap; }

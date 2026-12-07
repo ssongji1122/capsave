@@ -52,7 +52,7 @@
   back.className = 'add-backdrop';
   back.innerHTML = '<div class="add-sheet" role="dialog" aria-modal="true" aria-label="캡처 추가">'
     + '<div class="add-photos" aria-label="최근 사진">'
-    + '<button type="button" class="add-thumb add-all" aria-label="사진·파일 전체 보기">전체</button>'
+    + '<button type="button" class="add-thumb add-all" aria-label="사진·파일 전체에서 고르기">' + ICON.plus + '</button>'
     + RECENT.map(n => '<button type="button" class="add-thumb" style="background-image:url(../photos/' + n + '.jpg)" aria-label="최근 사진 넣기"></button>').join('')
     + '</div>'
     + '<form class="add-input"><input type="text" placeholder="링크나 이미지를 붙여 넣으세요" aria-label="붙여넣기" /><button type="submit" aria-label="넣기">↑</button></form>'
