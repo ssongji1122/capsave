@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrave 휴대폰 웹앱 UX 흐름도</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* Scrave v9 시안의 팔레트(palette.css)를 따릅니다. 어두운 바탕이 기본이고 시스템이 밝은 모드면 밝게 바꿉니다. */
+:root {
+  --bg: #141414; --surface: #1E2024; --line: #3A3E44; --line-strong: #5A6068;
+  --ink: #E6ECEF; --muted: #A3AFB6; --accent: #9DE5FF; --warn: #EED38F;
+  --font-serif: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --fs-title: 32px; --fs-head: 22px; --fs-body: 15px; --fs-small: 13px;
+  --shot-w: 214px; --gap: 18px; --max: 1240px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #FFFFFF; --surface: #F4F6F7; --line: #DDE2E5; --line-strong: #B9C2C7; --ink: #1E2328; --muted: #55626A; --accent: #0273C3; --warn: #7E6427; color-scheme: light; }
+}
+:root[data-theme="light"] { --bg: #FFFFFF; --surface: #F4F6F7; --line: #DDE2E5; --line-strong: #B9C2C7; --ink: #1E2328; --muted: #55626A; --accent: #0273C3; --warn: #7E6427; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.65; word-break: keep-all; }
+main { max-width: var(--max); margin: 0 auto; padding: 40px 24px 80px; }
+.eyebrow { margin: 0; color: var(--muted); font-size: var(--fs-small); letter-spacing: 0.06em; }
+h1 { margin: 8px 0 12px; font-family: var(--font-serif); font-weight: 300; font-size: var(--fs-title); line-height: 1.3; }
+h2 { margin: 0 0 6px; font-family: var(--font-serif); font-weight: 300; font-size: var(--fs-head); }
+.lead { margin: 0; max-width: 760px; color: var(--muted); }
+section { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
+.sec-note { margin: 0 0 18px; color: var(--muted); max-width: 760px; }
+
+/* 한눈에 보는 지도 */
+.map { width: 100%; height: auto; display: block; }
+.map .node rect { fill: var(--surface); stroke: var(--line-strong); }
+.map .node.hub rect { stroke: var(--accent); }
+.map .node.out rect { stroke-dasharray: 5 4; }
+.map .node.dead rect { stroke: var(--warn); stroke-dasharray: 5 4; }
+.map text { fill: var(--ink); font-family: var(--font-sans); font-size: 15px; }
+.map .sub { fill: var(--muted); font-size: 12px; }
+.map .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+.map .edge-label { fill: var(--muted); font-size: 12px; }
+.map #arrow path { fill: var(--muted); }
+
+.map-hint { display: none; margin: 0 0 8px; color: var(--muted); font-size: var(--fs-small); }
+.map-wrap { overflow-x: auto; }
+/* 흐름 줄: 화면 캡처와 그 사이의 동작 */
+.lane { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px var(--gap); }
+.step { flex: 0 0 var(--shot-w); margin: 0; }
+.step img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.step figcaption { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
+.step figcaption b { display: block; color: var(--ink); font-weight: 500; font-size: var(--fs-body); }
+.ext { flex: 0 0 var(--shot-w); align-self: center; padding: 18px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--muted); font-size: var(--fs-small); }
+.ext b { display: block; color: var(--ink); font-size: var(--fs-body); font-weight: 500; margin-bottom: 4px; }
+
+/* 확인 결과 */
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.checks h3 { margin: 0 0 8px; font-size: var(--fs-body); font-weight: 500; }
+.checks ul { margin: 0; padding-left: 18px; color: var(--muted); }
+.checks li + li { margin-top: 4px; }
+.flag { color: var(--warn); }
+footer { margin-top: 48px; color: var(--muted); font-size: var(--fs-small); }
+@media (max-width: 720px) { .map { width: 900px; max-width: none; } .map-hint { display: block; } :root { --shot-w: 168px; --fs-title: 26px; } .checks { grid-template-columns: 1fr; } main { padding: 28px 16px 60px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">SCRAVE · 휴대폰 웹앱 · 2026.12.08</p>
+  <h1>처음 연 사람이 지나가는 화면 흐름</h1>
+  <p class="lead">아래 그림은 모두 지금 시안 서버(v=20261208p)를 390×844 휴대폰 크기로 열어 실제로 누르며 찍은 화면입니다. 넣은 사진은 위키백과 인천국제공항 화면 캡처이고, 분석 결과는 Claude 분석 서버가 실제로 돌려준 값입니다.</p>
+
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">한눈에 보기</h2>
+    <p class="sec-note">보관함에서 세 갈래로 나뉩니다. 캡처를 넣는 길, 넣은 캡처를 찾아 쓰는 길, 마이에서 일정과 가이드를 보는 길입니다. 점선 상자는 앱 밖이거나 들어갈 길이 없는 화면입니다.</p>
+    <p class="map-hint">옆으로 밀어 전체를 봅니다.</p>
+    <div class="map-wrap">
+    <svg class="map" viewBox="0 0 1180 400" role="img" aria-label="보관함을 가운데 둔 화면 연결도">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+      <g class="node hub"><rect x="20" y="160" width="150" height="72" rx="10"/><text x="42" y="192">보관함</text><text class="sub" x="42" y="214">세 장씩 놓은 갤러리</text></g>
+
+      <g class="node"><rect x="260" y="30" width="150" height="64" rx="10"/><text x="280" y="58">＋ 입력창</text><text class="sub" x="280" y="78">사진 · 링크 붙여 넣기</text></g>
+      <g class="node"><rect x="490" y="30" width="150" height="64" rx="10"/><text x="510" y="58">분석 중 → 완료</text><text class="sub" x="510" y="78">막대 · 제목 · 분류</text></g>
+      <g class="node"><rect x="720" y="30" width="150" height="64" rx="10"/><text x="740" y="58">캡처 상세</text><text class="sub" x="740" y="78">요약 · 값 · 장소</text></g>
+
+      <g class="node"><rect x="260" y="164" width="150" height="64" rx="10"/><text x="280" y="192">탭 · 검색</text><text class="sub" x="280" y="212">옆으로 밀기 · 글자 찾기</text></g>
+      <g class="node"><rect x="490" y="164" width="150" height="64" rx="10"/><text x="510" y="192">예시 캡처 상세</text><text class="sub" x="510" y="212">지도 · 길찾기 · 공유</text></g>
+      <g class="node"><rect x="720" y="164" width="150" height="64" rx="10"/><text x="740" y="192">지도 앱 고르기</text><text class="sub" x="740" y="212">네이버 · 카카오 · T · 구글</text></g>
+      <g class="node out"><rect x="950" y="164" width="200" height="64" rx="10"/><text x="970" y="192">지도 앱 길찾기</text><text class="sub" x="970" y="212">앱이 없으면 웹 지도</text></g>
+
+      <g class="node"><rect x="260" y="298" width="150" height="64" rx="10"/><text x="280" y="326">마이</text><text class="sub" x="280" y="346">곧 필요한 일정 · 내 가이드</text></g>
+      <g class="node"><rect x="490" y="298" width="150" height="64" rx="10"/><text x="510" y="326">가이드 목록</text><text class="sub" x="510" y="346">공개 · 나만 보기</text></g>
+      <g class="node"><rect x="720" y="298" width="150" height="64" rx="10"/><text x="740" y="326">가이드</text><text class="sub" x="740" y="346">지도 위 경로</text></g>
+      <g class="node dead"><rect x="950" y="298" width="200" height="64" rx="10"/><text x="970" y="326">지도 탭(04)</text><text class="sub" x="970" y="346">들어가는 링크 없음</text></g>
+
+      <path class="edge" d="M170 180 C 210 120, 220 70, 258 64"/><text class="edge-label" x="186" y="112">＋</text>
+      <path class="edge" d="M410 62 H 488"/><text class="edge-label" x="432" y="54">↑ 넣기</text>
+      <path class="edge" d="M640 62 H 718"/><text class="edge-label" x="662" y="54">칸 누르기</text>
+      <path class="edge" d="M170 196 H 258"/><text class="edge-label" x="186" y="188">밀기</text>
+      <path class="edge" d="M410 196 H 488"/><text class="edge-label" x="426" y="188">칸 누르기</text>
+      <path class="edge" d="M640 196 H 718"/><text class="edge-label" x="660" y="188">길찾기</text>
+      <path class="edge" d="M870 196 H 948"/><text class="edge-label" x="886" y="188">앱 고르기</text>
+      <path class="edge" d="M170 214 C 210 270, 220 322, 258 330"/><text class="edge-label" x="186" y="290">마이</text>
+      <path class="edge" d="M410 330 H 488"/><text class="edge-label" x="420" y="322">내 가이드</text>
+      <path class="edge" d="M640 330 H 718"/><text class="edge-label" x="666" y="322">열기</text>
+    </svg>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-add">
+    <h2 id="h-add">1. 캡처를 넣고 분석받기</h2>
+    <p class="sec-note">아래 가운데 ＋에서 시작합니다. 사진을 고르면 입력칸 위에 미리보기가 붙고, ↑을 누르면 보관함 맨 앞에 들어가 분석이 시작됩니다. 이번 사진은 약 2초 만에 결과가 왔습니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">처음 열면</p><a href="2026-12-08_scrave_ux-flow/shots/01-vault.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/01-vault.jpg" alt="보관함 첫 화면. 세 장씩 놓인 예시 캡처 여덟 개" width="568" height="1197"></a><figcaption><b>① 보관함</b>예시 8장 · 세 장씩</figcaption></figure>
+      <figure class="step"><p class="did">← 아래 ＋</p><a href="2026-12-08_scrave_ux-flow/shots/02-sheet.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/02-sheet.jpg" alt="아래에서 올라온 입력창. 왼쪽 ＋, 입력칸, ↑ 버튼" width="568" height="1197"></a><figcaption><b>② 입력창</b>왼쪽 ＋ · 입력칸 · ↑</figcaption></figure>
+      <figure class="step"><p class="did">← 왼쪽 ＋로 사진 고르기</p><a href="2026-12-08_scrave_ux-flow/shots/03-attached.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/03-attached.jpg" alt="입력칸 위에 고른 사진 미리보기와 X" width="568" height="1197"></a><figcaption><b>③ 첨부됨</b>미리보기의 X로 넣기 전 취소</figcaption></figure>
+      <figure class="step"><p class="did">← ↑</p><a href="2026-12-08_scrave_ux-flow/shots/04-saved.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/04-saved.jpg" alt="보관함 맨 앞에 넣은 사진이 들어가고 입력창에 넣었어요 보기 안내" width="568" height="1197"></a><figcaption><b>④ 넣었어요</b>「보기」로 바로 상세</figcaption></figure>
+      <figure class="step"><p class="did">← 창 닫기</p><a href="2026-12-08_scrave_ux-flow/shots/05-analyzing.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/05-analyzing.jpg" alt="첫 칸 제목에 분석 중 18퍼센트" width="568" height="1197"></a><figcaption><b>⑤ 분석 중</b>제목에 진행 % · 사진 아래 막대</figcaption></figure>
+      <figure class="step"><p class="did">← 약 2초</p><a href="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" alt="첫 칸 제목이 인천국제공항 위키백과로 바뀜" width="568" height="1197"></a><figcaption><b>⑥ 분석 완료</b>제목이 「인천국제공항 위키백과」로</figcaption></figure>
+      <figure class="step"><p class="did">← 칸 누르기</p><a href="2026-12-08_scrave_ux-flow/shots/07-detail-top.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/07-detail-top.jpg" alt="상세 화면 위쪽. 뒤로, 공유, 휴지통 버튼과 원본 사진" width="568" height="1197"></a><figcaption><b>⑦ 상세 위</b>뒤로 · 공유 · 휴지통</figcaption></figure>
+      <figure class="step"><p class="did">← 아래로</p><a href="2026-12-08_scrave_ux-flow/shots/08-detail-facts.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/08-detail-facts.jpg" alt="상세 화면 아래쪽. 요약, IATA·ICAO 코드 같은 값, 장소, 메모" width="568" height="1197"></a><figcaption><b>⑧ 분석 내용</b>요약 · 값 6개 · 장소 · 메모</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-find">
+    <h2 id="h-find">2. 넣은 캡처 찾기</h2>
+    <p class="sec-note">사진 목록을 옆으로 밀면 이웃 분류 탭으로 넘어갑니다. 화면 가장자리에서 시작한 밀기는 브라우저 뒤로 가기로 남겨 둡니다. 검색은 분석된 제목·요약·값·장소까지 찾습니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">← 보관함에서 왼쪽으로 밀기</p><a href="2026-12-08_scrave_ux-flow/shots/09-swipe-place.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/09-swipe-place.jpg" alt="왼쪽으로 밀어 갈 곳 탭으로 넘어간 보관함" width="568" height="1197"></a><figcaption><b>⑨ 옆으로 밀기</b>전체 → 갈 곳</figcaption></figure>
+      <figure class="step"><p class="did">← 검색칸에 「인천」</p><a href="2026-12-08_scrave_ux-flow/shots/10-search.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/10-search.jpg" alt="인천 검색 결과. 넣은 사진과 항공권 예시 두 장" width="568" height="1197"></a><figcaption><b>⑩ 검색</b>넣은 사진 · 항공권 예시</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-route">
+    <h2 id="h-route">3. 캡처한 장소로 길찾기</h2>
+    <p class="sec-note">장소가 있는 캡처는 상세 아래에 지도와 길찾기가 있습니다. 앱을 고르면 그 앱의 길찾기로 넘어가고, 1.5초가 지나도 앱이 열리지 않으면 같은 경로를 웹 지도로 엽니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">← 보관함에서 예시 칸 누르기</p><a href="2026-12-08_scrave_ux-flow/shots/11-sample-detail.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/11-sample-detail.jpg" alt="예시 캡처 연남 커피 바 하루 상세 위쪽" width="568" height="1197"></a><figcaption><b>⑪ 예시 상세</b>연남 커피 바 하루</figcaption></figure>
+      <figure class="step"><p class="did">← 아래로</p><a href="2026-12-08_scrave_ux-flow/shots/12-sample-map.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/12-sample-map.jpg" alt="상세 아래 지도와 길찾기 버튼" width="568" height="1197"></a><figcaption><b>⑫ 지도</b>주소 옆 길찾기</figcaption></figure>
+      <figure class="step"><p class="did">← 길찾기</p><a href="2026-12-08_scrave_ux-flow/shots/13-app-pick.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/13-app-pick.jpg" alt="네이버 지도, 카카오맵, T map, Google 지도 중 고르는 창" width="568" height="1197"></a><figcaption><b>⑬ 앱 고르기</b>네이버 · 카카오 · T · 구글</figcaption></figure>
+      <div class="ext"><p class="did">← 앱 누르기</p><b>지도 앱 길찾기</b>대중교통 경로로 열립니다. 앱이 없으면 웹 지도로 넘어갑니다.</div>
+    </div>
+    <div class="lane" style="margin-top:16px">
+      <figure class="step"><p class="did">← ⑪에서 위 공유 버튼</p><a href="2026-12-08_scrave_ux-flow/shots/14-share-toast.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/14-share-toast.jpg" alt="공유를 누르면 아래에 요약을 복사했다는 안내" width="568" height="1197"></a><figcaption><b>⑭ 공유</b>위 공유 버튼 → 요약 복사 안내</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-my">
+    <h2 id="h-my">4. 마이에서 일정과 가이드</h2>
+    <p class="sec-note">아래 오른쪽 사람 모양이 마이입니다. 날짜가 있는 캡처가 「곧 필요한 일정」에 모이고, 내 가이드에서 동선 가이드를 엽니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">← 아래 오른쪽 사람 모양</p><a href="2026-12-08_scrave_ux-flow/shots/15-my.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/15-my.jpg" alt="마이 화면. 곧 필요한 일정 두 건과 내 가이드 두 개" width="568" height="1197"></a><figcaption><b>⑮ 마이</b>곧 필요한 일정 · 내 가이드</figcaption></figure>
+      <figure class="step"><p class="did">← 02개 보기</p><a href="2026-12-08_scrave_ux-flow/shots/16-guide-list.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/16-guide-list.jpg" alt="내 동선 가이드 목록. 서울 주말 커피 책 산책, 겨울 후쿠오카 제주 예약 묶음" width="568" height="1197"></a><figcaption><b>⑯ 가이드 목록</b>열기 · 링크 복사 · 삭제</figcaption></figure>
+      <figure class="step"><p class="did">← 열기</p><a href="2026-12-08_scrave_ux-flow/shots/17-guide.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/17-guide.jpg" alt="서울 주말 커피 책 산책 가이드. 장소 3곳과 지도 위 경로" width="568" height="1197"></a><figcaption><b>⑰ 가이드</b>장소 3곳 · 지도 위 경로</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-del">
+    <h2 id="h-del">5. 넣은 캡처 지우기</h2>
+    <p class="sec-note">보관함 칸 오른쪽 위 X, 또는 상세 화면 위의 휴지통으로 지웁니다. 지우면 탭 개수와 무료 보관함 장수가 함께 줄어듭니다.</p>
+    <div class="lane">
+      <figure class="step"><p class="did">보관함에서</p><a href="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/06-analyzed.jpg" alt="넣은 사진 칸 오른쪽 위의 X" width="568" height="1197"></a><figcaption><b>칸의 X</b>또는 상세의 휴지통</figcaption></figure>
+      <figure class="step"><p class="did">← X</p><a href="2026-12-08_scrave_ux-flow/shots/18-deleted.jpg" aria-label="크게 보기"><img src="2026-12-08_scrave_ux-flow/shots/18-deleted.jpg" alt="넣은 사진이 사라지고 예시 여덟 장만 남은 보관함" width="568" height="1197"></a><figcaption><b>⑱ 지운 뒤</b>예시 8장 · 전체 08</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-check">
+    <h2 id="h-check">확인한 것과 남은 것</h2>
+    <div class="checks">
+      <div>
+        <h3>오늘 확인했습니다</h3>
+        <ul>
+          <li>처음부터 끝까지 17단계 자동 걷기 통과, 화면 오류 0건</li>
+          <li>버튼 · 링크 151개를 하나씩 눌러 고장 0건(이미 고른 탭만 반응 없음)</li>
+          <li>iPhone 시뮬레이터에서 사진 두 장 넣기 · 실제 분석 · 상세 · 휴지통 · 탭 밀기</li>
+        </ul>
+      </div>
+      <div>
+        <h3>남은 것</h3>
+        <ul>
+          <li class="flag">지도 탭(04-map-and-place) 화면은 보관함 · 상세 · 마이 어디에서도 들어가는 링크가 없습니다.</li>
+          <li>지도 앱이 깔린 실제 휴대폰에서 네이버 · 카카오 · T map 앱이 바로 열리는지는 아직 보지 못했습니다.</li>
+          <li>링크를 넣으면 메모로만 저장되고, 링크 내용 분석은 아직 없습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>캡처: Playwright 390×844 · 2배율, 시안 서버 http://127.0.0.1:3100 · 2026-12-08 04시 KST</footer>
+</main>
+</body>
+</html>
