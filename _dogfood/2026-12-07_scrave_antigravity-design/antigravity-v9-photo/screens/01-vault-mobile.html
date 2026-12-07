@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208p" />
+<link rel="stylesheet" href="../palette.css?v=20261208q" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -463,6 +463,8 @@
   .bar-btn { min-width: 56px; height: 44px; padding: 0 10px; background: var(--clear); border: var(--border-thin) solid var(--f-line); border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
   .bar-btn[aria-expanded="true"] { color: var(--f-title); border-color: var(--f-line-strong); }
   .bar-btn[hidden] { display: none; }
+  .bar-map { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: var(--border-thin) solid var(--f-line); color: var(--f-title); }
+  .bar-map .ico { width: 24px; height: 24px; }
   .chip-row { height: var(--chips-h); padding: 0 var(--pad-x) 0 8px; background: var(--stage-bg); border-bottom: var(--border-thin) solid var(--f-line); display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; z-index: 19; }
   .chip-row::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; min-width: 56px; height: 44px; padding: 0 12px; background: var(--clear); border: 0; border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
@@ -495,15 +497,16 @@
   .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
   .feed-footer { scroll-snap-align: end; }
 </style>
-<link rel="stylesheet" href="dock.css?v=20261208p" />
-<script src="uploads.js?v=20261208p"></script>
-<script src="icons.js?v=20261208p"></script>
+<link rel="stylesheet" href="dock.css?v=20261208q" />
+<script src="uploads.js?v=20261208q"></script>
+<script src="icons.js?v=20261208q"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
   <header class="top-bar">
     <input type="text" id="quick-search" class="bar-search" placeholder="장소, 예약번호, 메모 검색" aria-label="캡처 검색" />
     <button type="button" class="bar-btn" id="clear-search" hidden>지우기</button>
+    <a href="04-map-and-place.html" class="bar-map" id="open-map" aria-label="저장한 장소 지도로 보기" data-icon="map"></a>
   </header>
 
   <div class="chip-row" role="tablist" aria-label="보관함 분류">
@@ -758,6 +761,7 @@
       </a>`;
   }
   window.addEventListener('uploads-changed', () => renderFeed());
+  document.getElementById('open-map').innerHTML = ICON.map;
   // 타일의 X: 상세로 들어가지 않고 바로 지웁니다
   document.addEventListener('click', e => { const x = e.target.closest('.upload-x'); if (!x) return; e.preventDefault(); e.stopPropagation(); removeUpload(x.dataset.del); }, true);
   function renderMiniPoster(item) {
@@ -951,6 +955,6 @@
 
   renderFeed();
 </script>
-<script src="dock.js?v=20261208p"></script>
+<script src="dock.js?v=20261208q"></script>
 </body>
 </html>

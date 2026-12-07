@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208p" />
+<link rel="stylesheet" href="../palette.css?v=20261208q" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -295,6 +295,9 @@
     white-space: nowrap;
     cursor: pointer;
   }
+  .app-link { display: inline-flex; align-items: center; gap: 6px; }
+  .app-link .app-ico { width: 22px; height: 22px; border-radius: 6px; }
+  .app-link.is-saved { color: var(--f-title); text-decoration: underline; text-underline-offset: 4px; }
   .mini-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   /* Bottom Dock */
@@ -361,10 +364,11 @@
     cursor: pointer;
   }
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208p" />
-<link rel="stylesheet" href="dock.css?v=20261208p" />
-<script src="uploads.js?v=20261208p"></script>
-<script src="icons.js?v=20261208p"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208q" />
+<link rel="stylesheet" href="dock.css?v=20261208q" />
+<script src="uploads.js?v=20261208q"></script>
+<script src="icons.js?v=20261208q"></script>
+<script src="nav-route.js?v=20261208q"></script>
 </head>
 <body>
 <div class="app-shell field-sky" role="application" aria-label="Scrave 지도와 장소 팝업">
@@ -458,17 +462,11 @@
     </div>
 
     <div class="sheet-actions">
-      <button type="button" class="rect-btn solid" id="sh-nav-btn">네이버 지도로 길찾기</button>
+      <button type="button" class="rect-btn solid" id="sh-nav-btn">길찾기</button>
       <a href="08-places-collection.html" class="rect-btn">가이드 만들기</a>
     </div>
 
-    <div class="sheet-links" aria-label="다른 지도 앱과 리뷰">
-      <button type="button" class="mini-link" onclick="showToast('T map으로 연결했어요')">T map</button>
-      <button type="button" class="mini-link" onclick="showToast('Google Maps로 연결했어요')">Google Maps</button>
-      <button type="button" class="mini-link" onclick="showToast('카카오맵으로 연결했어요')">카카오맵</button>
-      <button type="button" class="mini-link" onclick="showToast('네이버 리뷰를 열었어요')">네이버 리뷰</button>
-      <button type="button" class="mini-link" onclick="showToast('Google 리뷰를 열었어요')">Google 리뷰</button>
-    </div>
+    <div class="sheet-links" id="sh-apps" aria-label="길찾기 앱 고르기"></div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -508,6 +506,7 @@
     pin.onclick = () => {
       document.querySelectorAll('.pin').forEach(p => p.classList.remove('active'));
       pin.classList.add('active');
+      curPin = pin.dataset.id;
       const d = PLACES[pin.dataset.id];
       document.getElementById('sh-meta').textContent = d.meta;
       document.getElementById('sh-title').textContent = `${d.title}`;
@@ -542,10 +541,21 @@
     document.getElementById('route-line').style.opacity = open ? '1' : '0.25';
   }
   document.getElementById('detour-btn').onclick = toggleDetour;
-  document.getElementById('sh-nav-btn').onclick = () => showToast('기본 지도앱(네이버 지도)으로 길찾기를 시작했어요');
+  // 길찾기: 고른 앱이 있으면 그 앱으로, 없으면 아래 줄에서 앱을 고릅니다(상세 화면과 같은 nav-route.js)
+  let curPin = '1';
+  const navTo = id => { const c = STOP_COORDS[curPin]; saveNavApp(id); drawApps(); openRouteAt(id, PLACES[curPin].title, c[0], c[1]); };
+  function drawApps() {
+    const saved = navApp();
+    const app = NAV_APPS.find(a => a.id === saved);
+    document.getElementById('sh-nav-btn').textContent = app ? app.name + '로 길찾기' : '길찾기';
+    document.getElementById('sh-apps').innerHTML = NAV_APPS.map(a => `<button type="button" class="mini-link app-link${a.id === saved ? ' is-saved' : ''}" data-app="${a.id}">${appIcon(a.id)}<span>${a.name}</span></button>`).join('');
+  }
+  document.getElementById('sh-apps').addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (b) navTo(b.dataset.app); });
+  document.getElementById('sh-nav-btn').onclick = () => { const id = navApp(); if (id) navTo(id); else showToast('아래에서 길찾기에 쓸 지도 앱을 골라 주세요'); };
+  drawApps();
 </script>
-<script src="map-live.js?v=20261208p"></script>
-<script src="desktop.js?v=20261208p"></script>
-<script src="dock.js?v=20261208p"></script>
+<script src="map-live.js?v=20261208q"></script>
+<script src="desktop.js?v=20261208q"></script>
+<script src="dock.js?v=20261208q"></script>
 </body>
 </html>

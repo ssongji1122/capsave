@@ -105,11 +105,16 @@
         window.navermap_authFailure = () => { rejected = true; failed.add('naver'); };
         loadScript(NAVER_SDK + encodeURIComponent(keys.naver)).then(() => {
           // 인증 결과는 지도를 하나 만들어야 돌아오므로, 화면 밖에 작은 지도를 만들어 확인합니다
+          // 인증이 실패하면 네이버가 이 상자의 스타일을 바꾸므로, 화면 밖에 고정한 바깥 상자 안에 넣어 화면 흐름을 밀지 않게 합니다
+          const holder = document.createElement('div');
+          holder.style.cssText = 'position:fixed;left:-300px;top:0;width:100px;height:100px;overflow:hidden;pointer-events:none;';
+          holder.setAttribute('aria-hidden', 'true');
           const probe = document.createElement('div');
-          probe.style.cssText = 'position:fixed;left:-200px;top:0;width:100px;height:100px;';
-          document.body.appendChild(probe);
+          probe.style.cssText = 'width:100px;height:100px;';
+          holder.appendChild(probe);
+          document.body.appendChild(holder);
           new window.naver.maps.Map(probe, { center: new window.naver.maps.LatLng(37.546, 126.99), zoom: 12 });
-          setTimeout(() => { probe.remove(); if (!rejected) naverTab.style.display = ''; }, AUTH_WAIT_MS);
+          setTimeout(() => { holder.remove(); if (!rejected) naverTab.style.display = ''; }, AUTH_WAIT_MS);
         }).catch(() => {});
       }
     }
