@@ -100,6 +100,11 @@
     margin-bottom: var(--card-gap-wordmark);
   }
 
+  .soon-item { min-height: 56px; padding: 10px 0; display: flex; align-items: center; gap: 14px; color: var(--f-title); text-decoration: none; border-top: var(--border-thin) solid var(--f-line); }
+  .soon-item:first-of-type { border-top: none; }
+  .soon-when { flex-shrink: 0; min-width: 48px; color: var(--f-title); }
+  .soon-what { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .soon-what .num-tab { color: var(--f-body); font-size: var(--type-footer); }
   .ed-sec {
     padding: 22px 0;
     border-top: var(--border-thin) solid var(--f-line-strong);
@@ -267,6 +272,21 @@
   </header>
 
   <main class="viewport" data-desk-split>
+
+    <section class="ed-sec">
+      <div class="ed-head">
+        <h2 class="ed-title">곧 필요한 일정</h2>
+        <span class="ed-num num-unit">02건</span>
+      </div>
+      <a href="02-capture-detail.html" class="soon-item">
+        <span class="soon-when num-tab">D-02</span>
+        <span class="soon-what">인천 → 후쿠오카 항공권<span class="num-tab">12.09 08:25 · KR804</span></span>
+      </a>
+      <a href="02-capture-detail.html" class="soon-item">
+        <span class="soon-when num-tab">D-03</span>
+        <span class="soon-what">성수 로스터리 오르빗<span class="num-tab">12.10 방문 예정</span></span>
+      </a>
+    </section>
 
     <section class="ed-sec">
       <div class="ed-head">
