@@ -5,7 +5,6 @@ import { getCaptureSearchEvidence } from '@/lib/archive-search';
 import { SearchEvidence } from './SearchEvidence';
 import { createPortal } from 'react-dom';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
-import { StickerDecoration } from '../stickers/StickerDecoration';
 import styles from './EditorialArchive.module.css';
 import { CategoryShape } from './CategoryShape';
 import Link from 'next/link';
@@ -239,7 +238,6 @@ export function CaptureCard({ item: initialItem, cover = false, initiallyExpande
           <CaptureGallery images={images} title={item.title} onChange={setImageIndex} onOpen={index => { setViewCapture(false); setImageIndex(index); setShowOriginalModal(true); }} />
         ) : <p className="p-6 text-text-secondary">{item.title}</p>}
         {!cover && <span className={styles.categoryBadge}><CategoryShape section={section} />{sectionLabel}</span>}
-        <StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageSrc || undefined} />
 
         {expanded && (isSample ? (
           <div className="absolute top-3 right-3 rounded-full bg-surface/95 px-2.5 py-1 text-archive-meta font-semibold text-primary backdrop-blur-sm">

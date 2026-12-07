@@ -1,4 +1,3 @@
-import { StickerDecoration } from '@/components/StickerDecoration';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { View, StyleSheet, TouchableOpacity, FlatList, TextInput, Animated, StatusBar, RefreshControl, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ScraveText';
@@ -168,8 +167,7 @@ export default function HomeScreen() {
       <StatusBar barStyle="dark-content" />
 
       {/* Header */}
-      <View style={[styles.header,{position:"relative",minHeight:170}]}>
-        <StickerDecoration target="archive" label="보관함"/>
+      <View style={styles.header}>
         <View>
           <Text style={[styles.brand, { color: colors.primary }]}>scrave</Text>
           <Text style={[styles.headerTitle, { color: colors.text }]}>my craves</Text>

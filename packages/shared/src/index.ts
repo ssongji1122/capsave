@@ -123,8 +123,6 @@ export type { LatLng, RouteCandidate, RouteCandidateCapture, RouteCandidateInput
 
 export { ARCHIVE_APPEARANCE, ARCHIVE_SHAPE_PATHS } from './utils/archive-appearance';
 
-export { STICKER_CATALOG, MAX_STICKERS, normalizeSticker, parseDecorations, stickerStorageKey } from './utils/stickers';
-export type { StickerPlacement } from './utils/stickers';
 export { CAPTURE_SORT_OPTIONS, sortCaptures, relatedCaptures, nextCaptureDate } from './utils/capture-discovery';
 export type { CaptureSort } from './utils/capture-discovery';
 

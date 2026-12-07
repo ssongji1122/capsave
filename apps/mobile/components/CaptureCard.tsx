@@ -1,4 +1,3 @@
-import { StickerDecoration } from './StickerDecoration';
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, TouchableOpacity, Alert, ActionSheetIOS, Platform } from 'react-native';
 import { Text } from '@/components/ScraveText';
@@ -96,7 +95,8 @@ export function CaptureCard({ item, onDelete, compact = false, fillWidth = false
     return <TouchableOpacity style={[styles.photoCard, fillWidth && {maxWidth:'100%',width:'100%'}]} accessibilityRole="button" accessibilityLabel={`${item.title} 정리 내용과 출처 보기`} onPress={() => router.push(`/capture/${item.id}`)} onLongPress={handleDelete}>
       <View style={[styles.photoImage, { backgroundColor: colors.surfaceElevated }]}>
         {missingPhoto && <Text style={{padding:20,color:colors.textSecondary}}>{MISSING_LOCAL_PHOTO}</Text>}
-        {resolvedImageUri && <Image source={{ uri: resolvedImageUri }} style={{width:'100%',height:'100%'}} contentFit="contain" cachePolicy="memory-disk" />}<StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageUri??undefined}/></View>
+        {resolvedImageUri && <Image source={{ uri: resolvedImageUri }} style={{width:'100%',height:'100%'}} contentFit="contain" cachePolicy="memory-disk" />}
+      </View>
       <Text style={[styles.photoTitle, {color: colors.text}]} numberOfLines={2}>{item.title}</Text>
       <View style={styles.photoMeta}><Ionicons name={icons[appearance.shape]} size={12} color={appearance.color}/><Text style={{color: colors.textSecondary, fontSize: 11}}>{ARCHIVE_SECTIONS.find(s=>s.id===section)?.label}</Text>{account && <Text style={{color: colors.textTertiary, fontSize: 11, flexShrink: 1}} numberOfLines={1}>{account.handle}</Text>}</View>
     </TouchableOpacity>;
@@ -131,15 +131,15 @@ export function CaptureCard({ item, onDelete, compact = false, fillWidth = false
       </View>
 
       {/* Image Preview */}
-      {!resolvedImageUri && <View style={{position:"relative",height:200,backgroundColor:colors.surfaceElevated}}><Text style={{padding:20,color:colors.textSecondary}}>{missingPhoto ? MISSING_LOCAL_PHOTO : item.title}</Text><StickerDecoration target={"capture:"+item.id} label={item.title}/></View>}
+      {!resolvedImageUri && <View style={{height:200,backgroundColor:colors.surfaceElevated}}><Text style={{padding:20,color:colors.textSecondary}}>{missingPhoto ? MISSING_LOCAL_PHOTO : item.title}</Text></View>}
       {resolvedImageUri && (
-        <View style={{position:"relative"}}><Image
+        <Image
           source={{ uri: resolvedImageUri }}
           style={styles.cardImage}
           contentFit="contain"
           transition={200}
           cachePolicy="memory-disk"
-        /><StickerDecoration target={"capture:"+item.id} label={item.title} preview={resolvedImageUri}/></View>
+        />
       )}
 
       {account && (
