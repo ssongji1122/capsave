@@ -500,7 +500,6 @@
   <header class="top-bar">
     <input type="text" id="quick-search" class="bar-search" placeholder="장소, 예약번호, 메모 검색" aria-label="캡처 검색" />
     <button type="button" class="bar-btn" id="clear-search" hidden>지우기</button>
-    <button type="button" class="bar-btn" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">더보기</button>
   </header>
 
   <div class="chip-row" role="tablist" aria-label="보관함 분류">
@@ -509,7 +508,7 @@
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
-    <button type="button" class="chip chip-alert num-tab" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정 D-02</button>
+    <button type="button" class="chip chip-alert" data-panel="filter" aria-expanded="false" aria-controls="tools-drawer">더보기</button>
   </div>
 
   <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구">
@@ -522,6 +521,9 @@
         </div>
         <div class="link-row">
           <button type="button" class="opt-link" id="toggle-grid" aria-pressed="true">한 장씩 크게 보기</button>
+          <a href="04-map-and-place.html" class="opt-link">지도</a>
+          <a href="05-guide-draft-and-share.html#list" class="opt-link">가이드</a>
+          <button type="button" class="opt-link num-tab" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정·확인 02</button>
           <a href="08-places-collection.html" class="opt-link">장소 · 텍스트</a>
           <a href="07-search-results.html" class="opt-link">상세 검색</a>
         </div>
