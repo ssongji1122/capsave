@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208j" />
+<link rel="stylesheet" href="../palette.css?v=20261208l" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -226,10 +226,10 @@
     text-transform: uppercase;
   }
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208j" />
-<link rel="stylesheet" href="dock.css?v=20261208j" />
-<script src="uploads.js?v=20261208j"></script>
-<script src="icons.js?v=20261208j"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208l" />
+<link rel="stylesheet" href="dock.css?v=20261208l" />
+<script src="uploads.js?v=20261208l"></script>
+<script src="icons.js?v=20261208l"></script>
 </head>
 <body>
 <div class="app-shell field-charcoal" role="application" aria-label="Scrave 검색 결과">
@@ -323,7 +323,7 @@
       </div>
       <p style="margin-bottom:6px;">어느 항목에서 맞았는지 발췌와 함께 보여 드려요.</p>
       ${matches.map(({ item, hit }) => `
-        <a href="02-capture-detail.html" class="res-item">
+        <a href="02-capture-detail.html${({'01':'#cafe','02':'#stay','03':'#ear','04':'#recipe','05':'#book','06':'#flight','07':'#haru','08':'#ai'})[item.num] || ''}" class="res-item">
           <div class="res-meta">
             <span class="num-unit">${item.num} · ${item.cat} · ${item.date}</span>
             <span>${hit.name} 일치</span>
@@ -350,7 +350,7 @@
 
   renderResults(input.value);
 </script>
-<script src="desktop.js?v=20261208j"></script>
-<script src="dock.js?v=20261208j"></script>
+<script src="desktop.js?v=20261208l"></script>
+<script src="dock.js?v=20261208l"></script>
 </body>
 </html>

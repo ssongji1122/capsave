@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208j" />
+<link rel="stylesheet" href="../palette.css?v=20261208l" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -502,10 +502,10 @@
   .ed-sec .ed-title { display: block; margin-bottom: 8px; }
 
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208j" />
-<link rel="stylesheet" href="dock.css?v=20261208j" />
-<script src="uploads.js?v=20261208j"></script>
-<script src="icons.js?v=20261208j"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208l" />
+<link rel="stylesheet" href="dock.css?v=20261208l" />
+<script src="uploads.js?v=20261208l"></script>
+<script src="icons.js?v=20261208l"></script>
 </head>
 <body>
 <div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 캡처 상세">
@@ -539,6 +539,48 @@
   if (window.self !== window.top) document.body.classList.add('in-iframe');
 
   const DATA = {
+    // 보관함의 나머지 예시 캡처(02·03·04·07·08). 각 사진에 맞는 내용만 둡니다
+    stay: {
+      stopId: 2, num: '02', field: 'field-cobalt', catRegion: '여행 · 제주 애월', date: '2026.12.06',
+      photoClass: 'photo-jeju-stay', plateText: '', title: '제주 애월 스테이 모래결',
+      p1: '애월해안로 바다 바로 앞에 위치한 돌집 숙소 예약 확인이에요. 체크인은 오후 네 시, 예약번호는 ST-2026-8841로 확정되어 있어요.',
+      p2: '이번 여행에서 바로 꺼내 볼 예약 묶음에 고정해 두었어요. 입실 당일 오전 문자로 오는 도어락 비밀번호를 도착 전에 다시 확인해야 해요.',
+      actions: [{ k: '예약번호', v: 'ST-2026-8841' }, { k: '체크인', v: '오후 4:00' }],
+      place: { name: '제주 애월 스테이 모래결', addr: '제주 제주시 애월읍 애월해안로' },
+      reviews: [], memo: ''
+    },
+    ear: {
+      num: '03', field: 'field-charcoal', catRegion: '물건 · 오디오', date: '2026.12.05',
+      photoClass: 'photo-earphones', plateText: '', title: '무선 이어폰 S-400',
+      p1: '멀티포인트 두 대 동시 연결과 통화 잡음 억제 사십육 데시벨, 한쪽 무게 오 점 사 그램을 정리한 스펙 비교표예요.',
+      p2: '일주일 뒤 다시 보기로 남겨 두었어요. 지하철 통화 품질 후기를 한 번 더 읽어 보고 십이월 행사 기간에 구매를 결정하려고 해요.',
+      actions: [{ k: '동시 연결', v: '2대' }, { k: '한쪽 무게', v: '5.4g' }],
+      reviews: [], memo: ''
+    },
+    recipe: {
+      num: '04', field: 'field-butter', catRegion: '궁금한 정보 · 레시피', date: '2026.12.04',
+      photoClass: 'photo-recipe', plateText: '', title: '토마토 된장 파스타',
+      p1: '방울토마토 열다섯 알과 된장 반 큰술, 마늘 네 쪽, 면수 백이십 밀리리터를 팬 하나에 볶아 십 분 만에 끝내는 파스타 레시피예요.',
+      p2: '나중에 읽기로 저장해 두었어요. 토요일 점심에 만들어 볼 예정이고 시판 된장 염도에 맞춰 간을 조금씩 보며 조절해야 해요.',
+      actions: [{ k: '재료', v: '방울토마토 15알 · 된장 ½큰술 · 마늘 4쪽' }, { k: '시간', v: '10분' }],
+      reviews: [], memo: ''
+    },
+    haru: {
+      stopId: 7, num: '07', field: 'field-butter', catRegion: '갈 곳 · 연남동', date: '2026.11.28',
+      photoClass: 'photo-cafe-02', plateText: '', title: '연남 커피 바 하루',
+      p1: '동교로 골목 안쪽에 위치한 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려 대기 시간을 줄일 수 있어요.',
+      p2: '방문 후보로 저장해 두었어요. 한남 페이퍼룸을 둘러본 뒤 오후 일정 마무리로 들러 시그니처 필터 커피와 디저트를 맛보려고 해요.',
+      actions: [{ k: '원격 줄서기', v: '주말 11:20부터' }],
+      place: { name: '연남 커피 바 하루', addr: '서울 마포구 동교로 골목' },
+      reviews: [], memo: ''
+    },
+    ai: {
+      num: '08', field: 'field-charcoal', catRegion: '궁금한 정보 · 리서치', date: '2026.11.24',
+      photoClass: '', plateText: 'AI · 06', title: '실무용 AI 리서치 툴 6종',
+      p1: '출처 인용 검증과 피디에프 대조, 긴 문서 비교까지 실무에서 자주 쓰는 리서치 도구 여섯 가지의 무료 한도와 장단점을 정리한 글이에요.',
+      p2: '작업 시작할 때 다시 보려고 보관했어요. 다음 자료 조사 단계에서 인용 검증이 정확한 두 번째와 네 번째 도구를 먼저 써 볼 예정이에요.',
+      actions: [], reviews: [], memo: ''
+    },
     cafe: {
       stopId: 1,
       num: '01', field: 'field-sky', catRegion: '갈 곳 · 성수동', date: '2026.12.07',
@@ -670,19 +712,30 @@
     return `<div class="photo-plate" aria-label="${d.title} 원본"><span class="photo-plate-display">${d.plateText}</span></div>`;
   }
 
+  // 내가 넣은 캡처: 분석이 끝나면 제목·요약·값·장소를 보여 줍니다(모두 escHtml로 넣습니다)
+  const MAP_SEARCH = 'https://map.naver.com/p/search/';
   function renderUpload(u) {
+    const a = u.analysis;
+    const title = a ? a.title : u.kind === 'image' ? '방금 넣은 사진' : u.text;
+    const facts = a ? a.facts.filter(f => f.key && f.value) : [];
+    const places = a ? a.places.filter(p => p.name) : [];
     document.getElementById('app-shell').className = 'app-shell field-charcoal';
     document.getElementById('detail-content').innerHTML = `
       ${u.kind === 'image' ? `<button type="button" class="media-frame media-tap" aria-label="넣은 사진"><img src="${escHtml(u.src)}" alt="넣은 사진" style="width:100%;height:auto;display:block;" /></button>` : ''}
-      <h1 class="hero-title">${u.kind === 'image' ? '방금 넣은 사진' : escHtml(u.text)}</h1>
+      <h1 class="hero-title">${escHtml(title)}</h1>
       <div class="hero-meta num-tab">${progressText(u)} · ${escHtml(u.date)}</div>
       <div class="an-detail">${progressBar(u)}</div>
+      ${a && a.summary ? `<div class="hero-body"><p>${escHtml(a.summary)}</p></div>` : ''}
+      ${facts.length ? `<div class="fact-list">${facts.map(f => `<div class="fact-row"><span class="fact-key">${escHtml(f.key)}</span><span class="fact-val num-tab">${escHtml(f.value)}</span></div>`).join('')}</div>` : ''}
+      ${places.length ? `<div class="fact-list">${places.map(p => `<a class="fact-row" href="${MAP_SEARCH + encodeURIComponent(p.address || p.name)}" target="_blank" rel="noopener"><span class="fact-key">${escHtml(p.name)}</span><span class="fact-val">${escHtml(p.address || '지도에서 찾기')}</span></a>`).join('')}</div>` : ''}
       ${u.kind === 'link' && safeUrl(u.text) ? `<div class="fact-list"><a class="fact-row" href="${escHtml(safeUrl(u.text))}" target="_blank" rel="noopener"><span class="fact-key">원본 링크</span><span class="fact-val num-tab">${escHtml(u.text.replace(/^https?:\/\//, ''))}</span></a></div>` : ''}
       <section class="ed-sec">
         <label for="memo-input" class="ed-title">메모</label>
         <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기"></textarea>
       </section>`;
   }
+  // 분석 결과가 도착하면 지금 보고 있는 캡처를 다시 그립니다
+  window.addEventListener('uploads-changed', () => { if (location.hash.startsWith('#u') && getUpload(location.hash.slice(1))) render(); });
   function render() {
     const up = location.hash.startsWith('#u') && window.getUpload ? getUpload(location.hash.slice(1)) : null;
     if (up) { renderUpload(up); return; }
@@ -706,12 +759,12 @@
         <p>${d.p2}</p>
       </div>
 
-      ${d.actions.length ? `<div class="fact-list">${d.actions.map(a => `
+      ${(d.actions || []).length ? `<div class="fact-list">${d.actions.map(a => `
         <button type="button" class="fact-row" onclick="toast('${a.k} 복사했어요')">
           <span class="fact-key">${a.k}</span><span class="fact-val num-tab">${a.v}</span>
         </button>`).join('')}</div>` : ''}
 
-      <section class="ed-sec">
+      ${d.place ? `<section class="ed-sec">
         <div class="place-map" data-route-map data-stops="${d.stopId}" aria-label="${d.place.name} 위치 지도"></div>
         <div class="place-line">
           <span class="num-tab">${d.place.addr.replace(/\s*\([^)]*\)\s*$/, '')}</span>
@@ -722,9 +775,9 @@
             </div>
           </div>
         </div>
-      </section>
+      </section>` : ''}
 
-      ${d.reviews.length ? `<section class="ed-sec">
+      ${(d.reviews || []).length ? `<section class="ed-sec">
         <h2 class="ed-title">리뷰</h2>
         ${d.reviews.map(r => `
           <button type="button" class="link-row-btn" onclick="toast('${r.src} 열었어요')">
@@ -734,7 +787,7 @@
 
       <section class="ed-sec">
         <label for="memo-input" class="ed-title">메모</label>
-        <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기">${d.memo}</textarea>
+        <textarea id="memo-input" class="memo-area" maxlength="600" placeholder="메모 남기기">${d.memo || ''}</textarea>
       </section>
     `;
   }
@@ -799,8 +852,8 @@
 
   render();
 </script>
-<script src="route-map.js?v=20261208j"></script>
-<script src="desktop.js?v=20261208j"></script>
-<script src="dock.js?v=20261208j"></script>
+<script src="route-map.js?v=20261208l"></script>
+<script src="desktop.js?v=20261208l"></script>
+<script src="dock.js?v=20261208l"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208j" />
+<link rel="stylesheet" href="../palette.css?v=20261208l" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -493,9 +493,9 @@
   .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
   .feed-footer { scroll-snap-align: end; }
 </style>
-<link rel="stylesheet" href="dock.css?v=20261208j" />
-<script src="uploads.js?v=20261208j"></script>
-<script src="icons.js?v=20261208j"></script>
+<link rel="stylesheet" href="dock.css?v=20261208l" />
+<script src="uploads.js?v=20261208l"></script>
+<script src="icons.js?v=20261208l"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
@@ -727,7 +727,7 @@
 
   function renderFullPoster(item) {
     return `
-      <a href="02-capture-detail.html" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
+      <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
         <div class="poster-media">${renderMedia(item)}</div>
         <div class="poster-title-row">
           <h2 class="poster-title">${item.title}</h2>
@@ -745,7 +745,7 @@
     `;
   }
 
-  const DETAIL_HASH = { '01': '#cafe', '05': '#book', '06': '#flight' };
+  const DETAIL_HASH = { '01': '#cafe', '02': '#stay', '03': '#ear', '04': '#recipe', '05': '#book', '06': '#flight', '07': '#haru', '08': '#ai' };
   // ＋로 방금 넣은 사진·링크 타일
   function renderUploadTile(u) {
     const media = u.kind === 'image'
@@ -754,7 +754,7 @@
     return `
       <a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
         <div class="poster-media" style="position:relative">${media}<button type="button" class="upload-x" data-del="${escHtml(u.id)}" aria-label="이 캡처 지우기">${ICON.close}</button>${progressBar(u)}</div>
-        <div class="mini-title-row"><h2 class="mini-title">${u.kind === 'image' ? '방금 넣은 사진' : escHtml(u.text)}</h2></div>
+        <div class="mini-title-row"><h2 class="mini-title">${escHtml(u.analysis ? u.analysis.title : u.kind === 'image' ? '방금 넣은 사진' : u.text)}</h2></div>
         <div class="mini-footer"><span class="poster-footer-left">${progressText(u)}</span><span class="poster-footer-right">${escHtml(u.date)}</span></div>
       </a>`;
   }
@@ -912,6 +912,6 @@
 
   renderFeed();
 </script>
-<script src="dock.js?v=20261208j"></script>
+<script src="dock.js?v=20261208l"></script>
 </body>
 </html>

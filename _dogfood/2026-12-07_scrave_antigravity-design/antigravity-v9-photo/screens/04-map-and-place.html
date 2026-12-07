@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../palette.css?v=20261208j" />
+<link rel="stylesheet" href="../palette.css?v=20261208l" />
 <style>
   body {
     font-family: var(--font-sans);
@@ -361,10 +361,10 @@
     cursor: pointer;
   }
 </style>
-<link rel="stylesheet" href="desktop.css?v=20261208j" />
-<link rel="stylesheet" href="dock.css?v=20261208j" />
-<script src="uploads.js?v=20261208j"></script>
-<script src="icons.js?v=20261208j"></script>
+<link rel="stylesheet" href="desktop.css?v=20261208l" />
+<link rel="stylesheet" href="dock.css?v=20261208l" />
+<script src="uploads.js?v=20261208l"></script>
+<script src="icons.js?v=20261208l"></script>
 </head>
 <body>
 <div class="app-shell field-sky" role="application" aria-label="Scrave 지도와 장소 팝업">
@@ -454,7 +454,7 @@
         <p style="margin-top:4px;" id="sh-addr">서울 성동구 연무장길 41-8</p>
         <p class="num-tab" style="margin-top:2px;" id="sh-date">방문 예정 · <span class="num-unit">2026.12.10 (D-03)</span></p>
       </div>
-      <a href="02-capture-detail.html" class="text-link">캡처 보기</a>
+      <a href="02-capture-detail.html#cafe" class="text-link" id="sh-link">캡처 보기</a>
     </div>
 
     <div class="sheet-actions">
@@ -511,6 +511,7 @@
       const d = PLACES[pin.dataset.id];
       document.getElementById('sh-meta').textContent = d.meta;
       document.getElementById('sh-title').textContent = `${d.title}`;
+      document.getElementById('sh-link').href = '02-capture-detail.html' + ({ 1: '#cafe', 2: '#stay', 5: '#book', 6: '#flight', 7: '#haru' }[pin.dataset.id] || '');
       document.getElementById('sh-addr').textContent = d.addr;
       document.getElementById('sh-date').innerHTML = d.date;
       document.getElementById('coord-stamp').innerHTML = `${curProv} · <span class="num-unit">${d.coord}</span>`;
@@ -543,8 +544,8 @@
   document.getElementById('detour-btn').onclick = toggleDetour;
   document.getElementById('sh-nav-btn').onclick = () => showToast('기본 지도앱(네이버 지도)으로 길찾기를 시작했어요');
 </script>
-<script src="map-live.js?v=20261208j"></script>
-<script src="desktop.js?v=20261208j"></script>
-<script src="dock.js?v=20261208j"></script>
+<script src="map-live.js?v=20261208l"></script>
+<script src="desktop.js?v=20261208l"></script>
+<script src="dock.js?v=20261208l"></script>
 </body>
 </html>
