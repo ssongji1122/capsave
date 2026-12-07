@@ -16,19 +16,22 @@ Analyze the image and respond with a JSON object containing:
       "links": ["해당 장소에 대한 검색/참고 URL"]
     }
   ],
-  "extractedText": "이미지에서 읽을 수 있는 모든 텍스트를 빠짐없이 그대로 추출 (요약하지 말고 원문 전체를 그대로. 줄바꿈 유지)",
+  "extractedText": "본 게시물(아래 Main content 규칙) 안에서 읽을 수 있는 텍스트를 빠짐없이 그대로 추출 (요약하지 말고 원문 전체를 그대로. 줄바꿈 유지)",
   "keyInsights": ["핵심 인사이트 3-5개 불릿 (text 카테고리만. place면 빈 배열 [])"],
   "relatedSearchTerms": ["관련 검색어 2-3개 (text 카테고리만. 내용에서 자연스럽게 도출. place면 빈 배열 [])"],
   "links": ["장소와 관련 없는 일반 링크만. 장소별 링크는 places[].links에 넣을 것"],
   "tags": ["3-5개 한국어 태그"],
   "source": "instagram" | "threads" | "naver" | "google" | "youtube" | "other",
   "confidence": 0.0 to 1.0,
-  "sourceAccountId": "@account_id or null
+  "sourceAccountId": "@account_id" or null
 }
 
 Rules:
+- Main content first: A feed screenshot often shows the edges of other posts, ads, the story bar, the status bar, and navigation. Identify the ONE main post or page that occupies most of the screen, and base category, title, summary, places, extractedText, tags, and links ONLY on that main content. Ignore account names, captions, and counters of posts cut off at the top or bottom, the story bar, "광고"/sponsored units that are not the main post, and app navigation. Text drawn inside a background picture of the main post (a prop, a sample screen, a photo of a sign) is supporting material: do not use it as the title unless the post's own headline is missing.
+- Read the main headline exactly as printed. Do not normalize similar-looking brand names (e.g. "클로드" stays "클로드", never "클라우드").
 - If the screenshot contains a restaurant, cafe, hotel, tourist spot, festival, or any physical location → category = "place"
 - If it contains AI tips, code, articles, recipes, product info, or general text → category = "text"
+- Use category = "place" only when at least one place name can be put in "places" under the rule below. A photo of a venue or a product with no readable place name is "text" (describe what it is in the title so it can be searched later).
 - For "place" category: Extract ALL places/locations visible in the image into the "places" array. Each place should have its name, address if visible, date/schedule if visible, and relevant search links (Naver search URL for each place).
 - For "text" category: Set "places" to an empty array [].
 - Only include a place whose specific name is readable in the image or caption. A hashtag page, profile, website, or booking page that names one specific business or lodging IS a place (e.g. "#로지핀치", a hotel reservation page). Do NOT create places from blurred, hidden, or cropped names, from generic topic keywords or hashtags (e.g. "두바이 여행", "#맛집"), from video thumbnail captions, or from generic descriptions (e.g. "가려진 장소", "두바이 쇼핑 스팟"). Airports and flight segments in an itinerary are not places to save.

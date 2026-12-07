@@ -10,6 +10,10 @@ describe('capture archive', () => {
   expect(classifyArchiveCapture({...base,title:'사진 촬영 방법'})).toBe('questions');
   expect(classifyArchiveCapture({...base,title:'여행 준비 메모'})).toBe('travel');
  });
+ it('treats a purchase button as shopping but not a product word inside an account name', () => {
+  expect(classifyArchiveCapture({...base,title:'AirPods 5',extractedText:'₩199,000부터 구입하기'})).toBe('shopping');
+  expect(classifyArchiveCapture({...base,title:'꽃 그림 프롬프트',extractedText:'PROMPTS Ink Flowers joshproductletter'})).toBe('questions');
+ });
  it('rejects unsafe source URLs and labels searches separately', () => {
   const links=buildArchiveLinks({...base,title:'이어폰 상품',links:['javascript:alert(1)','https://example.com/item','https://example.com/item']});
   expect(links.filter(x=>x.kind==='source')).toHaveLength(1);
