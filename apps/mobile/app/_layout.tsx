@@ -98,6 +98,7 @@ function RootLayoutNav() {
         <ScreenshotImportProvider key={session?.user.id} userId={session?.user.id ?? null}>
         <CaptureMetaProvider>
           <Stack>
+          <Stack.Screen name="taste-card" options={{title:'취향 카드',headerBackTitle:'보관함'}} />
           <Stack.Screen name="guide/index" options={{title:'내 가이드',headerBackTitle:'뒤로'}} />
           <Stack.Screen name="guide/[id]" options={{title:'동선 가이드',headerBackTitle:'뒤로'}} />
           <Stack.Screen name="login" options={{ headerShown: false }} />
