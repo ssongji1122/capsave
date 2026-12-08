@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Alert, Platform } from 'react-native';
+import { TouchableOpacity, Alert, Platform, TextInput } from 'react-native';
 import { TasteCard } from '../TasteCard';
+import { Image } from 'expo-image';
 import { captureRef } from 'react-native-view-shot';
 import { shareAsync } from 'expo-sharing';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library';
@@ -11,7 +12,12 @@ const { act } = renderer;
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 jest.mock('../../hooks/useSignedImage', () => ({ useSignedImage: (uri: string) => uri || null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
-jest.mock('expo-image', () => ({ Image: 'TestImage' }));
+jest.mock('expo-image', () => ({
+  Image: Object.assign((props: any) => require('react').createElement('TestImage', props), {
+    loadAsync: jest.fn(async () => ({ width: 64, height: 48, release: jest.fn() })),
+    generateBlurhashAsync: jest.fn(async () => '00TSUA'),
+  }),
+}));
 jest.mock('react-native-view-shot', () => ({
   captureRef: jest.fn(async () => '/card.png'),
   releaseCapture: jest.fn(),
@@ -56,6 +62,16 @@ it('previews in tap order, blocks partial images, exports a single PNG and retai
     switchTags.props.onPress();
   });
   expect(JSON.stringify(tree.toJSON())).not.toContain('나무');
+  expect(JSON.stringify(tree.toJSON())).toContain('밝은 색');
+  await press('문구 편집');
+  const fields = tree.root.findAllByType(TextInput);
+  await act(async () => {
+    fields[0].props.onChangeText('나의 수집');
+    fields[1].props.onChangeText('두 장의 기록');
+  });
+  await press('편집 완료');
+  expect(JSON.stringify(tree.toJSON())).toContain('나의 수집');
+  expect(JSON.stringify(tree.toJSON())).toContain('두 장의 기록');
   await press('이미지 공유');
   expect(captureRef).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ format: 'png' }));
   expect(shareAsync).toHaveBeenCalledWith(
@@ -99,6 +115,32 @@ it('does not export a card with a missing original or invent a shared tag', asyn
   await act(async () => tree.root.findByType('TestImage').props.onDisplay());
   expect(button('이미지 공유').disabled).toBe(true);
   expect(button('사진에 저장').disabled).toBe(true);
-  expect(JSON.stringify(tree.toJSON())).toContain('사진만 담았습니다');
+  expect(JSON.stringify(tree.toJSON())).toContain('겹치는 태그가 없습니다');
+  await act(async () => tree.unmount());
+});
+
+it('does not block sharing or invent a palette when reading colors fails', async () => {
+  let tree: any;
+  jest.mocked(Image.generateBlurhashAsync).mockRejectedValueOnce(new Error('image unavailable'));
+  await act(async () => {
+    tree = renderer.create(<TasteCard captures={items} />);
+  });
+  const button = (name: string) =>
+    tree.root.findAllByType(TouchableOpacity).find((node: any) => node.props.accessibilityLabel === name)
+      .props;
+  for (const name of ['사진 1', '사진 2', '미리보기']) {
+    await act(async () => {
+      button(name).onPress();
+    });
+  }
+  await act(async () => {
+    for (const image of tree.root.findAllByType('TestImage')) {
+      image.props.onLoad({ source: { width: 1200, height: 800 } });
+      image.props.onDisplay();
+    }
+  });
+  expect(button('이미지 공유').disabled).toBe(false);
+  expect(JSON.stringify(tree.toJSON())).toContain('색상표를 생략했습니다');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('밝은 색');
   await act(async () => tree.unmount());
 });

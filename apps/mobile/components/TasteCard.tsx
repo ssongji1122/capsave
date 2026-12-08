@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
+  TextInput,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -14,7 +16,7 @@ import { Image } from 'expo-image';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library';
-import { cardRows, commonTags } from '@scrave/shared';
+import { arrangePhotos, averageColor, commonTags, describeTaste } from '@scrave/shared';
 import { Text } from './ScraveText';
 import { Colors } from '../constants/Colors';
 import { useSignedImage } from '../hooks/useSignedImage';
@@ -27,15 +29,48 @@ const rule = '#E8E2D8';
 const margin = 16;
 const maxWidth = 520;
 const ANDROID_13 = 33;
-type ImageState = 'ready' | 'failed';
+const SAMPLE_EDGE = 64;
+const ANALYSIS_TIMEOUT_MS = 6000;
+const TITLE_LIMIT = 36;
+const SENTENCE_LIMIT = 120;
 
-function Photo({ item, report }: { item: CaptureItem; report?: (status: ImageState) => void }) {
+type PhotoState = { status?: 'ready' | 'failed'; ratio?: number; color?: string | null };
+type UpdatePhoto = (id: number, patch: PhotoState) => void;
+
+async function readPhotoColor(uri: string) {
+  const image = await Image.loadAsync({ uri }, { maxWidth: SAMPLE_EDGE, maxHeight: SAMPLE_EDGE });
+  try {
+    return averageColor(await Image.generateBlurhashAsync(image, [2, 2]));
+  } finally {
+    image.release();
+  }
+}
+
+function Photo({ item, report }: { item: CaptureItem; report?: UpdatePhoto }) {
   const uri = useSignedImage(item.imageUri);
   const [failed, setFailed] = useState<string>();
   const missing = uri === null || (!!uri && failed === uri);
   React.useEffect(() => {
-    if (missing) report?.('failed');
-  }, [missing, report]);
+    if (!report) return;
+    if (missing) {
+      report(item.id, { status: 'failed' });
+      return;
+    }
+    if (!uri) return;
+    let active = true;
+    const finish = (color: string | null) => {
+      if (!active) return;
+      active = false;
+      clearTimeout(timer);
+      report(item.id, { color });
+    };
+    const timer = setTimeout(() => finish(null), ANALYSIS_TIMEOUT_MS);
+    readPhotoColor(uri).then(finish, () => finish(null));
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [missing, report, uri, item.id]);
   if (missing) return <Text style={styles.note}>원본을 열 수 없습니다</Text>;
   if (!uri) return <Text style={styles.note}>불러오는 중</Text>;
   return (
@@ -44,7 +79,11 @@ function Photo({ item, report }: { item: CaptureItem; report?: (status: ImageSta
       style={StyleSheet.absoluteFill}
       contentFit="contain"
       accessibilityLabel={item.title}
-      onDisplay={() => report?.('ready')}
+      onLoad={({ source }) => {
+        if (source.width > 0 && source.height > 0)
+          report?.(item.id, { ratio: source.width / source.height });
+      }}
+      onDisplay={() => report?.(item.id, { status: 'ready' })}
       onError={() => setFailed(uri)}
     />
   );
@@ -85,15 +124,42 @@ function Action({
 
 function Preview({ items, back }: { items: CaptureItem[]; back: () => void }) {
   const card = useRef<View>(null);
-  const [states, setStates] = useState<Record<number, ImageState>>({});
+  const [states, setStates] = useState<Record<number, PhotoState>>({});
   const [busy, setBusy] = useState(false);
   const [showTags, setShowTags] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState<string>();
+  const [sentence, setSentence] = useState<string>();
   const { width } = useWindowDimensions();
   const size = Math.min(width - margin * 2, maxWidth);
   const tags = commonTags(items);
-  const rows = cardRows(items);
-  const ready = items.every((item) => states[item.id] === 'ready');
-  const failed = items.some((item) => states[item.id] === 'failed');
+  const report = React.useCallback<UpdatePhoto>((id, patch) => {
+    setStates((prev) => {
+      const old = prev[id];
+      if (old && Object.entries(patch).every(([k, v]) => old[k as keyof PhotoState] === v)) return prev;
+      return { ...prev, [id]: { ...old, ...patch } };
+    });
+  }, []);
+  const ready = items.every(
+    ({ id }) => states[id]?.status === 'ready' && states[id]?.color !== undefined,
+  );
+  const failed = items.some(({ id }) => states[id]?.status === 'failed');
+  const layout = React.useMemo(
+    () =>
+      arrangePhotos(
+        items.map(({ id }) => states[id]?.ratio ?? 1),
+        size - 2 * margin,
+      ),
+    [items, states, size],
+  );
+  const palette = items.map(({ id }) => states[id]?.color ?? null);
+  const auto = describeTaste(
+    showTags ? tags : [],
+    palette,
+    items.map((item) => item.tags),
+  );
+  const headline = title ?? auto.title;
+  const caption = sentence ?? auto.sentence;
 
   async function exportCard(mode: 'share' | 'save') {
     if (!ready || busy) return;
@@ -136,76 +202,118 @@ function Preview({ items, back }: { items: CaptureItem[]; back: () => void }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.preview}>
-      <View ref={card} collapsable={false} style={[styles.card, { width: size }]}>
-        <View style={styles.line}>
-          <Text style={styles.brand}>scrave</Text>
-          <Text style={styles.note}>{items.length}장</Text>
-        </View>
-        <Text style={styles.title}>my craves</Text>
-        <View style={{ gap: 6, height: size * (rows.length === 3 ? 1.24 : 1) }}>
-          {rows.map((row) => (
-            <View key={row[0].id} style={styles.row}>
-              {row.map((item) => (
-                <View key={item.id} style={styles.photo}>
-                  <Photo
-                    item={item}
-                    report={(status) =>
-                      setStates((prev) =>
-                        prev[item.id] === status ? prev : { ...prev, [item.id]: status },
-                      )
-                    }
-                  />
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-        {showTags && tags.length > 0 && (
-          <View style={styles.tags}>
-            {tags.map((tag) => (
-              <Text key={tag.label} style={styles.tag}>
-                #{tag.label} · {tag.count}장
-              </Text>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.preview}>
+        <View ref={card} collapsable={false} style={[styles.card, { width: size }]}>
+          <View style={styles.line}>
+            <Text style={styles.brand}>scrave</Text>
+            <Text style={styles.note}>{items.length}장</Text>
+          </View>
+          {!!headline.trim() && <Text style={styles.title}>{headline.trim()}</Text>}
+          <View style={{ height: layout.height }}>
+            {items.map((item, index) => (
+              <View key={item.id} style={[styles.photo, layout.tiles[index]]}>
+                <Photo item={item} report={report} />
+              </View>
             ))}
           </View>
-        )}
-      </View>
-      <View style={{ width: size, gap: 10 }}>
-        {failed ? (
-          <Text accessibilityRole="alert" style={styles.note}>
-            원본을 열 수 없는 캡처가 있습니다. 다시 골라 주세요.
+          {ready && palette.every(Boolean) && (
+            <View accessibilityLabel="사진 순서대로 뽑은 평균색" style={styles.palette}>
+              {palette.map((color, i) => (
+                <View key={items[i].id} style={{ flex: 1, backgroundColor: color! }} />
+              ))}
+            </View>
+          )}
+          {ready && !!caption.trim() && <Text style={styles.sentence}>{caption.trim()}</Text>}
+          {showTags && tags.length > 0 && (
+            <View style={styles.tags}>
+              {tags.map((tag) => (
+                <Text key={tag.label} style={styles.tag}>
+                  #{tag.label} · {tag.count}장
+                </Text>
+              ))}
+            </View>
+          )}
+        </View>
+        <View style={{ width: size, gap: 10 }}>
+          {failed ? (
+            <Text accessibilityRole="alert" style={styles.note}>
+              원본을 열 수 없는 캡처가 있습니다. 다시 골라 주세요.
+            </Text>
+          ) : (
+            !ready && <Text style={styles.note}>사진의 비율과 색을 살펴보고 있습니다.</Text>
+          )}
+          {ready && (
+            <View style={{ gap: 8 }}>
+              <Action
+                label={editing ? '편집 완료' : '문구 편집'}
+                secondary
+                disabled={busy}
+                onPress={() => setEditing(!editing)}
+              />
+              {editing && (
+                <>
+                  <Text style={styles.note}>비워 둔 문구는 카드에 표시되지 않습니다.</Text>
+                  <TextInput
+                    accessibilityLabel="카드 제목"
+                    placeholder="제목"
+                    value={headline}
+                    maxLength={TITLE_LIMIT}
+                    style={styles.field}
+                    onChangeText={setTitle}
+                  />
+                  <TextInput
+                    accessibilityLabel="카드 설명"
+                    placeholder="한 줄 설명"
+                    value={caption}
+                    maxLength={SENTENCE_LIMIT}
+                    style={styles.field}
+                    multiline
+                    onChangeText={setSentence}
+                  />
+                  <Action
+                    label="자동 문구로 되돌리기"
+                    secondary
+                    onPress={() => {
+                      setTitle(undefined);
+                      setSentence(undefined);
+                    }}
+                  />
+                </>
+              )}
+              {palette.some((c) => !c) && (
+                <Text style={styles.note}>일부 사진의 색을 읽지 못해 색상표를 생략했습니다.</Text>
+              )}
+            </View>
+          )}
+          {tags.length ? (
+            <TouchableOpacity
+              accessibilityRole="switch"
+              accessibilityState={{ checked: showTags }}
+              disabled={busy}
+              onPress={() => setShowTags(!showTags)}
+              style={styles.line}
+            >
+              <Text style={styles.note}>두 장 이상에 겹치는 태그</Text>
+              <Text style={styles.brand}>{showTags ? '숨기기' : '표시하기'}</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={styles.note}>두 장 이상에 겹치는 태그가 없습니다.</Text>
+          )}
+          <Text style={styles.note}>
+            캡처 속 글자도 그대로 보입니다. 공유 전에 개인정보를 확인해 주세요.
           </Text>
-        ) : (
-          !ready && <Text style={styles.note}>사진을 불러오고 있습니다.</Text>
-        )}
-        {tags.length ? (
-          <TouchableOpacity
-            accessibilityRole="switch"
-            accessibilityState={{ checked: showTags }}
-            disabled={busy}
-            onPress={() => setShowTags(!showTags)}
-            style={styles.line}
-          >
-            <Text style={styles.note}>두 장 이상에 겹치는 태그</Text>
-            <Text style={styles.brand}>{showTags ? '숨기기' : '표시하기'}</Text>
-          </TouchableOpacity>
-        ) : (
-          <Text style={styles.note}>두 장 이상에 겹치는 태그가 없어 사진만 담았습니다.</Text>
-        )}
-        <Text style={styles.note}>
-          캡처 속 글자도 그대로 보입니다. 공유 전에 개인정보를 확인해 주세요.
-        </Text>
-        <Action label="이미지 공유" disabled={!ready || busy} onPress={() => exportCard('share')} />
-        <Action
-          label="사진에 저장"
-          secondary
-          disabled={!ready || busy}
-          onPress={() => exportCard('save')}
-        />
-        <Action label="다시 고르기" secondary disabled={busy} onPress={back} />
-      </View>
-    </ScrollView>
+          <Action label="이미지 공유" disabled={!ready || busy} onPress={() => exportCard('share')} />
+          <Action
+            label="사진에 저장"
+            secondary
+            disabled={!ready || busy}
+            onPress={() => exportCard('save')}
+          />
+          <Action label="다시 고르기" secondary disabled={busy} onPress={back} />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -239,7 +347,7 @@ export function TasteCard({ captures, loading }: { captures: CaptureItem[]; load
           <View style={styles.intro}>
             <Text style={styles.heading}>어떤 캡처를 담을까요?</Text>
             <Text style={styles.note}>
-              {MIN_GUIDE_CAPTURES}~{MAX_GUIDE_CAPTURES}장을 고르면 선택한 순서대로 배치하고 공통 태그를
+              {MIN_GUIDE_CAPTURES}~{MAX_GUIDE_CAPTURES}장을 고르면 사진을 순서대로 놓고 색과 공통 태그를
               찾아드립니다.
             </Text>
           </View>
@@ -327,7 +435,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   secondary: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   preview: { alignItems: 'center', gap: 16, paddingVertical: 12, backgroundColor: mat },
-  card: { padding: 16, backgroundColor: colors.background },
+  card: { padding: margin, backgroundColor: colors.background },
   line: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -337,8 +445,20 @@ const styles = StyleSheet.create({
   },
   brand: { fontSize: 15, color: colors.primary, fontWeight: '600' },
   title: { fontSize: 28, fontWeight: '600', color: colors.text, marginBottom: 14 },
-  row: { flex: 1, flexDirection: 'row', gap: 6 },
-  photo: { flex: 1, backgroundColor: mat, alignItems: 'center', justifyContent: 'center' },
+  palette: { flexDirection: 'row', height: 10, marginTop: 10, gap: 2 },
+  sentence: { fontSize: 15, lineHeight: 23, color: colors.text, marginTop: 14 },
+  field: {
+    fontFamily: 'SUIT-Regular',
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.background,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: rule,
+    minHeight: 48,
+  },
+  photo: { position: 'absolute', backgroundColor: mat, alignItems: 'center', justifyContent: 'center' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   tag: { fontSize: 14, color: colors.primary, fontWeight: '500', flexShrink: 1 },
 });
