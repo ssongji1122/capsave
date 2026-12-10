@@ -9,7 +9,6 @@ const MAX_TOKENS = 4000;
 const CERTS_TTL_MS = 60 * 60 * 1000;
 const DAILY_CAP = 40; // 하루(한국 시간) 분석 호출 상한. 로컬 서버의 MAX_CALLS와 같은 비용 상한입니다
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const COUNTER_TTL_S = 2 * 24 * 60 * 60;
 const CATEGORIES = ['갈 곳', '여행', '궁금한 정보', '물건', '기타'];
 const PROMPT =
   '사용자가 저장한 캡처 사진입니다. 사진에 실제로 보이는 내용만 정리하세요. ' +
@@ -67,12 +66,12 @@ export async function onRequestPost({ request, env }) {
   let image;
   try { ({ image } = JSON.parse(body)); } catch { return json(400, { error: 'badjson' }); }
   if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > MAX_BODY) return json(400, { error: 'noimage' });
-  // 하루 호출 수를 KV에 세고, 상한을 넘으면 Claude를 부르지 않습니다(KV가 없으면 열지 않습니다)
-  if (!env.USAGE) return json(503, { error: 'no-key' });
-  const dayKey = 'calls:' + new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
-  const used = Number((await env.USAGE.get(dayKey)) || 0);
-  if (used >= DAILY_CAP) return json(429, { error: 'limit' });
-  await env.USAGE.put(dayKey, String(used + 1), { expirationTtl: COUNTER_TTL_S });
+  // 하루 호출 수를 D1에서 한 문장으로 더하고 확인합니다. 상한에 닿았으면 더하지 않고 행도 돌려주지 않으므로 동시 요청에도 넘지 않습니다
+  if (!env.USAGE_DB) return json(503, { error: 'no-key' });
+  const day = new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
+  const row = await env.USAGE_DB.prepare('INSERT INTO usage (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 WHERE n < ?2 RETURNING n').bind(day, DAILY_CAP).first();
+  if (!row) return json(429, { error: 'limit' });
+  const used = row.n - 1;
   const [head, b64] = image.split(',', 2);
   const media = head.split(';')[0].split(':')[1];
   try {

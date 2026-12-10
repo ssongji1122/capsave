@@ -3,7 +3,8 @@ name = "scrave-design"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 
-# 하루 분석 호출 수를 세는 저장소(functions/api/analyze.js의 DAILY_CAP)
-[[kv_namespaces]]
-binding = "USAGE"
-id = "e8fabc8dcae74f82bf985d0557d2fb41"
+# 하루 분석 호출 수를 세는 DB(functions/api/analyze.js의 DAILY_CAP). 표는 tools/usage-schema.sql
+[[d1_databases]]
+binding = "USAGE_DB"
+database_name = "scrave-design-usage"
+database_id = "654e347d-4d10-4971-950f-eb9e8c1a176f"
