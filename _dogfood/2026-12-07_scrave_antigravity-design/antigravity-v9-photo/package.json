@@ -1,0 +1,8 @@
+{
+  "name": "scrave-design-pages",
+  "private": true,
+  "description": "scrave 시안을 Cloudflare Pages에 올릴 때 분석 함수가 쓰는 의존성입니다",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0"
+  }
+}

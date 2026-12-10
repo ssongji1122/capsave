@@ -84,7 +84,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* 무시 */ }
     window.dispatchEvent(new Event('uploads-changed'));
   };
-  const ERR_TEXT = { limit: '오늘 분석 횟수를 다 썼어요', 'no-key': '분석 서버가 꺼져 있어요', network: '분석 서버에 닿지 못했어요' };
+  const ERR_TEXT = { limit: '오늘 분석 횟수를 다 썼어요', 'no-key': '분석 서버가 꺼져 있어요', login: '로그인한 뒤에 분석할 수 있어요', network: '분석 서버에 닿지 못했어요' };
   window.analyzeUpload = async u => {
     if (u.kind !== 'image' || u.analysis || inflight.has(u.id)) return;
     inflight.add(u.id);
