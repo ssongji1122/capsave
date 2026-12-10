@@ -1,0 +1,9 @@
+# scrave 시안 Cloudflare Pages 설정. 비밀값(ANTHROPIC_API_KEY 등)은 여기에 적지 않고 `wrangler pages secret put`으로 넣습니다.
+name = "scrave-design"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# 하루 분석 호출 수를 세는 저장소(functions/api/analyze.js의 DAILY_CAP)
+[[kv_namespaces]]
+binding = "USAGE"
+id = "e8fabc8dcae74f82bf985d0557d2fb41"

@@ -7,6 +7,9 @@ const MODEL = 'claude-opus-5-5';
 const MAX_BODY = 4 * 1024 * 1024; // 요청 크기 상한(사진은 화면에서 긴 변 1000px로 줄여 보냅니다)
 const MAX_TOKENS = 4000;
 const CERTS_TTL_MS = 60 * 60 * 1000;
+const DAILY_CAP = 40; // 하루(한국 시간) 분석 호출 상한. 로컬 서버의 MAX_CALLS와 같은 비용 상한입니다
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const COUNTER_TTL_S = 2 * 24 * 60 * 60;
 const CATEGORIES = ['갈 곳', '여행', '궁금한 정보', '물건', '기타'];
 const PROMPT =
   '사용자가 저장한 캡처 사진입니다. 사진에 실제로 보이는 내용만 정리하세요. ' +
@@ -59,9 +62,17 @@ export async function onRequestPost({ request, env }) {
   if (!(await verifyAccess(request, env))) return json(403, { error: 'login' });
   if (!env.ANTHROPIC_API_KEY) return json(503, { error: 'no-key' });
   if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'too-large' });
+  const body = await request.text();
+  if (body.length > MAX_BODY) return json(413, { error: 'too-large' });
   let image;
-  try { ({ image } = await request.json()); } catch { return json(400, { error: 'badjson' }); }
+  try { ({ image } = JSON.parse(body)); } catch { return json(400, { error: 'badjson' }); }
   if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > MAX_BODY) return json(400, { error: 'noimage' });
+  // 하루 호출 수를 KV에 세고, 상한을 넘으면 Claude를 부르지 않습니다(KV가 없으면 열지 않습니다)
+  if (!env.USAGE) return json(503, { error: 'no-key' });
+  const dayKey = 'calls:' + new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
+  const used = Number((await env.USAGE.get(dayKey)) || 0);
+  if (used >= DAILY_CAP) return json(429, { error: 'limit' });
+  await env.USAGE.put(dayKey, String(used + 1), { expirationTtl: COUNTER_TTL_S });
   const [head, b64] = image.split(',', 2);
   const media = head.split(';')[0].split(':')[1];
   try {
@@ -80,7 +91,7 @@ export async function onRequestPost({ request, env }) {
     });
     if (res.stop_reason === 'refusal') return json(422, { error: 'refusal' });
     const text = res.content.find(b => b.type === 'text').text;
-    console.log(`[analyze] in=${res.usage.input_tokens} out=${res.usage.output_tokens}`);
+    console.log(`[analyze] ${used + 1}/${DAILY_CAP} in=${res.usage.input_tokens} out=${res.usage.output_tokens}`);
     return json(200, JSON.parse(text));
   } catch (e) {
     console.log('[analyze] error', e.status || '', e.message);
