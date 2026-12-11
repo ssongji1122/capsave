@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>my craves — 게스트 캡처를 계정으로 옮기기 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<link rel="stylesheet" href="shell.css?v=20261208s" />
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-forest" role="application" aria-label="게스트 캡처를 계정으로 옮기기">
+  <header class="top-bar">
+    <a href="10-landing-and-login.html#login" class="top-link">← 로그인</a>
+    <span class="top-label">로그인됨</span>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="계정으로 옮기기 단계">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="ask" aria-selected="true">확인</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="moving" aria-selected="false">옮기는 중</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="done" aria-selected="false">완료</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="limit" aria-selected="false">다 못 옮길 때</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-ask">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display" data-count="0"></span>
+        <span class="photo-plate-sub">이 기기에 있는 캡처</span>
+      </div>
+      <h1 class="page-title">캡처 <span class="num-unit"><span data-count="0"></span>개</span>를 계정으로 옮길까요?</h1>
+      <p class="lead">지금까지는 이 기기에만 보관했어요. 계정으로 옮기면 다른 기기에서도 같은 보관함을 볼 수 있어요.</p>
+      <div class="stat-3 num-tab">
+        <div class="stat-cell"><div class="stat-val" data-group="place">03</div><div>갈 곳</div></div>
+        <div class="stat-cell"><div class="stat-val" data-group="travel">02</div><div>여행</div></div>
+        <div class="stat-cell"><div class="stat-val" data-group="other">03</div><div>물건 · 정보 등</div></div>
+      </div>
+      <p style="margin-top:14px;">사진과 정리한 내용을 함께 옮겨요. 남긴 이유와 메모는 이 기기에 그대로 있어요.</p>
+      <button type="button" class="rect-btn solid" data-go="moving">옮기기</button>
+      <a href="01-vault-mobile.html" class="rect-btn">나중에</a>
+    </section>
+
+    <section class="view" hidden id="view-moving">
+      <div class="photo-plate plate-wide" role="img" aria-label="옮기는 중">
+        <span class="photo-plate-display">05 / <span data-count="0"></span></span>
+        <span class="photo-plate-sub">옮기는 중</span>
+      </div>
+      <h1 class="page-title">계정으로 옮기고 있어요</h1>
+      <p class="lead">화면을 닫아도 이어서 옮겨요. 옮기지 못한 캡처는 이 기기에 그대로 남아요.</p>
+      <div class="blank"></div>
+      <div class="quota-row"><span>진행</span><span class="num-unit">5 / <span data-count="0"></span></span></div>
+      <div class="bar"><span style="width:62%;"></span></div>
+      <button type="button" class="rect-btn solid" data-go="done">완료 화면 보기</button>
+    </section>
+
+    <section class="view" hidden id="view-done" data-field="field-sky">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display"><span data-count="0"></span> / <span data-count="0"></span></span>
+        <span class="photo-plate-sub">옮김</span>
+      </div>
+      <h1 class="page-title"><span class="num-unit"><span data-count="0"></span>개</span>를 계정으로 옮겼어요</h1>
+      <p class="lead">이제 다른 기기에서 로그인해도 같은 캡처가 보여요. 계정 보관함은 <span class="num-unit"><span data-count="0"></span> / 100장</span>이에요.</p>
+      <div class="blank"></div>
+      <a href="01-vault-mobile.html" class="rect-btn solid">홈으로</a>
+      <a href="09-settings-and-account.html" class="rect-btn">계정 설정 보기</a>
+    </section>
+
+    <section class="view" hidden id="view-limit" data-field="field-butter">
+      <h1 class="page-title" style="margin-top:0;"><span class="num-unit">4개</span>만 옮길 수 있어요</h1>
+      <p class="lead">계정 보관함이 <span class="num-unit">96 / 100장</span>이라 <span class="num-unit">4장</span>이 남았어요. 옮길 캡처를 골라 주세요. 고르지 않은 캡처는 이 기기에 그대로 있어요.</p>
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">옮길 캡처</h2><span class="ed-num" id="pick-count">04 / 04</span></div>
+        <button type="button" class="list-row pick" aria-pressed="true"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-cafe-01" style="width:44px;" role="img" aria-label="성수 로스터리 오르빗"></span><span class="row-main"><span class="row-name">성수 로스터리 오르빗</span><br />갈 곳</span></button>
+        <button type="button" class="list-row pick" aria-pressed="true"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-jeju-stay" style="width:44px;" role="img" aria-label="제주 애월 스테이 모래결"></span><span class="row-main"><span class="row-name">제주 애월 스테이 모래결</span><br />여행</span></button>
+        <button type="button" class="list-row pick" aria-pressed="true"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-earphones" style="width:44px;" role="img" aria-label="무선 이어폰 S-400"></span><span class="row-main"><span class="row-name">무선 이어폰 S-400</span><br />물건</span></button>
+        <button type="button" class="list-row pick" aria-pressed="true"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-recipe" style="width:44px;" role="img" aria-label="토마토 된장 파스타"></span><span class="row-main"><span class="row-name">토마토 된장 파스타</span><br />궁금한 정보</span></button>
+        <button type="button" class="list-row pick" aria-pressed="false"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-bookstore" style="width:44px;" role="img" aria-label="한남 서점 페이퍼룸"></span><span class="row-main"><span class="row-name">한남 서점 페이퍼룸</span><br />갈 곳</span></button>
+        <button type="button" class="list-row pick" aria-pressed="false"><span class="pick-mark" aria-hidden="true"></span><span class="thumb " style="width:44px;" role="img" aria-label="인천 → 후쿠오카 항공권">ICN</span><span class="row-main"><span class="row-name">인천 → 후쿠오카 항공권</span><br />여행</span></button>
+        <button type="button" class="list-row pick" aria-pressed="false"><span class="pick-mark" aria-hidden="true"></span><span class="thumb photo-cafe-02" style="width:44px;" role="img" aria-label="연남 커피 바 하루"></span><span class="row-main"><span class="row-name">연남 커피 바 하루</span><br />갈 곳</span></button>
+        <button type="button" class="list-row pick" aria-pressed="false"><span class="pick-mark" aria-hidden="true"></span><span class="thumb " style="width:44px;" role="img" aria-label="실무용 AI 리서치 툴 6종">AI</span><span class="row-main"><span class="row-name">실무용 AI 리서치 툴 6종</span><br />궁금한 정보</span></button>
+        
+      </section>
+      <button type="button" class="rect-btn solid num-tab" id="move-picked"><span><span class="num-unit">4개</span> 옮기기</span></button>
+      <div class="text-links">
+        <a href="01-vault-mobile.html" class="text-act">오래된 캡처 정리하러 가기</a>
+        <a href="01-vault-mobile.html" class="text-act">나중에</a>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js?v=20261208s"></script>
+<script>
+  function refreshGroups() {
+    const groups = { place:3, travel:2, other:3 };
+    for (const u of getUploads()) {
+      const key = {'갈 곳':'place','여행':'travel'}[u.analysis?.category] || 'other';
+      groups[key]++;
+    }
+    document.querySelectorAll('[data-group]').forEach(el => {
+      el.textContent = String(groups[el.dataset.group]).padStart(2, '0');
+    });
+  }
+  refreshGroups();
+  window.addEventListener('uploads-changed', refreshGroups);
+  window.addEventListener('storage', refreshGroups);
+  const MAX = 4;
+  const rows = [...document.querySelectorAll('.pick')];
+  function sync() {
+    const n = rows.filter(r => r.getAttribute('aria-pressed') === 'true').length;
+    document.getElementById('pick-count').textContent = String(n).padStart(2, '0') + ' / 04';
+    const btn = document.getElementById('move-picked');
+    btn.disabled = n === 0;
+    btn.innerHTML = '<span><span class="num-unit">' + n + '개</span> 옮기기</span>';
+  }
+  rows.forEach(r => { r.onclick = () => {
+    const on = r.getAttribute('aria-pressed') === 'true';
+    const n = rows.filter(x => x.getAttribute('aria-pressed') === 'true').length;
+    if (!on && n >= MAX) { toast('남은 4장까지만 고를 수 있어요'); return; }
+    r.setAttribute('aria-pressed', String(!on));
+    sync();
+  }; });
+  document.getElementById('move-picked').onclick = () => showView('moving');
+</script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

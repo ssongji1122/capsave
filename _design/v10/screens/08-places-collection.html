@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>Scrave — 장소·텍스트 모아보기와 가이드 만들기 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a {
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
+  }
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--f-body);
+    outline-offset: 2px;
+  }
+
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .top-link {
+    min-height: 44px;
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .seg-tabs {
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .seg-btn {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--card-pad-top) var(--pad-x) 144px;
+  }
+
+  .wordmark-head {
+    font-family: var(--font-serif);
+    font-size: var(--type-wordmark);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    letter-spacing: var(--track-wordmark);
+    color: var(--f-title);
+    margin-bottom: var(--card-gap-wordmark);
+  }
+
+  .builder-head {
+    padding-bottom: 12px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    margin-bottom: 8px;
+  }
+  .builder-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sec-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+  }
+
+  .days-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 6px;
+  }
+  .days-row::-webkit-scrollbar { display: none; }
+  .day-opt {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .day-opt.active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .pick-row {
+    width: 100%;
+    border: none;
+    border-bottom: var(--border-thin) solid var(--f-line);
+    background: var(--clear);
+    color: var(--f-body);
+    padding: 16px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pick-row:hover { background: var(--f-tint); }
+  }
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--type-footer);
+  }
+  .pick-row.selected .check-box {
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    border-color: var(--f-cta-bg);
+  }
+
+  .row-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+    margin-top: 4px;
+  }
+
+  .text-row {
+    padding: 18px 0;
+    border-bottom: var(--border-thin) solid var(--f-line);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .colophon {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+
+  .draft-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 48px;
+    background: var(--f-tint);
+    border-top: var(--border-thin) solid var(--f-line-strong);
+    padding: 10px var(--pad-x);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 15;
+  }
+  .draft-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border: var(--border-thin) solid var(--f-cta-bg);
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    font-size: var(--type-body);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .draft-btn.disabled {
+    background: var(--clear);
+    color: var(--f-body);
+    border-color: var(--f-line);
+    pointer-events: none;
+  }
+
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    padding: 0 var(--pad-x);
+    background: var(--f-bg);
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .dock-link {
+    min-height: 44px;
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dock-link.active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  }
+</style>
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-forest" role="application" aria-label="Scrave 장소·텍스트 모아보기">
+  <header class="top-bar">
+    <span>장소 · 텍스트</span>
+    <a href="04-map-and-place.html" class="top-link">지도로 전환</a>
+  </header>
+
+  <div class="seg-tabs" role="tablist">
+    <button type="button" class="seg-btn num-tab active" id="tab-place" role="tab" aria-selected="true">장소 05</button>
+    <button type="button" class="seg-btn num-tab" id="tab-text" role="tab" aria-selected="false">텍스트 03</button>
+    <a href="05-guide-draft-and-share.html" class="seg-btn num-tab">내 가이드 02/20</a>
+  </div>
+
+  <main class="viewport">
+
+    <section id="panel-place">
+      <div class="builder-head">
+        <div class="builder-row">
+          <h1 class="sec-title">가이드 만들기</h1>
+          <span class="num-unit" id="sel-summary">03장 · 03곳</span>
+        </div>
+        <div class="days-row" role="group" aria-label="여행 일정 길이 선택">
+          <button type="button" class="day-opt num-tab active" aria-pressed="true">당일</button>
+          <button type="button" class="day-opt num-tab" aria-pressed="false">1박 2일</button>
+          <button type="button" class="day-opt num-tab" aria-pressed="false">2박 3일</button>
+          <button type="button" class="day-opt num-tab" aria-pressed="false">3박 4일</button>
+          <button type="button" class="day-opt num-tab" aria-pressed="false">7박</button>
+        </div>
+      </div>
+
+      <div id="place-list"></div>
+
+      <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+
+    <section id="panel-text" hidden>
+      <h1 class="sec-title">텍스트 모아보기</h1>
+      <p style="padding-bottom:14px;border-bottom:1px solid var(--f-line-strong);" class="num-tab">
+        AI 정보, 코드, 레시피, 기사 등 텍스트 캡처 <span class="num-unit">03장</span>을 모아 두었어요.
+        <a href="15-texts-collection.html" style="min-height:44px;display:flex;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:5px;">본문까지 펼쳐서 보기</a>
+      </p>
+      <a href="02-capture-detail.html#ear" class="text-row">
+        <div class="num-tab">03 · 물건 · 텍스트 · <span class="num-unit">2026.12.05</span></div>
+        <div class="row-title">무선 이어폰 S-400</div>
+        <p style="margin-top:6px;">멀티포인트 <span class="num-unit">2대</span>, 통화 잡음 억제 <span class="num-unit">46dB</span>, 무게 <span class="num-unit">5.4g</span> 비교 정리.</p>
+      </a>
+      <a href="02-capture-detail.html#recipe" class="text-row">
+        <div class="num-tab">04 · 궁금한 정보 · 텍스트 · <span class="num-unit">2026.12.04</span></div>
+        <div class="row-title">토마토 된장 파스타</div>
+        <p style="margin-top:6px;">방울토마토 <span class="num-unit">15알</span>, 된장 반 큰술, 마늘 <span class="num-unit">4쪽</span>, 면수 <span class="num-unit">120ml</span> 조리.</p>
+      </a>
+      <a href="02-capture-detail.html#ai" class="text-row">
+        <div class="num-tab">08 · 궁금한 정보 · 텍스트 · <span class="num-unit">2026.11.24</span></div>
+        <div class="row-title">실무용 AI 리서치 툴 6종</div>
+        <p style="margin-top:6px;">출처 인용 검증·PDF 요약·문서 비교 도구별 무료 한도 요약.</p>
+      </a>
+      <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+  </main>
+
+  <div class="draft-footer" id="draft-footer">
+    <div style="min-width:0;">
+      <div id="footer-day">당일 일정 선택됨</div>
+      <div class="num-unit" id="footer-count">03장 · 장소 03곳 선택</div>
+    </div>
+    <a href="05-guide-draft-and-share.html" class="draft-btn" id="make-draft-btn">초안 만들기</a>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-link">보관함</a>
+    <a href="04-map-and-place.html" class="dock-link">지도</a>
+    <a href="08-places-collection.html" class="dock-link active" aria-current="page">모아보기</a>
+    <a href="05-guide-draft-and-share.html" class="dock-link">가이드</a>
+    <a href="09-settings-and-account.html" class="dock-link">설정</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const PLACE_ITEMS = [
+    { id: 1, num: '01', cat: '갈 곳', title: '성수 로스터리 오르빗', addr: '서울 성동구 연무장길 41-8', date: '2026.12.10', checked: true },
+    { id: 5, num: '05', cat: '갈 곳', title: '한남 서점 페이퍼룸', addr: '서울 용산구 이태원로54길 18', date: '일정 없음', checked: true },
+    { id: 7, num: '07', cat: '갈 곳', title: '연남 커피 바 하루', addr: '서울 마포구 동교로 243-12', date: '일정 없음', checked: true },
+    { id: 6, num: '06', cat: '여행', title: '인천 → 후쿠오카 항공권', addr: '인천국제공항 T1 → 후쿠오카 공항 · 편명 KR804', date: '2026.12.09', checked: false },
+    { id: 2, num: '02', cat: '여행', title: '제주 애월 스테이 모래결', addr: '제주 제주시 애월읍 애월해안로 612', date: '2026.12.19', checked: false }
+  ];
+
+  function renderPlaces() {
+    const selected = PLACE_ITEMS.filter(p => p.checked);
+    const pad = String(selected.length).padStart(2, '0');
+    document.getElementById('sel-summary').textContent = `${pad}장 · ${pad}곳`;
+    document.getElementById('footer-count').textContent = `${pad}장 · 장소 ${pad}곳 선택`;
+    const btn = document.getElementById('make-draft-btn');
+    btn.classList.toggle('disabled', selected.length < 2);
+    btn.textContent = selected.length < 2 ? '2장 이상 선택' : '초안 만들기';
+
+    document.getElementById('place-list').innerHTML = PLACE_ITEMS.map(p => `
+      <button type="button" class="pick-row ${p.checked ? 'selected' : ''}" onclick="togglePlace(${p.id})" aria-pressed="${p.checked}">
+        <span class="check-box" aria-hidden="true">${p.checked ? '✓' : ''}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="num-unit">${p.num} · ${p.cat} · ${p.date}</div>
+          <div class="row-title">${p.title}</div>
+          <div style="margin-top:4px;">${p.addr}</div>
+        </div>
+      </button>
+    `).join('');
+  }
+
+  window.togglePlace = (id) => {
+    const item = PLACE_ITEMS.find(x => x.id === id);
+    item.checked = !item.checked;
+    renderPlaces();
+  };
+
+  document.querySelectorAll('.day-opt').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.day-opt').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-pressed', String(x === c)); });
+      c.classList.add('active');
+      document.getElementById('footer-day').textContent = `${c.textContent} 일정 선택됨`;
+    };
+  });
+
+  document.getElementById('tab-place').onclick = () => {
+    document.getElementById('tab-place').classList.add('active');
+    document.getElementById('tab-place').setAttribute('aria-selected', 'true');
+    document.getElementById('tab-text').classList.remove('active');
+    document.getElementById('tab-text').setAttribute('aria-selected', 'false');
+    document.getElementById('panel-place').hidden = false;
+    document.getElementById('panel-text').hidden = true;
+    document.getElementById('draft-footer').style.display = 'flex';
+  };
+  document.getElementById('tab-text').onclick = () => {
+    document.getElementById('tab-text').classList.add('active');
+    document.getElementById('tab-text').setAttribute('aria-selected', 'true');
+    document.getElementById('tab-place').classList.remove('active');
+    document.getElementById('tab-place').setAttribute('aria-selected', 'false');
+    document.getElementById('panel-place').hidden = true;
+    document.getElementById('panel-text').hidden = false;
+    document.getElementById('draft-footer').style.display = 'none';
+  };
+
+  renderPlaces();
+</script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

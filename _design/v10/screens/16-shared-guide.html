@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>my craves — 공유 가이드 공개 페이지 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<link rel="stylesheet" href="shell.css?v=20261208s" />
+<style>
+  .mini-map { position: relative; height: 180px; margin-top: 22px; background: var(--f-plate); overflow: hidden; }
+  .map-pin { position: absolute; transform: translate(-50%, -50%); padding: 4px 10px; background: var(--f-cta-bg); color: var(--f-cta-fg); font-size: var(--type-footer); white-space: nowrap; }
+  .order-list { margin-top: 14px; display: grid; gap: 0; }
+  .order-list a { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--f-body); text-decoration: none; border-bottom: var(--border-thin) solid var(--f-line); }
+  .stop-card { margin: 22px calc(var(--pad-x) * -1) 0; padding: var(--card-pad-top) var(--pad-x) var(--card-pad-bottom); background: var(--f-bg); color: var(--f-body); }
+  .stop-card .photo-fill { aspect-ratio: 346 / 300; }
+  .stop-card .src { margin-top: 6px; }
+</style>
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body data-nav="public">
+<div class="app-shell field-forest" role="application" aria-label="공유 가이드 공개 페이지">
+  <header class="top-bar">
+    <span class="top-label">공유 가이드 · 로그인 없이 보기</span>
+    <button type="button" class="top-link" onclick="shareGuide()">링크 복사</button>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="공유 상태">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="open" aria-selected="true">공개 중</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="closed" aria-selected="false">공유가 꺼진 링크</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-open">
+      <div class="kicker">서울 · 성수 · 한남 · 연남 · 당일</div>
+      <h1 class="page-title" style="margin-top:6px;">서울 주말 커피·책 산책</h1>
+      <p class="lead">성수동에서 시작해 한남동을 거쳐 연남동에서 마무리하는 당일 동선이에요.</p>
+      <div class="kicker" data-desk="head">장소 3곳 · 마지막 확인 12월 7일</div>
+      <div class="mini-map" data-route-map data-stops="1,5,7" data-desk="head" role="img" aria-label="추천 순서 지도. 01 성수, 02 한남, 03 연남">
+        <span class="sketch-label">약도</span>
+        <svg width="100%" height="100%" viewBox="0 0 346 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 270 72 Q 190 98 170 110 Q 116 82 76 60" fill="none" stroke="var(--f-body)" stroke-width="1.5" stroke-dasharray="6 4" />
+        </svg>
+        <span class="map-pin num-tab" style="left:78%;top:40%;">01 성수</span>
+        <span class="map-pin num-tab" style="left:49%;top:62%;">02 한남</span>
+        <span class="map-pin num-tab" style="left:22%;top:34%;">03 연남</span>
+      </div>
+      <nav class="order-list num-tab" data-desk="head" aria-label="추천 순서">
+        <a href="#stop-1"><span>01 · 성수 로스터리 오르빗</span><span class="num-unit">09:30</span></a>
+        <a href="#stop-2"><span>02 · 한남 서점 페이퍼룸</span><span class="num-unit">11:30</span></a>
+        <a href="#stop-3"><span>03 · 연남 커피 바 하루</span><span class="num-unit">14:00</span></a>
+      </nav>
+      <article class="stop-card field-sky" id="stop-1">
+        <div class="photo-fill photo-cafe-01" role="img" aria-label="성수 로스터리 오르빗 사진"></div>
+        <div class="src">사진 출처 · 만든 사람이 저장한 캡처</div>
+        <div class="ed-head" style="margin-top:var(--card-gap-title);margin-bottom:0;"><h2 class="ed-title">성수 로스터리 오르빗</h2><span class="ed-num">01</span></div>
+        <div class="num-tab" style="margin-top:4px;">카페 · 추천 시간 <span class="num-unit">09:30 - 11:00</span></div>
+        <p style="margin-top:12px;max-width:var(--card-body-w);">오전 햇빛이 드는 6인 바 좌석이 있어요. 에티오피아 게이샤 드립을 마시며 하루 동선을 정리하기 좋아요.</p>
+        <div class="facts num-tab">
+          <div>주소 · 서울 성동구 연무장길 41-8</div>
+          <div>영업시간 · <span class="num-unit">매일 09:00 - 20:00</span> (화 휴무)</div>
+          <div>가기 전 확인 · 주말 오전 <span class="num-unit">10시</span> 뒤에는 바 좌석이 자주 차요</div>
+
+        </div>
+        <div class="text-links">
+          <a class="text-act" href="https://map.naver.com/p/search/서울 성동구 연무장길 41-8" target="_blank" rel="noopener">지도 앱에서 보기</a>
+          <button type="button" class="text-act" onclick="clipboardWrite('서울 성동구 연무장길 41-8', '주소를 복사했어요.')">주소 복사</button>
+        </div>
+      </article>
+      <article class="stop-card field-butter" id="stop-2">
+        <div class="photo-fill photo-bookstore" role="img" aria-label="한남 서점 페이퍼룸 사진"></div>
+        <div class="src">사진 출처 · 만든 사람이 저장한 캡처</div>
+        <div class="ed-head" style="margin-top:var(--card-gap-title);margin-bottom:0;"><h2 class="ed-title">한남 서점 페이퍼룸</h2><span class="ed-num">02</span></div>
+        <div class="num-tab" style="margin-top:4px;">서점 · 추천 시간 <span class="num-unit">11:30 - 12:30</span></div>
+        <p style="margin-top:12px;max-width:var(--card-body-w);">건축 서적과 빈티지 사진집을 중심으로 서가를 꾸리는 독립 서점이에요. 이층 사진집 코너가 조용해요.</p>
+        <div class="facts num-tab">
+          <div>주소 · 서울 용산구 이태원로54길 18</div>
+          <div>영업시간 · <span class="num-unit">11:00 - 19:30</span> (월 휴무)</div>
+          <div>가기 전 확인 · 사진집은 포장을 뜯지 않고 견본만 볼 수 있어요</div>
+
+        </div>
+        <div class="text-links">
+          <a class="text-act" href="https://map.naver.com/p/search/서울 용산구 이태원로54길 18" target="_blank" rel="noopener">지도 앱에서 보기</a>
+          <button type="button" class="text-act" onclick="clipboardWrite('서울 용산구 이태원로54길 18', '주소를 복사했어요.')">주소 복사</button>
+        </div>
+      </article>
+      <article class="stop-card field-charcoal" id="stop-3">
+        <div class="photo-fill photo-cafe-02" role="img" aria-label="연남 커피 바 하루 사진"></div>
+        <div class="src">사진 출처 · 만든 사람이 저장한 캡처</div>
+        <div class="ed-head" style="margin-top:var(--card-gap-title);margin-bottom:0;"><h2 class="ed-title">연남 커피 바 하루</h2><span class="ed-num">03</span></div>
+        <div class="num-tab" style="margin-top:4px;">카페 · 추천 시간 <span class="num-unit">14:00 - 15:00</span></div>
+        <p style="margin-top:12px;max-width:var(--card-body-w);">동교로 골목 안쪽에 있는 에스프레소와 필터 커피 바예요. 산책을 마무리하며 들르기 좋아요.</p>
+        <div class="facts num-tab">
+          <div>주소 · 서울 마포구 동교로 골목 안쪽 (지도 앱에서 확인)</div>
+          <div>영업시간 · 주말 <span class="num-unit">11:20</span>부터 원격 줄서기</div>
+          <div>가기 전 확인 · 영업시간은 공식 자료에서 확인하지 못했어요</div>
+
+        </div>
+        <div class="text-links">
+          <a class="text-act" href="https://map.naver.com/p/search/서울 마포구 동교로 골목 안쪽" target="_blank" rel="noopener">지도 앱에서 보기</a>
+          <button type="button" class="text-act" onclick="clipboardWrite('서울 마포구 동교로 골목 안쪽', '주소를 복사했어요.')">주소 복사</button>
+        </div>
+      </article>
+      <div class="framed-box" style="margin-top:22px;">
+        <div class="box-title">AI가 만든 초안을 만든 사람이 확인했어요</div>
+        <p style="margin-top:4px;">주소와 영업시간은 <span class="num-unit">2026.12.07</span>에 공식 자료와 맞춰 봤어요. 추천 시간과 순서는 AI가 제안한 동선이에요. 가기 전에 한 번 더 확인해 주세요.</p>
+      </div>
+      <button type="button" class="rect-btn solid" onclick="shareGuide()">이 가이드 공유하기</button>
+      <a href="10-landing-and-login.html" class="rect-btn">내 캡처로 가이드 만들기</a>
+    <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+
+    <section class="view" hidden id="view-closed" data-field="field-charcoal">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">공유 종료</span>
+        <span class="photo-plate-sub">공유 꺼짐</span>
+      </div>
+      <h1 class="page-title">이 가이드는 지금 볼 수 없어요</h1>
+      <p class="lead">만든 사람이 링크 공유를 꺼 두었어요. 다시 켜면 같은 주소로 볼 수 있어요.</p>
+      <div class="blank"></div>
+      <a href="10-landing-and-login.html" class="rect-btn solid">my craves 둘러보기</a>
+      <a href="05-guide-draft-and-share.html" class="rect-btn">내 가이드라면 공유 켜기</a>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js?v=20261208s"></script>
+<script src="route-cache.js?v=20261208s"></script>
+<script src="route-map.js?v=20261208s"></script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

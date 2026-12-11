@@ -12,16 +12,20 @@ interface Props {
 const sections = [{ id: 'all' as const, label: '전체' }, ...ARCHIVE_SECTIONS];
 
 export function ArchiveSections({ value, counts, onChange }: Props) {
-  return (
-    <nav aria-label="캡처 종류" className="mx-3 flex gap-2 overflow-x-auto whitespace-nowrap p-1 [scrollbar-width:none]">
-      {sections.map(section => (
-        <button key={section.id} type="button" aria-pressed={value === section.id}
-          onClick={() => onChange(section.id)}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm text-text-secondary aria-pressed:border-text-primary aria-pressed:bg-text-primary aria-pressed:font-semibold aria-pressed:text-surface">
-          {section.id !== 'all' && <CategoryShape section={section.id} />}
-          {section.label} {counts[section.id]}
-        </button>
-      ))}
-    </nav>
-  );
+  return <div role="tablist" aria-label="캡처 종류" className="vault-links">
+    {sections.map((section, index) => <button key={section.id} type="button" role="tab"
+      aria-selected={value === section.id} tabIndex={value === section.id ? 0 : -1}
+      onClick={() => onChange(section.id)} onKeyDown={event => {
+        const last = sections.length - 1;
+        const next = { ArrowLeft: (index + last) % sections.length, ArrowRight: (index + 1) % sections.length,
+          Home: 0, End: last }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        onChange(sections[next].id);
+        event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
+      }}>
+      {section.id !== 'all' && <CategoryShape section={section.id} />}
+      {section.label} {counts[section.id]}
+    </button>)}
+  </div>;
 }
