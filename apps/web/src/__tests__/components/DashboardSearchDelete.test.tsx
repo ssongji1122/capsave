@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CaptureItem } from '@scrave/shared';
 import HomePage from '@/app/(app)/dashboard/page';
 
@@ -45,6 +45,18 @@ function capture(
 }
 
 describe('dashboard search results', () => {
+  // jsdom 20 has no native dialog methods; preserve the browser's open/closed semantics.
+  beforeAll(() => {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: { configurable: true, value(this: HTMLDialogElement) { this.setAttribute('open', ''); } },
+      close: { configurable: true, value(this: HTMLDialogElement) { this.removeAttribute('open'); } },
+    });
+  });
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  });
+
   beforeEach(() => {
     sessionStorage.clear();
     vi.useRealTimers();
@@ -66,6 +78,35 @@ describe('dashboard search results', () => {
     vi.unstubAllGlobals();
   });
 
+  it('sorts posters from the drawer and returns keyboard focus on Escape', () => {
+    const first = capture(1, '최근 저장', { createdAt: '2026-11-11' });
+    const due = capture(2, '가까운 일정', { places: [{ name: '서울', date: '2099-01-10' }] });
+    mocks.useCaptures.mockReturnValue({ captures: [first, due], isAuthReady: true, isAuthenticated: true });
+    render(<HomePage />);
+    const trigger = screen.getByRole('button', { name: /검색 · 분류 · 정렬/ });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const drawer = screen.getByRole('dialog', { name: '보관함 도구' });
+    fireEvent.change(within(drawer).getByLabelText('카드 정렬'), { target: { value: 'upcoming' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.getAllByRole('article')[0].querySelector('h2')?.textContent).toBe(due.title);
+  });
+
+  it('shows the related original and lets its match reason select a new anchor', () => {
+    const first = capture(1, '기준 메모', { tags: ['서점'], createdAt: '2026-11-11' });
+    const next = capture(2, '연결 메모', { tags: ['서점'] });
+    mocks.useCaptures.mockReturnValue({ captures: [first, next], isAuthReady: true, isAuthenticated: true });
+    render(<HomePage />);
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
+    const drawer = within(screen.getByRole('dialog', { name: '보관함 도구' }));
+    fireEvent.change(drawer.getByLabelText('카드 정렬'), { target: { value: 'related' } });
+    expect(drawer.getByAltText('연결 메모 원본').getAttribute('src')).toBe(next.imageUrl);
+    fireEvent.click(drawer.getByRole('button', { name: /연결 메모.*같은 태그/ }));
+    expect(drawer.getByLabelText('연관 기준 카드')).toHaveProperty('value', '2');
+  });
+
   it('counts current-month saves before filtering and restores a saved search', async () => {
     sessionStorage.setItem('scrave_dashboard_search_query', '기록');
     const recent = capture(1, '새 기록', { createdAt: new Date().toISOString() });
@@ -77,8 +118,8 @@ describe('dashboard search results', () => {
     expect(screen.getByText('이번 달에 1장을 모았어요')).toBeTruthy();
     expect(screen.getByRole('searchbox')).toHaveProperty('value', '기록');
     await screen.findByLabelText('검색 근거');
-    expect(document.querySelector('article[data-cover="true"]')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
@@ -87,12 +128,13 @@ describe('dashboard search results', () => {
     const recent = capture(2, '최근에 저장한 장소', { category: 'place', confidence: 0.2, places: [{ name: '서울' }], createdAt: '2026-12-01' });
     mocks.useCaptures.mockReturnValue({ captures: [old, recent], isAuthReady: true, isAuthenticated: true });
     render(<HomePage />);
-    const coverTitle = () => document.querySelector('article[data-cover="true"] h3')?.textContent;
+    const coverTitle = () => document.querySelector('.vault-poster h2')?.textContent;
     expect(coverTitle()).toBe(recent.title);
     expect(screen.getAllByRole('heading', { name: recent.title })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: '궁금한 정보 1' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
+    fireEvent.click(screen.getByRole('tab', { name: '궁금한 정보 1' }));
     expect(coverTitle()).toBe(old.title);
-    fireEvent.click(screen.getByRole('button', { name: '여행 0' }));
+    fireEvent.click(screen.getByRole('tab', { name: '여행 0' }));
     expect(coverTitle()).toBeUndefined();
   });
 
@@ -139,15 +181,14 @@ describe('dashboard search results', () => {
 
     render(React.createElement(HomePage));
 
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox', { name: '캡처 검색' }), {
       target: { value: '삭제' },
     });
 
     await waitFor(() => expect(searchCaptures).toHaveBeenCalledWith('삭제'));
-    await screen.findByRole('heading', { name: '삭제할 검색 결과' });
-
-    fireEvent.click(screen.getByRole('button', { name: '더 보기' }));
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    fireEvent.click(await screen.findByRole('button', { name: '삭제할 검색 결과 상세 보기' }));
     fireEvent.click(screen.getByRole('button', { name: '삭제할 검색 결과 삭제' }));
 
     await waitFor(() => expect(deleteCapture).toHaveBeenCalledWith(1));
@@ -198,7 +239,7 @@ describe('dashboard search results', () => {
 
     render(React.createElement(HomePage));
 
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox', { name: '캡처 검색' }), {
       target: { value: '우도' },
     });
@@ -232,15 +273,14 @@ describe('dashboard search results', () => {
 
     render(React.createElement(HomePage));
 
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox', { name: '캡처 검색' }), {
       target: { value: '삭제 실패' },
     });
 
     await waitFor(() => expect(searchCaptures).toHaveBeenCalledWith('삭제 실패'));
-    await screen.findByRole('heading', { name: '삭제 실패 검색 결과' });
-
-    fireEvent.click(screen.getByRole('button', { name: '더 보기' }));
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    fireEvent.click(await screen.findByRole('button', { name: '삭제 실패 검색 결과 상세 보기' }));
     fireEvent.click(screen.getByRole('button', { name: '삭제 실패 검색 결과 삭제' }));
 
     await waitFor(() => expect(deleteCapture).toHaveBeenCalledWith(3));
@@ -276,14 +316,14 @@ describe('dashboard search results', () => {
 
     render(React.createElement(HomePage));
 
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox', { name: '캡처 검색' }), {
       target: { value: '재분류' },
     });
 
     await waitFor(() => expect(searchCaptures).toHaveBeenCalledWith('재분류'));
-    await screen.findByText('확인 필요');
-    expect(screen.getByLabelText('검색 근거').textContent).toContain('제목에서 찾음: 재분류할 검색 결과');
+    fireEvent.click(await screen.findByRole('button', { name: '확인 필요 1개' }));
+    expect(within(screen.getByRole('region', { name: '확인할 캡처' })).getByLabelText('검색 근거').textContent).toContain('제목에서 찾음: 재분류할 검색 결과');
 
     fireEvent.click(screen.getByRole('button', { name: '장소' }));
 
@@ -293,6 +333,7 @@ describe('dashboard search results', () => {
     await waitFor(() => {
       expect(screen.queryByText('확인 필요')).toBeNull();
     });
+    fireEvent.click(screen.getByRole('button', { name: '재분류할 검색 결과 상세 보기' }));
     expect(screen.getByRole('link', { name: '지도 보기' })).toBeTruthy();
   });
 
@@ -331,16 +372,19 @@ describe('dashboard search results', () => {
 
     render(React.createElement(HomePage));
 
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox', { name: '캡처 검색' }), {
       target: { value: '연무장길' },
     });
 
-    await screen.findByText('게스트 성수 카페');
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    await screen.findByRole('button', { name: '게스트 성수 카페 상세 보기' });
     expect(searchCaptures).not.toHaveBeenCalled();
     expect((await screen.findByLabelText('검색 근거')).textContent).toContain('장소 주소에서 찾음: 서울 성동구 연무장길');
-    fireEvent.click(screen.getByRole('button', { name: '한 장씩' }));
+    fireEvent.click(screen.getByRole('button', { name: '갤러리로 보기' }));
+    expect(screen.getByRole('button', { name: '한 장씩 보기' })).toBeTruthy();
     expect(screen.getByLabelText('검색 근거').textContent).toContain('연무장길');
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.click(screen.getByRole('button', { name: '검색어 지우기' }));
     await waitFor(() => expect(screen.queryByLabelText('검색 근거')).toBeNull());
   });
@@ -355,7 +399,7 @@ describe('dashboard search results', () => {
       isAuthenticated: true, isAuthReady: true,
     });
     render(React.createElement(HomePage));
-    fireEvent.click(screen.getByRole('button', { name: '검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '검색 · 분류 · 정렬' }));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '파스타' } });
     await waitFor(() => expect(searchCaptures).toHaveBeenCalledWith('파스타'));
     fireEvent.click(screen.getByRole('button', { name: '검색어 지우기' }));

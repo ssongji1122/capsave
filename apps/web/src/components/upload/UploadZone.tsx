@@ -116,7 +116,7 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
     // 글을 쓰는 중이거나 다른 창(분석 결과 · 원본 보기)이 열려 있으면 붙여넣기를 가로채지 않습니다.
     const target = e.target instanceof HTMLElement ? e.target : null;
     if (target?.closest('input, textarea, [contenteditable="true"]')) return;
-    const openModal = document.querySelector('[role="dialog"][aria-modal="true"]');
+    const openModal = document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
     if (openModal && openModal !== dialog.current) return;
     e.preventDefault();
     const files = imageItems.map((item) => item.getAsFile()).filter((f): f is File => f !== null);
@@ -192,14 +192,14 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
         {blockedReason || '여기에 사진을 놓아 주세요'}
       </div>}
       {uploadWarning && <p role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto w-fit max-w-full rounded-xl border border-accent-border bg-accent-surface p-3 text-sm text-accent-ink">{uploadWarning}</p>}
-      {menuOpen && !blockedReason && <div className="fixed inset-0 z-[60] grid place-items-center bg-text-primary/30 p-4" onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
-        <div ref={dialog} role="dialog" aria-modal="true" aria-label="캡처 추가" className="w-full max-w-sm rounded-3xl border border-border bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">캡처 추가</h2>
+      {menuOpen && !blockedReason && <div className="vault-sheet-backdrop" onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
+        <div ref={dialog} role="dialog" aria-modal="true" aria-label="캡처 추가" className="vault-sheet">
+          <header>
+            <h2>캡처 추가</h2>
             <button type="button" aria-label="캡처 추가 닫기" onClick={closeMenu} className="grid size-11 place-items-center rounded-full"><X aria-hidden="true" /></button>
-          </div>
-          <button type="button" onClick={() => { closeMenu(); openFilePicker(); }} className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface-elevated px-4 text-left"><Images aria-hidden="true" />사진 고르기</button>
-          <a href="/import" className="mt-2 flex min-h-11 items-center gap-2 rounded-xl px-4 text-primary"><Clipboard aria-hidden="true" />정리한 캡처 가져오기</a>
+          </header>
+          <button type="button" onClick={() => { closeMenu(); openFilePicker(); }} ><Images aria-hidden="true" />사진 고르기</button>
+          <a href="/import" ><Clipboard aria-hidden="true" />정리한 캡처 가져오기</a>
         </div>
       </div>}
     </>

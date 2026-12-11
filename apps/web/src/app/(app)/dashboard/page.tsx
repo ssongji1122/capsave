@@ -4,7 +4,12 @@ import { showErrorToast } from '@/lib/notifications';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useCaptures } from '@/contexts/CapturesContext';
 import { useGuestCaptures } from '@/contexts/GuestCapturesContext';
-import { CaptureList } from '@/components/captures/CaptureList';
+import { VaultPoster } from '@/components/captures/VaultPoster';
+import { VaultDrawer } from '@/components/captures/VaultDrawer';
+import { CaptureDeck } from '@/components/captures/CaptureDeck';
+import { ShellHeader, VaultDestinations } from '@/components/layout/Sidebar';
+import { posterColors, posterImageUrl } from '@/lib/vault-poster';
+import { groupBySavedMonth } from '@/lib/archive-issue';
 import { UncertainQueue } from '@/components/captures/UncertainQueue';
 import { SearchBar } from '@/components/captures/SearchBar';
 import { UploadZone } from '@/components/upload/UploadZone';
@@ -19,16 +24,16 @@ import {
   type ArchiveLens,
   type CaptureUserMeta,
 } from '@/lib/capture-intent';
-import { Bookmark, CheckCircle2, Compass, Layers, Plus, Search, Settings } from 'lucide-react';
 
-import { ARCHIVE_SECTIONS, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
+
+import { ARCHIVE_SECTIONS, CAPTURE_SORT_OPTIONS, classifyArchiveCapture, groupCapturePosts, relatedCaptures, sortCaptures, type ArchiveSection, type CaptureSort } from '@scrave/shared';
 import { CaptureCard } from '@/components/captures/CaptureCard';
 import { UpcomingCaptureBanner } from '@/components/captures/UpcomingCaptureBanner';
 import { ArchiveIssue, useArchiveToday } from '@/components/captures/ArchiveIssue';
 import { ARCHIVE_ADD_FORM, useArchiveCapacity } from '@/components/layout/useArchiveCapacity';
 import { ArchiveSections } from '@/components/captures/ArchiveSections';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
-import editorial from '@/components/captures/EditorialArchive.module.css';
+
 
 const SEARCH_STORAGE_KEY = 'scrave_dashboard_search_query';
 const CONFIDENCE_THRESHOLD = 0.5;
@@ -45,26 +50,23 @@ const LENS_TABS: {
   id: ArchiveLens;
   label: string;
   description: string;
-  icon: typeof Layers;
+
 }[] = [
-  { id: 'all', label: '전체', description: '모든 캡처 보관함', icon: Layers },
+  { id: 'all', label: '전체', description: '모든 캡처 보관함' },
   {
     id: 'travel-pack',
     label: '여행·예약 묶음',
     description: '공항·현장에서 바로 꺼내 보는 예약·일정·장소 원본',
-    icon: Bookmark,
   },
   {
     id: 'action-pending',
     label: '할 일·행동',
     description: '전화·예약번호·일정·주소 등 미완료 후속 행동',
-    icon: CheckCircle2,
   },
   {
     id: 'rediscover',
     label: '다시 발견·취향',
     description: '작업 시작할 때 또는 저장 이유·메모를 남긴 레퍼런스',
-    icon: Compass,
   },
 ];
 
@@ -79,7 +81,7 @@ export default function HomePage() {
   const today = useArchiveToday();
   const [saved, setSaved] = useState<CaptureItem[]>([]);
   const [viewing, setViewing] = useState<CaptureItem[]>([]);
-  const archiveHeading = useRef<HTMLElement>(null);
+  const archiveHeading = useRef<HTMLButtonElement>(null);
   const returnButton = useRef<HTMLButtonElement>(null);
   const viewOpener = useRef<HTMLElement | null>(null);
   function viewCaptures(items: CaptureItem[]) {
@@ -101,7 +103,7 @@ export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(SEARCH_STORAGE_KEY)?.trim()) setSearchOpen(true);
+      if (window.location.hash === '#vault-tools' || sessionStorage.getItem(SEARCH_STORAGE_KEY)?.trim()) setSearchOpen(true);
     } catch { /* Storage can be disabled. */ }
   }, []);
   const { blockedReason, remaining, checking } = useArchiveCapacity();
@@ -109,7 +111,14 @@ export default function HomePage() {
   const [isSearchPending, setIsSearchPending] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [batchFiles, setBatchFiles] = useState<File[] | null>(null);
-  const [isCleaningUp, setIsCleaningUp] = useState(false);
+  const [view, setView] = useState<'poster' | 'gallery' | 'category'>('poster');
+  const [sort, setSort] = useState<CaptureSort>('recent');
+  const [anchorId, setAnchorId] = useState<number | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const closeDrawer = useCallback(() => {
+    setSearchOpen(false);
+    archiveHeading.current?.focus();
+  }, []);
   const [archiveSection, setArchiveSection] = useState<ArchiveSection | 'all'>('all');
   const [activeLens, setActiveLens] = useState<ArchiveLens>('all');
   const [metaMap, setMetaMap] = useState<Record<number, CaptureUserMeta>>({});
@@ -159,12 +168,14 @@ export default function HomePage() {
   }, [archiveCaptures.length, guestCaptures, isAuthenticated, searchCaptures]);
 
   const handleSingleFile = useCallback((file: File) => {
+    setSearchOpen(false);
     setSaved([]);
     setSelectedFile(file);
     setBatchFiles(null);
   }, []);
 
   const handleMultipleFiles = useCallback((files: File[]) => {
+    setSearchOpen(false);
     setSaved([]);
     setBatchFiles(files);
     setSelectedFile(null);
@@ -230,28 +241,6 @@ export default function HomePage() {
     ));
   }, [reclassifyCapture, reclassifyGuestCapture]);
 
-  const handleCleanupOldest = useCallback(async () => {
-    const count = Math.min(5, captures.length);
-    if (count === 0 || isCleaningUp) return;
-    const oldest = [...captures]
-      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-      .slice(0, count);
-    const confirmed = window.confirm(
-      `가장 오래된 캡처 ${count}개를 삭제합니다. 되돌릴 수 없습니다.\n\n` +
-        oldest.map((c, i) => `${i + 1}. ${c.title}`).join('\n')
-    );
-    if (!confirmed) return;
-    setIsCleaningUp(true);
-    try {
-      for (const c of oldest) {
-        await deleteCapture(c.id);
-      }
-    } finally {
-      setIsCleaningUp(false);
-    }
-  }, [captures, deleteCapture, isCleaningUp]);
-
-  const isSearching = displayCaptures !== null;
   const baseShown = displayCaptures ?? visibleArchiveCaptures;
   const shown = useMemo(
     () => filterCapturesByLens(baseShown, metaMap, activeLens).filter(item => archiveSection === 'all' || classifyArchiveCapture(item) === archiveSection),
@@ -268,94 +257,118 @@ export default function HomePage() {
     [baseShown, metaMap],
   );
 
-  const { uncertain, confident } = useMemo(() => {
-    const uncertain: CaptureItem[] = [];
-    const confident: CaptureItem[] = [];
-    for (const c of shown) {
-      if (c.confidence !== null && c.confidence < CONFIDENCE_THRESHOLD) {
-        uncertain.push(c);
-      } else {
-        confident.push(c);
-      }
-    }
-    return { uncertain, confident };
-  }, [shown]);
-
-  const coverId = searchOpen || searchQuery.trim() ? undefined : shown[0]?.id;
-  const uncertainFirst = uncertain.length > 0 && (isSearching || uncertain[0].id === coverId);
-  const reviewQueue = uncertain.length > 0 && (
-    <UncertainQueue captures={uncertain} coverId={coverId} searchQuery={searchQuery}
-      onDelete={handleDelete} onReclassify={handleReclassify} />
-  );
+  const recent = useMemo(() => groupCapturePosts(sortCaptures(shown, 'recent')), [shown]);
+  const anchor = recent.find(item => item.id === anchorId) ?? recent[0];
+  const ordered = useMemo(() => sort === 'recent' ? recent : sortCaptures(recent, sort, anchor), [recent, sort, anchor]);
+  const colors = useMemo(() => posterColors(ordered.map(item => item.id)), [ordered]);
+  const uncertain = shown.filter(item => item.confidence !== null && item.confidence < CONFIDENCE_THRESHOLD);
+  const loading = isSearchPending || !isAuthReady || (!visibleArchiveCaptures.length && isLoading);
+  const related = sort === 'related' && anchor ? relatedCaptures(anchor, shown) : [];
+  const months = groupBySavedMonth(recent);
+  const sectionCounts = Object.fromEntries(ARCHIVE_SECTIONS.map(section =>
+    [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length]
+  )) as Record<ArchiveSection, number>;
+  const showReview = reviewing && uncertain.length > 0;
+  const toggleView = () => { setView(view === 'gallery' ? 'poster' : 'gallery'); setReviewing(false); setViewing([]); };
+  const openTools = () => { setViewing([]); setReviewing(false); setSearchOpen(true); };
+  const selectView = (item: CaptureItem) => { closeDrawer(); viewCaptures([item]); };
 
   return (
-    <div className={`${editorial.archive} pb-28 lg:pb-8`}>
-      <header ref={archiveHeading} tabIndex={-1} className={editorial.archiveHeader}>
-        <ArchiveIssue today={today} />
-        <div className={editorial.headerTools}>
-          <button type="button" aria-label="검색" aria-expanded={searchOpen && !viewing.length} aria-controls="archive-search"
-            onClick={() => {
-              viewOpener.current = null;
-              setSearchOpen(viewing.length ? true : !searchOpen);
-              setViewing([]);
-            }} className={editorial.iconButton}><Search aria-hidden="true" /></button>
-          <a href="/settings" aria-label="설정" className={editorial.iconButton}><Settings aria-hidden="true" /></a>
-          <button type="submit" form={ARCHIVE_ADD_FORM} aria-disabled={!!blockedReason}
-            className="hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-surface aria-disabled:opacity-50 lg:inline-flex">
-            <Plus size={18} aria-hidden="true" />캡처 추가
-          </button>
-        </div>
-        <div className={editorial.headerArt}><ArchiveIllustration kind="archive" size={76} /></div>
-      </header>
-
-      <div hidden={viewing.length > 0}>
-        <UpcomingCaptureBanner today={today} account={captures} guest={guestCaptures} hasMore={hasMore}
-          onView={item => viewCaptures([item])} />
-        <div id="archive-search" hidden={!searchOpen}>
+    <div className="vault-home">
+      <ShellHeader path="/dashboard" add={<button type="submit" form={ARCHIVE_ADD_FORM}
+        aria-disabled={!!blockedReason} aria-description={blockedReason || undefined}>캡처 추가</button>}>
+        <button ref={archiveHeading} aria-expanded={searchOpen} aria-haspopup="dialog" aria-controls="vault-tools"
+          onClick={openTools}>검색 · 분류 · 정렬</button>
+        <button className="vault-mobile-view" onClick={toggleView}>{view === 'gallery' ? '한 장씩 보기' : '갤러리로 보기'}</button>
+      </ShellHeader>
+      <VaultDrawer open={searchOpen} onClose={closeDrawer}>
+        <section className="vault-tool-group"><h2>검색과 정렬</h2>
           <SearchBar onSearch={handleSearch} storageKey={SEARCH_STORAGE_KEY} />
-        </div>
-        <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...Object.fromEntries(ARCHIVE_SECTIONS.map(section => [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length])) } as Record<ArchiveSection | 'all', number>} />
-      </div>
-      {loadError && <div role="alert" className="p-4">{loadError}<button type="button" onClick={() => refresh()} className="min-h-11 underline ml-3">다시 불러오기</button></div>}
-      {isAuthReady && !isAuthenticated && <p className="mx-4 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">이 기기에 보관하고 있어요. <a href="/login" className="inline-flex min-h-11 items-center underline">로그인해서 내 캡처 불러오기</a></p>}
+          <label>정렬 <select aria-label="카드 정렬" value={sort} onChange={event => setSort(event.target.value as CaptureSort)}>
+            {CAPTURE_SORT_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </select></label>
+          {hasMore && <p>더 보기를 누르면 나머지 캡처도 함께 정렬해요.</p>}
+          {sort === 'upcoming' && <p>캡처에서 읽은 날짜 중 오늘 이후 일정을 먼저 보여 드려요.</p>}
+          {sort === 'related' && anchor && <section>
+            <label>연관 기준 카드 <select value={anchor.id} onChange={event => setAnchorId(Number(event.target.value))}>
+              {recent.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select></label>
+            <div className="vault-links">{related.map(({ capture, reasons }) => {
+              const src = posterImageUrl(capture);
+              return <button key={capture.id} onClick={() => setAnchorId(capture.id)}>
+                {src && <img src={src} alt={capture.title + ' 원본'} loading="lazy" className="size-11 object-contain" />}
+                {capture.title} · {reasons.join(' / ')}
+              </button>;
+            })}</div>
+            {!related.length && <p>아직 연결된 카드가 없어요.</p>}
+          </section>}
+          {searchQuery.trim() && <button onClick={closeDrawer} disabled={isSearchPending}>
+            {isSearchPending ? '검색하고 있어요' : `검색 결과 ${ordered.length}건 보기`}
+          </button>}
+        </section>
+        <section className="vault-tool-group"><h2>분류와 보기</h2>
+          <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...sectionCounts }} />
+          <fieldset><legend>다시 꺼내 보기</legend><div className="vault-links">
+            {LENS_TABS.map(lens => <button key={lens.id} aria-pressed={activeLens === lens.id} title={lens.description}
+              onClick={() => setActiveLens(lens.id)}>{lens.label} {lensCounts[lens.id]}</button>)}
+          </div></fieldset>
+          <button aria-pressed={view === 'category'} onClick={() => {
+            setView(view === 'category' ? 'poster' : 'category'); setViewing([]); setReviewing(false); closeDrawer();
+          }}>{view === 'category' ? '포스터로 돌아가기' : '같은 분류끼리 넘겨보기'}</button>
+          {months.length > 0 && <div className="vault-links" aria-label="저장한 달">{months.map(month =>
+            <button key={month.key} onClick={() => {
+              setViewing([]); setReviewing(false); setView('poster'); closeDrawer();
+              requestAnimationFrame(() => document.getElementById(`vault-poster-${month.items[0].id}`)?.scrollIntoView({ block: 'start' }));
+            }}>{month.label} · {month.items.length}장</button>)}</div>}
+        </section>
+        <section className="vault-tool-group">
+          <UpcomingCaptureBanner today={today} account={captures} guest={guestCaptures} hasMore={hasMore} onView={selectView} />
+          {uncertain.length > 0 && <button onClick={() => { setViewing([]); setReviewing(true); closeDrawer(); }}>
+            확인 필요 {uncertain.length}개</button>}
+          <h2>갈 곳</h2><VaultDestinations />
+          <div className="vault-issue"><ArchiveIllustration kind="archive" size={54} /><ArchiveIssue today={today} /></div>
+        </section>
+      </VaultDrawer>
+
+      {loadError && <div role="alert" className="vault-alert">{loadError}<button onClick={() => refresh()}>다시 불러오기</button></div>}
       <UploadZone archive multiple checkingAccess={checking} blockedReason={blockedReason || (selectedFile || batchFiles ? '열린 사진을 먼저 확인해 주세요.' : '')}
         onImageSelected={handleSingleFile} onMultipleSelected={handleMultipleFiles} />
 
-      {saved.length > 0 && <div className="fixed inset-x-4 bottom-24 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-3 rounded-xl border border-accent-border bg-accent-surface px-4 text-sm text-accent-ink lg:bottom-6">
+      {saved.length > 0 && <div className="vault-alert">
         <p role="status">{ARCHIVE_SECTIONS.filter(section => saved.some(item => classifyArchiveCapture(item) === section.id))
           .map(section => section.label).join(' · ')}에 넣어 뒀어요</p>
-        <button type="button" onClick={() => viewCaptures(saved)} className="min-h-11 min-w-11 font-semibold underline">보러 가기</button>
+        <button type="button" onClick={() => viewCaptures(saved)} className="min-h-11 min-w-11 underline">보러 가기</button>
         <button type="button" onClick={() => setSaved([])} aria-label="저장 알림 닫기" className="min-h-11 min-w-11">닫기</button>
       </div>}
 
-      {viewing.length > 0 && (
-        <section aria-label="선택한 캡처" className="px-4">
-          <button type="button" ref={returnButton} onClick={() => setViewing([])} className="min-h-11 text-sm text-primary underline">보관함으로 돌아가기</button>
-          {viewing.map(item => <CaptureCard key={item.id} item={archiveCaptures.find(c => c.id === item.id) ?? item}
-            initiallyExpanded onDelete={handleDelete} onMetaChange={handleMetaChange} />)}
-        </section>
-      )}
-      <div hidden={viewing.length > 0}>
-        {uncertainFirst && reviewQueue}
-
-        {/* List */}
-        {(confident.length > 0 || uncertain.length === 0 || hasMore) && <CaptureList
-          magazine
-          coverId={coverId}
-          captures={confident}
-          isLoading={isSearchPending || !isAuthReady || (visibleArchiveCaptures.length === 0 && isLoading)}
-          onDelete={handleDelete}
-          onMetaChange={handleMetaChange}
-          emptyIcon={<ArchiveIllustration kind={archiveSection === 'all' ? 'add' : archiveSection} size={88} />}
-          emptyTitle={EMPTY_TITLES[archiveSection]}
-          emptyAction={<button type="submit" form={ARCHIVE_ADD_FORM} aria-disabled={!!blockedReason}
-            className="mt-4 min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-surface aria-disabled:opacity-50">캡처 추가</button>}
-          hasMore={isAuthenticated ? hasMore : false}
-          isLoadingMore={isLoadingMore}
-          loadMore={loadMore}
-          searchQuery={searchQuery}
-        />}
-        {!uncertainFirst && reviewQueue}
+      {viewing.length > 0 && <section aria-label="선택한 캡처" className="vault-detail">
+        <button type="button" ref={returnButton} onClick={() => setViewing([])}>보관함으로 돌아가기</button>
+        {viewing.map(item => <CaptureCard key={item.id}
+          item={ordered.find(c => c.id === item.id) ?? archiveCaptures.find(c => c.id === item.id) ?? item}
+          initiallyExpanded searchQuery={searchQuery} searchSources={baseShown} onDelete={handleDelete} onMetaChange={handleMetaChange} />)}
+      </section>}
+      {!viewing.length && showReview && <section className="vault-detail" aria-label="확인할 캡처">
+        <button onClick={() => setReviewing(false)}>보관함으로 돌아가기</button>
+        <UncertainQueue captures={uncertain} searchQuery={searchQuery} onDelete={handleDelete} onReclassify={handleReclassify} />
+      </section>}
+      <div hidden={!!viewing.length || showReview} className="vault-viewport" data-view={view} aria-label="보관함 캡처">
+        {loading ? <p className="vault-empty" role="status">보관함을 불러오고 있어요.</p>
+          : ordered.length === 0 ? <section aria-label="빈 보관함" className="vault-empty">
+            {searchQuery.trim() ? <><h2>“{searchQuery}” 검색 결과가 없어요</h2><p>다른 키워드로 검색해 보세요.</p></>
+              : <><ArchiveIllustration kind={archiveSection === 'all' ? 'add' : archiveSection} size={88} />
+                <h2>{EMPTY_TITLES[archiveSection]}</h2><button type="submit" form={ARCHIVE_ADD_FORM}
+                  aria-disabled={!!blockedReason}>캡처 추가</button></>}
+          </section> : view === 'category'
+            ? <CaptureDeck key={sort + ':' + anchor?.id} captures={ordered} searchQuery={searchQuery} searchSources={baseShown}
+                initialCategory={sort === 'related' && anchor ? classifyArchiveCapture(anchor) : undefined}
+                onDelete={handleDelete} onMetaChange={handleMetaChange} />
+            : <div className="vault-wall">{ordered.map((item, index) => <VaultPoster key={item.id} item={item}
+                color={colors[index]} number={index + 1} meta={metaMap[item.id]} query={searchQuery} sources={baseShown}
+                onView={() => viewCaptures([item])} />)}</div>}
+        <footer className="vault-colophon">
+          {isAuthenticated && hasMore && <button onClick={loadMore} disabled={isLoadingMore}>{isLoadingMore ? '불러오는 중…' : '더 보기'}</button>}
+          {isAuthReady && !isAuthenticated && <p>이 기기에 보관하고 있어요. <a href="/login">로그인해서 내 캡처 불러오기</a></p>}
+        </footer>
       </div>
 
       {/* Single file analyze modal */}

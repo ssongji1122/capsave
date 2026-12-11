@@ -1,8 +1,12 @@
 import { CapturesProvider } from '@/contexts/CapturesContext';
 import { GuestCapturesProvider } from '@/contexts/GuestCapturesContext';
 import { UserPreferencesProvider } from '@/contexts/UserPreferencesContext';
+import { Cormorant_Garamond, Noto_Serif_KR } from 'next/font/google';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { GuestMigration } from '@/components/auth/GuestMigration';
+
+const cormorant = Cormorant_Garamond({ weight: ['300', '400'], subsets: ['latin'], variable: '--vault-cormorant', display: 'swap' });
+const noto = Noto_Serif_KR({ weight: ['300', '400'], preload: false, variable: '--vault-noto', display: 'swap' });
 
 export default function AppLayout({
   children,
@@ -14,9 +18,9 @@ export default function AppLayout({
       <CapturesProvider>
         <GuestCapturesProvider>
           <GuestMigration />
-          <div className="flex min-h-screen">
+          <div className={`vault-shell ${cormorant.variable} ${noto.variable}`}>
             <Sidebar />
-            <main className="min-w-0 flex-1 lg:ml-60">
+            <main className="vault-main min-w-0">
               {children}
             </main>
           </div>

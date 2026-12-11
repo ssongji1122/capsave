@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>my craves — 텍스트 모아보기 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<link rel="stylesheet" href="shell.css?v=20261208s" />
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-cobalt" role="application" aria-label="텍스트 모아보기">
+  <header class="top-bar">
+    <a href="08-places-collection.html" class="top-link">← 장소 · 텍스트</a>
+    <span class="top-label num-unit">텍스트 03장</span>
+  </header>
+
+  <main class="viewport has-dock" data-desk-split>
+    <h1 class="page-title" style="margin-top:0;">텍스트 모아보기</h1>
+    <p class="lead">AI 정보, 코드, 레시피, 기사처럼 다시 읽으려고 남긴 글만 모았어요.</p>
+    <label class="kicker" for="text-q" style="display:block;margin-top:22px;">본문에서 찾기</label>
+    <input type="search" class="flat-input" id="text-q" aria-label="텍스트 검색" placeholder="예: 된장, PDF, 멀티포인트" />
+    <div class="chip-row" role="group" aria-label="글 종류">
+      <button type="button" class="chip" data-kind="all" aria-pressed="true">전체 03</button>
+      <button type="button" class="chip" data-kind="recipe" aria-pressed="false">레시피 01</button>
+      <button type="button" class="chip" data-kind="ai" aria-pressed="false">AI 정보 01</button>
+      <button type="button" class="chip" data-kind="spec" aria-pressed="false">스펙 01</button>
+    </div>
+    <div id="text-list">
+      <article class="ed-sec text-item" data-kind="recipe">
+        <div class="kicker num-tab">04 · 궁금한 정보 · 레시피 · <span class="num-unit">2026.12.04</span></div>
+        <h2 class="ed-title" style="margin-top:6px;">토마토 된장 파스타</h2>
+        <p class="excerpt" style="margin-top:10px;">방울토마토 열다섯 알을 반으로 갈라 마늘 네 쪽과 함께 볶고, 된장 반 큰술을 면수 백이십 밀리리터에 풀어 넣어요. 면은 봉지에 적힌 시간보다 일 분 덜 삶아 팬에서 마무리해요.</p>
+        <div class="text-links">
+          <button type="button" class="text-act" onclick="clipboardWrite(this.closest('article').querySelector('.excerpt').textContent, '본문을 복사했어요.')">본문 복사</button>
+          <a href="02-capture-detail.html#recipe" class="text-act">열기</a>
+        </div>
+      </article>
+      <article class="ed-sec text-item" data-kind="ai">
+        <div class="kicker num-tab">08 · 궁금한 정보 · AI 정보 · <span class="num-unit">2026.11.24</span></div>
+        <h2 class="ed-title" style="margin-top:6px;">실무용 AI 리서치 툴 6종</h2>
+        <p class="excerpt" style="margin-top:10px;">출처 인용을 검증하는 도구 둘, PDF를 요약하는 도구 둘, 문서 두 개를 견주는 도구 둘을 무료 한도와 함께 정리한 글이에요. 한도는 글을 쓴 날 기준이라 쓰기 전에 다시 확인해야 해요.</p>
+        <div class="text-links">
+          <button type="button" class="text-act" onclick="clipboardWrite(this.closest('article').querySelector('.excerpt').textContent, '본문을 복사했어요.')">본문 복사</button>
+          <a href="02-capture-detail.html#ai" class="text-act">열기</a>
+        </div>
+      </article>
+      <article class="ed-sec text-item" data-kind="spec">
+        <div class="kicker num-tab">03 · 물건 · 스펙 · <span class="num-unit">2026.12.05</span></div>
+        <h2 class="ed-title" style="margin-top:6px;">무선 이어폰 S-400</h2>
+        <p class="excerpt" style="margin-top:10px;">멀티포인트 두 대 동시 연결, 통화 잡음 억제 사십육 데시벨, 한쪽 무게 오 점 사 그램. 케이스를 포함한 재생 시간과 충전 단자는 비교표 둘째 장에 있어요.</p>
+        <div class="text-links">
+          <button type="button" class="text-act" onclick="clipboardWrite(this.closest('article').querySelector('.excerpt').textContent, '본문을 복사했어요.')">본문 복사</button>
+          <a href="02-capture-detail.html#ear" class="text-act">열기</a>
+        </div>
+      </article>
+      
+    </div>
+    <div class="framed-box" id="text-empty" style="display:none;">
+      <div class="box-title">맞는 글이 없어요</div>
+      <p style="margin-top:4px;">다른 낱말로 찾거나 글 종류를 전체로 바꿔 보세요.</p>
+    </div>
+    <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+  </main>
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-link">보관함</a>
+    <a href="04-map-and-place.html" class="dock-link">지도</a>
+    <a href="08-places-collection.html" class="dock-link active" aria-current="page">모아보기</a>
+    <a href="05-guide-draft-and-share.html" class="dock-link">가이드</a>
+    <a href="09-settings-and-account.html" class="dock-link">설정</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js?v=20261208s"></script>
+<script>
+  let kind = 'all';
+  const q = document.getElementById('text-q');
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.text-item').forEach(el => {
+      const ok = (kind === 'all' || el.dataset.kind === kind) && (!term || el.textContent.toLowerCase().includes(term));
+      el.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    document.getElementById('text-empty').style.display = shown ? 'none' : 'block';
+  }
+  document.querySelectorAll('.chip').forEach(c => { c.onclick = () => {
+    kind = c.dataset.kind;
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    apply();
+  }; });
+  q.addEventListener('input', apply);
+</script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>
