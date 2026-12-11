@@ -27,7 +27,7 @@ import {
 
 
 import { ARCHIVE_SECTIONS, CAPTURE_SORT_OPTIONS, classifyArchiveCapture, groupCapturePosts, relatedCaptures, sortCaptures, type ArchiveSection, type CaptureSort } from '@scrave/shared';
-import { CaptureCard } from '@/components/captures/CaptureCard';
+import { CaptureDetail } from '@/components/captures/CaptureDetail';
 import { UpcomingCaptureBanner } from '@/components/captures/UpcomingCaptureBanner';
 import { ArchiveIssue, useArchiveToday } from '@/components/captures/ArchiveIssue';
 import { ARCHIVE_ADD_FORM, useArchiveCapacity } from '@/components/layout/useArchiveCapacity';
@@ -81,12 +81,14 @@ export default function HomePage() {
   const today = useArchiveToday();
   const [saved, setSaved] = useState<CaptureItem[]>([]);
   const [viewing, setViewing] = useState<CaptureItem[]>([]);
+  const [viewIndex, setViewIndex] = useState(0);
   const archiveHeading = useRef<HTMLButtonElement>(null);
   const returnButton = useRef<HTMLButtonElement>(null);
   const viewOpener = useRef<HTMLElement | null>(null);
   function viewCaptures(items: CaptureItem[]) {
     viewOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setViewing(items);
+    setViewIndex(0);
     setSaved([]);
   }
   useEffect(() => {
@@ -268,6 +270,12 @@ export default function HomePage() {
   const sectionCounts = Object.fromEntries(ARCHIVE_SECTIONS.map(section =>
     [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length]
   )) as Record<ArchiveSection, number>;
+  const detailIndex = Math.min(viewIndex, Math.max(0, viewing.length - 1));
+  const viewed = viewing[detailIndex];
+  const detail = viewed ? {
+    item: ordered.find(c => c.id === viewed.id) ?? archiveCaptures.find(c => c.id === viewed.id) ?? viewed,
+    color: colors[ordered.findIndex(c => c.id === viewed.id)] ?? posterColors([viewed.id])[0],
+  } : null;
   const showReview = reviewing && uncertain.length > 0;
   const toggleView = () => { setView(view === 'gallery' ? 'poster' : 'gallery'); setReviewing(false); setViewing([]); };
   const openTools = () => { setViewing([]); setReviewing(false); setSearchOpen(true); };
@@ -341,17 +349,20 @@ export default function HomePage() {
         <button type="button" onClick={() => setSaved([])} aria-label="저장 알림 닫기" className="min-h-11 min-w-11">닫기</button>
       </div>}
 
-      {viewing.length > 0 && <section aria-label="선택한 캡처" className="vault-detail">
-        <button type="button" ref={returnButton} onClick={() => setViewing([])}>보관함으로 돌아가기</button>
-        {viewing.map(item => <CaptureCard key={item.id}
-          item={ordered.find(c => c.id === item.id) ?? archiveCaptures.find(c => c.id === item.id) ?? item}
-          initiallyExpanded searchQuery={searchQuery} searchSources={baseShown} onDelete={handleDelete} onMetaChange={handleMetaChange} />)}
+      {detail && <section aria-label="선택한 캡처" className="cd-layer"
+        onClick={event => { if (event.target === event.currentTarget) setViewing([]); }}>
+        <CaptureDetail key={detail.item.id} item={detail.item} color={detail.color} backRef={returnButton}
+          pager={viewing.length > 1 ? { index: detailIndex, total: viewing.length,
+            onPrev: () => setViewIndex(detailIndex - 1), onNext: () => setViewIndex(detailIndex + 1) } : undefined}
+          onBack={() => setViewing([])} searchQuery={searchQuery} searchSources={baseShown}
+          onDelete={handleDelete} onMetaChange={handleMetaChange} />
       </section>}
       {!viewing.length && showReview && <section className="vault-detail" aria-label="확인할 캡처">
         <button onClick={() => setReviewing(false)}>보관함으로 돌아가기</button>
         <UncertainQueue captures={uncertain} searchQuery={searchQuery} onDelete={handleDelete} onReclassify={handleReclassify} />
       </section>}
-      <div hidden={!!viewing.length || showReview} className="vault-viewport" data-view={view} aria-label="보관함 캡처">
+      <div hidden={showReview} inert={!!viewing.length} aria-hidden={viewing.length ? true : undefined} data-detail={viewing.length ? 'open' : undefined}
+        className="vault-viewport" data-view={view} aria-label="보관함 캡처">
         {loading ? <p className="vault-empty" role="status">보관함을 불러오고 있어요.</p>
           : ordered.length === 0 ? <section aria-label="빈 보관함" className="vault-empty">
             {searchQuery.trim() ? <><h2>“{searchQuery}” 검색 결과가 없어요</h2><p>다른 키워드로 검색해 보세요.</p></>
