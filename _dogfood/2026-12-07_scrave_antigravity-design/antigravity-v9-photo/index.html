@@ -106,6 +106,8 @@
     gap: 8px;
   }
   .swatch-title {
+    display: flex;
+    justify-content: space-between;
     font-family: var(--font-serif);
     font-size: var(--type-title);
     font-weight: var(--weight-serif);
@@ -280,27 +282,27 @@
 
   <section class="palette-strip" aria-label="레퍼런스 실측 5색 팔레트">
     <div class="swatch-card field-sky">
-      <div class="swatch-title">(하늘) 01</div>
+      <div class="swatch-title">하늘 <span>01</span></div>
       <div>카드 01 · 성수 로스터리 오르빗</div>
       <div class="num-unit">본문 대비 4.6 : 1</div>
     </div>
     <div class="swatch-card field-cobalt">
-      <div class="swatch-title">(코발트) 02</div>
+      <div class="swatch-title">코발트 <span>02</span></div>
       <div>카드 02 · 제주 애월 스테이 모래결</div>
       <div class="num-unit">본문 대비 4.95 : 1</div>
     </div>
     <div class="swatch-card field-charcoal">
-      <div class="swatch-title">(차콜) 03</div>
+      <div class="swatch-title">차콜 <span>03</span></div>
       <div>카드 03 · 무선 이어폰 S-400</div>
       <div class="num-unit">본문 대비 4.6 : 1</div>
     </div>
     <div class="swatch-card field-butter">
-      <div class="swatch-title">(버터) 04</div>
+      <div class="swatch-title">버터 <span>04</span></div>
       <div>카드 04 · 토마토 된장 파스타</div>
       <div class="num-unit">본문 대비 4.66 : 1</div>
     </div>
     <div class="swatch-card field-forest">
-      <div class="swatch-title">(숲) 05</div>
+      <div class="swatch-title">숲 <span>05</span></div>
       <div>카드 05 · 한남 서점 페이퍼룸</div>
       <div class="num-unit">본문 대비 5.03 : 1</div>
     </div>
@@ -356,7 +358,7 @@
       <div class="stage-box">
         <div class="stage-bar">
           <div>
-            <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);" id="stage-name">01 · 보관함 (모바일)</div>
+            <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);" id="stage-name">01 · 모바일 보관함</div>
             <div class="num-tab" id="stage-file" style="margin-top:4px;">screens/01-vault-mobile.html · 390×844</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -397,8 +399,8 @@
 
 <script>
   const SCREENS = [
-    { num: '01', name: '보관함 (모바일)', file: 'screens/01-vault-mobile.html', size: '390×844', desktop: false, note: '일정과 확인 목록 · 정렬과 분류 · 상세 검색' },
-    { num: '02', name: '보관함 (데스크톱)', file: 'screens/01-vault-desktop.html', size: '1440×900', desktop: true, note: '어두운 무대 바탕 위 5열 가로 포스터(간격 12%) · 카드 클릭 시 슬라이드 상세' },
+    { num: '01', name: '모바일 보관함', file: 'screens/01-vault-mobile.html', size: '390×844', desktop: false, note: '일정과 확인 목록 · 정렬과 분류 · 상세 검색' },
+    { num: '02', name: '데스크톱 보관함', file: 'screens/01-vault-desktop.html', size: '1440×900', desktop: true, note: '어두운 무대 바탕 위 5열 가로 포스터(간격 12%) · 카드 클릭 시 슬라이드 상세' },
     { num: '03', name: '캡처 상세', file: 'screens/02-capture-detail.html', size: '390×844', desktop: false, note: '카드 색 바탕 · 같은 계열 글자색 · 44/24/12/12 위계 · 원본 확대 및 6개 섹션 유지' },
     { num: '04', name: '캡처 추가와 AI 분석', file: 'screens/03-add-and-analyze.html', size: '390×844', desktop: false, note: '4단계 카드 색 전환 · 3단계 썸네일 「사진 01·02」 안쪽 여백 8px 이상 보완' },
     { num: '05', name: '지도와 장소 팝업', file: 'screens/04-map-and-place.html', size: '390×844', desktop: false, note: '하늘 카드 색 바탕 지도 · 5개 장소 핀 · 지도 종류 전환 · 경유 추천 +07분' },

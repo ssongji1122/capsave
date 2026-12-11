@@ -501,19 +501,54 @@
   .poster-card-mini .photo-plate-display { font-size: var(--type-body); font-weight: var(--weight-ui); }
   .poster-card-mini .poster-media .upload-x { width: 28px; height: 28px; top: 4px; right: 4px; }
 
-  /* 카드 한 장 = 휴대폰 한 화면 (머리말 52 + 분류 줄 48 + 카드 + 아래 메뉴 48) */
-  .app-shell { --chips-h: 48px; --card-h: calc(var(--phone-h) - var(--header-h) - var(--chips-h) - var(--dock-h)); }
-  .app-shell { height: var(--phone-h); }
-  @media (max-width: 430px) { .app-shell { height: 100dvh; min-height: 0; --card-h: calc(100dvh - var(--header-h) - var(--chips-h) - var(--dock-h)); } }
-  body.in-iframe .app-shell { height: 100vh; min-height: 0; --card-h: calc(100vh - var(--header-h) - var(--chips-h) - var(--dock-h)); }
-  .viewport { min-height: 0; padding-bottom: var(--dock-h); scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+  .app-shell {
+    --chips-h: 48px;
+    --menu-space: var(--dock-h);
+    height: var(--phone-h);
+  }
+  @media (max-width: 430px) {
+    .app-shell {
+      --menu-space: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+      height: 100dvh;
+      min-height: 0;
+    }
+  }
+  body.in-iframe .app-shell { height: 100dvh; min-height: 0; }
+  .viewport { min-height: 0; padding-bottom: 0; margin-bottom: var(--menu-space); }
+  .viewport:not(.is-gallery) { scroll-snap-type: y mandatory; }
+  .vault-tools { display: flex; flex-direction: column; }
+  .app-shell:has(.poster-stack) .vault-tools {
+    display: none;
+    position: absolute;
+    inset: var(--header-h) 0 auto;
+    z-index: 19;
+    background: var(--stage-bg);
+  }
+  .app-shell:has(.poster-stack) .vault-tools:has(.drawer.open) { display: flex; }
   .poster-stack { gap: 0; }
-  .poster-stack .poster-card { height: var(--card-h); flex-shrink: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-  .poster-stack .poster-media { flex: 1 1 0; min-height: 0; }
-  .poster-stack .poster-media > :not(.upload-x):not(.an-bar) { height: 100%; aspect-ratio: auto; }
-  .poster-stack .poster-body { flex-shrink: 0; }
-  .poster-stack .poster-body p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
+  .poster-stack .poster-card {
+    --card-pad-top: 18px;
+    --card-pad-bottom: 25px;
+    --card-gap-wordmark: 15px;
+    --card-gap-title: 11px;
+    --card-gap-body: 92px;
+    display: grid;
+    grid-template-rows: auto minmax(0, min(330px, calc(var(--card-h) * .55 - var(--card-pad-top) - var(--type-wordmark) - var(--card-gap-wordmark)))) auto minmax(0, 1fr) auto;
+    width: min(100%, var(--card-w));
+    margin-inline: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  @media (max-width: 430px) {
+    .poster-stack { --card-h: calc(100dvh - var(--header-h) - var(--menu-space)); }
+  }
+  .in-iframe .poster-stack { --card-h: calc(100dvh - var(--header-h) - var(--menu-space)); }
+  .poster-stack .poster-media, .poster-stack .poster-media > * { height: 100%; min-height: 0; aspect-ratio: auto; }
+  .poster-stack .poster-copy { margin-top: var(--card-gap-body); min-height: 0; overflow: hidden; }
+  .poster-stack .poster-body { margin-top: 0; }
+  .poster-stack .poster-body.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .poster-stack .poster-body.clamped p { display: inline; }
+  .poster-stack .poster-footer { margin-top: 0; }
   .feed-footer { scroll-snap-align: end; }
 
   .home-title { font: var(--type-label) var(--font-serif); white-space: nowrap; }
@@ -543,39 +578,41 @@
     <a href="04-map-and-place.html" class="bar-map" id="open-map" aria-label="저장한 장소 지도로 보기" data-icon="map"></a>
   </header>
 
-  <a class="home-strip" id="next-schedule"></a>
-  <button class="home-strip" id="review-trigger" data-panel="review" aria-controls="tools-drawer" aria-expanded="false" hidden></button>
-  <div class="chip-row" role="tablist" aria-label="보관함 분류">
-    <button type="button" class="chip num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
-    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
-    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
-    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
-    <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
-    <a class="opt-link" href="08-places-collection.html">동선 가이드 만들기 —</a>
-  </div>
-
-  <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구" hidden>
-    <div class="drawer-panel" id="panel-filter" hidden>
-      <div class="link-row" aria-label="정렬 방식">
-        <button class="opt-link" data-sort="recent" aria-pressed="true">최근순</button>
-        <button class="opt-link" data-sort="schedule" aria-pressed="false">일정순</button>
-        <button class="opt-link" data-sort="related" aria-pressed="false">연관순</button>
-      </div>
-      <div class="link-row" aria-label="다시 꺼내 보기">
-        <button class="opt-link" data-lens="trip" aria-pressed="false">여행·예약</button>
-        <button class="opt-link" data-lens="action" aria-pressed="false">할 일·행동</button>
-        <button class="opt-link" data-lens="ref" aria-pressed="false">다시 발견</button>
-        <button class="opt-link" id="toggle-grid" aria-pressed="false">한 장씩 크게 보기</button>
-      </div>
+  <div class="vault-tools">
+    <a class="home-strip" id="next-schedule"></a>
+    <button class="home-strip" id="review-trigger" data-panel="review" aria-controls="tools-drawer" aria-expanded="false" hidden></button>
+    <div class="chip-row" role="tablist" aria-label="보관함 분류">
+      <button type="button" class="chip num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
+      <a class="opt-link" href="08-places-collection.html">동선 가이드 만들기 —</a>
     </div>
-    <div class="drawer-panel" id="panel-review" hidden>
-      <div class="review-row" data-review="book"><a class="opt-link" href="02-capture-detail.html#book">한남 서점 페이퍼룸</a><button class="opt-link" data-resolve="book">확인 완료</button></div>
-      <div class="review-row" data-review="recipe"><a class="opt-link" href="02-capture-detail.html#recipe">토마토 된장 파스타</a><button class="opt-link" data-resolve="recipe">확인 완료</button></div>
-    </div>
-  </section>
 
-  <div class="related-note" id="related-note">
-    기준 카드 「성수 로스터리 오르빗」과 태그·지역·출처가 겹치는 순서예요.
+    <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구" hidden>
+      <div class="drawer-panel" id="panel-filter" hidden>
+        <div class="link-row" aria-label="정렬 방식">
+          <button class="opt-link" data-sort="recent" aria-pressed="true">최근순</button>
+          <button class="opt-link" data-sort="schedule" aria-pressed="false">일정순</button>
+          <button class="opt-link" data-sort="related" aria-pressed="false">연관순</button>
+        </div>
+        <div class="link-row" aria-label="다시 꺼내 보기">
+          <button class="opt-link" data-lens="trip" aria-pressed="false">여행·예약</button>
+          <button class="opt-link" data-lens="action" aria-pressed="false">할 일·행동</button>
+          <button class="opt-link" data-lens="ref" aria-pressed="false">다시 발견</button>
+          <button class="opt-link" id="toggle-grid" aria-pressed="false">한 장씩 크게 보기</button>
+        </div>
+      </div>
+      <div class="drawer-panel" id="panel-review" hidden>
+        <div class="review-row" data-review="book"><a class="opt-link" href="02-capture-detail.html#book">한남 서점 페이퍼룸</a><button class="opt-link" data-resolve="book">확인 완료</button></div>
+        <div class="review-row" data-review="recipe"><a class="opt-link" href="02-capture-detail.html#recipe">토마토 된장 파스타</a><button class="opt-link" data-resolve="recipe">확인 완료</button></div>
+      </div>
+    </section>
+
+    <div class="related-note" id="related-note">
+      기준 카드 「성수 로스터리 오르빗」과 태그·지역·출처가 겹치는 순서예요.
+    </div>
   </div>
 
   <main class="viewport" id="viewport">
@@ -715,14 +752,17 @@
   function renderFullPoster(item) {
     return `
       <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
+        <div class="poster-wordmark">my craves</div>
         <div class="poster-media">${renderMedia(item)}</div>
         <div class="poster-title-row">
           <h2 class="poster-title">${item.title}</h2>
           <span class="poster-number">${item.num}</span>
         </div>
-        <div class="poster-body">
-          <p>${item.p1}</p>
-          <p>${item.p2}</p>
+        <div class="poster-copy">
+          <div class="poster-body">
+            <p>${item.p1}</p>
+            <p>${item.p2}</p>
+          </div>
         </div>
         <div class="poster-footer">
           <span class="poster-footer-left">${item.catRegion}</span>
@@ -788,7 +828,16 @@
     });
   }
 
+  const fitPosterCopy = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const body = target.firstElementChild;
+      body.classList.remove('clamped');
+      body.classList.toggle('clamped', body.offsetHeight > target.clientHeight);
+    }
+  });
+
   function renderFeed() {
+    fitPosterCopy.disconnect();
     const root = document.getElementById('capture-feed');
     const items = getFiltered();
     const ups = myUploads();
@@ -813,6 +862,7 @@
       root.innerHTML = `<div class="poster-grid-2">${state.sort === 'recent' ? mine + posters : posters + mine}</div>`;
     } else {
       root.innerHTML = `<div class="poster-stack">${ups.map(renderUploadTile).join('')}${items.map(renderFullPoster).join('')}</div>`;
+      root.querySelectorAll('.poster-copy').forEach(copy => fitPosterCopy.observe(copy));
     }
   }
 
@@ -849,6 +899,11 @@
 
   document.getElementById('toggle-grid').onclick = (e) => {
     state.grid = !state.grid;
+    if (!state.grid) {
+      const filter = document.querySelector('[data-panel="filter"]');
+      filter.click();
+      filter.focus();
+    }
     e.currentTarget.setAttribute('aria-pressed', String(!state.grid));
     e.currentTarget.textContent = state.grid ? '한 장씩 크게 보기' : '갤러리로 보기';
     renderFeed();

@@ -500,6 +500,4 @@ body .toast.show {
   transition-delay: 0s;
 }
 
-:is(.poster-title,.desk-title,.mini-title)::before { content: "("; }
-:is(.poster-title,.desk-title,.mini-title)::after { content: ")"; }
 .sketch-label { position: absolute; left: 8px; top: 8px; padding: 2px 5px; background: var(--f-bg); color: var(--f-body); font: var(--type-footer) var(--font-sans); }
