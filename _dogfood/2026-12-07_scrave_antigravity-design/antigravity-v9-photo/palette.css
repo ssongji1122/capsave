@@ -129,6 +129,14 @@
     repeating-linear-gradient(90deg, rgba(28, 24, 18, 0.14) 0px, rgba(28, 24, 18, 0.14) 18px, transparent 18px, transparent 34px),
     linear-gradient(170deg, #222923 0%, #4b5446 36%, #8d7f66 64%, #3c362c 84%, #1b1f1c 100%);
 
+  --photo-flight:
+    radial-gradient(ellipse 80% 40% at 50% 70%, rgba(236, 242, 246, 0.72), transparent 70%),
+    linear-gradient(180deg, #2f5f9a 0%, #6f9cc8 46%, #c9d8e4 72%, #8e9aa4 100%);
+
+  --photo-ai-research:
+    radial-gradient(ellipse 60% 40% at 56% 64%, rgba(222, 222, 216, 0.48), transparent 68%),
+    linear-gradient(160deg, #18191b 0%, #3a3b3d 44%, #24221f 76%, #121212 100%);
+
   /* Map Tonal Surface Tokens (Same-Hue, No Foreign Colors) */
   --map-sky-base: color-mix(in srgb, #FFFFFF 18%, var(--card-sky));
   --map-sky-naver: color-mix(in srgb, var(--card-forest) 12%, var(--card-sky));
@@ -289,6 +297,12 @@ button, a, input, select, textarea {
 }
 .photo-bookstore {
   background-image: url(photos/bookstore.jpg), var(--photo-bookstore);
+}
+.photo-flight {
+  background-image: url(photos/flight.jpg), var(--photo-flight);
+}
+.photo-ai-research {
+  background-image: url(photos/ai-research.jpg), var(--photo-ai-research);
 }
 
 /* Photo-less Capture Plate (One-Step Darker Same-Hue Field + Large Thin Serif 300) */
