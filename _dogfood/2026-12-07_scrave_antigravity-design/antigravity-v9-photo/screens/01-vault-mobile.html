@@ -601,7 +601,7 @@
           <button class="opt-link" data-lens="trip" aria-pressed="false">여행·예약</button>
           <button class="opt-link" data-lens="action" aria-pressed="false">할 일·행동</button>
           <button class="opt-link" data-lens="ref" aria-pressed="false">다시 발견</button>
-          <button class="opt-link" id="toggle-grid" aria-pressed="false">한 장씩 크게 보기</button>
+          <button class="opt-link" id="toggle-grid" aria-pressed="true">갤러리로 보기</button>
         </div>
       </div>
       <div class="drawer-panel" id="panel-review" hidden>
@@ -725,7 +725,7 @@
     }
   ];
 
-  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: true, activePanel: null };
+  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: false, activePanel: null };
 
   function getFiltered() {
     let list = CAPTURES.filter(c => {
