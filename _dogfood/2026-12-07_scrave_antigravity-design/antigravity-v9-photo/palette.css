@@ -1,8 +1,8 @@
 /* ==========================================================================
    Scrave v9 Palette & Measured Poster Tokens (SSoT)
    Reference: reference-poster-cards.png (1199x799, 1 card = 160x412, scale 2.4375 -> 390x1004)
-   - Zero border-radius (0px) except cards (--radius-card), zero shadows, 1px hairline borders only
-   - 4-step typography: 44px wordmark, 24px title/number, 12px body, 12px uppercase footer
+   - Zero border-radius (0px), zero shadows, 1px hairline borders only
+   - 4-step typography: 44px wordmark, 24px title/number, 14px body, 12px uppercase footer
    - Weights strictly 300~400 (no 500/600/700)
    - Every screen and card uses only the 5 measured reference card palettes + #141414 outer stage
    - All HTML files reference tokens from this file only (zero raw HEX/rgb in HTML)
@@ -50,14 +50,14 @@
 
   --type-wordmark: 44px;
   --type-title: 24px;
-  --type-body: 12px;
+  --type-body: 14px;
   --type-footer: 12px;
   /* 상세 화면 제목(20)과 칸 제목(15): 2026-12-08 대표 요청으로 24보다 작게 */
   --type-head: 20px;
   --type-label: 15px;
 
   --weight-serif: 300;
-  --weight-body: 300;
+  --weight-body: 400;
   --weight-ui: 400;
 
   --track-wordmark: 0.01em;
@@ -91,8 +91,8 @@
 
   /* Structural Primitives */
   --radius: 0px;
-  /* 카드 모서리만 아주 조금 둥글게 (2026-12-08 대표 요청). 버튼·입력칸·선은 0 그대로 */
-  --radius-card: 6px;
+  /* 카드와 조작 요소는 직각으로 맞춥니다. */
+  --radius-card: 0px;
   --shadow: none;
   --border-thin: 1px;
   --header-h: 52px;
@@ -453,3 +453,53 @@ button, a, input, select, textarea {
   overflow: hidden;
 }
 .add-thumb { border-radius: calc(var(--radius-card) - 2px); }
+
+:root {
+  --press-easing: cubic-bezier(.2,.8,.2,1);
+  --map-land: color-mix(in srgb, var(--stage-bg) 64%, var(--card-charcoal));
+  --map-water: color-mix(in srgb, var(--card-cobalt) 18%, var(--card-charcoal));
+  --map-sea: color-mix(in srgb, var(--map-water) 68%, var(--stage-bg));
+  --map-road: var(--card-charcoal);
+  --map-artery: color-mix(in srgb, var(--card-charcoal) 82%, var(--charcoal-body));
+}
+[hidden] { display: none !important; }
+:is(a[href],button,input:not([type=hidden]),select,summary,[role=button]) {
+  min-width: 44px;
+  min-height: 44px;
+}
+:is(a[href],button,input,textarea,select,summary,[role=button]) {
+  transition: transform 160ms var(--press-easing);
+}
+:is(a[href],button,input,textarea,select,summary,[role=button]):active { transform: scale(.97); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.field-sky .photo-plate-display { color: var(--f-plate-ink); }
+.reading-track { overflow: hidden; }
+.reading-track > :first-child, .an-bar > i {
+  width: 40%;
+  animation: reading-slide 1.4s linear infinite;
+}
+@keyframes reading-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+body .toast {
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 120ms var(--press-easing), transform 120ms var(--press-easing), visibility 0s 120ms;
+}
+body .toast.show {
+  display: flex;
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+  transition-duration: 160ms, 160ms, 0s;
+  transition-delay: 0s;
+}
+
+:is(.poster-title,.desk-title,.mini-title)::before { content: "("; }
+:is(.poster-title,.desk-title,.mini-title)::after { content: ")"; }
+.sketch-label { position: absolute; left: 8px; top: 8px; padding: 2px 5px; background: var(--f-bg); color: var(--f-body); font: var(--type-footer) var(--font-sans); }

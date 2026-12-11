@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -40,21 +41,21 @@
   .scene[data-off="left"] { transform: translateX(-60px); }
   .scene[data-off="right"] { transform: translateX(60px); }
   .cam { transition: transform 700ms cubic-bezier(.2,.8,.2,1); transform-box: view-box; }
-  .land { fill: #1B1D20; }
-  .water { fill: none; stroke: #23384A; stroke-linecap: round; stroke-linejoin: round; }
-  .sea { fill: #1A2B38; }
-  .road { fill: none; stroke: #2C3035; stroke-width: 1.2; stroke-linecap: round; }
-  .road.major { stroke: #3A3F45; stroke-width: 2.2; }
-  .area-label { fill: #5E6A71; font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.08em; }
+  .land { fill: var(--map-land); }
+  .water { fill: none; stroke: var(--map-water); stroke-linecap: round; stroke-linejoin: round; }
+  .sea { fill: var(--map-sea); }
+  .road { fill: none; stroke: var(--map-road); stroke-width: 1.2; stroke-linecap: round; }
+  .road.major { stroke: var(--map-artery); stroke-width: 2.2; }
+  .area-label { fill: var(--charcoal-body); font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em; }
   .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1400ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: var(--d, 0ms); }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
   /* 사진 핀 */
-  .pin { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(var(--x), var(--y)); transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
+  .pin { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; background: none; cursor: pointer; translate: var(--x) var(--y); transition: transform 160ms var(--press-easing), translate 700ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
   .pin[hidden] { display: none; }
-  .pin-face { position: absolute; inset: 6px; border-radius: 50%; border: 2px solid var(--charcoal-title); background-color: var(--card-charcoal); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: var(--charcoal-title); font-size: 10px; letter-spacing: 0.04em; transition: transform 320ms cubic-bezier(.3,1.6,.5,1), border-color 200ms; animation: pop 520ms cubic-bezier(.3,1.6,.5,1) both; animation-delay: var(--d, 0ms); }
+  .pin-face { position: absolute; inset: 6px; border-radius: 50%; border: 2px solid var(--charcoal-title); background-color: var(--card-charcoal); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: var(--charcoal-title); font-size: 12px; letter-spacing: 0.04em; transition: transform 320ms cubic-bezier(.3,1.6,.5,1), border-color 200ms; animation: pop 520ms cubic-bezier(.3,1.6,.5,1) both; animation-delay: var(--d, 0ms); }
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-  .pin-num { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -2px); padding: 0 5px; background: var(--stage-bg); color: var(--charcoal-title); font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pin-num { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -2px); padding: 0 5px; background: var(--stage-bg); color: var(--charcoal-title); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pin.on { z-index: 2; }
   .pin.on .pin-face { transform: scale(1.3); border-color: var(--card-butter); animation: none; }
   .pin.on::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid var(--card-butter); animation: ring 1600ms ease-out infinite; }
@@ -87,21 +88,24 @@
     .pin-face { animation: none; }
     .pin.on::before { animation: none; opacity: 0; }
   }
+  .map-guide { display: inline-flex; align-items: center; color: inherit; font-size: var(--type-footer); }
 </style>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-stage">
   <header class="top-bar">
     <a href="01-vault-mobile.html" class="icon-btn" id="back" aria-label="보관함으로"></a>
-    <h1 class="top-title">저장한 장소</h1>
+    <h1 class="top-title">저장한 장소 · 약도</h1>
+    <a class="map-guide" href="08-places-collection.html">동선 가이드 만들기 —</a>
     <span class="top-count" id="count"></span>
   </header>
 
   <div class="region-row" role="tablist" aria-label="지역" id="regions"></div>
 
-  <div class="map" id="map">
+  <main class="map" id="map" aria-label="저장한 장소 약도">
     <svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="map-svg"></svg>
-  </div>
+  </main>
 
   <section class="sheet" aria-live="polite" aria-label="고른 장소">
     <div class="place" id="place"></div>
@@ -132,7 +136,7 @@
   const PLACES = [
     { id: 7, region: 'seoul', num: '07', title: '연남 커피 바 하루', meta: '갈 곳 · 연남동', sub: '서울 마포구 동교로 243-12', when: '오전 11:20 줄서기', photo: '../photos/cafe-02.jpg', hash: '#haru' },
     { id: 5, region: 'seoul', num: '05', title: '한남 서점 페이퍼룸', meta: '갈 곳 · 한남동', sub: '서울 용산구 이태원로54길 18', when: '일정 없음', photo: '../photos/bookstore.jpg', hash: '#book' },
-    { id: 1, region: 'seoul', num: '01', title: '성수 로스터리 오르빗', meta: '갈 곳 · 성수동', sub: '서울 성동구 연무장길 41-8', when: '방문 예정 12.10', photo: '../photos/cafe-01.jpg', hash: '#cafe' },
+    { id: 1, region: 'seoul', num: '01', title: '성수 로스터리 오르빗', meta: '갈 곳 · 성수동', sub: '서울 성동구 연무장길 41-8', when: '방문 예정 12.10', photo: '../photos/cafe-01.jpg', hash: '#orbit' },
     { id: 6, region: 'incheon', num: '06', title: '인천 → 후쿠오카 항공권', meta: '여행 · 인천공항', sub: '인천광역시 중구 공항로 272', when: '출발 12.09', photo: '', plate: 'ICN', hash: '#flight' },
     { id: 2, region: 'jeju', num: '02', title: '제주 애월 스테이 모래결', meta: '여행 · 제주 애월', sub: '제주 제주시 애월읍', when: '체크인 12.19', photo: '../photos/jeju-stay.jpg', hash: '#stay' },
   ];
@@ -164,20 +168,20 @@
     <rect class="land" x="-200" y="-200" width="790" height="820"/>
     ${ROADS_SEOUL.map((rd, i) => `<path class="road${rd.major ? ' major' : ''} draw" style="--d:${i * 80}ms" pathLength="1" d="${path(r, rd.pts)}"/>`).join('')}
     <path class="water draw" style="--d:0ms" pathLength="1" stroke-width="${(1.0 * r.pxPerKm).toFixed(0)}" d="${path(r, HAN)}"/>
-    <text class="area-label" x="${project(r, [37.585, 126.95])[0]}" y="${project(r, [37.585, 126.95])[1]}">MAPO</text>
-    <text class="area-label" x="${project(r, [37.572, 127.012])[0]}" y="${project(r, [37.572, 127.012])[1]}">SEONGDONG</text>
+    <text class="area-label" x="${project(r, [37.585, 126.95])[0]}" y="${project(r, [37.585, 126.95])[1]}">마포</text>
+    <text class="area-label" x="${project(r, [37.572, 127.012])[0]}" y="${project(r, [37.572, 127.012])[1]}">성동</text>
     <text class="area-label" x="${project(r, [37.505, 126.97])[0]}" y="${project(r, [37.505, 126.97])[1]}">한강</text>`;
   const sceneIncheon = r => `
     <rect class="sea" x="-200" y="-200" width="790" height="820"/>
     <path class="land" d="${path(r, [[37.62, 126.38], [37.50, 126.40], [37.44, 126.38], [37.40, 126.45], [37.43, 126.56], [37.50, 126.58], [37.58, 126.52]])} Z"/>
     <path class="land" d="${path(r, [[37.70, 126.62], [37.50, 126.62], [37.35, 126.66], [37.30, 126.90], [37.70, 126.90]])} Z"/>
     <path class="road major draw" pathLength="1" d="${path(r, [[37.4492, 126.451], [37.47, 126.55], [37.50, 126.64], [37.53, 126.75]])}"/>
-    <text class="area-label" x="${project(r, [37.53, 126.40])[0]}" y="${project(r, [37.53, 126.40])[1]}">YEONGJONG</text>`;
+    <text class="area-label" x="${project(r, [37.53, 126.40])[0]}" y="${project(r, [37.53, 126.40])[1]}">영종</text>`;
   const sceneJeju = r => `
     <rect class="sea" x="-200" y="-200" width="790" height="820"/>
     <path class="land" d="${path(r, [[33.46, 126.16], [33.52, 126.40], [33.53, 126.62], [33.52, 126.85], [33.45, 126.94], [33.33, 126.90], [33.23, 126.65], [33.22, 126.40], [33.26, 126.20], [33.36, 126.15]])} Z"/>
     <path class="road draw" pathLength="1" d="${path(r, [[33.50, 126.53], [33.4625, 126.3104], [33.30, 126.17], [33.25, 126.40], [33.25, 126.65]])}"/>
-    <text class="area-label" x="${project(r, [33.37, 126.53])[0] - 20}" y="${project(r, [33.37, 126.53])[1]}">HALLA</text>`;
+    <text class="area-label" x="${project(r, [33.37, 126.53])[0] - 20}" y="${project(r, [33.37, 126.53])[1]}">한라산</text>`;
   const SCENES = { seoul: sceneSeoul, incheon: sceneIncheon, jeju: sceneJeju };
 
   const svg = document.getElementById('map-svg');
@@ -244,6 +248,7 @@
       b.style.setProperty('--x', (ox + x * s).toFixed(1) + 'px');
       b.style.setProperty('--y', (oy + y * s).toFixed(1) + 'px');
       b.classList.toggle('on', p.id === cur);
+      b.setAttribute('aria-pressed', String(p.id === cur));
     });
   }
 
@@ -274,7 +279,7 @@
     const saved = navApp();
     const app = NAV_APPS.find(a => a.id === saved);
     document.getElementById('go').innerHTML = ICON.route + '<span>' + (app ? app.name + withRo(app.name) + ' 길찾기' : '길찾기') + '</span>';
-    document.getElementById('apps').innerHTML = NAV_APPS.map(a => `<button type="button" class="app-link${a.id === saved ? ' is-saved' : ''}" data-app="${a.id}">${appIcon(a.id)}<span>${a.name}</span></button>`).join('');
+    document.getElementById('apps').innerHTML = NAV_APPS.map(a => `<button type="button" class="app-link${a.id === saved ? ' is-saved' : ''}" aria-pressed="${a.id === saved}" data-app="${a.id}">${appIcon(a.id)}<span>${a.name}</span></button>`).join('');
   }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
   const navTo = id => { const p = PLACES.find(q => q.id === cur); const c = COORD(p); saveNavApp(id); drawApps(); openRouteAt(id, p.title, c[0], c[1]); };

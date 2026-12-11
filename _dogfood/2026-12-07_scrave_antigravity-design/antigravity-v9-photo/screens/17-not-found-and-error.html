@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -20,6 +21,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-charcoal" role="application" aria-label="없는 주소와 오류 안내">
@@ -36,7 +38,7 @@
   <main class="viewport">
     <section class="view active" id="view-missing" data-field="field-charcoal">
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">404</span>
+        <span class="photo-plate-display">없는 주소</span>
         <span class="photo-plate-sub">없는 주소</span>
       </div>
       <h1 class="page-title">찾는 화면이 없어요</h1>
@@ -46,21 +48,21 @@
       <a href="01-vault-mobile.html" class="rect-btn solid">홈으로</a>
       <a href="07-search-results.html" class="rect-btn">캡처 검색하기</a>
     </section>
-    <section class="view" id="view-failed" data-field="field-butter">
+    <section class="view" hidden id="view-failed" data-field="field-butter">
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">again</span>
+        <span class="photo-plate-display">다시 시도</span>
         <span class="photo-plate-sub">불러오기 실패</span>
       </div>
       <h1 class="page-title">화면을 불러오지 못했어요</h1>
       <p class="lead">잠깐 문제가 생겼어요. 조금 뒤에 다시 시도해 주세요.</p>
       <p class="lead">저장한 캡처는 그대로 있어요.</p>
       <div class="blank"></div>
-      <button type="button" class="rect-btn solid" data-toast="화면을 다시 불러왔어요">다시 시도</button>
+      <button type="button" class="rect-btn solid" onclick="location.reload()">다시 시도</button>
       <a href="01-vault-mobile.html" class="rect-btn">홈으로</a>
     </section>
-    <section class="view" id="view-offline" data-field="field-sky">
+    <section class="view" hidden id="view-offline" data-field="field-sky">
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">offline</span>
+        <span class="photo-plate-display">연결 끊김</span>
         <span class="photo-plate-sub">연결 끊김</span>
       </div>
       <h1 class="page-title">인터넷 연결이 끊겼어요</h1>
@@ -68,7 +70,7 @@
       <p class="lead">새 캡처 분석은 다시 연결되면 이어서 해요.</p>
       <div class="blank"></div>
       <a href="01-vault-mobile.html" class="rect-btn solid">보관한 캡처 보기</a>
-      <button type="button" class="rect-btn" data-toast="아직 연결되지 않았어요">다시 연결</button>
+      <button type="button" class="rect-btn" onclick="navigator.onLine ? location.reload() : toast('아직 연결되지 않았어요.')">다시 연결</button>
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

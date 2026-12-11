@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -53,10 +54,10 @@
   body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
 
   button, a, input, select {
-    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
   }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 1px solid var(--f-title);
+    outline: 2px solid var(--f-title);
     outline-offset: 2px;
   }
 
@@ -89,12 +90,17 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .top-link[aria-expanded="true"],
-  .top-link[aria-pressed="true"],
-  .top-link:hover {
+  .top-link[aria-expanded="true"], .top-link[aria-pressed="true"] {
     color: var(--f-title);
     text-decoration: underline;
     text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .top-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
   }
 
   /* 2. Folded Utility Drawer (Search, Categories, Lenses, Sort, Schedule, Review, Auto-Import) */
@@ -152,7 +158,7 @@
     background: var(--clear);
     color: var(--f-title);
     font-size: var(--type-body);
-    outline: none;
+
   }
   .search-line input::placeholder { color: var(--f-body); opacity: 1; }
 
@@ -174,12 +180,17 @@
     white-space: nowrap;
     padding: 0 2px;
   }
-  .opt-link[aria-selected="true"],
-  .opt-link[aria-pressed="true"],
-  .opt-link:hover {
+  .opt-link[aria-selected="true"], .opt-link[aria-pressed="true"] {
     color: var(--f-title);
     text-decoration: underline;
     text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opt-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
   }
 
   .flat-select {
@@ -231,7 +242,9 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .rect-btn:hover { background: var(--f-tint); }
+  @media (hover: hover) and (pointer: fine) {
+    .rect-btn:hover { background: var(--f-tint); }
+  }
   .rect-btn.solid {
     background: var(--f-cta-bg);
     color: var(--f-cta-fg);
@@ -315,7 +328,7 @@
   .poster-card-mini .mini-title {
     font-family: var(--font-serif);
     font-size: var(--type-body);
-    font-weight: var(--weight-serif);
+    font-weight: var(--weight-ui);
     line-height: 1.25;
     color: var(--f-title-sm);
     white-space: nowrap;
@@ -327,7 +340,7 @@
   .poster-card-mini .mini-num {
     font-family: var(--font-serif);
     font-size: var(--type-body);
-    font-weight: var(--weight-serif);
+    font-weight: var(--weight-ui);
     line-height: 1.25;
     color: var(--f-title-sm);
     font-variant-numeric: lining-nums tabular-nums;
@@ -379,7 +392,7 @@
     color: var(--charcoal-body);
   }
 
-  /* Feed Footer on #141414 */
+  /* Feed Footer on var(--stage-bg) */
   .feed-footer {
     padding: 28px var(--pad-x) 24px;
     display: flex;
@@ -405,7 +418,7 @@
     color: var(--charcoal-body);
   }
 
-  /* 4. Minimal Bottom Navigation Bar (48px on #141414) */
+  /* 4. Minimal Bottom Navigation Bar (48px on var(--stage-bg)) */
   .bottom-dock {
     position: absolute;
     left: 0;
@@ -430,11 +443,17 @@
     align-items: center;
     white-space: nowrap;
   }
-  .dock-link.active,
-  .dock-link:hover {
+  .dock-link.active {
     color: var(--charcoal-title);
     text-decoration: underline;
     text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-link:hover {
+    color: var(--charcoal-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
   }
 
   .toast {
@@ -478,8 +497,8 @@
   .poster-card-mini .poster-media > :not(.upload-x):not(.an-bar) { width: 100%; height: auto; aspect-ratio: 1 / 1; }
   .poster-card-mini .mini-title-row { margin-top: 6px; padding: 0 6px; }
   .poster-card-mini .mini-num, .poster-card-mini .mini-body, .poster-card-mini .mini-footer { display: none; }
-  /* 분석 중인 사진은 제목 자리에 진행 글자(분석 중 N%)를 씁니다 */
-  .poster-card-mini .photo-plate-display { font-size: var(--type-body); }
+  /* 읽는 중에는 제목 자리에 상태를 표시합니다. */
+  .poster-card-mini .photo-plate-display { font-size: var(--type-body); font-weight: var(--weight-ui); }
   .poster-card-mini .poster-media .upload-x { width: 28px; height: 28px; top: 4px; right: 4px; }
 
   /* 카드 한 장 = 휴대폰 한 화면 (머리말 52 + 분류 줄 48 + 카드 + 아래 메뉴 48) */
@@ -496,95 +515,62 @@
   .poster-stack .poster-body p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .poster-stack .poster-footer { margin-top: var(--card-gap-footer); flex-shrink: 0; }
   .feed-footer { scroll-snap-align: end; }
+
+  .home-title { font: var(--type-label) var(--font-serif); white-space: nowrap; }
+  .top-bar { padding-inline: 8px; gap: 4px; }
+  a.bar-btn, .home-strip { display: flex; align-items: center; text-decoration: none; }
+  .home-strip { background: var(--stage-bg); color: var(--f-title); padding: 0 12px; border: 0; border-bottom: 1px solid var(--f-line); font: inherit; cursor: pointer; }
+  .chip-row a { white-space: nowrap; flex: none; }
+  .drawer { padding: 4px 12px; max-height: 35vh; overflow-y: auto; }
+  .review-row { display: flex; justify-content: space-between; align-items: center; }
+  .poster-card-mini .mini-title { white-space: normal; overflow-wrap: anywhere; }
+  .upload-tile { position: relative; min-width: 0; background: var(--card-charcoal); }
+  .upload-tile .upload-x { width: 44px; height: 44px; }
 </style>
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
   <header class="top-bar">
-    <input type="text" id="quick-search" class="bar-search" placeholder="장소, 예약번호, 메모 검색" aria-label="캡처 검색" />
+    <h1 class="home-title">보관함</h1>
+    <input type="text" id="quick-search" class="bar-search" placeholder="캡처 검색" aria-label="캡처 검색" />
     <button type="button" class="bar-btn" id="clear-search" hidden>지우기</button>
+    <a href="07-search-results.html" class="bar-btn">상세 —</a>
+    <button class="bar-btn" data-panel="filter" aria-controls="tools-drawer" aria-expanded="false">정렬 —</button>
     <a href="04-map-and-place.html" class="bar-map" id="open-map" aria-label="저장한 장소 지도로 보기" data-icon="map"></a>
   </header>
 
+  <a class="home-strip" id="next-schedule"></a>
+  <button class="home-strip" id="review-trigger" data-panel="review" aria-controls="tools-drawer" aria-expanded="false" hidden></button>
   <div class="chip-row" role="tablist" aria-label="보관함 분류">
     <button type="button" class="chip num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
     <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
+    <a class="opt-link" href="08-places-collection.html">동선 가이드 만들기 —</a>
   </div>
 
-  <!-- 단순화(2026-12-08): 정렬·렌즈·일정·확인 서랍은 여는 버튼을 없앴습니다. 일정과 지도는 캡처 상세에서 봅니다 -->
   <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구" hidden>
-    <!-- Panel 2: Category, Lens, Sort, View -->
-    <div class="drawer-panel" id="panel-filter">
-      <div class="drawer-sec">
-        <div class="drawer-head">
-          <h2 class="drawer-title">보기</h2>
-        </div>
-        <div class="link-row">
-          <button type="button" class="opt-link" id="toggle-grid" aria-pressed="true">한 장씩 크게 보기</button>
-          <a href="04-map-and-place.html" class="opt-link">지도</a>
-          <a href="05-guide-draft-and-share.html#list" class="opt-link">가이드</a>
-          <button type="button" class="opt-link num-tab" data-panel="schedule" aria-expanded="false" aria-controls="tools-drawer" id="schedule-trigger">일정·확인 02</button>
-          <a href="08-places-collection.html" class="opt-link">장소 · 텍스트</a>
-          <a href="07-search-results.html" class="opt-link">상세 검색</a>
-        </div>
+    <div class="drawer-panel" id="panel-filter" hidden>
+      <div class="link-row" aria-label="정렬 방식">
+        <button class="opt-link" data-sort="recent" aria-pressed="true">최근순</button>
+        <button class="opt-link" data-sort="schedule" aria-pressed="false">일정순</button>
+        <button class="opt-link" data-sort="related" aria-pressed="false">연관순</button>
       </div>
-
-      <div class="drawer-sec">
-        <div class="drawer-head">
-          <h2 class="drawer-title">다시 꺼내 보기</h2>
-          <span class="drawer-meta">정렬 · 렌즈</span>
-        </div>
-        <div class="link-row">
-          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="trip">여행·예약 02</button>
-          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="action">할 일·행동 04</button>
-          <button type="button" class="opt-link num-tab" aria-pressed="false" data-lens="ref">다시 발견 04</button>
-        </div>
-        <select class="flat-select" id="sort-select" aria-label="정렬 방식">
-          <option value="recent">최근 저장순</option>
-          <option value="schedule">일정 가까운순</option>
-          <option value="related">연관순 (성수 로스터리 오르빗 기준)</option>
-        </select>
+      <div class="link-row" aria-label="다시 꺼내 보기">
+        <button class="opt-link" data-lens="trip" aria-pressed="false">여행·예약</button>
+        <button class="opt-link" data-lens="action" aria-pressed="false">할 일·행동</button>
+        <button class="opt-link" data-lens="ref" aria-pressed="false">다시 발견</button>
+        <button class="opt-link" id="toggle-grid" aria-pressed="false">한 장씩 크게 보기</button>
       </div>
     </div>
-
-    <!-- Panel 3: Urgent Schedule, Review Queue, Auto-Import -->
-    <div class="drawer-panel" id="panel-schedule">
-      <div class="drawer-sec">
-        <div class="drawer-head">
-          <h2 class="drawer-title">곧 필요한 일정</h2>
-          <span class="drawer-meta num-unit">D-02</span>
-        </div>
-        <div class="urgent-box">
-          <div style="min-width:0;">
-            <div style="color:var(--f-title);">인천 → 후쿠오카 항공권</div>
-            <div class="num-tab" style="margin-top:2px;"><span class="num-unit">12.09 08:25</span> · 편명 <span class="num-unit">KR804</span> · <span class="num-unit">FK942M</span></div>
-          </div>
-          <a href="02-capture-detail.html" class="rect-btn">보기</a>
-        </div>
-      </div>
-
-      <div class="drawer-sec">
-        <div class="drawer-head">
-          <h2 class="drawer-title">스크린샷 자동 정리</h2>
-          <span class="drawer-meta num-unit">04 / 06장</span>
-        </div>
-        <div id="auto-status-text" style="color:var(--f-title);">새 스크린샷 정리 중 <span class="num-unit">2장</span> 남음</div>
-        <div class="progress-track" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100">
-          <span id="auto-fill"></span>
-        </div>
-        <div class="review-actions">
-          <button type="button" class="rect-btn" id="auto-toggle-btn">일시정지</button>
-          <button type="button" class="rect-btn" id="auto-retry-btn">실패 1장 다시 시도</button>
-          <a href="05-guide-draft-and-share.html" class="rect-btn num-tab">내 가이드 02</a>
-        </div>
-        <p style="margin-top:10px;">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석하며, 하루 한도가 넘으면 남은 장은 내일 정리해요.</p>
-      </div>
+    <div class="drawer-panel" id="panel-review" hidden>
+      <div class="review-row" data-review="book"><a class="opt-link" href="02-capture-detail.html#book">한남 서점 페이퍼룸</a><button class="opt-link" data-resolve="book">확인 완료</button></div>
+      <div class="review-row" data-review="recipe"><a class="opt-link" href="02-capture-detail.html#recipe">토마토 된장 파스타</a><button class="opt-link" data-resolve="recipe">확인 완료</button></div>
     </div>
   </section>
 
@@ -599,14 +585,13 @@
       <div class="guest-row" role="status">
         <div style="min-width:0;">
           <div style="color:var(--charcoal-title);">이 기기에 보관하고 있어요.</div>
-          <div class="num-tab" style="margin-top:2px;">무료 보관함 <span id="quota-count">08</span> / 100장</div>
+          <div class="num-tab" style="margin-top:2px;">무료 보관함 <span id="quota-count" data-count="0"></span> / 100장</div>
         </div>
         <a href="10-landing-and-login.html#login" class="opt-link" style="color:var(--charcoal-title);text-decoration:underline;text-underline-offset:5px;">로그인</a>
       </div>
 
       <div class="colophon num-tab">
         <span>my craves · 2026.12</span>
-        <a href="06-empty-state.html" style="color:var(--charcoal-body);text-decoration:none;">빈 보관함 보기</a>
       </div>
     </footer>
   </main>
@@ -636,7 +621,7 @@
       photoClass: 'photo-cafe-01', plateText: '',
       p1: '오전 햇살이 깊게 드는 6인 바 좌석과 좌석마다 콘센트가 있는 성수동 로스터리예요. 에티오피아 게이샤 핸드드립과 자체 로스팅 원두를 함께 다뤄요.',
       p2: '방문 후보로 남겨 두었어요. 목요일 오전 열 시 전에 들러 바 좌석에 앉아 보고 원두 이백 그램 패키지도 확인해 보려고 해요.',
-      lenses: ['action', 'ref'], scheduleDays: 3, relScore: 100
+      lenses: ['action', 'ref'], due: '2026-12-10', relScore: 100
     },
     {
       id: 2, num: '02', date: '2026.12.06', shortDate: '12.06',
@@ -645,7 +630,7 @@
       photoClass: 'photo-jeju-stay', plateText: '',
       p1: '애월해안로 바다 바로 앞에 위치한 돌집 숙소 예약 확인이에요. 체크인은 오후 네 시, 예약번호는 ST-2026-8841로 확정되어 있어요.',
       p2: '이번 여행에서 바로 꺼내 볼 예약 묶음에 고정해 두었어요. 입실 당일 오전 문자로 오는 도어락 비밀번호를 도착 전에 다시 확인해야 해요.',
-      lenses: ['trip', 'action'], scheduleDays: 12, relScore: 72
+      lenses: ['trip', 'action'], due: '2026-12-19', relScore: 72
     },
     {
       id: 3, num: '03', date: '2026.12.05', shortDate: '12.05',
@@ -654,7 +639,7 @@
       photoClass: 'photo-earphones', plateText: '',
       p1: '멀티포인트 두 대 동시 연결과 통화 잡음 억제 사십육 데시벨, 한쪽 무게 오 점 사 그램을 정리한 스펙 비교표예요.',
       p2: '일주일 뒤 다시 보기로 남겨 두었어요. 지하철 통화 품질 후기를 한 번 더 읽어 보고 십이월 행사 기간에 구매를 결정하려고 해요.',
-      lenses: ['ref'], scheduleDays: 999, relScore: 30
+      lenses: ['ref'], due: null, relScore: 30
     },
     {
       id: 4, num: '04', date: '2026.12.04', shortDate: '12.04',
@@ -663,7 +648,7 @@
       photoClass: 'photo-recipe', plateText: '',
       p1: '방울토마토 열다섯 알과 된장 반 큰술, 마늘 네 쪽, 면수 백이십 밀리리터를 팬 하나에 볶아 십 분 만에 끝내는 파스타 레시피예요.',
       p2: '나중에 읽기로 저장해 두었어요. 토요일 점심에 만들어 볼 예정이고 시판 된장 염도에 맞춰 간을 조금씩 보며 조절해야 해요.',
-      lenses: [], scheduleDays: 999, relScore: 55
+      lenses: [], due: null, relScore: 55
     },
     {
       id: 5, num: '05', date: '2026.12.03', shortDate: '12.03',
@@ -672,7 +657,7 @@
       photoClass: 'photo-bookstore', plateText: '',
       p1: '건축 서적과 빈티지 사진집을 중심으로 서가를 꾸리는 한남동 독립 서점이에요. 이태원로 오십사길에 있고 매주 월요일은 쉬어요.',
       p2: '작업과 디자인 참고로 남겨 두었어요. 성수 오르빗에 들른 뒤 이층 사진집 코너를 보러 가는 반나절 산책 동선으로 묶기 좋아요.',
-      lenses: ['ref'], scheduleDays: 999, relScore: 92
+      lenses: ['ref'], due: null, relScore: 92
     },
     {
       id: 6, num: '06', date: '2026.12.02', shortDate: '12.02',
@@ -681,7 +666,7 @@
       photoClass: '', plateText: 'ICN → FUK',
       p1: '십이월 구일 오전 여덟 시 이십오 분 제1여객터미널 출발 항공권이에요. 편명 KR804, 예약번호 FK942M과 위탁 수하물 십오 킬로그램이 포함되어 있어요.',
       p2: '공항 카운터에서 바로 제시하려고 묶어 두었어요. 출발 두 시간 전 수속 마감이라 오프라인 원본 화면으로 탑승권 QR을 곧장 열 수 있어요.',
-      lenses: ['trip', 'action'], scheduleDays: 2, relScore: 60
+      lenses: ['trip', 'action'], due: '2026-12-09', relScore: 60
     },
     {
       id: 7, num: '07', date: '2026.11.28', shortDate: '11.28',
@@ -690,7 +675,7 @@
       photoClass: 'photo-cafe-02', plateText: '',
       p1: '동교로 골목 안쪽에 위치한 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려 대기 시간을 줄일 수 있어요.',
       p2: '방문 후보로 저장해 두었어요. 한남 페이퍼룸을 둘러본 뒤 오후 일정 마무리로 들러 시그니처 필터 커피와 디저트를 맛보려고 해요.',
-      lenses: ['action'], scheduleDays: 999, relScore: 86
+      lenses: ['action'], due: null, relScore: 86
     },
     {
       id: 8, num: '08', date: '2026.11.24', shortDate: '11.24',
@@ -699,7 +684,7 @@
       photoClass: '', plateText: 'AI · 06',
       p1: '출처 인용 검증과 피디에프 대조, 긴 문서 비교까지 실무에서 자주 쓰는 리서치 도구 여섯 가지의 무료 한도와 장단점을 정리한 글이에요.',
       p2: '작업 시작할 때 다시 보려고 보관했어요. 다음 자료 조사 단계에서 인용 검증이 정확한 두 번째와 네 번째 도구를 먼저 써 볼 예정이에요.',
-      lenses: ['ref'], scheduleDays: 999, relScore: 45
+      lenses: ['ref'], due: null, relScore: 45
     }
   ];
 
@@ -715,7 +700,7 @@
       }
       return true;
     });
-    if (state.sort === 'schedule') list = [...list].sort((a, b) => a.scheduleDays - b.scheduleDays);
+    if (state.sort === 'schedule') list = [...list].sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
     else if (state.sort === 'related') list = [...list].sort((a, b) => b.relScore - a.relScore);
     return list;
   }
@@ -747,20 +732,22 @@
     `;
   }
 
-  const DETAIL_HASH = { '01': '#cafe', '02': '#stay', '03': '#ear', '04': '#recipe', '05': '#book', '06': '#flight', '07': '#haru', '08': '#ai' };
+  const DETAIL_HASH = { '01': '#orbit', '02': '#stay', '03': '#ear', '04': '#recipe', '05': '#book', '06': '#flight', '07': '#haru', '08': '#ai' };
   // ＋로 방금 넣은 사진·링크 타일
   function renderUploadTile(u) {
-    const media = u.kind === 'image'
+    const media = u.kind === 'sample' ? renderMedia(CAPTURES.find(c => DETAIL_HASH[c.num] === '#' + u.sample)) : u.kind === 'image'
       ? `<div class="photo-fill" style="background-image:url('${escHtml(u.src)}')" role="img" aria-label="넣은 사진"></div>`
-      : `<div class="photo-plate"><span class="photo-plate-display">${u.kind === 'link' ? 'link' : 'text'}</span></div>`;
+      : `<div class="photo-plate"><span class="photo-plate-display">${u.kind === 'link' ? '링크' : '메모'}</span></div>`;
     return `
-      <a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
-        <div class="poster-media" style="position:relative">${media}<button type="button" class="upload-x" data-del="${escHtml(u.id)}" aria-label="이 캡처 지우기">${ICON.close}</button>${progressBar(u)}</div>
+      <article class="upload-tile"><a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
+        <div class="poster-media" style="position:relative">${media}${progressBar(u)}</div>
         <div class="mini-title-row"><h2 class="mini-title">${u.analysis ? escHtml(u.analysis.title) : u.kind === 'image' ? progressText(u) : escHtml(u.text)}</h2></div>
         <div class="mini-footer"><span class="poster-footer-left">${progressText(u)}</span><span class="poster-footer-right">${escHtml(u.date)}</span></div>
-      </a>`;
+      </a><button type="button" class="upload-x" data-del="${escHtml(u.id)}" aria-label="이 캡처 지우기">${ICON.close}</button>${recoveryControl(u)}</article>`;
   }
-  window.addEventListener('uploads-changed', () => renderFeed());
+  window.addEventListener('uploads-changed', renderFeed);
+  window.addEventListener('storage', renderFeed);
+  window.addEventListener('pageshow', renderFeed);
   document.getElementById('open-map').innerHTML = ICON.map;
   // 타일의 X: 상세로 들어가지 않고 바로 지웁니다
   document.addEventListener('click', e => { const x = e.target.closest('.upload-x'); if (!x) return; e.preventDefault(); e.stopPropagation(); removeUpload(x.dataset.del); }, true);
@@ -793,10 +780,10 @@
   function updateCatCounts() {
     const ups = window.getUploads ? getUploads() : [];
     // 아래 무료 보관함 칸도 같은 개수를 씁니다
-    document.getElementById('quota-count').textContent = String(CAPTURES.length + ups.length).padStart(2, '0');
+    refreshCounts();
     document.querySelectorAll('[data-cat]').forEach(chip => {
       const k = chip.dataset.cat;
-      const n = k === 'all' ? CAPTURES.length + ups.length : CAPTURES.filter(c => c.cat === k).length + ups.filter(u => uploadCat(u) === k).length;
+      const n = k === 'all' ? captureCount() : CAPTURES.filter(c => c.cat === k).length + ups.filter(u => uploadCat(u) === k).length;
       chip.textContent = chip.textContent.replace(/\d+$/, String(n).padStart(2, '0'));
     });
   }
@@ -804,14 +791,14 @@
   function renderFeed() {
     const root = document.getElementById('capture-feed');
     const items = getFiltered();
-    const ups = state.grid ? myUploads() : [];
+    const ups = myUploads();
     updateCatCounts();
     document.getElementById('related-note').classList.toggle('visible', state.sort === 'related');
 
     if (items.length === 0 && ups.length === 0) {
       root.innerHTML = `
         <div class="empty-box">
-          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">${state.q ? `“${state.q}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</div>
+          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">${state.q ? `“${escHtml(state.q)}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</div>
           <p style="margin-top:12px;">선택한 분류나 검색어를 바꿔 다시 찾아보세요.</p>
         </div>
       `;
@@ -822,9 +809,10 @@
     document.querySelector('.viewport').classList.toggle('is-gallery', state.grid);
     if (state.grid) {
       const mine = ups.map(renderUploadTile).join('');
-      root.innerHTML = `<div class="poster-grid-2">${mine}${items.map(renderMiniPoster).join('')}</div>`;
+      const posters = items.map(renderMiniPoster).join('');
+      root.innerHTML = `<div class="poster-grid-2">${state.sort === 'recent' ? mine + posters : posters + mine}</div>`;
     } else {
-      root.innerHTML = `<div class="poster-stack">${items.map(renderFullPoster).join('')}</div>`;
+      root.innerHTML = `<div class="poster-stack">${ups.map(renderUploadTile).join('')}${items.map(renderFullPoster).join('')}</div>`;
     }
   }
 
@@ -844,11 +832,13 @@
       const target = btn.dataset.panel;
       const isSame = state.activePanel === target && drawer.classList.contains('open');
       document.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false'));
-      document.querySelectorAll('.drawer-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.drawer-panel').forEach(p => { p.hidden = isSame || p.id !== 'panel-' + target; p.classList.toggle('active', !p.hidden); });
       if (isSame) {
+        drawer.hidden = true;
         drawer.classList.remove('open');
         state.activePanel = null;
       } else {
+        drawer.hidden = false;
         drawer.classList.add('open');
         document.getElementById('panel-' + target).classList.add('active');
         btn.setAttribute('aria-expanded', 'true');
@@ -859,7 +849,7 @@
 
   document.getElementById('toggle-grid').onclick = (e) => {
     state.grid = !state.grid;
-    e.currentTarget.setAttribute('aria-pressed', String(state.grid));
+    e.currentTarget.setAttribute('aria-pressed', String(!state.grid));
     e.currentTarget.textContent = state.grid ? '한 장씩 크게 보기' : '갤러리로 보기';
     renderFeed();
   };
@@ -924,35 +914,44 @@
     };
   });
 
-  document.getElementById('sort-select').onchange = (e) => {
-    state.sort = e.target.value;
-    renderFeed();
-  };
-
-  let reviewLeft = 2;
-  document.querySelectorAll('[data-resolve]').forEach(btn => {
+  document.querySelectorAll('[data-sort]').forEach(btn => {
     btn.onclick = () => {
-      const row = document.querySelector(`[data-review-id="${btn.dataset.resolve}"]`);
-      if (row) row.remove();
-      reviewLeft = Math.max(0, reviewLeft - 1);
-      const pad = String(reviewLeft).padStart(2, '0');
-      document.getElementById('review-cnt').textContent = `${pad}건`;
-      showToast(`${btn.dataset.type} 처리했어요`);
+      state.sort = btn.dataset.sort;
+      document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFeed();
     };
   });
 
-  let paused = false;
-  document.getElementById('auto-toggle-btn').onclick = () => {
-    paused = !paused;
-    document.getElementById('auto-toggle-btn').textContent = paused ? '다시 시작' : '일시정지';
-    document.getElementById('auto-status-text').innerHTML = paused ? '자동 정리를 잠시 멈췄어요' : '새 스크린샷 정리 중 <span class="num-unit">2장</span> 남음';
-    showToast(paused ? '자동 정리를 일시정지했어요' : '자동 정리를 다시 시작했어요');
-  };
-  document.getElementById('auto-retry-btn').onclick = () => {
-    document.getElementById('auto-fill').style.width = '84%';
-    showToast('실패한 스크린샷 1장을 다시 분석하고 있어요');
-  };
+  const upcoming = CAPTURES.filter(c => c.due && daysUntil(c.due) >= 0)
+    .sort((a, b) => daysUntil(a.due) - daysUntil(b.due))[0];
+  const strip = document.getElementById('next-schedule');
+  if (upcoming) {
+    strip.href = '02-capture-detail.html' + DETAIL_HASH[upcoming.num];
+    strip.textContent = dayLabel(upcoming.due) + ' · ' + upcoming.title + ' · 보기 —';
+  } else { strip.hidden = true; }
 
+  const reviewTrigger = document.getElementById('review-trigger');
+  function refreshReviews() {
+    let left = 0;
+    document.querySelectorAll('[data-review]').forEach(row => {
+      row.hidden = sessionStorage.getItem('reviewed-' + row.dataset.review) === '1';
+      if (!row.hidden) left++;
+    });
+    reviewTrigger.hidden = left === 0;
+    reviewTrigger.textContent = '확인 필요 ' + String(left).padStart(2, '0') + ' —';
+  }
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      sessionStorage.setItem('reviewed-' + btn.dataset.resolve, '1');
+      refreshReviews();
+      if (reviewTrigger.hidden) {
+        reviewTrigger.click();
+        document.getElementById('quick-search').focus();
+      } else { reviewTrigger.focus(); }
+      showToast('확인을 마쳤어요.');
+    };
+  });
+  refreshReviews();
   renderFeed();
 </script>
 <script src="dock.js?v=20261208s"></script>

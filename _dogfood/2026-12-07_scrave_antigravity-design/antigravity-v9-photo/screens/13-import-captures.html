@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -20,12 +21,13 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-sky" role="application" aria-label="정리한 캡처 가져오기">
   <header class="top-bar">
     <a href="09-settings-and-account.html" class="top-link">← 마이</a>
-    <span class="top-label num-unit">보관함 08 / 100장</span>
+    <span class="top-label num-unit">보관함 <span data-count="0"></span> / 100장</span>
   </header>
   <nav class="mode-row" role="tablist" aria-label="가져오기 단계">
     <button type="button" class="mode-tab num-tab" role="tab" data-view="pick" aria-selected="true">파일 고르기</button>
@@ -37,17 +39,17 @@
   <main class="viewport">
     <section class="view active" id="view-pick">
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">json</span>
+        <span class="photo-plate-display">파일</span>
         <span class="photo-plate-sub">이미지 + 내용</span>
       </div>
       <h1 class="page-title">정리한 캡처 가져오기</h1>
       <p class="lead">미리 정리해 둔 파일을 AI 분석 없이 그대로 저장해요. 분석 횟수는 쓰지 않아요.</p>
       <div class="blank"></div>
-      <button type="button" class="rect-btn solid" data-go="preview">파일 고르기</button>
+      <button type="button" class="rect-btn solid" data-go="preview">예시 파일 열기</button>
       <p style="margin-top:14px;">JSON 파일 하나에 여러 캡처를 담을 수 있어요. 저장하기 전에 내용을 먼저 보여 드려요.</p>
     </section>
 
-    <section class="view" id="view-preview">
+    <section class="view" hidden id="view-preview">
       <h1 class="page-title" style="margin-top:0;"><span class="num-unit">4개</span> 준비 · <span class="num-unit">0개</span> 저장</h1>
       <p class="lead num-tab">scrave-backup-202612.json</p>
       <section class="ed-sec">
@@ -57,13 +59,13 @@
         <div class="list-row"><span class="thumb photo-earphones" role="img" aria-label="무선 이어폰 S-400"></span><span class="row-main"><span class="row-name">무선 이어폰 S-400</span><br />물건 · 오디오</span><span class="row-side">준비</span></div>
         <div class="list-row"><span class="thumb " role="img" aria-label="실무용 AI 리서치 툴 6종">AI</span><span class="row-main"><span class="row-name">실무용 AI 리서치 툴 6종</span><br />궁금한 정보 · 리서치</span><span class="row-side">준비</span></div>
         
-        <p style="margin-top:14px;">저장하면 보관함이 <span class="num-unit">12 / 100장</span>이 돼요.</p>
+        <p style="margin-top:14px;">저장하면 보관함이 <span class="num-unit"><span data-count="4"></span> / 100장</span>이 돼요.</p>
       </section>
-      <button type="button" class="rect-btn solid num-tab" data-go="saving"><span class="num-unit">4개</span> 저장</button>
+      <button type="button" class="rect-btn solid num-tab" id="import-save"><span class="num-unit">4개</span> 저장</button>
       <div class="text-links"><button type="button" class="text-act" data-go="pick">다른 파일 고르기</button></div>
     </section>
 
-    <section class="view" id="view-saving">
+    <section class="view" hidden id="view-saving">
       <h1 class="page-title" style="margin-top:0;">보관함에 넣고 있어요</h1>
       <div class="quota-row" style="margin-top:22px;"><span>진행</span><span class="num-unit">2 / 4</span></div>
       <div class="bar"><span style="width:50%;"></span></div>
@@ -81,13 +83,13 @@
       </div>
     </section>
 
-    <section class="view" id="view-done" data-field="field-forest">
+    <section class="view" hidden id="view-done" data-field="field-forest">
       <div class="photo-plate plate-wide" aria-hidden="true">
         <span class="photo-plate-display">04 / 04</span>
         <span class="photo-plate-sub">저장 완료</span>
       </div>
-      <h1 class="page-title"><span class="num-unit">4개</span>를 보관함에 넣었어요</h1>
-      <p class="lead">분류와 날짜는 파일에 적힌 그대로 담았어요. 보관함은 지금 <span class="num-unit">12 / 100장</span>이에요.</p>
+      <h1 class="page-title" id="import-title">가져온 뒤의 보관함</h1>
+      <p class="lead"><span id="import-note">예시 파일의 캡처 네 개를 더한 보관 장수예요.</span> <span class="num-unit"><span data-count="4"></span> / 100장</span>이에요.</p>
       <div class="blank"></div>
       <a href="01-vault-mobile.html" class="rect-btn solid">홈으로</a>
       <button type="button" class="rect-btn" data-go="pick">파일 하나 더 가져오기</button>
@@ -96,6 +98,18 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="shell.js?v=20261208s"></script>
+<script>
+  document.getElementById('import-save').onclick = () => {
+    try {
+      saveExamples(['orbit','stay','ear','ai']);
+      document.getElementById('import-title').textContent = '보관함에 네 개를 넣었어요';
+      document.getElementById('import-note').textContent = '분류와 날짜를 함께 담았어요.';
+      document.querySelector('#view-done [data-count]').dataset.count = 0;
+      refreshCounts();
+      showView('done');
+    } catch { toast('가져오지 못했어요. 기기의 저장 공간을 확인해 주세요.'); }
+  };
+</script>
 <script src="desktop.js?v=20261208s"></script>
 <script src="dock.js?v=20261208s"></script>
 </body>

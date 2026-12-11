@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -20,6 +21,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-charcoal" role="application" aria-label="링크로 저장">
@@ -37,7 +39,7 @@
   <main class="viewport">
     <section class="view active" id="view-input">
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">link</span>
+        <span class="photo-plate-display">링크</span>
         <span class="photo-plate-sub">인스타그램 · 스레드</span>
       </div>
       <h1 class="page-title">링크로 저장</h1>
@@ -53,23 +55,22 @@
       <p style="margin-top:14px;">비공개 계정의 게시물은 읽지 못해요. 그럴 때는 화면을 캡처해서 올려 주세요.</p>
     </section>
 
-    <section class="view" id="view-reading">
+    <section class="view" hidden id="view-reading">
       <div class="photo-plate plate-wide" role="img" aria-label="게시물을 읽는 중">
         <span class="photo-plate-display sway">· · ·</span>
         <span class="photo-plate-sub">읽는 중</span>
       </div>
       <h1 class="page-title">게시물을 읽고 있어요</h1>
-      <p class="lead">사진 속 장소와 글을 살펴보고 있어요. 보통 십 초 안에 끝나요.</p>
+      <p class="lead">사진 속 장소와 글을 살펴보고 있어요.</p>
       <div class="blank"></div>
-      <div class="quota-row"><span>사진 <span class="num-unit">3장</span> 가운데</span><span class="num-unit">2 / 3</span></div>
-      <div class="bar"><span style="width:66%;"></span></div>
+      <div class="bar reading-track" role="progressbar" aria-label="읽는 중"><span></span></div>
       <div class="row-2">
         <button type="button" class="rect-btn" data-go="input">취소</button>
-        <button type="button" class="rect-btn solid" data-go="result">결과 확인</button>
+        <button type="button" class="rect-btn solid" data-go="result">결과 예시 보기</button>
       </div>
     </section>
 
-    <section class="view" id="view-result" data-field="field-butter">
+    <section class="view" hidden id="view-result" data-field="field-butter">
       <div class="photo-fill photo-cafe-02 plate-wide" role="img" aria-label="연남 커피 바 하루 사진"></div>
       <div class="ed-head" style="margin-top:var(--card-gap-title);margin-bottom:0;">
         <h1 class="ed-title">연남 커피 바 하루</h1><span class="ed-num">07</span>
@@ -77,17 +78,16 @@
       <p class="lead">동교로 골목 안쪽에 있는 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려요.</p>
       <div class="facts num-tab">
         <div>분류 · 갈 곳 · 연남동</div>
-        <div>출처 · 인스타그램 게시물 · 사진 <span class="num-unit">3장</span></div>
+        <div>출처 · 인스타그램 게시물 · 사진 <span class="num-unit">1장</span></div>
         <div>찾은 것 · 장소 <span class="num-unit">1곳</span> · 링크 <span class="num-unit">1개</span></div>
       </div>
-      <a href="02-capture-detail.html" class="rect-btn solid" style="margin-top:22px;">갈 곳에 저장하고 보러 가기</a>
+      <a href="02-capture-detail.html#haru" class="rect-btn solid" style="margin-top:22px;">캡처 보기</a>
       <div class="text-links">
-        <button type="button" class="text-act" data-toast="분류를 텍스트로 바꿨어요">분류 바꾸기</button>
         <button type="button" class="text-act" data-go="input">다른 주소 넣기</button>
       </div>
     </section>
 
-    <section class="view" id="view-fail">
+    <section class="view" hidden id="view-fail">
       <div class="photo-plate plate-wide" aria-hidden="true">
         <span class="photo-plate-display">?</span>
         <span class="photo-plate-sub">읽지 못함</span>
@@ -105,7 +105,12 @@
 <script src="shell.js?v=20261208s"></script>
 <script>
   const url = document.getElementById('post-url');
-  document.getElementById('paste-btn').onclick = () => { url.value = 'https://www.instagram.com/p/example/'; toast('복사해 둔 주소를 붙여 넣었어요'); };
+  url.value = new URLSearchParams(location.search).get('url') || '';
+  document.getElementById('paste-btn').onclick = async () => {
+    try { url.value = await navigator.clipboard.readText(); }
+    catch { /* 권한이 없으면 직접 붙여 넣을 수 있어요. */ }
+    url.focus();
+  };
   document.getElementById('clear-btn').onclick = () => { url.value = ''; url.focus(); toast('주소를 지웠어요'); };
   document.getElementById('analyze-btn').onclick = () => {
     const v = url.value.trim();

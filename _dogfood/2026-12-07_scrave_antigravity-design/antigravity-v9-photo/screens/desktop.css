@@ -45,9 +45,15 @@
     align-items: center;
     white-space: nowrap;
   }
-  .desk-nav-link.active, .desk-nav-link.strong, .desk-nav-link:hover { color: var(--charcoal-title); }
-  .desk-nav-link.active, .desk-nav-link:hover { text-decoration: underline; text-underline-offset: 5px; }
-  .desk-nav-link:focus-visible { outline: 1px solid var(--charcoal-title); outline-offset: 2px; }
+  .desk-nav-link.active, .desk-nav-link.strong { color: var(--charcoal-title); }
+  @media (hover: hover) and (pointer: fine) {
+    .desk-nav-link:hover { color: var(--charcoal-title); }
+  }
+  .desk-nav-link.active { text-decoration: underline; text-underline-offset: 5px; }
+  @media (hover: hover) and (pointer: fine) {
+    .desk-nav-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+  }
+  .desk-nav-link:focus-visible { outline: 2px solid var(--charcoal-title); outline-offset: 2px; }
 
   /* 화면 머리줄과 상태 줄 */
   .top-bar, .mode-row, .mode-tabs, .step-tabs, .sample-tabs, .seg-tabs, .cat-nav, .search-head {

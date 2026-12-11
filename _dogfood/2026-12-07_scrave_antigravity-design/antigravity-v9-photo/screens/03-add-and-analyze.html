@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -53,10 +54,10 @@
   body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
 
   button, a, input {
-    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
   }
   button:focus-visible, a:focus-visible, input:focus-visible {
-    outline: 1px solid var(--f-body);
+    outline: 2px solid var(--f-body);
     outline-offset: 2px;
   }
 
@@ -176,7 +177,9 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .rect-btn:hover { background: var(--f-tint); }
+  @media (hover: hover) and (pointer: fine) {
+    .rect-btn:hover { background: var(--f-tint); }
+  }
   .rect-btn.solid {
     background: var(--f-cta-bg);
     color: var(--f-cta-fg);
@@ -220,7 +223,7 @@
     color: var(--f-body);
     font-size: var(--type-body);
   }
-  .flat-input::placeholder { color: var(--f-body); opacity: 0.7; }
+  .flat-input::placeholder { color: var(--f-body); opacity: 1; }
 
   .row-btn {
     width: 100%;
@@ -264,7 +267,7 @@
   .scan-bar span {
     display: block;
     height: 100%;
-    width: 72%;
+    width: 40%;
     background: var(--f-title);
   }
 
@@ -346,6 +349,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-butter" id="app-shell" role="application" aria-label="Scrave 캡처 추가와 AI 분석">
@@ -370,13 +374,13 @@
       </div>
 
       <p class="num-tab" style="margin-bottom:20px;">
-        무료 보관함 <span class="num-unit">08 / 100장</span> 사용 중 · 비로그인 체험 분석 오늘 <span class="num-unit">03 / 10회</span>
+        무료 보관함 <span class="num-unit"><span data-count="0"></span> / 100장</span> 사용 중 · 비로그인 체험 분석 오늘 <span class="num-unit">03 / 10회</span>
       </p>
 
-      <button type="button" class="cta-block" onclick="goStep(2)">
+      <button type="button" class="cta-block" data-pick-photos>
         <div style="min-width:0;">
           <div>사진 고르기 · <span class="num-unit">최대 10장</span></div>
-          <div style="margin-top:4px;">사진을 읽고 알맞게 정리해 드려요</div>
+          <div style="margin-top:4px;">사진을 고른 뒤 보관함에 넣어 주세요.</div>
         </div>
         <span>→</span>
       </button>
@@ -385,8 +389,8 @@
         <div class="kicker">링크로 저장 · 모바일</div>
         <div style="margin-top:6px;">인스타그램 또는 스레드 게시물 주소</div>
         <div class="link-row">
-          <input type="url" class="flat-input" value="https://example.com/p/orbit-seongsu" aria-label="게시물 주소 입력" />
-          <button type="button" class="rect-btn" onclick="goStep(2)">분석</button>
+          <input type="url" id="source-url" class="flat-input" placeholder="게시물 주소를 입력해 주세요" aria-label="게시물 주소 입력" />
+          <button type="button" class="rect-btn" id="analyze-link">분석</button>
         </div>
         <a href="11-link-save.html" style="min-height:44px;display:inline-flex;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:5px;">링크로 저장 화면 열기</a>
       </div>
@@ -405,23 +409,23 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
           <div style="min-width:0;">
             <div class="kicker">스크린샷 자동 가져오기</div>
-            <div style="margin-top:4px;">사진 접근 허용됨 · 이미지는 Gemini로 보내 분석해요.</div>
+            <div style="margin-top:4px;">선택한 사진을 AI가 읽고 분류해요.</div>
           </div>
-          <button type="button" class="rect-btn" onclick="this.textContent=this.textContent==='켜짐'?'꺼짐':'켜짐'">켜짐</button>
+          <button type="button" class="rect-btn" id="auto-import-switch" role="switch" aria-checked="false">꺼짐</button>
         </div>
       </div>
 
       <div class="ed-block">
-        <p>웹에서는 화면 어디서나 붙여넣기(Ctrl/Cmd+V)와 드래그 앤 드롭으로 올릴 수 있어요.</p>
+        <p>캡처 추가 창에 사진을 붙여 넣을 수도 있어요.</p>
       </div>
 
       <footer class="colophon"><div class="colophon-inner num-tab"><span>my craves</span><span class="num-unit">2026.12</span></div></footer>
     </section>
 
     <!-- STEP 2: Charcoal Field -->
-    <section class="panel field-charcoal" id="step-2" aria-label="AI 분석 중">
+    <section class="panel field-charcoal" hidden id="step-2" aria-label="AI 분석 중">
       <div class="sec-head">
-        <h2 class="sec-title">캡처를 읽고 있어요</h2>
+        <h1 class="sec-title">캡처를 읽고 있어요</h1>
         <span class="sec-num">02</span>
       </div>
 
@@ -432,10 +436,10 @@
 
       <div style="margin-top:20px;">
         <div style="color:var(--f-title);">사진 속 장소와 글을 살펴보고 있어요</div>
-        <div class="num-tab" style="margin-top:4px;"><span class="num-unit">사진 3장</span> · Gemini · <span class="num-unit">72%</span></div>
+        <div class="num-tab" style="margin-top:4px;"><span class="num-unit">사진 3장</span> · AI가 읽는 중</div>
       </div>
 
-      <div class="scan-bar"><span></span></div>
+      <div class="scan-bar reading-track" role="progressbar" aria-label="읽는 중"><span></span></div>
 
       <div class="ed-block">
         <div class="kicker">방금 찾아낸 정보</div>
@@ -456,9 +460,9 @@
     </section>
 
     <!-- STEP 3: Sky Field -->
-    <section class="panel field-sky" id="step-3" aria-label="여러 장 분석 결과">
+    <section class="panel field-sky" hidden id="step-3" aria-label="여러 장 분석 결과">
       <div class="sec-head">
-        <h2 class="sec-title">합침 · 분리 결과</h2>
+        <h1 class="sec-title">합침 · 분리 결과</h1>
         <span class="sec-num">03</span>
       </div>
 
@@ -501,7 +505,8 @@
       </div>
 
       <div style="margin-top:24px;">
-        <button type="button" class="rect-btn solid num-tab" style="width:100%;" onclick="goStep(4)"><span class="num-unit">02개</span> 모두 저장</button>
+        <button type="button" class="rect-btn solid num-tab" style="width:100%;" id="save-results"><span class="num-unit">02개</span> 모두 저장</button>
+        <p id="save-status" role="status"></p>
         <a href="12-batch-result.html" style="min-height:44px;margin-top:8px;display:inline-flex;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:5px;">합치고 나눈 결과 자세히 보기</a>
       </div>
 
@@ -509,13 +514,13 @@
     </section>
 
     <!-- STEP 4: Forest Field -->
-    <section class="panel field-forest" id="step-4" aria-label="저장 완료">
+    <section class="panel field-forest" hidden id="step-4" aria-label="저장 완료">
       <div class="sec-head">
-        <h2 class="sec-title">갈 곳에 넣어 뒀어요</h2>
+        <h1 class="sec-title" id="saved-title">저장한 뒤의 보관함</h1>
         <span class="sec-num">04</span>
       </div>
 
-      <p>원본 이미지를 잘리지 않게 보관했고, 전화번호와 주소를 바로 쓸 수 있게 꺼내 두었어요. 보관함 <span class="num-unit">08 / 100장</span> · 외 <span class="num-unit">1건</span> 함께 저장되었어요.</p>
+      <p><span id="saved-note">예시 두 개를 저장하면 이렇게 보여요.</span> 보관함 <span class="num-unit"><span data-count="2"></span> / 100장</span>.</p>
 
       <div class="saved-poster field-sky">
         <div class="photo-fill photo-cafe-01" role="img" aria-label="저장 완료된 성수 로스터리 오르빗 사진"></div>
@@ -545,8 +550,24 @@
 
 <script>
   if (window.self !== window.top) document.body.classList.add('in-iframe');
+  document.getElementById('analyze-link').onclick = () => {
+    const input = document.getElementById('source-url');
+    if (!input.value.trim() || !input.reportValidity()) { input.focus(); return; }
+    location.href = '11-link-save.html?url=' + encodeURIComponent(input.value.trim());
+  };
   const STEP_FIELDS = { '1': 'field-butter', '2': 'field-charcoal', '3': 'field-sky', '4': 'field-forest' };
 
+  document.getElementById('save-results').onclick = () => {
+    try {
+      const saved = saveExamples(['orbit','ai']);
+      document.getElementById('saved-title').textContent = '갈 곳에 넣어 뒀어요';
+      document.getElementById('saved-note').textContent = '캡처 두 개를 이 기기에 보관했어요.';
+      document.querySelector('#step-4 [data-count]').dataset.count = 0;
+      document.querySelector('#step-4 a[href^="02-"]').href = '02-capture-detail.html#' + saved[0].id;
+      refreshCounts();
+      goStep(4);
+    } catch { document.getElementById('save-status').textContent = '저장하지 못했어요. 기기의 저장 공간을 확인해 주세요.'; }
+  };
   function goStep(num) {
     const key = String(num);
     document.getElementById('app-shell').className = 'app-shell ' + STEP_FIELDS[key];
@@ -555,7 +576,7 @@
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== 'step-' + key; p.classList.toggle('active', !p.hidden); });
     document.getElementById('step-' + key).classList.add('active');
   }
   document.querySelectorAll('.step-tab').forEach(b => { b.onclick = () => goStep(b.dataset.step); });

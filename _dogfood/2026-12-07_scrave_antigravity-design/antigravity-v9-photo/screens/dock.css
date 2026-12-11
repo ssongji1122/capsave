@@ -29,7 +29,7 @@
 .app-dock .dock-add {
   width: 44px;
   height: 44px;
-  min-height: 0;
+  min-height: 44px;
   padding: 0;
   background: var(--charcoal-title);
   color: var(--stage-bg);
@@ -54,8 +54,13 @@
 }
 
 /* ＋를 누르면 뜨는 작은 추가 창 (Claude 첨부 창처럼): 최근 사진 줄, 붙여넣기 칸, 스크린샷 자동 토글 */
-.add-backdrop { position: fixed; inset: 0; z-index: 60; display: none; }
-.add-backdrop.open { display: block; }
+.add-backdrop { position: fixed; inset: 0; z-index: 60;
+  background: color-mix(in srgb, var(--stage-bg) 30%, transparent);
+  visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity 140ms var(--press-easing), visibility 0s 140ms; }
+.add-backdrop.open { visibility: visible; opacity: 1; pointer-events: auto; transition-duration: 180ms, 0s; transition-delay: 0s; }
+.add-sheet { transform: translateY(8px); transition: transform 140ms var(--press-easing); }
+.add-backdrop.open .add-sheet { transform: translateY(0); transition-duration: 180ms; }
 .add-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--dock-h) + 8px + env(safe-area-inset-bottom, 0px)); max-width: 414px; margin: 0 auto; padding: 8px; background: var(--card-charcoal); color: var(--charcoal-body); border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 32%, var(--card-charcoal)); font-family: var(--font-sans); font-size: var(--type-footer); }
 .add-photos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .add-photos::-webkit-scrollbar { display: none; }
@@ -67,7 +72,7 @@
 .add-chip { position: relative; width: 56px; height: 56px; background: var(--stage-bg) center / cover no-repeat; }
 .add-chip-x, .upload-x { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--card-charcoal) 85%, transparent); color: var(--charcoal-title); cursor: pointer; }
 .add-chip-x svg, .upload-x svg { width: 14px; height: 14px; }
-.poster-media .upload-x { top: 6px; right: 6px; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; z-index: 2; }
+.poster-media .upload-x { top: 6px; right: 6px; width: 32px; height: 32px; min-width: 0; min-height: 44px; padding: 0; z-index: 2; }
 .upload-x svg { width: 16px; height: 16px; }
 .add-input { display: flex; border: var(--border-thin) solid color-mix(in srgb, var(--charcoal-body) 40%, var(--card-charcoal)); }
 .add-input input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--charcoal-title); font: inherit; font-size: var(--type-body); }
@@ -91,7 +96,7 @@
 .app-dock .dock-link { color: var(--charcoal-title); position: relative; }
 .app-dock .dock-link.active { text-decoration: none; }
 .app-dock .dock-link.active::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; background: currentColor; }
-.app-dock .dock-add { width: 56px; height: 40px; border-radius: calc(var(--radius-card) - 2px); }
+.app-dock .dock-add { width: 56px; height: 44px; border-radius: calc(var(--radius-card) - 2px); }
 .app-dock .dock-add .ico { color: var(--stage-bg); }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--f-title); cursor: pointer; text-decoration: none; }
 
@@ -106,3 +111,7 @@
 .an-detail { margin: 8px 0 4px; }
 .an-detail .an-bar { height: 6px; }
 @media (prefers-reduced-motion: reduce) { .an-bar > i { transition: none; } }
+
+.recovery { display: inline-flex; align-items: center; padding: 0 8px; font: inherit; color: inherit; border: 1px solid currentColor; background: transparent; }
+.upload-tile .recovery { color: var(--charcoal-title); }
+.add-chip-x { width: 44px; height: 44px; }

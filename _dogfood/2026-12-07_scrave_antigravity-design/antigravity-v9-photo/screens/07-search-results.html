@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -53,10 +54,10 @@
   body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
 
   button, a, input {
-    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
   }
   button:focus-visible, a:focus-visible, input:focus-visible {
-    outline: 1px solid var(--f-title);
+    outline: 2px solid var(--f-title);
     outline-offset: 2px;
   }
 
@@ -111,9 +112,9 @@
     background: var(--clear);
     color: var(--f-title);
     font-size: var(--type-body);
-    outline: none;
+
   }
-  .search-line input::placeholder { color: var(--f-body); opacity: 0.72; }
+  .search-line input::placeholder { color: var(--f-body); opacity: 1; }
 
   .quick-list {
     margin-top: 6px;
@@ -171,9 +172,11 @@
     color: inherit;
     display: block;
   }
-  .res-item:hover .res-title {
+  @media (hover: hover) and (pointer: fine) {
+    .res-item:hover .res-title {
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
   }
   .res-meta {
     display: flex;
@@ -230,6 +233,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-charcoal" role="application" aria-label="Scrave 검색 결과">
@@ -288,9 +292,13 @@
   function renderResults(q) {
     const root = document.getElementById('results-root');
     const term = q.trim();
+    document.querySelectorAll('.q-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.q === term);
+      btn.setAttribute('aria-pressed', String(btn.dataset.q === term));
+    });
     if (!term) {
       root.innerHTML = `<div class="empty-search">
-        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">검색어를 입력해 보세요</div>
+        <h1 style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">검색어를 입력해 보세요</h1>
         <p style="margin-top:8px;">제목, 이미지 본문, 예약번호, 주소, 내 메모에서 함께 찾아요.</p>
       </div>${COLOPHON}`;
       return;
@@ -309,7 +317,7 @@
           <span class="res-head-num num-unit">00</span>
         </div>
         <div class="empty-search">
-          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">“${term}” 검색 결과가 없어요</div>
+          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">“${escHtml(term)}” 검색 결과가 없어요</div>
           <p style="margin-top:8px;">철자를 확인하거나 장소 이름·예약번호·저장한 달로 다시 찾아보세요.</p>
         </div>${COLOPHON}`;
       return;
@@ -323,7 +331,7 @@
       </div>
       <p style="margin-bottom:6px;">어느 항목에서 맞았는지 발췌와 함께 보여 드려요.</p>
       ${matches.map(({ item, hit }) => `
-        <a href="02-capture-detail.html${({'01':'#cafe','02':'#stay','03':'#ear','04':'#recipe','05':'#book','06':'#flight','07':'#haru','08':'#ai'})[item.num] || ''}" class="res-item">
+        <a href="02-capture-detail.html${({'01':'#orbit','02':'#stay','03':'#ear','04':'#recipe','05':'#book','06':'#flight','07':'#haru','08':'#ai'})[item.num] || ''}" class="res-item">
           <div class="res-meta">
             <span class="num-unit">${item.num} · ${item.cat} · ${item.date}</span>
             <span>${hit.name} 일치</span>

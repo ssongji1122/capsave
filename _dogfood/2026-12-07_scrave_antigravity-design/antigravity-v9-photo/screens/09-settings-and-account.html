@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -53,10 +54,10 @@
   body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
 
   button, a {
-    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
   }
   button:focus-visible, a:focus-visible {
-    outline: 1px solid var(--f-body);
+    outline: 2px solid var(--f-body);
     outline-offset: 2px;
   }
 
@@ -188,7 +189,9 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .rect-btn:hover { background: var(--f-tint); }
+  @media (hover: hover) and (pointer: fine) {
+    .rect-btn:hover { background: var(--f-tint); }
+  }
   .rect-btn.solid {
     background: var(--f-cta-bg);
     color: var(--f-cta-fg);
@@ -274,6 +277,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body>
 <div class="app-shell field-sky" role="application" aria-label="Scrave 설정 및 계정">
@@ -290,11 +294,11 @@
         <span class="ed-num num-unit">02건</span>
       </div>
       <a href="02-capture-detail.html#flight" class="soon-item">
-        <span class="soon-when num-tab">D-02</span>
+        <span class="soon-when num-tab" data-day="2026-12-09"></span>
         <span class="soon-what">인천 → 후쿠오카 항공권<span class="num-tab">12.09 08:25 · KR804</span></span>
       </a>
-      <a href="02-capture-detail.html#cafe" class="soon-item">
-        <span class="soon-when num-tab">D-03</span>
+      <a href="02-capture-detail.html#orbit" class="soon-item">
+        <span class="soon-when num-tab" data-day="2026-12-10"></span>
         <span class="soon-what">성수 로스터리 오르빗<span class="num-tab">12.10 방문 예정</span></span>
       </a>
     </section>
@@ -315,7 +319,7 @@
       <a href="10-landing-and-login.html#login" class="rect-btn">카카오로 시작하기</a>
 
       <div class="framed-box" id="migrate-box">
-        <div>로컬에 저장된 <span class="num-unit">8개</span> 캡처를 계정에 옮길까요?</div>
+        <div>로컬에 저장된 <span class="num-unit"><span data-count="0"></span>개</span> 캡처를 계정에 옮길까요?</div>
         <div class="text-links">
           <button type="button" class="text-act" onclick="document.getElementById('migrate-box').style.display='none'">나중에</button>
           <a href="14-guest-to-account.html" class="text-act">옮기기</a>
@@ -329,10 +333,10 @@
     </div>
     </details>
     <details class="more-box">
-      <summary class="more-head"><span>한도</span><span class="more-sub num-tab">캡처 08/100장</span><span class="more-chev" aria-hidden="true"></span></summary>
+      <summary class="more-head"><span>한도</span><span class="more-sub num-tab">캡처 <span data-count="0"></span> / 100장</span><span class="more-chev" aria-hidden="true"></span></summary>
     <div class="more-body">
-      <div class="quota-row"><span>보관 캡처</span><span class="num-unit">08 / 100장</span></div>
-      <div class="bar"><span style="width:8%;"></span></div>
+      <div class="quota-row"><span>보관 캡처</span><span class="num-unit"><span data-count="0"></span> / 100장</span></div>
+      <div class="bar"><span data-count-bar></span></div>
       <div class="quota-row"><span>동선 가이드</span><span class="num-unit">02 / 20개</span></div>
       <div class="bar"><span style="width:10%;"></span></div>
       <div class="quota-row"><span>비로그인 체험 분석 (오늘)</span><span class="num-unit">03 / 10회</span></div>
@@ -348,7 +352,7 @@
         <div>scrave-backup-202612.json</div>
         <div style="margin-top:4px;"><span class="num-unit">04개 준비</span> · <span class="num-unit">00개 저장</span> (<span class="num-unit">진행 0 / 4</span>)</div>
       </div>
-      <a href="13-import-captures.html" class="rect-btn">미리보기 열기</a>
+      <a href="13-import-captures.html" class="rect-btn">정리한 캡처 가져오기</a>
     </div>
     </details>
 

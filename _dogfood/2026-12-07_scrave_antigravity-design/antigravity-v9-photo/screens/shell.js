@@ -13,7 +13,7 @@ function toast(msg) {
 function showView(name) {
   const target = document.getElementById('view-' + name);
   if (!target) return;
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v === target));
+  document.querySelectorAll('.view').forEach(v => { v.hidden = v !== target; v.classList.toggle('active', !v.hidden); });
   document.querySelectorAll('.mode-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === name)));
   const shell = document.querySelector('.app-shell');
   if (target.dataset.field) {

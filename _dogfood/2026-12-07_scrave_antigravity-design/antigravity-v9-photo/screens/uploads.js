@@ -1,24 +1,17 @@
 // 사용자가 ＋로 넣은 사진·링크를 이 기기에만 저장합니다(시안용, localStorage).
-// 새로 넣으면 이전에 넣은 것은 지우고 이번에 넣은 것만 남깁니다.
+// 먼저 저장한 캡처도 함께 보관합니다.
 // 사진은 긴 변 MAX_SIDE로 줄인 JPEG로 저장합니다. 휴대폰 원본(HEIC·대용량)도 바로 줄여서 읽습니다.
 (function () {
   const KEY = 'scrave-uploads-v2';
-  // 예전 저장 이름에 남은 사진은 지웁니다
-  try { localStorage.removeItem('scrave-uploads'); } catch (e) { /* 무시 */ }
   const MAX_SIDE = 1000;
   const QUALITY = 0.8;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
-  // 저장이 실제로 됐는지 다시 읽어 확인합니다. 공간이 모자라면 장수를 줄여 다시 시도합니다.
-  const save = list => {
-    let l = list.slice();
-    while (l.length) {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(l));
-        if (load()[0] && load()[0].id === l[0].id) { window.dispatchEvent(new Event('uploads-changed')); return l; }
-      } catch (e) { /* 공간 부족 */ }
-      l = l.slice(0, -1);
-    }
-    throw new Error('storage');
+  const save = entries => {
+    const list = [...entries, ...load()];
+    try { localStorage.setItem(KEY, JSON.stringify(list)); }
+    catch { throw new Error('storage'); }
+    window.dispatchEvent(new Event('uploads-changed'));
+    return entries;
   };
   const today = () => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
   const newId = i => 'u' + Date.now().toString(36) + (i || 0);
@@ -48,7 +41,7 @@
   window.safeUrl = s => { try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
   window.getUploads = load;
   window.getUpload = id => load().find(u => u.id === id);
-  // 사진 여러 장(파일 또는 이미지 주소)을 넣고, 이전 것을 지운 뒤 새 목록을 돌려줍니다
+  // 사진 여러 장(파일 또는 이미지 주소)을 넣고, 추가한 목록을 돌려줍니다
   window.addUploadImages = async items => {
     const made = [];
     for (let i = 0; i < items.length; i++) {
@@ -72,11 +65,18 @@
     saved.forEach(u => window.analyzeUpload && window.analyzeUpload(u));
     return saved;
   };
+  // 결과와 가져오기 화면의 예시도 일반 캡처와 같은 목록에 보관합니다.
+  const EXAMPLES = {
+    orbit: ['성수 로스터리 오르빗', '갈 곳', '12.07', 'photo-cafe-01'],
+    stay: ['제주 애월 스테이 모래결', '여행', '12.06', 'photo-jeju-stay'],
+    ear: ['무선 이어폰 S-400', '물건', '12.05', 'photo-earphones'],
+    ai: ['실무용 AI 리서치 툴 6종', '궁금한 정보', '11.24', '']
+  };
+  window.saveExamples = keys => save(keys.map((sample, index) => {
+    const [title, category, date, photoClass] = EXAMPLES[sample];
+    return {id:newId(index), kind:'sample', sample, text:title, date, photoClass, analysis:{title,category}};
+  }));
   // 분석: 시안 서버(/api/analyze)가 Claude로 사진을 읽어 제목·분류·요약·값·장소를 돌려줍니다.
-  // 막대는 보통 걸리는 시간(EXPECT_MS)에 맞춰 90%까지 차고, 결과가 오면 100%가 됩니다.
-  const EXPECT_MS = 12000;
-  const HOLD = 0.9;
-  const TICK_MS = 250;
   const inflight = new Set();
   const patch = (id, fields) => {
     const list = load(); const i = list.findIndex(u => u.id === id); if (i < 0) return;
@@ -88,37 +88,35 @@
   window.analyzeUpload = async u => {
     if (u.kind !== 'image' || u.analysis || inflight.has(u.id)) return;
     inflight.add(u.id);
+    if (u.analysisError) patch(u.id, {analysisError:null, errorCode:null});
     try {
       const r = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: u.src }) });
       const j = await r.json().catch(() => ({ error: 'network' }));
-      if (!r.ok) throw new Error(j.error || 'network');
+      if (!r.ok || j.error) throw new Error(r.status === 401 ? 'login' : j.error || 'network');
       patch(u.id, { analysis: j, analysisError: null });
     } catch (e) {
-      patch(u.id, { analysisError: ERR_TEXT[e.message] || '분석하지 못했어요' });
+      patch(u.id, { errorCode: e.message, analysisError: ERR_TEXT[e.message] || '분석하지 못했어요' });
       reportUploadError('analyze', e);
     } finally { inflight.delete(u.id); }
   };
   // 아직 결과가 없는 사진(다른 화면으로 옮겨 가 요청이 끊겼거나, 분석 기능이 생기기 전에 넣은 것)은 화면을 열 때 다시 보냅니다
   setTimeout(() => load().forEach(u => { if (u.kind === 'image' && !u.analysis && !u.analysisError) analyzeUpload(u); }), 1500);
-  const startedAt = u => u.at || Date.now();
-  window.uploadProgress = u => u.kind !== 'image' || u.analysis || u.analysisError ? 1 : Math.min(HOLD, (Date.now() - startedAt(u)) / EXPECT_MS);
-  const label = u => u.analysisError ? u.analysisError : u.analysis ? u.analysis.category : u.kind !== 'image' ? (u.kind === 'link' ? '링크' : '메모') : '분석 중 ' + Math.floor(uploadProgress(u) * 100) + '%';
-  // 막대와 글자를 함께 그립니다. data-up이 붙은 곳은 아래 타이머가 계속 고칩니다
-  window.progressBar = u => '<span class="an-bar' + (uploadProgress(u) >= 1 ? ' done' : '') + '" data-up="' + u.id + '" role="progressbar" aria-label="분석 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.floor(uploadProgress(u) * 100) + '"><i style="width:' + (uploadProgress(u) * 100).toFixed(1) + '%"></i></span>';
-  window.progressText = u => '<span data-up-text="' + u.id + '">' + window.escHtml(label(u)) + '</span>';
-  setInterval(() => {
-    const els = document.querySelectorAll('[data-up],[data-up-text]');
-    if (!els.length) return;
-    const byId = Object.fromEntries(load().map(u => [u.id, u]));
-    els.forEach(el => {
-      const u = byId[el.dataset.up || el.dataset.upText]; if (!u) return;
-      const p = uploadProgress(u);
-      if (el.dataset.upText) { el.textContent = label(u); return; }
-      el.firstChild.style.width = (p * 100).toFixed(1) + '%';
-      el.setAttribute('aria-valuenow', String(Math.floor(p * 100)));
-      el.classList.toggle('done', p >= 1);
-    });
-  }, TICK_MS);
+  const pending = u => u.kind === 'image' && !u.analysis && !u.analysisError;
+  window.progressBar = u => pending(u)
+    ? '<span class="an-bar" role="progressbar" aria-label="읽는 중"><i></i></span>' : '';
+  window.progressText = u => escHtml(u.analysisError || u.analysis?.category ||
+    (pending(u) ? '읽는 중' : u.kind === 'link' ? '링크' : '메모'));
+  window.recoveryControl = u => {
+    if (!u.analysisError) return '';
+    if (u.errorCode === 'login' || u.analysisError === ERR_TEXT.login)
+      return '<a class="recovery" href="10-landing-and-login.html#login">로그인</a>';
+    return '<button class="recovery" data-retry="' + escHtml(u.id) + '">다시 시도</button>';
+  };
+  document.addEventListener('click', event => {
+    const retry = event.target.closest('[data-retry]');
+    const record = retry && getUpload(retry.dataset.retry);
+    if (record) analyzeUpload(record);
+  });
   // 휴대폰에서 실패하면 이유를 미리보기 서버 기록에 남깁니다(같은 와이파이의 시안 서버에서만)
   window.reportUploadError = (where, e) => {
     try { if (/^(127\.|192\.168\.|localhost)/.test(location.hostname)) fetch('/__log?' + encodeURIComponent(where + ' ' + (e && (e.name + ':' + e.message) || e) + ' ua=' + navigator.userAgent.slice(0, 80)), { cache: 'no-store' }).catch(() => {}); } catch (x) { /* 무시 */ }

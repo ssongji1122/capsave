@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="../icons/icon-180.png" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="manifest" href="../manifest.webmanifest" />
@@ -20,6 +21,7 @@
 <link rel="stylesheet" href="dock.css?v=20261208s" />
 <script src="uploads.js?v=20261208s"></script>
 <script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
 </head>
 <body data-nav="public">
 <div class="app-shell field-cobalt" role="application" aria-label="랜딩과 로그인">
@@ -47,15 +49,15 @@
         <div class="ed-head"><h2 class="ed-title">오늘 체험</h2><span class="ed-num">01</span></div>
         <div class="quota-row"><span>분석</span><span class="num-unit">03 / 10회</span></div>
         <div class="bar"><span style="width:30%;"></span></div>
-        <div class="quota-row"><span>이 기기에 보관</span><span class="num-unit">03장</span></div>
-        <div class="bar"><span style="width:3%;"></span></div>
+        <div class="quota-row"><span>이 기기에 보관</span><span class="num-unit"><span data-count="0"></span>장</span></div>
+        <div class="bar"><span data-count-bar></span></div>
         <p>체험한 캡처는 이 기기에만 보관해요.</p>
       </section>
 
       <section class="ed-sec">
         <div class="ed-head"><h2 class="ed-title">체험한 캡처</h2><span class="ed-num">02</span></div>
-        <p class="num-tab">전체 <span class="num-unit">03</span> · 장소 <span class="num-unit">02</span> · 텍스트 <span class="num-unit">01</span></p>
-        <a href="02-capture-detail.html#cafe" class="list-row">
+        <p class="num-tab">최근 예시 <span class="num-unit">03</span> · 장소 <span class="num-unit">02</span> · 텍스트 <span class="num-unit">01</span></p>
+        <a href="02-capture-detail.html#orbit" class="list-row">
           <span class="thumb photo-cafe-01" role="img" aria-label="성수 로스터리 오르빗 사진"></span>
           <span class="row-main"><span class="row-name">성수 로스터리 오르빗</span><br />장소 · 성수동 · 오전 바 좌석과 핸드드립</span>
           <span class="row-side num-unit">12.07</span>
@@ -83,10 +85,10 @@
     <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
     </section>
 
-    <section class="view" id="view-login" data-field="field-sky">
+    <section class="view" hidden id="view-login" data-field="field-sky">
       <div class="wordmark-head">my craves</div>
       <div class="photo-plate plate-wide" aria-hidden="true">
-        <span class="photo-plate-display">hello</span>
+        <span class="photo-plate-display">로그인</span>
         <span class="photo-plate-sub">2026 · 12월호</span>
       </div>
       <h1 class="page-title">로그인</h1>
@@ -94,7 +96,7 @@
       <div class="blank"></div>
       <a href="14-guest-to-account.html" class="rect-btn solid">카카오로 시작하기</a>
       <a href="14-guest-to-account.html" class="rect-btn">Google로 시작하기</a>
-      <p style="margin-top:14px;">모바일 앱은 Google 로그인을 지원해요. 로그인하면 이 기기에 있는 캡처 <span class="num-unit">3장</span>을 계정으로 옮길지 물어봐요.</p>
+      <p style="margin-top:14px;">모바일 앱은 Google 로그인을 지원해요. 로그인하면 이 기기에 있는 캡처 <span class="num-unit"><span data-count="0"></span>장</span>을 계정으로 옮길지 물어봐요.</p>
       <div class="text-links">
         <button type="button" class="text-act" data-go="landing">체험하기</button>
         <a href="01-vault-mobile.html" class="text-act">보관함 둘러보기</a>

@@ -57,7 +57,16 @@
     + '</div>';
   document.body.appendChild(back);
   const sw = back.querySelector('.add-switch'), picker = back.querySelector('input[type=file]'), form = back.querySelector('.add-input'), field = form.querySelector('input'), status = back.querySelector('.add-status'), chips = back.querySelector('.add-chips');
-  const setAuto = on => { sw.setAttribute('aria-checked', String(on)); try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch (e) {} };
+  const pageSwitch = document.getElementById('auto-import-switch');
+  const setAuto = on => {
+    sw.setAttribute('aria-checked', String(on));
+    if (pageSwitch) {
+      pageSwitch.setAttribute('aria-checked', String(on));
+      pageSwitch.textContent = on ? '켜짐' : '꺼짐';
+    }
+    try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch {}
+  };
+  pageSwitch?.addEventListener('click', () => setAuto(pageSwitch.getAttribute('aria-checked') !== 'true'));
   try { setAuto(localStorage.getItem(AUTO_KEY) === '1'); } catch (e) {}
   // 아직 저장하지 않은 첨부(이 창 안에만 있음)
   let pending = [];
@@ -72,8 +81,18 @@
     const id = a.getAttribute('href').split('#')[1];
     if (!getUpload(id)) status.textContent = '';
   });
-  const open = () => { status.textContent = ''; field.value = ''; pending = []; drawChips(); back.classList.add('open'); };
-  const close = () => back.classList.remove('open');
+  let opener;
+  back.inert = true;
+  const open = trigger => {
+    opener = trigger;
+    back.inert = false;
+    status.textContent = ''; field.value = ''; pending = []; drawChips(); back.classList.add('open'); field.focus(); };
+  const close = () => {
+    if (!back.classList.contains('open')) return;
+    back.classList.remove('open');
+    back.inert = true;
+    opener?.focus();
+  };
   const why = e => e && e.message === 'storage' ? '저장 공간이 모자라요' : e && e.message === 'decode' ? '이 사진 형식을 읽지 못했어요' : '다시 시도해 주세요';
   // 사진을 줄여 첨부 줄에 붙입니다
   const attach = list => {
@@ -103,11 +122,22 @@
   });
   form.addEventListener('submit', e => { e.preventDefault(); send(); });
   back.addEventListener('click', e => { if (e.target === back) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  back.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const targets = [...back.querySelectorAll('button:not(:disabled), input:not([hidden]), a[href]')].filter(el => el.getClientRects().length);
+    const edge = e.shiftKey ? targets[0] : targets.at(-1);
+    if (document.activeElement === edge) {
+      e.preventDefault();
+      (e.shiftKey ? targets.at(-1) : targets[0]).focus();
+    }
+  });
   // 아래 메뉴의 ＋와 화면 안의 「캡처 추가」 링크 모두 같은 창을 엽니다
   document.addEventListener('click', e => {
+    const pickerButton = e.target.closest('[data-pick-photos]');
+    if (pickerButton) { open(pickerButton); picker.click(); return; }
     const a = e.target.closest('a[href^="03-add-and-analyze"]');
     if (!a || window.innerWidth >= 1024) return;
-    e.preventDefault(); open();
+    e.preventDefault(); open(a);
   });
 })();
