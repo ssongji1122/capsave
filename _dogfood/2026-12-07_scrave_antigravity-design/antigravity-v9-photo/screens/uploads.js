@@ -84,13 +84,29 @@
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* 무시 */ }
     window.dispatchEvent(new Event('uploads-changed'));
   };
-  const ERR_TEXT = { limit: '오늘 분석 횟수를 다 썼어요', 'no-key': '분석 서버가 꺼져 있어요', login: '로그인한 뒤에 분석할 수 있어요', network: '분석 서버에 닿지 못했어요' };
+  const ERR_TEXT = { limit: '오늘 분석 횟수를 다 썼어요', 'no-key': '분석 서버가 꺼져 있어요', login: '분석 암호가 맞지 않아요', network: '분석 서버에 닿지 못했어요' };
+  const CODE_KEY = 'scrave-analyze-code';
+  const CODE_ASK_WINDOW_MS = 2000;
+  const readCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
+  // 여러 장을 한꺼번에 넣어도 암호는 한 번만 묻습니다
+  let asking = null;
+  const askCode = () => {
+    if (asking !== null) return asking;
+    const v = (window.prompt('분석 암호를 입력하세요. 이 기기에 기억해 다음부터는 묻지 않습니다.') || '').trim();
+    asking = !!v;
+    if (v) { try { localStorage.setItem(CODE_KEY, v); } catch (e) { /* 기억하지 못해도 이번 요청에는 씁니다 */ } }
+    setTimeout(() => { asking = null; }, CODE_ASK_WINDOW_MS);
+    return asking;
+  };
   window.analyzeUpload = async u => {
     if (u.kind !== 'image' || u.analysis || inflight.has(u.id)) return;
     inflight.add(u.id);
     if (u.analysisError) patch(u.id, {analysisError:null, errorCode:null});
     try {
-      const r = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: u.src }) });
+      // 온라인 시안은 분석에 암호가 필요합니다. 처음 한 번 묻고 이 기기에 기억합니다(로컬 서버는 암호를 보지 않습니다)
+      const send = () => fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Scrave-Code': readCode() }, body: JSON.stringify({ image: u.src }) });
+      let r = await send();
+      if (r.status === 403 && askCode()) r = await send();
       const j = await r.json().catch(() => ({ error: 'network' }));
       if (!r.ok || j.error) throw new Error(r.status === 401 ? 'login' : j.error || 'network');
       patch(u.id, { analysis: j, analysisError: null });
@@ -109,12 +125,13 @@
   window.recoveryControl = u => {
     if (!u.analysisError) return '';
     if (u.errorCode === 'login' || u.analysisError === ERR_TEXT.login)
-      return '<a class="recovery" href="10-landing-and-login.html#login">로그인</a>';
+      return '<button class="recovery" data-retry="' + escHtml(u.id) + '" data-ask-code>암호 입력</button>';
     return '<button class="recovery" data-retry="' + escHtml(u.id) + '">다시 시도</button>';
   };
   document.addEventListener('click', event => {
     const retry = event.target.closest('[data-retry]');
     const record = retry && getUpload(retry.dataset.retry);
+    if (record && retry.hasAttribute('data-ask-code') && !askCode()) return;
     if (record) analyzeUpload(record);
   });
   // 휴대폰에서 실패하면 이유를 미리보기 서버 기록에 남깁니다(같은 와이파이의 시안 서버에서만)

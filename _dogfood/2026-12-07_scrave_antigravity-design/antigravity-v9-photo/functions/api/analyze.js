@@ -1,12 +1,11 @@
 // Cloudflare Pages 함수: 넣은 사진을 Claude로 읽어 제목·분류·요약·값·장소를 돌려줍니다(tools/serve.py의 /api/analyze와 같은 일).
 // 키는 Pages 비밀값 ANTHROPIC_API_KEY에서만 읽고 화면 코드로 내보내지 않습니다.
-// Cloudflare Access 로그인을 통과한 요청만 받습니다. Access 설정(ACCESS_TEAM, ACCESS_AUD)이 없으면 분석을 열지 않습니다.
+// 암호(ANALYZE_PASSCODE)가 맞는 요청만 받고, 하루 호출 수는 D1로 세어 DAILY_CAP을 넘지 않게 합니다.
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODEL = 'claude-opus-5-5';
 const MAX_BODY = 4 * 1024 * 1024; // 요청 크기 상한(사진은 화면에서 긴 변 1000px로 줄여 보냅니다)
 const MAX_TOKENS = 4000;
-const CERTS_TTL_MS = 60 * 60 * 1000;
 const DAILY_CAP = 40; // 하루(한국 시간) 분석 호출 상한. 로컬 서버의 MAX_CALLS와 같은 비용 상한입니다
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const CATEGORIES = ['갈 곳', '여행', '궁금한 정보', '물건', '기타'];
@@ -31,34 +30,22 @@ const SCHEMA = {
 
 const json = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-// Access가 붙여 주는 로그인 증표(JWT)를 팀의 공개 키로 확인합니다
-let certs = null;
-async function accessKeys(team) {
-  if (certs && certs.team === team && Date.now() - certs.at < CERTS_TTL_MS) return certs.keys;
-  const r = await fetch(`https://${team}.cloudflareaccess.com/cdn-cgi/access/certs`);
-  const { keys } = await r.json();
-  certs = { team, at: Date.now(), keys };
-  return keys;
+// 화면이 보내는 암호(X-Scrave-Code)를 Pages 비밀값 ANALYZE_PASSCODE와 비교합니다. 비밀값이 없으면 분석을 열지 않습니다
+async function digest(text) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 }
-const b64urlBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0));
-async function verifyAccess(request, env) {
-  if (!env.ACCESS_TEAM || !env.ACCESS_AUD) return false;
-  const token = request.headers.get('Cf-Access-Jwt-Assertion');
-  if (!token) return false;
-  const [h, p, sig] = token.split('.');
-  if (!h || !p || !sig) return false;
-  const header = JSON.parse(new TextDecoder().decode(b64urlBytes(h)));
-  const payload = JSON.parse(new TextDecoder().decode(b64urlBytes(p)));
-  const jwk = (await accessKeys(env.ACCESS_TEAM)).find(k => k.kid === header.kid);
-  if (!jwk) return false;
-  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(sig), new TextEncoder().encode(`${h}.${p}`));
-  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  return ok && aud.includes(env.ACCESS_AUD) && payload.iss === `https://${env.ACCESS_TEAM}.cloudflareaccess.com` && payload.exp * 1000 > Date.now();
+async function passcodeOk(request, env) {
+  const given = request.headers.get('X-Scrave-Code');
+  if (!env.ANALYZE_PASSCODE || !given) return false;
+  // 길이와 상관없이 같은 시간이 걸리도록 해시끼리 한 바이트씩 모두 비교합니다
+  const [x, y] = await Promise.all([digest(given.trim()), digest(env.ANALYZE_PASSCODE)]);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await verifyAccess(request, env))) return json(403, { error: 'login' });
+  if (!(await passcodeOk(request, env))) return json(403, { error: 'login' });
   if (!env.ANTHROPIC_API_KEY) return json(503, { error: 'no-key' });
   if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'too-large' });
   const body = await request.text();
