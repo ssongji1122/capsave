@@ -81,6 +81,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)
 
+    # 같은 와이파이의 다른 기기에도 열리므로, 화면이 읽는 지도 키(*.local.js) 말고는 *.local.* 파일을 내주지 않습니다
+    def send_head(self):
+        name = self.path.split('?', 1)[0].rsplit('/', 1)[-1]
+        if '.local.' in name and not name.endswith('.local.js'):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, must-revalidate')
         super().end_headers()
