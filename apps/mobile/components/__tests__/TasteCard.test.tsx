@@ -7,6 +7,10 @@ import { shareAsync } from 'expo-sharing';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library';
 import type { CaptureItem } from '../../services/database';
 
+// 캐시가 없으면 첫 렌더링에 React Native 모듈 변환 시간도 포함됩니다.
+const COLD_RENDER_TIMEOUT_MS = 30_000;
+jest.setTimeout(COLD_RENDER_TIMEOUT_MS);
+
 const renderer = require('react-test-renderer');
 const { act } = renderer;
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
