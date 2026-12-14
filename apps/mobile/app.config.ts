@@ -2,6 +2,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 const { getIosUrlSchemeGroups } = require('./config/google-oauth');
 
+const savePhotosPermission = '만든 취향 카드를 사진에 저장합니다.';
 const photosPermission = '새 스크린샷을 자동으로 가져와 정리합니다. 카메라 사진은 가져오지 않습니다.';
 
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
@@ -30,6 +31,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         })),
       ],
       NSPhotoLibraryUsageDescription: photosPermission,
+      NSPhotoLibraryAddUsageDescription: savePhotosPermission,
       LSApplicationQueriesSchemes: [
         'nmap',
         'kakaomap',
@@ -60,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     'expo-image',
     'expo-sqlite',
-    ['expo-media-library', { photosPermission, granularPermissions: ['photo'] }],
+    ['expo-media-library', { photosPermission, savePhotosPermission, granularPermissions: ['photo'] }],
     'expo-secure-store',
     'expo-web-browser',
     [

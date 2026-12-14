@@ -181,6 +181,12 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/taste-card' as never)}
+        style={{marginHorizontal: 20, minHeight: 46, flexDirection: 'row', gap: 8, alignItems: 'center'}}>
+        <Ionicons name="images-outline" size={19} color={colors.primary} />
+        <Text style={{fontSize: 15, fontWeight: '600', color: colors.primary}}>취향 카드 만들기</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+      </TouchableOpacity>
       <ScreenshotImportStatus />
       <View style={styles.archiveFilters} accessibilityLabel="다시 꺼내 보기">
         {ARCHIVE_LENSES.map(option=><TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={option.label} accessibilityState={{selected:lens===option.id}} onPress={()=>setLens(option.id)} style={[styles.archiveFilter,{borderBottomColor:lens===option.id?colors.primary:'transparent'}]}><Text style={{fontSize:13,color:lens===option.id?colors.text:colors.textSecondary}}>{option.label}</Text></TouchableOpacity>)}
