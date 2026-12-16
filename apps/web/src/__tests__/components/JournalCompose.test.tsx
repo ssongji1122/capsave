@@ -38,3 +38,27 @@ it('삭제 후 확정 전 복구할 수 있고 링크로 원문을 연다', asyn
     expect(edit).toHaveBeenCalledWith(2, expect.objectContaining({ title: '고친 제목' })),
   );
 });
+it('독서등 원문과 가격 비교를 다른 링크로 연다', () => {
+  const url = 'https://example.org/lamp';
+  render(
+    <JournalCompose
+      item={{
+        ...SAMPLE_CAPTURES[0],
+        id: 2,
+        category: 'text',
+        title: '창가 독서등',
+        summary: '가격 비교 #거실',
+        extractedText: '',
+        places: [],
+        tags: [],
+        links: [url],
+      }}
+      topics={[]}
+      onDetail={vi.fn()}
+      onSaved={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('link', { name: /원문 열기/ }).getAttribute('href')).toBe(url);
+  const comparison = screen.getByRole('link', { name: /가격 비교/ }) as HTMLAnchorElement;
+  expect(new URL(comparison.href).searchParams.get('query')).toBe('창가 독서등');
+});
