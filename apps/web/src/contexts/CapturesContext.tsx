@@ -20,6 +20,7 @@ import {
 import { createClient } from '@/lib/supabase/browser';
 import { showErrorToast } from '@/lib/notifications';
 import { requestCaptureCoordinates } from '@/lib/capture-coordinates';
+import { updateJournalEntry } from '@/lib/journal-entry';
 import { getRealUserId } from '@/lib/auth-user';
 import {
   applyRealtimeCaptureDelete,
@@ -30,6 +31,8 @@ import {
 export { MAX_FREE_CAPTURES };
 
 interface CapturesContextValue {
+  accountId: string | null;
+  editCapture: (id: number, patch: {title:string; summary:string}) => Promise<CaptureItem>;
   captures: CaptureItem[];
   isLoading: boolean;
   hasMore: boolean;
@@ -50,7 +53,7 @@ interface CapturesContextValue {
     places: PlaceInfo[] | null
   ) => Promise<CaptureItem | null>;
   updateCapturePlaces?: (id: number, places: PlaceInfo[]) => Promise<CaptureItem | null>;
-  saveCapture: (result: AnalysisResult, imageUrl: string) => Promise<CaptureItem>;
+  saveCapture: (result: AnalysisResult, imageUrl: string, enrich?:boolean) => Promise<CaptureItem>;
 }
 
 interface RealtimeCapturePayload {
@@ -93,7 +96,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     try {
       setIsLoading(true);
       setLoadError(null);
-      const result = await getAllCaptures(client);
+      const result = await getAllCaptures(client, {limit:MAX_FREE_CAPTURES});
       setCaptures(result.items);
       setHasMore(result.hasMore);
       setNextCursor(result.nextCursor);
@@ -164,6 +167,13 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     };
   }, [client, userId]);
 
+  const editCapture = useCallback(async (id:number,patch:{title:string;summary:string})=>{
+    if(!userId)throw Error('로그인이 필요합니다.');
+    const changed=await updateJournalEntry(client,userId,id,patch);
+    setCaptures(previous=>previous.map(item=>item.id===changed.id?changed:item));
+    return changed;
+  },[client,userId]);
+
   const handleDelete = useCallback(async (id: number) => {
     try {
       await deleteCaptureQuery(client, id);
@@ -224,7 +234,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     }
   }, [client, userId]);
 
-  const handleSave = useCallback(async (result: AnalysisResult, imageUrl: string) => {
+  const handleSave = useCallback(async (result: AnalysisResult, imageUrl: string, enrich=true) => {
     if (!userId) {
       showErrorToast('로그인이 필요합니다.');
       throw new Error('AUTH_REQUIRED');
@@ -241,9 +251,9 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
         ...(result.keyInsights && { keyInsights: result.keyInsights }),
         ...(result.relatedSearchTerms && { relatedSearchTerms: result.relatedSearchTerms }),
       };
-      setCaptures((prev) => [enriched, ...prev]);
-      // Source discovery is bounded and free; analysis remains the existing single paid call.
-      try {
+      setCaptures((prev) => [enriched, ...prev.filter(item=>item.id!==enriched.id)]);
+      // Handwritten notes and pasted URLs are private. Do not send them to a source search.
+      if (enrich && imageUrl) try {
         const response = await fetch('/api/capture-enrich', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({captureId:newCapture.id})});
         if (response.ok) {
           const source = await response.json();
@@ -270,6 +280,8 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     <CapturesContext.Provider
       value={{
         captures,
+        accountId:userId,
+        editCapture,
         isLoading,
         hasMore,
         isLoadingMore,

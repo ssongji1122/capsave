@@ -1,0 +1,1211 @@
+.scraveBook * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+main:has(.scraveBook) {
+  background: #dfded6;
+}
+.scraveBook {
+  color: #211f1a;
+  font:
+    300 13.5px/1.65 SUIT,
+    sans-serif;
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.scraveBook {
+  --background: #f7f6f1;
+  --ink: #211f1a;
+  --sub: #635f55;
+  --rule: #cfcbbf;
+  --red: #ac4326;
+  container-type: inline-size;
+  max-width: 390px;
+  padding: calc(12px + env(safe-area-inset-top)) clamp(17px, 5.6vw, 22px)
+    calc(56px + env(safe-area-inset-bottom));
+  margin: auto;
+  min-height: 100svh;
+  background: var(--background);
+  color: var(--ink);
+}
+.scraveBook.night {
+  --background: #1b1c19;
+  --ink: #faf6ec;
+  --sub: #c8c5bb;
+  --rule: #514f47;
+}
+.scraveBook button,
+.scraveBook select,
+.scraveBook a {
+  border: 0;
+  border-radius: 0;
+  letter-spacing: inherit;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  min-width: 0;
+}
+.scraveBook button,
+.scraveBook a,
+.scraveBook .title,
+.scraveBook header,
+.scraveBook nav,
+.scraveBook .bar,
+.scraveBook .detailLine,
+.scraveBook .filter,
+.scraveBook .entry,
+.scraveBook .read small,
+.scraveBook .quote small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scraveBook button:active,
+.scraveBook a:active {
+  opacity: 0.68;
+}
+.scraveBook :focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+.scraveBook svg {
+  stroke-width: 1.4;
+  flex: none;
+}
+.scraveBook small,
+.scraveBook .bar,
+.scraveBook .mode,
+.scraveBook .title > span {
+  font-weight: 300;
+  font-size: 12px;
+  color: var(--sub);
+}
+.scraveBook strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.57;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.scraveBook b,
+.scraveBook h1 {
+  font:
+    300 31px/1 Newsreader,
+    serif;
+  letter-spacing: -0.04em;
+}
+.scraveBook header {
+  height: 44px;
+  gap: 3px;
+  margin-right: -10px;
+}
+.scraveBook header button {
+  min-width: 40px;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook header button:first-child:not(.logo) {
+  margin-left: -11px;
+  min-width: 31px;
+}
+.scraveBook .logo {
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.073em;
+  font-weight: 500;
+  margin-right: auto;
+}
+.scraveBook .mode {
+  padding: 0 5px;
+  gap: 2px;
+}
+.scraveBook nav {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 3px;
+}
+.scraveBook nav button {
+  padding: 0 5px;
+  min-height: 44px;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  color: var(--sub);
+}
+.scraveBook nav [aria-current] {
+  font-weight: 400;
+  box-shadow: 0 1px currentColor;
+  color: var(--ink);
+}
+.scraveBook .title {
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 25px 0 11px;
+}
+.scraveBook h1 {
+  font-size: clamp(42px, 17.7cqw, 74px);
+  letter-spacing: -0.042em;
+}
+.scraveBook .title > span {
+  color: var(--ink);
+}
+.scraveBook .bar {
+  border-block: 1px solid var(--rule);
+  gap: 22px;
+  height: 44px;
+}
+.scraveBook .bar button {
+  height: 42px;
+}
+.scraveBook .bar .sel {
+  color: var(--ink);
+  font-weight: 400;
+}
+.scraveBook .end {
+  margin-left: auto;
+}
+.scraveBook .bar .end:has(svg) {
+  min-width: 36px;
+  justify-content: flex-end;
+}
+.scraveBook .day {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding: 21px 0 6px;
+}
+.scraveBook aside {
+  position: relative;
+  text-align: center;
+  padding-top: 2px;
+}
+.scraveBook aside b {
+  font-size: 29px;
+}
+.scraveBook aside small {
+  display: block;
+  margin-top: 1px;
+}
+.scraveBook .today {
+  color: var(--red);
+}
+.scraveBook .today:before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 36px;
+  height: 30px;
+  border: 1px solid;
+  border-radius: 52% 49% 54% 46%;
+  transform: rotate(-17deg);
+}
+.scraveBook .quote {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+  background: var(--paper);
+  padding: 14px 18px 12px;
+  color: #27241e;
+  position: relative;
+}
+.scraveBook .quote b {
+  display: block;
+  font-size: 50px;
+  color: #a24126;
+  height: 28px;
+  margin-top: 2px;
+  line-height: 1;
+}
+.scraveBook .quote small {
+  justify-content: space-between;
+  width: 100%;
+  color: #555041;
+}
+.scraveBook .quote small span {
+  display: flex;
+}
+.scraveBook .words {
+  font-size: 16px;
+  line-height: 1.72;
+  white-space: pre-line;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+.scraveBook .stroke {
+  position: relative;
+}
+.scraveBook .stroke:before {
+  content: '';
+  width: 105%;
+  border-top: 1px solid #b54829;
+  position: absolute;
+  bottom: -2px;
+  left: -1px;
+  transform: rotate(-3deg);
+  border-radius: 50%;
+  height: 2px;
+}
+.scraveBook .feature {
+  margin: 0 0 3px;
+}
+.scraveBook .feature small {
+  margin-top: 19px;
+}
+.scraveBook .entry {
+  position: relative;
+  align-items: flex-start;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.scraveBook .entry:last-child {
+  border: 0;
+}
+.scraveBook .entry:first-child .read {
+  padding-top: 0;
+}
+.scraveBook .entry:first-child .flag {
+  top: -8px;
+}
+.scraveBook .read {
+  flex: 1;
+  display: block;
+  padding: 15px 0 14px;
+}
+.scraveBook .read small {
+  font-size: 12px;
+  line-height: 1.65;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  padding-right: 24px;
+}
+.scraveBook .read small span {
+  opacity: 0.7;
+}
+.scraveBook i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+}
+.scraveBook .read strong {
+  margin: 5px 0 0;
+}
+.scraveBook .preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.7;
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--sub);
+}
+.scraveBook .flag {
+  position: absolute;
+  top: 8px;
+  right: -9px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--sub);
+}
+.scraveBook .hot {
+  color: var(--red);
+}
+.scraveBook .brief {
+  min-height: 64px;
+}
+.scraveBook .shelf {
+  width: 100%;
+  padding: 15px 17px;
+  gap: 21px;
+  margin-bottom: 6px;
+  color: #211f1a;
+  min-height: 89px;
+}
+.scraveBook .shelf b {
+  font-size: 38px;
+  min-width: 45px;
+}
+.scraveBook .shelf span {
+  flex: 1;
+  border-left: 1px solid #211f1a42;
+  padding-left: 19px;
+}
+.scraveBook .shelf strong {
+  font-weight: 300;
+  font-size: 16px;
+}
+.scraveBook .shelf small {
+  color: #4a443a;
+}
+.scraveBook .shelf svg {
+  align-self: flex-start;
+}
+.scraveBook .filter {
+  position: relative;
+}
+.scraveBook select {
+  appearance: none;
+  height: 42px;
+  padding-right: 23px;
+}
+.scraveBook .filter svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.scraveBook .journalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 18px;
+}
+.scraveBook .slip .quote {
+  padding: 14px;
+  height: 100%;
+  min-height: 205px;
+  gap: 15px;
+}
+.scraveBook .slip .words {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.scraveBook .slip b {
+  font-size: 42px;
+  color: inherit;
+  height: 21px;
+}
+.scraveBook .slip small {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.scraveBook .slip:nth-child(5n + 3) {
+  grid-column: 1/-1;
+}
+.scraveBook .slip:nth-child(5n + 3) .quote {
+  min-height: 145px;
+}
+.scraveBook .slip:nth-child(5n + 3) .words {
+  font-size: 17px;
+  max-width: 90%;
+}
+.scraveBook .slip:nth-child(5n + 3) b {
+  margin-left: auto;
+}
+.scraveBook .slip:nth-child(5n + 3) .quote {
+  background: #9e452c;
+  color: #fff4de;
+}
+.scraveBook .slip:nth-child(5n + 3) small {
+  color: #f4e7cb;
+}
+.scraveBook .links .entry {
+  gap: 15px;
+}
+.scraveBook .links .entry b {
+  min-width: 29px;
+  padding-top: 21px;
+  font-size: 25px;
+  color: var(--sub);
+}
+.scraveBook .links .entry:first-child .flag {
+  top: 10px;
+}
+.scraveBook .links .read {
+  padding: 17px 0;
+}
+.scraveBook .links strong {
+  margin: 4px 0;
+}
+.scraveBook .links small {
+  color: #60594d;
+}
+.scraveBook .detailLine,
+.scraveBook .related,
+.scraveBook a,
+.scraveBook .submit {
+  width: 100%;
+  justify-content: space-between;
+}
+.scraveBook .detailLine {
+  margin: 22px 0 11px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.scraveBook .detailLine button {
+  min-height: 36px;
+}
+.scraveBook .detailLine .flag {
+  position: relative;
+  top: auto;
+}
+.scraveBook h2 {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.scraveBook .copy,
+.scraveBook .detailLine ~ .feature {
+  margin: 22px 0 28px;
+}
+.scraveBook .copy p {
+  font-size: 15px;
+  line-height: 1.88;
+  white-space: pre-wrap;
+  margin-bottom: 17px;
+}
+.scraveBook .copy small {
+  display: block;
+  margin-bottom: 8px;
+}
+.scraveBook .related {
+  border-block: 1px solid var(--rule);
+  min-height: 46px;
+  margin-top: 22px;
+  color: var(--red);
+}
+.scraveBook .topic {
+  margin: 20px 0 4px;
+  padding: 19px;
+}
+.scraveBook .topic small {
+  display: block;
+}
+.scraveBook .topic small:first-child {
+  font:
+    300 30px Newsreader,
+    serif;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.scraveBook .topic h2 {
+  margin: 14px 0 1px;
+}
+.scraveBook a {
+  background: #e8e3d6;
+  margin-top: 17px;
+  padding: 14px 16px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.scraveBook a svg:last-child {
+  margin-left: auto;
+}
+.scraveBook mark {
+  background: #f2d791;
+  color: inherit;
+}
+.scraveBook .empty {
+  text-align: center;
+  padding: 50px 0;
+}
+.scraveBook .empty button {
+  margin: 24px auto;
+}
+.scraveBook .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scraveBook [role='alert'] {
+  color: #9f4021;
+  background: #f2e9db;
+  padding: 10px;
+}
+@media (max-width: 355px) {
+  .scraveBook .slip .quote {
+    padding: 10px;
+  }
+  .scraveBook .slip small {
+    flex-wrap: wrap;
+  }
+  .scraveBook .words {
+    font-size: 15px;
+  }
+  .scraveBook .day {
+    gap: 11px;
+  }
+  .scraveBook .feature .quote {
+    padding: 13px;
+  }
+  .scraveBook .shelf {
+    gap: 12px;
+  }
+  .scraveBook .links .entry {
+    gap: 8px;
+  }
+}
+@media (min-width: 391px) and (max-width: 499px) {
+  .scraveBook {
+    max-width: none;
+  }
+}
+.scraveBook .links .entry:first-child .read {
+  padding-top: 17px;
+}
+.scraveBook .slip .words {
+  text-wrap: balance;
+  white-space: normal;
+}
+.scraveBook .feature .words,
+.scraveBook .copy p {
+  text-wrap: pretty;
+}
+.scraveBook .feature:not(article) .quote {
+  padding-block: 22px 27px;
+}
+.scraveBook .slip:nth-child(5n + 3) .words {
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.scraveBook .stroke:before {
+  width: 103%;
+  transform: rotate(-2deg);
+  height: 2px;
+}
+@media (max-width: 350px) {
+  .scraveBook .slip .words {
+    font-size: 13.5px;
+  }
+}
+.scraveBook img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
+}
+.scraveBook .bar {
+  gap: 16px;
+}
+.scraveBook .bar .end {
+  margin-left: auto;
+}
+.scraveBook .density {
+  width: 22px;
+  justify-content: flex-end;
+}
+.scraveBook .photo,
+.scraveBook .feature,
+.scraveBook .pair,
+.scraveBook .memoPair {
+  min-width: 0;
+}
+.scraveBook .pair,
+.scraveBook .memoPair {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1.12fr 1fr;
+  margin-bottom: 4px;
+}
+.scraveBook .pair.reverse {
+  grid-template-columns: 1fr 1.12fr;
+}
+.scraveBook .shot {
+  display: block;
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 1.48;
+}
+.scraveBook .shot img {
+  height: 51cqw;
+  object-position: 55% 50%;
+  margin-bottom: 7px;
+}
+.scraveBook .shot span {
+  display: block;
+}
+.scraveBook .shot small {
+  display: block;
+  margin-top: 1px;
+}
+.scraveBook .pair .feature {
+  margin-bottom: 0;
+}
+.scraveBook .pair .quote {
+  min-height: 51cqw;
+  height: 100%;
+  padding: 12px 11px 11px;
+}
+.scraveBook .pair .quote .words {
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: -0.022em;
+}
+.scraveBook .pair .quote b,
+.scraveBook .wall .quote b {
+  font-size: 40px;
+  height: 24px;
+}
+.scraveBook .pair .quote small,
+.scraveBook .wall .quote small {
+  margin-top: 7px;
+}
+.scraveBook .pair .photo {
+  display: flex;
+  align-items: flex-start;
+}
+.scraveBook .duet .photo:nth-child(2) img {
+  height: 40cqw;
+}
+.scraveBook .duet .photo:first-child img {
+  height: 49cqw;
+}
+.scraveBook .memoPair {
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 14px;
+}
+.scraveBook .memoPair .read {
+  padding: 0;
+}
+.scraveBook .memoPair .flag {
+  top: -8px;
+}
+.scraveBook .memoPair .entry {
+  align-self: start;
+}
+.scraveBook .memoPair .preview {
+  -webkit-line-clamp: 4;
+}
+.scraveBook .memoPair strong {
+  font-size: 14px;
+}
+.scraveBook .memoPair .shot img {
+  height: 44cqw;
+  object-position: 68% center;
+}
+.scraveBook .bookBlock > .photo {
+  padding: 10px 0 15px;
+}
+.scraveBook .bookBlock > .photo:first-child {
+  padding-top: 0;
+}
+.scraveBook .bookBlock > .photo img {
+  height: 53cqw;
+}
+.scraveBook .bookBlock > .entry + .feature,
+.scraveBook .bookBlock > .entry + .pair,
+.scraveBook .bookBlock > .entry + .memoPair {
+  margin-top: 16px;
+}
+.scraveBook .bookBlock > .entry:last-child,
+.scraveBook .bookBlock > .entry:has(+ .feature),
+.scraveBook .bookBlock > .entry:has(+ .pair) {
+  border-bottom: 0;
+}
+.scraveBook .bookBlock > .feature:last-child,
+.scraveBook .bookBlock > .pair:last-child,
+.scraveBook .bookBlock > .memoPair:last-child {
+  margin-bottom: 13px;
+}
+.scraveBook .bookBlock > .feature + .feature {
+  margin-top: 8px;
+}
+.scraveBook .bookBlock > .feature + .pair {
+  margin-top: 12px;
+}
+.scraveBook .pair + .pair {
+  margin-top: 12px;
+}
+.scraveBook .bookBlock > .entry:first-child {
+  min-height: 0;
+}
+.scraveBook .entry.thumb .read img {
+  float: left;
+  width: 55px;
+  height: 59px;
+  margin-right: 12px;
+}
+.scraveBook .entry.thumb .read {
+  padding-right: 14px;
+}
+.scraveBook .entry.thumb .read small {
+  padding-right: 9px;
+}
+.scraveBook .entry.thumb .read strong {
+  font-size: 14px;
+}
+.scraveBook .day {
+  padding-top: 18px;
+}
+.scraveBook .day .read strong {
+  font-size: 14px;
+  font-weight: 400;
+}
+.scraveBook .day .read {
+  padding-block: 12px;
+}
+.scraveBook .day .entry:first-child .read,
+.scraveBook .memoPair .entry .read {
+  padding-top: 0;
+}
+.scraveBook .day .preview {
+  margin-top: 3px;
+}
+.scraveBook .day .flag {
+  top: 4px;
+}
+.scraveBook .day .entry:first-child .flag,
+.scraveBook .memoPair .entry .flag {
+  top: -9px;
+}
+.scraveBook .original {
+  width: 100%;
+  position: relative;
+  margin-top: 20px;
+}
+.scraveBook .original img {
+  object-fit: contain;
+  max-height: 56vh;
+}
+.scraveBook .original svg,
+.scraveBook .zoom svg {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 7px;
+  background: #f7f6f1;
+  width: 31px;
+  height: 31px;
+}
+.scraveBook .zoom {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  background: #151515;
+  z-index: 5;
+}
+.scraveBook .zoom img {
+  object-fit: contain;
+}
+.scraveBook .zoom svg {
+  bottom: auto;
+  top: 20px;
+  right: 16px;
+}
+.scraveBook .bookcase,
+.scraveBook .wall,
+.scraveBook .samples {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.scraveBook .volume {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  color: #221f1a;
+  min-width: 0;
+}
+.scraveBook .volume > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: 12px 13px;
+}
+.scraveBook .volume strong {
+  font-size: 14px;
+  font-weight: 300;
+}
+.scraveBook .volume small {
+  color: inherit;
+}
+.scraveBook .volume b {
+  text-align: right;
+  font-family: SUIT, sans-serif;
+  font-weight: 200;
+  font-size: 16cqw;
+  letter-spacing: -0.08em;
+  padding: 8px 12px 5px;
+}
+.scraveBook .volume img,
+.scraveBook .sampleText {
+  width: 100%;
+  height: 31cqw;
+}
+.scraveBook .volume .sampleText {
+  background: #1619150c;
+  justify-content: flex-end;
+  text-align: right;
+  align-items: end;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+.scraveBook .volume:has(.sampleText) b {
+  border-bottom: 1px solid #211f1a22;
+}
+.scraveBook .topicFeed {
+  margin-top: 14px;
+}
+.scraveBook .wall {
+  margin: 16px -7px 0;
+  gap: 6px;
+}
+.scraveBook .wall .panel,
+.scraveBook .wall .feature {
+  margin: 0;
+  min-height: 55cqw;
+}
+.scraveBook .panel {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.scraveBook .panel img {
+  position: absolute;
+  inset: 0;
+  transition: filter 0.25s;
+}
+.scraveBook .wall .quote {
+  height: 100%;
+  padding: 16px 14px;
+  min-height: 55cqw;
+}
+.scraveBook .wall .quote .words {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.scraveBook .wall .quote small {
+  color: #3f3e36;
+}
+.scraveBook .wall > button:nth-child(7n + 5) {
+  grid-column: span 2;
+  min-height: 53cqw;
+}
+.scraveBook.night .bar button.sel {
+  box-shadow: inset 0 -1px var(--ink);
+}
+.scraveBook .swatches {
+  display: flex;
+  height: 98px;
+  margin: 17px 0;
+}
+.scraveBook .swatches button {
+  gap: 0;
+  align-items: stretch;
+  min-width: 0;
+}
+.scraveBook .swatches span {
+  flex: 1;
+}
+.scraveBook .swatches [aria-pressed='true'] {
+  outline: 2px solid;
+  outline-offset: 3px;
+  z-index: 1;
+}
+.scraveBook .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 15px;
+  margin-bottom: 14px;
+}
+.scraveBook .chips button {
+  font-size: 12px;
+  min-height: 33px;
+}
+.scraveBook .chips [aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.scraveBook .chips i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.scraveBook .samples {
+  margin-top: 16px;
+}
+.scraveBook .samples button {
+  display: block;
+  min-width: 0;
+}
+.scraveBook .samples img {
+  height: 42cqw;
+}
+.scraveBook .samples button > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px;
+  font-size: 13px;
+}
+.scraveBook .samples button > span span {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 355px) {
+  .scraveBook .pair .quote {
+    padding: 10px 8px;
+  }
+  .scraveBook .pair .quote .words {
+    font-size: 12.5px;
+  }
+  .scraveBook .pair .quote b {
+    font-size: 34px;
+  }
+  .scraveBook .wall .quote {
+    padding: 12px;
+  }
+  .scraveBook .bar {
+    gap: 11px;
+  }
+  .scraveBook .bar .end:has(svg) {
+    min-width: 17px;
+  }
+  .scraveBook .samples button > span {
+    padding: 9px;
+  }
+  .scraveBook .volume > span {
+    padding-inline: 10px;
+  }
+}
+
+.scraveBook .bookBlock > .pair + .memoPair,
+.scraveBook .bookBlock > .memoPair + .pair,
+.scraveBook .bookBlock > .memoPair + .memoPair {
+  margin-top: 16px;
+}
+.scraveBook .wall .panel {
+  min-width: 0;
+}
+.scraveBook .wall .panel img[alt='작은 방에 독서등 놓기'] {
+  object-position: 69% center;
+}
+.scraveBook .wall > .feature:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.scraveBook.night .wall .feature .words {
+  text-wrap: balance;
+}
+@media (max-width: 355px) {
+  .scraveBook .memoPair .preview {
+    -webkit-line-clamp: 3;
+  }
+  .scraveBook .wall .quote .words {
+    font-size: 13px;
+  }
+}
+.scraveBook .resultsRule {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.scraveBook .localOnly {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+}
+.scraveBook .resultsRule ~ .entry .read {
+  text-align: left;
+}
+.scraveBook .resultsRule ~ .entry .preview {
+  overflow: hidden;
+}
+.scraveBook header:has([aria-label='뒤로']) .mode {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+@font-face {
+  font-family: BookSerif;
+  src: url('/fonts/Newsreader-Light.ttf');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: BookSans;
+  src: url('/fonts/SUIT-Light.woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+.scraveBook {
+  font-family: BookSans, SUIT, sans-serif;
+  max-width: 620px;
+}
+.scraveBook h1,
+.scraveBook b {
+  font-family: BookSerif, serif;
+}
+.scraveBook header button,
+.scraveBook header button:first-child:not(.logo) {
+  min-width: 44px;
+}
+.scraveBook input:not([type='checkbox']),
+.scraveBook textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #aaa595;
+  padding: 10px;
+  font-size: 16px;
+  background: transparent;
+  border-radius: 3px;
+}
+.scraveBook .kinds {
+  display: flex;
+  padding: 4px;
+  background: #211f1a0d;
+  margin: 12px 0;
+}
+.scraveBook .kinds button {
+  flex: 1;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook .kinds [aria-checked='true'] {
+  background: #f7f6f1;
+}
+.scraveBook .bookForm fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.scraveBook .bookForm label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.scraveBook .bookForm .checkbox {
+  display: flex;
+  min-height: 35px;
+}
+.scraveBook .checkbox input {
+  width: 19px;
+  height: 19px;
+  accent-color: #292a23;
+}
+.scraveBook .bookForm button[type='submit'] {
+  justify-content: center;
+  min-height: 48px;
+  color: #f7f6f1;
+  background: #292a23;
+  border-radius: 3px;
+}
+.scraveBook .bookForm .photoChoice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scraveBook .photoChoice img {
+  width: 58px;
+  height: 64px;
+  object-fit: contain;
+}
+.scraveBook .photoChoice label {
+  min-width: 0;
+  flex: 1;
+}
+.scraveBook .bookDetail > img {
+  max-height: 60svh;
+  object-fit: contain;
+  width: 100%;
+  margin: 18px 0;
+}
+.scraveBook .bookDetail p {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+.scraveBook .bookDetail button,
+.scraveBook .empty button {
+  min-height: 44px;
+}
+.scraveBook .bookDetail .meta {
+  margin-top: 20px;
+}
+.scraveBook [role='status'] {
+  padding: 12px 0;
+}
+.scraveBook .bar {
+  min-height: 44px;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 3px clamp(8px, 4vw, 22px);
+}
+.scraveBook .read {
+  min-width: 0;
+}
+.scraveBook .bookBlock {
+  min-width: 0;
+}
+.scraveBook .shot img {
+  object-fit: contain;
+}
+@media (max-width: 1023px) {
+  body:has(.scraveBook) nav[aria-label='하단 메뉴'] {
+    display: none;
+  }
+}
+
+.scraveBook .bookBatch {
+  min-height: 44px;
+  color: var(--sub);
+  margin: 18px auto;
+}
+
+.scraveBook .detailLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scraveBook .detailLine button {
+  min-height: 44px;
+}
+.scraveBook .photoChoice label {
+  position: relative;
+  min-height: 51px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #aaa595;
+  border-radius: 3px;
+}
+.scraveBook .photoChoice label:focus-within {
+  outline: 2px solid var(--ink);
+}
+.scraveBook .photoChoice input[type='file'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.scraveBook .bookForm .title {
+  margin-top: 20px;
+}
+.scraveBook .bookForm fieldset {
+  gap: 8px;
+}
+.scraveBook .bookForm textarea {
+  height: 82px;
+}
+.scraveBook .bookForm .checkbox {
+  min-height: 40px;
+}
+.scraveBook .bookForm button[type='submit'] {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 1;
+}
+.scraveBook .bookForm label:not(.photoChoice label) {
+  gap: 3px;
+}

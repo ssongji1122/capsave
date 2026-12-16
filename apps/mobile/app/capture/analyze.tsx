@@ -8,6 +8,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { analyzeImage, AnalysisResult, PlaceInfo } from '@/services/ai-analyzer';
 import { getMapLinks, openMap, openUrl } from '@/services/map-linker';
+import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import { useCaptures } from '@/contexts/CapturesContext';
 import { deleteImageFromStorage, supabase, uploadImageToStorage } from '@/services/supabase';
 import {
@@ -40,7 +41,8 @@ export default function AnalyzeScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
   const colors = Colors[colorScheme];
   const router = useRouter();
-  const { imageUri: imageUriParam } = useLocalSearchParams<{ imageUri?: string | string[] }>();
+  const { imageUri: imageUriParam, importId } = useLocalSearchParams<{ imageUri?: string | string[]; importId?: string }>();
+  const { reviewed } = useScreenshotImport();
   const imageUriState = getAnalyzeImageUriState(imageUriParam);
   const imageUri = imageUriState.imageUri;
   const { captures, refresh, saveCapture } = useCaptures();
@@ -162,6 +164,7 @@ export default function AnalyzeScreen() {
         deleteUploadedImage: deleteImageFromStorage,
       });
       if (!saved.saved) return;
+      if (importId) await reviewed(importId);
 
       await refresh();
       router.back();

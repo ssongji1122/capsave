@@ -3,8 +3,16 @@ import type { AssetsOptions } from 'expo-media-library';
 import type { analyzeImage } from './ai-analyzer';
 import { CaptureSaveLimitError, type saveAnalyzedCapture } from './analyze-save-flow';
 import {
-  applyResult, initialCursor, isAndroidScreenshot, nextCursor, pickBatch, remainingToday, selectNewAssets,
-  type ImportAsset, type ImportItem,
+  applyResult,
+  initialCursor,
+  isAndroidScreenshot,
+  nextCursor,
+  pickBatch,
+  remainingToday,
+  selectNewAssets,
+  type ImportAsset,
+  type ImportItem,
+  type PhotoScope,
 } from './screenshot-import';
 import type { ScreenshotImportStore } from './screenshot-import-store';
 
@@ -16,10 +24,15 @@ interface LibraryAsset extends ImportAsset {
   mediaSubtypes?: string[];
 }
 interface Media {
-  getPermissionsAsync(writeOnly: boolean, granular: ['photo']): Promise<{granted: boolean; accessPrivileges?: string}>;
-  getAlbumAsync(name: string): Promise<{id: string} | null>;
-  getAssetsAsync(options: AssetsOptions): Promise<{assets: LibraryAsset[]; hasNextPage: boolean; endCursor: string}>;
-  getAssetInfoAsync(id: string): Promise<{localUri?: string; uri?: string}>;
+  getPermissionsAsync(
+    writeOnly: boolean,
+    granular: ['photo'],
+  ): Promise<{ granted: boolean; accessPrivileges?: string }>;
+  getAlbumAsync(name: string): Promise<{ id: string } | null>;
+  getAssetsAsync(
+    options: AssetsOptions,
+  ): Promise<{ assets: LibraryAsset[]; hasNextPage: boolean; endCursor: string }>;
+  getAssetInfoAsync(id: string): Promise<{ localUri?: string; uri?: string }>;
 }
 interface ImportDeps {
   store: ScreenshotImportStore;
@@ -29,7 +42,15 @@ interface ImportDeps {
   getToken: () => Promise<string | null>;
   uploadImage: (uri: string, userId: string) => Promise<string | null>;
   saveAnalyzedCapture: typeof saveAnalyzedCapture;
-  saveOptions: Pick<SaveOptions, 'userId' | 'localCaptureCount' | 'maxCaptures' | 'countServerCaptures' | 'saveCapture' | 'deleteUploadedImage'>;
+  saveOptions: Pick<
+    SaveOptions,
+    | 'userId'
+    | 'localCaptureCount'
+    | 'maxCaptures'
+    | 'countServerCaptures'
+    | 'saveCapture'
+    | 'deleteUploadedImage'
+  >;
   now?: () => number;
   isActive?: () => boolean;
   onProgress?: (remaining: number, limited: boolean, total: number) => void;
@@ -37,6 +58,9 @@ interface ImportDeps {
 type State = 'disabled' | 'paused' | 'needs_permission' | 'ready' | 'save_limit' | 'daily_limit';
 export interface ScreenshotImportResult {
   state: State;
+  scope?: PhotoScope;
+  reviewIds?: string[];
+  more?: boolean;
   imported: number;
   analyzed: number;
   pending: number;
@@ -51,29 +75,50 @@ function localDay(time: number): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-async function discover({media, platform, isActive}: ImportDeps, cursor: number) {
-  const album = platform === 'android' ? await media.getAlbumAsync('Screenshots') : null;
+async function discover(
+  { media, platform, isActive }: ImportDeps,
+  cursor: number,
+  scope?: PhotoScope,
+  pageId?: string,
+) {
+  const allPhotos = scope === 'photos';
+  const album = !allPhotos && platform === 'android' ? await media.getAlbumAsync('Screenshots') : null;
   const options: AssetsOptions = {
-    mediaType: 'photo', createdAfter: cursor, sortBy: [['creationTime', true]], first: PAGE_SIZE,
-    ...(platform === 'ios' ? {mediaSubtypes: ['screenshot']} : album && {album: album.id}),
+    mediaType: 'photo',
+    createdAfter: cursor,
+    sortBy: [['creationTime', true]],
+    first: PAGE_SIZE,
+    ...(allPhotos
+      ? {}
+      : platform === 'ios'
+        ? { mediaSubtypes: ['screenshot'] }
+        : album && { album: album.id }),
   };
   const assets: ImportAsset[] = [];
   const pages = new Set<string>();
-  let after: string | undefined;
+  let after = pageId;
+  if (pageId) pages.add(pageId);
+  let nextPage: string | undefined;
   while (isActive?.() !== false) {
-    const page = await media.getAssetsAsync({...options, after});
+    const page = await media.getAssetsAsync({ ...options, after });
     for (const asset of page.assets) {
-      const screenshot = platform === 'ios'
-        ? asset.mediaSubtypes?.includes('screenshot')
-        : Boolean(album) || isAndroidScreenshot(asset);
-      if (screenshot) assets.push({id: asset.id, creationTime: asset.creationTime});
+      const screenshot =
+        platform === 'ios'
+          ? asset.mediaSubtypes?.includes('screenshot')
+          : Boolean(album) || isAndroidScreenshot(asset);
+      if (allPhotos || screenshot) assets.push({ id: asset.id, creationTime: asset.creationTime });
     }
     if (!page.hasNextPage) break;
-    if (!page.endCursor || pages.has(page.endCursor)) throw new Error('사진 목록을 끝까지 읽지 못했습니다.');
+    if (!page.endCursor || pages.has(page.endCursor))
+      throw new Error('사진 목록을 끝까지 읽지 못했습니다.');
+    if (scope) {
+      nextPage = page.endCursor;
+      break;
+    }
     pages.add(page.endCursor);
     after = page.endCursor;
   }
-  return selectNewAssets(assets, cursor, new Set());
+  return { assets: selectNewAssets(assets, cursor, new Set()), nextPage };
 }
 
 async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
@@ -82,22 +127,39 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
   let imported = 0;
   let analyzed = 0;
   let limited = false;
+  let more = false;
   const finish = async (state: State) => {
     const open = await store.openItems();
-    const pending = open.filter(item => item.status === 'pending').length;
-    return {state, imported, analyzed, limited, pending, failed: open.length - pending};
+    const pending = open.filter((item) => item.status === 'pending').length;
+    const reviewIds = meta.scope && state === 'ready' ? open.map((item) => item.id) : [];
+    return {
+      state,
+      scope: meta.scope,
+      reviewIds,
+      more,
+      imported,
+      analyzed,
+      limited,
+      pending,
+      failed: open.length - pending,
+    };
   };
-  if (!meta.enabled) return finish('disabled');
+  if (!meta.enabled || meta.scope === 'selected') return finish('disabled');
   if (meta.paused || !isActive()) return finish('paused');
   const permission = await media.getPermissionsAsync(false, ['photo']);
   if (!permission.granted) return finish('needs_permission');
-  limited = deps.platform === 'ios' && permission.accessPrivileges === 'limited';
+  limited = permission.accessPrivileges === 'limited';
 
   const cursor = meta.cursor ?? initialCursor(now());
-  const assets = await discover(deps, cursor);
+  const { assets, nextPage } = await discover(deps, cursor, meta.scope, meta.page);
   if (!isActive()) return finish('paused');
-  imported = await store.enqueue(assets, nextCursor(cursor, assets));
+  // Keep the initial date filter stable while traversing the photo library's pages.
+  const highWater = nextCursor(Math.max(cursor, meta.highWater ?? 0), assets);
+  more = Boolean(nextPage);
+  imported = await store.enqueue(assets, more ? cursor : highWater, nextPage, more ? highWater : 0);
 
+  // New imports are local previews. Only legacy opt-ins retain automatic analysis.
+  if (meta.scope) return finish('ready');
   const queue = await store.openItems();
   const allowance = remainingToday(meta, localDay(now()));
   const batch = pickBatch(queue, allowance);
@@ -122,7 +184,11 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
       // 이 항목은 시도 횟수를 쓰지 않은 채 대기로 두고, 같은 묶음의 나머지도 다음 실행으로 미룹니다.
       if (isPendingAnalysisResult(result)) return finish('ready');
       const saved = await deps.saveAnalyzedCapture({
-        ...saveOptions, result, imageUri: null, existingStoragePath: toLocalAssetRef(item.id), uploadStatus: 'idle',
+        ...saveOptions,
+        result,
+        imageUri: null,
+        existingStoragePath: toLocalAssetRef(item.id),
+        uploadStatus: 'idle',
         uploadImage: () => deps.uploadImage(uri, saveOptions.userId),
       });
       updated = applyResult(item, saved.saved ? 'success' : 'failure');
@@ -139,7 +205,7 @@ async function execute(deps: ImportDeps): Promise<ScreenshotImportResult> {
   return finish(dailyLimit ? 'daily_limit' : 'ready');
 }
 
-let running: {store: ScreenshotImportStore; promise: Promise<ScreenshotImportResult>} | undefined;
+let running: { store: ScreenshotImportStore; promise: Promise<ScreenshotImportResult> } | undefined;
 
 export async function runScreenshotImport(deps: ImportDeps): Promise<ScreenshotImportResult> {
   while (running) {
@@ -147,7 +213,9 @@ export async function runScreenshotImport(deps: ImportDeps): Promise<ScreenshotI
     // A new account waits for any in-flight save to settle before starting its own scan.
     await running.promise.catch(() => undefined);
   }
-  const promise = execute(deps).finally(() => { running = undefined; });
-  running = {store: deps.store, promise};
+  const promise = execute(deps).finally(() => {
+    running = undefined;
+  });
+  running = { store: deps.store, promise };
   return promise;
 }

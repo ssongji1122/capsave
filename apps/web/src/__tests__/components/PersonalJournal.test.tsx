@@ -34,7 +34,9 @@ it('같은 원본을 주제와 검색에서 다시 열고 누락된 이미지를
     add = vi.fn();
   render(
     <PersonalJournal
-      items={[{ id: '1', title: '작은 카페', createdAt: '2026-12-16', section: 'places', note: '연희동' }]}
+      items={[
+        { id: '1', title: '작은 카페', createdAt: '2026-12-16', section: 'places', note: '연희동' },
+      ]}
       onOpen={open}
       onAdd={add}
     />,
@@ -50,4 +52,31 @@ it('같은 원본을 주제와 검색에서 다시 열고 누락된 이미지를
   expect(screen.getByText(/사진을 저장하면/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '추가' }));
   expect(add).toHaveBeenCalled();
+});
+it('무드와 링크 검색 범위를 바꾸고 선택한 자료를 엽니다', () => {
+  const open = vi.fn();
+  render(
+    <PersonalJournal
+      items={[
+        {
+          id: '1',
+          title: '조명 가게',
+          note: '',
+          createdAt: '2026-12-16',
+          section: 'shopping',
+          url: 'https://example.org/light',
+        },
+        { id: '2', title: '조명 메모', note: '책상', createdAt: '2026-12-16', section: 'questions' },
+      ]}
+      onAdd={vi.fn()}
+      onOpen={open}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: '무드' }));
+  fireEvent.click(screen.getByRole('button', { name: '검색' }));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '조명' } });
+  fireEvent.click(screen.getByRole('radio', { name: '링크' }));
+  expect(screen.queryByText('조명 메모')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '조명 가게' }));
+  expect(open).toHaveBeenCalledWith('1');
 });

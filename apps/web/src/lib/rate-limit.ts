@@ -1,7 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// 2026-12-07 시험 기간 동안 10에서 300으로 올림. 2026-12-14에 10으로 되돌린다(DECISIONS.md).
-export const GUEST_RATE_LIMIT_MAX_REQUESTS = 300;
+// 시험 종료 후 비로그인 체험 한도입니다.
+export const GUEST_RATE_LIMIT_MAX_REQUESTS = 10;
 // Guide drafts per signed-in user per UTC day (decision D5, approved 2026-09-26).
 export const GUIDE_DRAFT_DAILY_LIMIT = 5;
 

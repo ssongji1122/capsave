@@ -163,3 +163,7 @@ describe('guide draft daily limit per user', () => {
     });
   });
 });
+
+it('시험 종료 뒤 비로그인 체험은 하루 열 장으로 돌아갑니다',()=>{
+ expect(GUEST_RATE_LIMIT_MAX_REQUESTS).toBe(10);
+});

@@ -3,7 +3,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 const { getIosUrlSchemeGroups } = require('./config/google-oauth');
 
 const savePhotosPermission = '만든 취향 카드를 사진에 저장합니다.';
-const photosPermission = '새 스크린샷을 자동으로 가져와 정리합니다. 카메라 사진은 가져오지 않습니다.';
+const photosPermission = '선택한 범위에 따라 스크린샷이나 사진을 기기 안에서 모아 보여 드립니다.';
 
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 const iosUrlSchemeGroups = getIosUrlSchemeGroups(googleIosClientId);

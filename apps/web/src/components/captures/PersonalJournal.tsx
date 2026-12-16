@@ -1,23 +1,35 @@
 'use client';
+import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  List,
+  AlignLeft,
+  Search,
+  Plus,
+} from 'lucide-react';
+import { sampleImage, groupTones, type Tone } from '@/lib/journal-palette';
+import { toRow, domain, number, searchJournal, type JournalItem, type Row } from '@/lib/journal-entry';
+import type { CaptureItem } from '@scrave/shared';
+import { JournalCompose } from './JournalCompose';
+import './journal.css';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Grid2X2, List, Plus, Search, X } from 'lucide-react';
-import { byDay, groupTones, paletteSummary, sampleImage, type Tone } from '../../lib/journal-palette';
-import styles from './PersonalJournal.module.css';
-
-const subjects = { places: '장소', questions: '읽을거리', shopping: '쇼핑', travel: '여행' };
-const tabs = ['기록', '주제', '팔레트'] as const;
-type Tab = (typeof tabs)[number] | '검색';
-export type JournalItem = {
-  id: string;
-  section: keyof typeof subjects;
-  title: string;
-  note: string;
-  createdAt: string;
-  src?: string;
-  keywords?: string;
-  photo?: boolean;
-};
+const tabs = { home: '기록', topics: '주제', mood: '무드', palette: '팔레트' };
+export type { JournalItem } from '@/lib/journal-entry';
+const kinds = ['전체', '사진', '글', '링크'] as const;
+const papers = [
+  '#e5d6c6',
+  '#c2cdb9',
+  '#ebe0c9',
+  '#c0ceba',
+  '#e1c28f',
+  '#c9c5d6',
+  '#adc6d4',
+  '#dba882',
+  '#e1d8ca',
+];
 type Props = {
   items: JournalItem[];
   onOpen: (id: string) => void;
@@ -25,339 +37,723 @@ type Props = {
   onExit?: () => void;
   extra?: ReactNode;
   more?: ReactNode;
+  account?: string;
+  save?: React.ComponentProps<typeof JournalCompose>['save'];
+  edit?: React.ComponentProps<typeof JournalCompose>['edit'];
+  remove?: (id: number) => Promise<boolean>;
 };
-const month = new Intl.DateTimeFormat('en-US', { month: 'long' });
-const weekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'long' });
-const pad = (value: number) => String(value).padStart(2, '0');
-const sections = Object.keys(subjects) as (keyof typeof subjects)[];
-
-function useTones(items: JournalItem[]) {
-  const [tones, setTones] = useState(new Map<string, Tone | null>());
-  const sources = useMemo(
-    () => Array.from(new Set(items.flatMap((item) => (item.src ? [item.src] : [])))),
-    [items],
-  );
+function useColors(key: string, images: Row[], enabled: boolean) {
+  const [tones, set] = useState<Record<string, Tone>>({});
   useEffect(() => {
-    let active = true;
-    const queue = sources.filter((src) => !tones.has(src));
-    if (!queue.length && sources.length === tones.size) return;
-    const next = new Map<string, Tone | null>(
-      sources.filter((src) => tones.has(src)).map((src) => [src, tones.get(src) ?? null]),
-    );
+    if (!enabled) return;
+    let live = true;
+    const pending = images.slice();
+    const next: Record<string, Tone> = {};
     async function read() {
-      for (const src of queue) {
-        if (!active) return;
+      while (live && pending.length) {
+        const r = pending.shift()!;
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.src = src;
+        img.src = r.photo!;
         try {
           await img.decode();
-          next.set(src, sampleImage(img));
+          if (!live) return;
+          const t = sampleImage(img);
+          if (t) next[r.id] = t;
         } catch {
-          next.set(src, null);
+          /* Keep the original available without assigning a guessed color. */
         }
       }
-      if (active) setTones(next);
     }
-    void read();
+    void Promise.all(Array.from({ length: 3 }, read)).then(() => {
+      if (live) set(next);
+    });
     return () => {
-      active = false;
+      live = false;
     };
-  }, [sources, tones]);
-  return {
-    pending: sources.some((src) => !tones.has(src)),
-    groups: groupTones(
-      items.map((item) => ({ id: item.id, tone: item.src ? (tones.get(item.src) ?? null) : null })),
-    ),
-  };
+  }, [key, enabled]);
+  return tones;
 }
-
-function Thumb({ item }: { item: JournalItem }) {
-  const [failed, setFailed] = useState(false);
-  if (!item.src || failed) return <span className={styles.textTile}>{item.title}</span>;
-  // Preview photos can fill a cell. Screenshots always retain their full frame.
-  return (
-    <img
-      alt=""
-      data-kind={item.photo ? 'photo' : 'capture'}
-      src={item.src}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-export function PersonalJournal({ items, onOpen, onAdd, onExit, extra, more }: Props) {
-  const [tab, setTab] = useState<Tab>('기록');
-  const [subject, setSubject] = useState<JournalItem['section']>();
-  const [tone, setTone] = useState<string>();
-  const [query, setQuery] = useState('');
-  const [list, setList] = useState(false);
-  const { pending, groups } = useTones(items);
-  const current = groups.find((g) => g.label === tone);
-  const total = groups.reduce((sum, g) => sum + g.ids.length, 0);
-  const index = tab === '주제' && !subject;
-  const title =
-    tab === '주제' ? (subject ? subjects[subject] : 'Index') : tab === '검색' ? 'Search' : 'Palette';
-  const words = query.toLowerCase().trim().split(/\s+/);
-  const matchingIds = new Set((current ? [current] : groups).flatMap((g) => g.ids));
-  const filtered = items.filter((item) => {
-    if (tab === '검색')
-      return words.every((word) =>
-        [item.title, item.note, item.keywords, subjects[item.section]]
-          .join(' ')
-          .toLowerCase()
-          .includes(word),
-      );
-    if (tab === '주제') return item.section === subject;
-    if (tab === '팔레트') return matchingIds.has(item.id);
-    return true;
-  });
-  const days = byDay(filtered);
-  const first = days[0]?.date ?? new Date();
-  const select = (next: Tab, label?: string) => {
-    setTab(next);
-    setSubject(undefined);
-    setTone(label);
-    setQuery('');
-    if (window.scrollY) window.scrollTo(0, 0);
-  };
-  const strip = (
-    <span className={styles.strip}>
-      {groups.map((group) => (
-        <button
-          key={group.label}
-          type="button"
-          style={{ flex: group.ids.length }}
-          aria-label={group.label + ' 계열 사진 ' + group.ids.length + '장 보기'}
-          aria-pressed={tone === group.label}
-          onClick={() => select('팔레트', tone === group.label ? undefined : group.label)}
-        >
-          {group.colors.map((c, j) => (
-            <i key={j} style={{ backgroundColor: c }} />
-          ))}
-        </button>
-      ))}
-    </span>
-  );
-  const tile = (item: JournalItem) => (
-    <button
-      type="button"
-      className={styles.tile}
-      key={item.id}
-      onClick={() => onOpen(item.id)}
-      aria-label={item.title}
-    >
-      <span className={styles.frame}>
-        <Thumb item={item} />
-      </span>
-      <span className={styles.caption}>
-        <b>{item.title}</b>
-        <small>{subjects[item.section]}</small>
-      </span>
-    </button>
-  );
-  const layout = (
-    <button
-      type="button"
-      onClick={() => setList(!list)}
-      aria-label={list ? '사진으로 보기' : '목록으로 보기'}
-    >
-      {list ? <Grid2X2 /> : <List />}
-    </button>
-  );
-  return (
-    <section className={styles.journal} data-dark={index} aria-label="내 보관함">
-      <div className={styles.inner}>
-        <header className={styles.top}>
-          <button className={styles.wordmark} onClick={() => select('기록')}>
-            scrave
-          </button>
-          <div>
-            {extra}
-            {onExit && (
-              <button className={styles.exit} onClick={onExit}>
-                기존 보기
-              </button>
-            )}
-            <button aria-label="검색" onClick={() => select('검색')}>
-              <Search />
-            </button>
-            <button aria-label="추가" onClick={onAdd}>
-              <Plus />
-            </button>
+export function PersonalJournal({
+  items,
+  onAdd: externalAdd,
+  onOpen,
+  onExit,
+  more,
+  extra,
+  account,
+  save,
+  edit,
+  remove,
+}: Props) {
+  const trashKey = 'scrave.journal.trash.' + account;
+  const [trash, move] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(trashKey) || '[]');
+      move(Array.isArray(ids) ? ids : []);
+    } catch {
+      move([]);
+    }
+  }, [trashKey]);
+  const removed = items.filter((r) => trash.includes(r.id));
+  const rows = useMemo(() => items.filter((r) => !trash.includes(r.id)).map(toRow), [items, trash]);
+  function changeTrash(next: string[]) {
+    try {
+      localStorage.setItem(trashKey, JSON.stringify(next));
+      move(next);
+      visit('home');
+    } catch {
+      report('이 기기에서 휴지통을 열지 못했어요. 저장 공간을 확인해 주세요.');
+    }
+  }
+  async function erase(r: JournalItem) {
+    if (
+      !remove ||
+      !window.confirm('계정에서 이 기록과 저장한 사진을 삭제할까요? 삭제하면 복구할 수 없어요.')
+    )
+      return;
+    if (await remove(Number(r.id))) changeTrash(trash.filter((x) => x !== r.id));
+    else report('삭제하지 못했어요. 다시 시도해 주세요.');
+  }
+  function bin() {
+    return (
+      <>
+        {section('Trash', removed.length + '개')}
+        <p>이 브라우저에서 숨긴 기록이에요. 다른 기기와 기존 보기에서는 그대로 보여요.</p>
+        {removed.map((r) => (
+          <div key={r.id} className="detailLine">
+            <strong>{r.title}</strong>
+            <button onClick={() => changeTrash(trash.filter((v) => v !== r.id))}>복구</button>
+            <button onClick={() => erase(r)}>계정에서 삭제</button>
           </div>
-        </header>
-        <nav className={styles.nav} aria-label="보관함 둘러보기">
-          {tabs.map((t) => (
-            <button key={t} onClick={() => select(t)} aria-pressed={tab === t}>
-              {t}
-            </button>
-          ))}
-        </nav>
-        {tab === '기록' ? (
-          <>
-            <div className={styles.title}>
-              <h1>{month.format(first)}</h1>
-              <span>{first.getFullYear()}</span>
-            </div>
-            <div className={styles.summary}>
-              <button onClick={() => select('팔레트')}>
+        ))}
+      </>
+    );
+  }
+  const pictures = rows.filter((r) => r.photo);
+  const [name, set] = useState('home'),
+    [id, identify] = useState(''),
+    [only, select] = useState('');
+  const [compact, setCompact] = useState(false),
+    [starred, favorites] = useState(false);
+  const [keyword, query] = useState(''),
+    [kind, filterKind] = useState<(typeof kinds)[number]>('전체');
+  const [shade, tone] = useState(''),
+    [styled, matchTone] = useState(true),
+    [plain, photosOnly] = useState(false);
+  const [detail, show] = useState<string>(),
+    [writing, composeNew] = useState(false),
+    [notice, report] = useState('');
+  const key = 'scrave.readLater.' + (account || 'guest');
+  const [stars, remember] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(key) || '[]');
+      remember(Array.isArray(stored) ? stored : []);
+    } catch {
+      remember([]);
+    }
+  }, [key]);
+  const saved = (r: Row) => stars.includes(r.id);
+  function mark(r: Row) {
+    const next = saved(r) ? stars.filter((v) => v !== r.id) : [...stars, r.id];
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      remember(next);
+    } catch {
+      report('이 브라우저에 책갈피를 저장할 수 없어요.');
+    }
+  }
+  const colors = useColors(
+    pictures.map((x) => x.id + x.photo).join('|'),
+    pictures,
+    name === 'palette' || name === 'mood',
+  );
+  const grouped = [...new Set(rows.map((r) => r.topic))];
+  const linkRows = rows.filter((r) => r.url),
+    quotes = rows.filter((r) => r.quote);
+  const tint = (topic: string) => papers[grouped.indexOf(topic) % papers.length] || papers[0];
+  function visit(next: string, subject = '') {
+    set(next);
+    identify(subject);
+    select('');
+    tone('');
+    favorites(false);
+    show(undefined);
+    composeNew(false);
+    report('');
+    if (next === 'search') {
+      query('');
+      filterKind('전체');
+    }
+  }
+  function onAdd() {
+    if (save) {
+      composeNew(true);
+      show(undefined);
+      report('');
+    } else externalAdd();
+  }
+  function view(r: Row) {
+    if (r.capture) show(r.id);
+    else onOpen(r.id);
+  }
+  const active = rows.find((r) => r.id === detail);
+  const back = () => {
+    report('');
+    if (writing) composeNew(false);
+    else if (detail) show(undefined);
+    else visit(name === 'topic' ? 'topics' : 'home');
+  };
+  const tab = name === 'topic' ? 'topics' : ['quotes', 'links'].includes(name) ? 'home' : name;
+  const dark = !active && !writing && ['topics', 'quotes', 'mood'].includes(name);
+  const current = active || writing;
+  const goBack = current || !Object.hasOwn(tabs, name);
+  const scroll = React.useRef(0);
+  useEffect(() => {
+    if (current) {
+      scroll.current = window.scrollY;
+      if (scroll.current) window.scrollTo({ top: 0, behavior: 'instant' });
+      return () => {
+        if (scroll.current !== window.scrollY)
+          window.scrollTo({ top: scroll.current, behavior: 'instant' });
+      };
+    }
+  }, [!!current]);
+  const section = (title: string, side: string) => (
+    <div className="title">
+      <h1>{title}</h1>
+      <span>{side}</span>
+    </div>
+  );
+  const flag = (r: Row) => (
+    <button
+      className={'flag ' + (saved(r) ? 'hot' : '')}
+      aria-label={saved(r) ? '다시 보기 해제' : '다시 보기 추가'}
+      aria-pressed={saved(r)}
+      onClick={() => mark(r)}
+    >
+      <Bookmark size={16} fill={saved(r) ? 'currentColor' : 'none'} />
+    </button>
+  );
+  function hit(s: string, q: string) {
+    const at = q ? s.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (at < 0) return s;
+    return (
+      <>
+        {at > 40 ? '…' + s.slice(at - 26, at) : s.slice(0, at)}
+        <mark>{s.slice(at, at + q.length)}</mark>
+        {s.slice(at + q.length)}
+      </>
+    );
+  }
+  function entry(r: Row, brief = false, q = '') {
+    const info = r.url ? domain(r) : r.source,
+      match =
+        q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase()));
+    return (
+      <article key={r.id} className={'entry ' + (r.photo ? 'thumb ' : '') + (brief ? 'brief' : '')}>
+        <button className="read" aria-label={r.title} onClick={() => view(r)}>
+          {r.photo && <img alt={r.title} data-kind="photo" src={r.photo} />}
+          <small>
+            <i style={{ background: tint(r.topic) }} />
+            {hit(info, q)}
+            <span>·</span>
+            {r.topic}
+            {r.url && <ArrowUpRight size={13} />}
+          </small>
+          <strong>{hit(r.title, q)}</strong>
+          {match ? (
+            <span className="preview">{hit(match, q)}</span>
+          ) : !brief && r.text && r.title !== r.text ? (
+            <span className="preview">{r.text}</span>
+          ) : null}
+        </button>
+        {flag(r)}
+      </article>
+    );
+  }
+  function quote(r: Row, lead = false, i = 0) {
+    return (
+      <article
+        key={r.id}
+        style={{ '--paper': tint(r.topic) } as React.CSSProperties}
+        className={lead ? 'feature' : 'slip paper' + (i % 6)}
+      >
+        <button className="quote" onClick={() => view(r)}>
+          <b>“</b>
+          <span className="words">{r.text}</span>
+          <small>
+            {lead ? '내 문장' : r.topic}
+            <span>{lead ? <ArrowUpRight size={16} /> : r.day.slice(5).replace('-', '.')}</span>
+          </small>
+        </button>
+      </article>
+    );
+  }
+  const empty = (label: string) => (
+    <div className="empty">
+      <p>{label}</p>
+      <button onClick={() => onAdd()}>
+        기록 추가하기 <Plus size={16} />
+      </button>
+    </div>
+  );
+  function shot(r: Row) {
+    return (
+      <article key={r.id} className="photo">
+        <button className="shot" aria-label={r.title} onClick={() => view(r)}>
+          <img data-kind="photo" src={r.photo} alt={r.title} />
+          <span>{r.title}</span>
+          <small>{r.source}</small>
+        </button>
+      </article>
+    );
+  }
+  function compose(rr: Row[], simple = false) {
+    const result = [];
+    for (let i = 0; i < rr.length; i++) {
+      const r = rr[i],
+        n = rr[i + 1];
+      if (simple) {
+        result.push(entry(r, true));
+        continue;
+      }
+      const tile = (x: Row) => (x.photo ? shot(x) : quote(x, true));
+      const canPair = (x: Row | undefined) => x?.photo || (x?.quote && x.text.length <= 46);
+      if (canPair(r) && canPair(n) && (r.photo || n.photo)) {
+        result.push(
+          <div
+            className={'pair ' + (r.photo && n.photo ? 'duet' : '') + (r.quote ? ' reverse' : '')}
+            key={r.id}
+          >
+            {tile(r)}
+            {tile(n)}
+          </div>,
+        );
+        i++;
+      } else if (r.photo && n && !n.photo && !n.quote && !n.url) {
+        result.push(
+          <div className="memoPair" key={r.id}>
+            {shot(r)}
+            {entry(n)}
+          </div>,
+        );
+        i++;
+      } else if (r.photo || r.quote) {
+        result.push(tile(r));
+      } else result.push(entry(r, !!r.url));
+    }
+    return result;
+  }
+  function journal() {
+    const rr = starred ? rows.filter(saved) : rows;
+    const days = [...new Set(rr.map((x) => x.day))];
+    const mo = (d: string) => new Date(d + 'T12:00:00').toLocaleString('en-US', { month: 'long' });
+    const now = days[0] || new Date().toLocaleDateString('sv-SE');
+    return (
+      <>
+        {section(mo(now), now.slice(0, 4))}
+        <div className="bar">
+          <button className={!starred ? 'sel' : ''} onClick={() => favorites(false)}>
+            <span>전체</span> {rows.length}
+          </button>
+          <button onClick={() => visit('quotes')}>
+            <span>문장</span> {quotes.length}
+          </button>
+          <button onClick={() => visit('links')}>
+            <span>링크</span> {linkRows.length}
+          </button>
+          <button
+            className={'end ' + (starred ? 'hot' : '')}
+            aria-label="다시 보기"
+            aria-pressed={starred}
+            onClick={() => favorites(!starred)}
+          >
+            <Bookmark size={16} fill={starred ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            className="density"
+            aria-label={compact ? '자세히 보기' : '간단히 보기'}
+            onClick={() => setCompact(!compact)}
+          >
+            {compact ? <AlignLeft size={19} /> : <List size={19} />}
+          </button>
+        </div>
+        {!rr.length &&
+          empty(starred ? '책갈피를 누른 기록이 여기에 모여요.' : '처음 남기고 싶은 글이 있나요?')}
+        {days.map((d, i) => (
+          <React.Fragment key={d}>
+            {i > 0 && days[i - 1].slice(0, 7) !== d.slice(0, 7) && section(mo(d), d.slice(0, 4))}
+            <section className="day" data-day={d}>
+              <aside className={i === 0 ? 'today' : ''}>
+                <b>{d.slice(-2)}</b>
+                <small>{new Date(d + 'T12:00:00').toLocaleString('ko-KR', { weekday: 'short' })}</small>
+              </aside>
+              <div className="bookBlock">
+                {compose(
+                  rr.filter((x) => x.day === d),
+                  compact,
+                )}
+              </div>
+            </section>
+          </React.Fragment>
+        ))}
+      </>
+    );
+  }
+  function index() {
+    return (
+      <>
+        {section('Index', grouped.length + '개 주제')}
+
+        <div className="bookcase">
+          {grouped.map((g, i) => {
+            const group = rows.filter((x) => x.topic === g),
+              hero = group.find((x) => x.photo);
+            return (
+              <button
+                className="volume"
+                aria-label={g + ' ' + group.length + '개'}
+                key={g}
+                style={{ background: tint(g) }}
+                onClick={() => visit('topic', g)}
+              >
                 <span>
-                  내 팔레트{' '}
-                  <small>
-                    {pending ? '색을 모으고 있어요' : total ? total + '장' : '사진을 저장하면 색이 모여요'}
-                  </small>
+                  <strong>{g}</strong>
+                  <small>{group.length}</small>
                 </span>
+                <b>{number(i + 1)}</b>
+                {hero ? (
+                  <img data-kind="photo" alt={hero.title} src={hero.photo} />
+                ) : (
+                  <span className="sampleText">{group[0].title}</span>
+                )}
               </button>
-              {total > 0 && strip}
-              <button aria-label="전체 팔레트" onClick={() => select('팔레트')}>
-                <ArrowUpRight />
-              </button>
-            </div>
-          </>
+            );
+          })}
+        </div>
+        {!grouped.length && empty('주제별로 글과 링크를 모아 볼 수 있어요.')}
+      </>
+    );
+  }
+  function filter() {
+    return (
+      <div className="filter">
+        <select aria-label="주제 선택" value={only} onChange={(e) => select(e.target.value)}>
+          <option value="">전체 주제</option>
+          {grouped.map((g) => (
+            <option key={g}>{g}</option>
+          ))}
+        </select>
+        <ChevronDown size={15} />
+      </div>
+    );
+  }
+  function sentences() {
+    const rr = quotes.filter((r) => !only || r.topic === only);
+    return (
+      <>
+        {section('Lines', rr.length + '개 문장')}
+        <div className="bar">
+          {filter()}
+          <small className="end">저장한 순서</small>
+        </div>
+        {rr.length ? (
+          <div className="journalGrid">{rr.map((r, i) => quote(r, false, i))}</div>
+        ) : (
+          empty('마음에 남은 한 문장을 적어 보세요.')
+        )}
+      </>
+    );
+  }
+  function links() {
+    const rr = linkRows.filter((x) => (!only || x.topic === only) && (!starred || saved(x)));
+    return (
+      <>
+        {section('Links', rr.length + '개 링크')}
+        <div className="bar">
+          {filter()}
+          <button
+            className={'end ' + (starred ? 'sel' : '')}
+            aria-pressed={starred}
+            onClick={() => favorites(!starred)}
+          >
+            <Bookmark size={14} fill={starred ? 'currentColor' : 'none'} /> 다시 보기
+          </button>
+        </div>
+        {rr.length ? (
+          <div className="links">
+            {rr.map((r, i) => (
+              <article className="entry" key={r.id}>
+                <b>{number(i + 1)}</b>
+                <button className="read" aria-label={r.title} onClick={() => view(r)}>
+                  <small>
+                    <i style={{ background: tint(r.topic) }} />
+                    {domain(r)}
+                    <ArrowUpRight size={13} />
+                  </small>
+                  <strong>{r.title}</strong>
+                  <small>
+                    {r.topic}　·　{r.day.slice(5).replace('-', '.')}
+                  </small>
+                </button>
+                {flag(r)}
+              </article>
+            ))}
+          </div>
+        ) : (
+          empty('이 조건에 맞는 링크가 없어요.')
+        )}
+      </>
+    );
+  }
+  function group() {
+    const rr = rows.filter((r) => r.topic === id);
+    return (
+      <>
+        <div className="topic" style={{ background: tint(id) }}>
+          <small>{'Notes'}</small>
+          <h2>{id}</h2>
+          <small>
+            사진 {rr.filter((r) => r.photo).length}　 글{' '}
+            {rr.filter((r) => !r.url && !r.quote && !r.photo).length}　 문장{' '}
+            {rr.filter((r) => r.quote).length}　 링크 {rr.filter((r) => r.url).length}
+          </small>
+        </div>
+        <div className="bookBlock topicFeed">{compose(rr)}</div>
+      </>
+    );
+  }
+
+  function mood() {
+    const pics = pictures
+      .filter((x) => !only || x.topic === only)
+      .sort(
+        (a, b) =>
+          a.topic.localeCompare(b.topic) ||
+          (colors[a.id]?.hex || '').localeCompare(colors[b.id]?.hex || ''),
+      );
+    const words = plain ? [] : quotes.filter((r) => !only || r.topic === only);
+    const wall: ReactNode[] = [];
+    for (const p of pics) {
+      wall.push(
+        <button key={p.id} className="panel" onClick={() => view(p)}>
+          <img
+            alt={p.title}
+            src={p.photo}
+            style={styled ? { filter: 'saturate(.92) contrast(.98)' } : undefined}
+          />
+        </button>,
+      );
+      const i = words.findIndex((w) => w.topic === p.topic);
+      if (i >= 0) wall.push(quote(words.splice(i, 1)[0], true));
+    }
+    wall.push(...words.map((w) => quote(w, true)));
+    return (
+      <>
+        {section('Mood', wall.length + '개 기록')}
+        <div className="bar">
+          {filter()}
+          <button className="end" aria-pressed={plain} onClick={() => photosOnly(!plain)}>
+            {plain ? '같이 보기' : '사진만'}
+          </button>
+          <button className={!styled ? 'sel' : ''} onClick={() => matchTone(false)}>
+            원본
+          </button>
+          <button className={styled ? 'sel' : ''} onClick={() => matchTone(true)}>
+            톤 맞춤
+          </button>
+        </div>
+        {wall.length ? <div className="wall">{wall}</div> : empty('사진이나 문장을 모아 보세요.')}
+      </>
+    );
+  }
+  function palette() {
+    const groups = groupTones(pictures.map((p) => ({ id: p.id, tone: colors[p.id] || null })));
+    const matches = pictures.filter((p) => colors[p.id] && (!shade || colors[p.id].label === shade));
+    return (
+      <>
+        {section('Palette', pictures.length + '장')}
+        {!pictures.length ? (
+          empty('사진을 저장하면 색이 모여요.')
         ) : (
           <>
-            <div className={styles.title}>
-              <h1 className={subject ? styles.korean : undefined}>{title}</h1>
-              {subject ? (
-                <button onClick={() => setSubject(undefined)}>
-                  <ArrowLeft /> 주제
+            <div className="swatches">
+              {groups.map((g) => (
+                <button
+                  key={g.label}
+                  aria-label={g.label + ' 계열'}
+                  aria-pressed={g.label === shade}
+                  onClick={() => tone(shade === g.label ? '' : g.label)}
+                  style={{ flex: Math.sqrt(g.ids.length) }}
+                >
+                  {g.colors.map((hex, i) => (
+                    <span key={i} style={{ background: hex }} />
+                  ))}
                 </button>
-              ) : (
-                <span>{tab === '팔레트' ? total + '장' : '전체 ' + items.length + '개'}</span>
-              )}
-            </div>
-            {tab === '검색' && (
-              <div className={styles.input}>
-                <Search />
-                <input
-                  type="search"
-                  aria-label="자료 검색"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="제목, 메모, 주제로 찾기"
-                  autoFocus
-                />
-              </div>
-            )}
-            {index && (
-              <div className={styles.index}>
-                {sections.map((id, i) => {
-                  const group = items.filter((x) => x.section === id);
-                  const cover = group.find((x) => x.src);
-                  return (
-                    <button
-                      key={id}
-                      onClick={() => setSubject(id)}
-                      aria-label={subjects[id] + ' ' + group.length + '개'}
-                    >
-                      <span className={styles.block}>
-                        <span>
-                          {subjects[id]} <sup>{group.length}</sup>
-                        </span>
-                        <ArrowUpRight />
-                        <i>{pad(i + 1)}</i>
-                      </span>
-                      <span className={styles.band}>
-                        {cover ? (
-                          <Thumb item={cover} />
-                        ) : (
-                          <span>{group.length ? '저장한 글 보기' : '아직 비어 있어요'}</span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            {tab === '팔레트' &&
-              (total ? (
-                <div className={styles.palette}>
-                  {strip}
-                  <p>{paletteSummary(items, current ?? groups[0])}</p>
-                  <div className={styles.swatches}>
-                    {groups.map((g) => (
-                      <button
-                        key={g.label}
-                        aria-pressed={tone === g.label}
-                        onClick={() => setTone(current === g ? undefined : g.label)}
-                      >
-                        <i style={{ background: g.colors[0] }} />
-                        {g.label} <small>{g.ids.length}</small>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className={styles.empty}>
-                  {pending
-                    ? '사진에서 색을 모으고 있어요.'
-                    : items.some((x) => x.src)
-                      ? '사진에서 색을 읽지 못했어요. 원본은 기록에서 볼 수 있어요.'
-                      : '사진을 저장하면 이곳에 색이 모여요.'}
-                </p>
               ))}
-          </>
-        )}
-        {!index && filtered.length > 0 && (
-          <>
-            <div className={styles.tools}>
-              {current ? (
-                <button onClick={() => setTone(undefined)}>
-                  {current.label} · {filtered.length}장 <X />
-                </button>
-              ) : (
-                <span>
-                  {tab === '기록' ? '저장한 자료' : tab === '검색' ? '검색 결과' : '모아보기'}{' '}
-                  {filtered.length}개
-                </span>
-              )}
-              {layout}
             </div>
-            {days.map(({ date, entries }, i) => {
-              const previous = days[i - 1]?.date;
-              const changed = previous
-                ? previous.getMonth() !== date.getMonth() || previous.getFullYear() !== date.getFullYear()
-                : tab !== '기록';
-              return (
-                <div key={date.toDateString()}>
-                  {changed && (
-                    <h2 className={styles.month}>
-                      {month.format(date)} <small>{date.getFullYear()}</small>
-                    </h2>
-                  )}
-                  <div className={styles.day}>
-                    <div className={styles.date}>
-                      <b>{pad(date.getDate())}</b>
-                      <small>{weekday.format(date)}</small>
-                    </div>
-                    <div className={styles.photos} data-list={list} data-even={i % 2 === 1}>
-                      {entries.map(tile)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="chips">
+              {groups.map((g) => (
+                <button
+                  key={g.label}
+                  aria-pressed={g.label === shade}
+                  onClick={() => tone(shade === g.label ? '' : g.label)}
+                >
+                  <i style={{ background: g.colors[0] }} />
+                  {g.label} {g.ids.length}
+                </button>
+              ))}
+            </div>
+            <small>
+              {groups.length
+                ? '사진마다 원본에서 한 가지 색을 모았어요.'
+                : '색을 읽을 수 있는 사진을 찾고 있어요.'}
+            </small>
+            <div className="samples">
+              {matches.map((p) => (
+                <button key={p.id} onClick={() => view(p)}>
+                  <img alt={p.title} src={p.photo} />
+                  <span style={{ borderBottom: '12px solid ' + colors[p.id].hex }}>
+                    {colors[p.id].label}
+                    <span>{colors[p.id].hex.toUpperCase()}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
           </>
         )}
-        {!index && !filtered.length && tab !== '팔레트' && (
-          <div className={styles.empty}>
-            {tab === '검색' ? (
-              '검색어와 일치하는 자료가 없어요.'
-            ) : (
-              <button onClick={onAdd}>
-                사진을 추가해 보세요 <ChevronRight />
-              </button>
-            )}
+      </>
+    );
+  }
+  function search() {
+    const s = keyword.trim();
+    const rr = rows.filter(
+      (r) =>
+        (kind === '전체' ||
+          (kind === '사진' ? r.photo : kind === '링크' ? r.url : (!r.photo && !r.url) || r.quote)) &&
+        ((r.capture && searchJournal(r.capture, s)) ||
+          s
+            .toLowerCase()
+            .split(/\s+/)
+            .every((q) =>
+              [r.title, r.text, r.topic, r.url, r.source, r.keywords].join(' ').toLowerCase().includes(q),
+            )),
+    );
+    return (
+      <>
+        {section('Search', rr.length + '개')}
+        <input
+          autoFocus
+          type="search"
+          aria-label="검색어"
+          placeholder="제목, 메모, 장소, 출처 검색"
+          value={keyword}
+          onChange={(e) => query(e.target.value)}
+        />
+        <div className="kinds" role="radiogroup" aria-label="검색 범위">
+          {kinds.map((k) => (
+            <button key={k} role="radio" aria-checked={kind === k} onClick={() => filterKind(k)}>
+              {k}
+            </button>
+          ))}
+        </div>
+        <div className="resultsRule" />
+        {rr.length ? (
+          rr.map((r) => entry(r, true, s))
+        ) : (
+          <div className="empty">
+            다른 단어로 찾아보세요.<button onClick={() => visit('search')}>검색 초기화</button>
           </div>
         )}
-        {more && (
-          <div className={styles.pageInfo}>
-            <small>불러온 자료 {items.length}개를 기준으로 보여드려요.</small>
-            {more}
-          </div>
+      </>
+    );
+  }
+  return (
+    <div className={'scraveBook' + (dark ? ' night' : '')}>
+      <header>
+        {goBack && (
+          <button onClick={back} aria-label="뒤로">
+            <ArrowLeft size={20} />
+          </button>
         )}
-      </div>
-    </section>
+        <button className="logo" onClick={() => visit('home')}>
+          scrave
+        </button>
+        <button className="mode" onClick={onExit} aria-label="기존 보기">
+          기존 보기
+          <ChevronDown size={13} />
+        </button>
+        <button aria-label="검색" onClick={() => visit('search')}>
+          <Search size={19} />
+        </button>
+        <button aria-label="추가" onClick={onAdd}>
+          <Plus size={21} />
+        </button>
+      </header>
+      <nav>
+        {Object.entries(tabs).map(([k, t]) => (
+          <button
+            key={k}
+            aria-current={!current && tab === k ? 'page' : undefined}
+            onClick={() => visit(k)}
+          >
+            {t}
+          </button>
+        ))}
+      </nav>
+      {notice && <p role="status">{notice}</p>}
+      {current ? (
+        <JournalCompose
+          trash={
+            active && account && active.capture && active.capture.id > 0
+              ? () => changeTrash([...trash, active.id])
+              : undefined
+          }
+          key={active?.id || 'new'}
+          save={save}
+          edit={edit}
+          remove={remove}
+          item={active?.capture}
+          photo={active?.photo}
+          topics={grouped}
+          onDetail={() => active && onOpen(active.id)}
+          onSaved={(item, message) => {
+            composeNew(false);
+            show(item ? String(item.id) : undefined);
+            report(message);
+          }}
+        />
+      ) : (
+        <>
+          {(
+            {
+              home: journal,
+              trash: bin,
+              topics: index,
+              topic: group,
+              links,
+              quotes: sentences,
+              mood,
+              palette,
+              search,
+            }[name] || journal
+          )()}
+          {more}
+          {name === 'home' && (
+            <>
+              {extra}
+              {!!removed.length && (
+                <button className="bookBatch" onClick={() => visit('trash')}>
+                  이 기기 휴지통 · {removed.length}
+                </button>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </div>
   );
 }

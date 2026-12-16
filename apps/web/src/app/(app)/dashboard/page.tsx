@@ -21,6 +21,7 @@ import {
 } from '@/lib/capture-intent';
 import { Bookmark, CheckCircle2, Compass, Layers, Plus, Search, Settings } from 'lucide-react';
 
+import { sourceLink } from '@/lib/journal-entry';
 import { PersonalJournal } from '@/components/captures/PersonalJournal';
 import { ARCHIVE_SECTIONS, extractStoragePath, isLocalAssetRef, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
 import { CaptureCard } from '@/components/captures/CaptureCard';
@@ -71,7 +72,7 @@ const LENS_TABS: {
 ];
 
 export default function HomePage() {
-  const { captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
+  const { accountId,editCapture,captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
   const {
     guestCaptures,
     addCapture: addGuestCapture,
@@ -81,8 +82,11 @@ export default function HomePage() {
   const today = useArchiveToday();
   const [journal, setJournal] = useState(false);
   useEffect(() => {
-    try { setJournal(localStorage.getItem(JOURNAL_KEY) === 'on'); } catch { /* Private browsing. */ }
-  }, []);
+    try {
+      const preference = localStorage.getItem(JOURNAL_KEY);
+      setJournal(preference === 'on' || (!!accountId && preference !== 'off'));
+    } catch { setJournal(!!accountId); }
+  }, [accountId]);
   function switchView(enabled: boolean) {
     setJournal(enabled);
     try { localStorage.setItem(JOURNAL_KEY, enabled ? 'on' : 'off'); } catch { /* This visit only. */ }
@@ -131,6 +135,8 @@ export default function HomePage() {
   );
   const journalItems = useMemo(() => journal ? archiveCaptures.map(item => ({
     id: String(item.id),
+    capture:item,
+    url:sourceLink(item),
     title: item.title,
     section: classifyArchiveCapture(item),
     createdAt: item.createdAt,
@@ -313,7 +319,12 @@ export default function HomePage() {
   return (
     <div className={`${editorial.archive} pb-28 lg:pb-8`}>
       {journal && <div hidden={viewing.length > 0}>
-        <PersonalJournal items={journalItems} onOpen={id => {
+        <PersonalJournal key={accountId||'guest'} items={journalItems}
+          account={accountId||undefined}
+          save={accountId?saveCapture:undefined}
+          edit={accountId?editCapture:undefined}
+          remove={async id=>{if(id<0){deleteGuestCapture(id);return true}return deleteCapture(id)}}
+          extra={accountId?<button className="bookBatch" onClick={()=>{const form=document.getElementById(ARCHIVE_ADD_FORM);if(form instanceof HTMLFormElement)form.requestSubmit()}}>사진 여러 장 가져오기</button>:undefined} onOpen={id => {
           const item = archiveCaptures.find(entry => String(entry.id) === id);
           if (item) viewCaptures([item]);
         }} onAdd={() => {
