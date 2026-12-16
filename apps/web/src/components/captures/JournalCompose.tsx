@@ -29,12 +29,13 @@ export function JournalCompose({
   onSaved,
   onDetail,
 }: Props) {
+  const previewOnly = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview';
   const [mode, change] = useState<'edit' | 'read' | 'trash'>(item ? 'read' : 'edit');
   const [file, pick] = useState<File>(),
     [preview, show] = useState('');
   const [busy, wait] = useState(false),
     [error, report] = useState(''),
-    [analyze, request] = useState(true);
+    [analyze, request] = useState(!previewOnly);
   const lock = useRef(false);
   useEffect(() => {
     if (!file) {
@@ -194,7 +195,16 @@ export function JournalCompose({
           <div className="photoChoice">
             {preview && <img src={preview} alt="선택한 사진" />}
             <label>
-              <span>{file?.name || '사진이나 스크린샷 선택'}</span>
+              {!file && (
+                <span className="photoPrint" aria-hidden="true">
+                  <span />
+                </span>
+              )}
+              <span className="photoText">
+                <span>{file?.name || '사진 한 장 고르기'}</span>
+                <small>{file ? '다른 사진으로 바꾸기' : '사진 또는 스크린샷 · 최대 5MB'}</small>
+              </span>
+              <ArrowUpRight aria-hidden size={18} />
               <input
                 aria-label="사진이나 스크린샷"
                 type="file"
@@ -251,10 +261,14 @@ export function JournalCompose({
                 <option key={topic} value={topic} />
               ))}
             </datalist>
-            <label className="checkbox">
-              <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
-              사진·인스타그램·스레드 내용 분석
-            </label>
+            {previewOnly ? (
+              <small>미리보기에서는 분석 없이 사진과 메모를 내 계정에 저장해요.</small>
+            ) : (
+              <label className="checkbox">
+                <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
+                사진·인스타그램·스레드 내용 분석
+              </label>
+            )}
             {analyze && <small>분석할 사진이나 공개 게시물은 Google Gemini로 보내요.</small>}
           </>
         )}

@@ -1171,13 +1171,61 @@ main:has(.scraveBook) {
 .scraveBook .detailLine button {
   min-height: 44px;
 }
-.scraveBook .photoChoice label {
+.scraveBook .bookForm .photoChoice label {
   position: relative;
-  min-height: 51px;
+  display: flex;
+  min-height: 78px;
   align-items: center;
-  padding: 10px 12px;
-  border: 1px solid #aaa595;
-  border-radius: 3px;
+  padding: 14px 4px;
+  gap: clamp(8px, 4cqw, 16px);
+  border-block: 1px solid var(--rule);
+  cursor: pointer;
+}
+.scraveBook .photoText {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 400;
+}
+.scraveBook .photoText small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.scraveBook .photoChoice svg {
+  color: var(--red);
+  flex-shrink: 0;
+}
+.scraveBook .photoPrint {
+  position: relative;
+  width: 78px;
+  height: 76px;
+  flex: none;
+}
+.scraveBook .photoPrint::before,
+.scraveBook .photoPrint span {
+  content: '';
+  position: absolute;
+  background: var(--red);
+  border: 4px solid white;
+  border-bottom-width: 11px;
+  width: 54px;
+  height: 64px;
+  left: 5px;
+  top: 4px;
+  transform: rotate(-13deg);
+  box-shadow: 0 2px 6px #211f1a0d;
+}
+.scraveBook .photoPrint span {
+  left: auto;
+  right: 5px;
+  top: 7px;
+  transform: rotate(9deg);
+  background:
+    radial-gradient(ellipse 50px 32px at -3px 63px, #4a443a 99%, transparent 100%),
+    radial-gradient(ellipse 36px 25px at 43px 48px, #aaa595 99%, transparent 100%),
+    radial-gradient(circle 7.5px at 28px 15px, var(--red) 95%, transparent 100%),
+    #f2e9db;
 }
 .scraveBook .photoChoice label:focus-within {
   outline: 2px solid var(--ink);

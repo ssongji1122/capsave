@@ -324,7 +324,7 @@ export default function HomePage() {
           save={accountId?saveCapture:undefined}
           edit={accountId?editCapture:undefined}
           remove={async id=>{if(id<0){deleteGuestCapture(id);return true}return deleteCapture(id)}}
-          extra={accountId?<button className="bookBatch" onClick={()=>{const form=document.getElementById(ARCHIVE_ADD_FORM);if(form instanceof HTMLFormElement)form.requestSubmit()}}>사진 여러 장 가져오기</button>:undefined} onOpen={id => {
+          extra={accountId && process.env.NEXT_PUBLIC_VERCEL_ENV !== 'preview' ? <button className="bookBatch" onClick={()=>{const form=document.getElementById(ARCHIVE_ADD_FORM);if(form instanceof HTMLFormElement)form.requestSubmit()}}>사진 여러 장 가져오기</button>:undefined} onOpen={id => {
           const item = archiveCaptures.find(entry => String(entry.id) === id);
           if (item) viewCaptures([item]);
         }} onAdd={() => {

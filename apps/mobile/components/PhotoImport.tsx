@@ -11,6 +11,27 @@ import { PhotoNote } from './PhotoNote';
 
 const choices = { screenshots: '스크린샷만', photos: '전체 사진', selected: '선택한 사진만' };
 const PICK_LIMIT = 10;
+const scopeHints = {
+  screenshots: '휴대폰에서 캡처한 화면을 모아요.',
+  photos: '직접 찍거나 내려받은 사진도 모아요.',
+  selected: '앨범에서 직접 골라요. 자동으로 가져오지 않아요.',
+};
+
+// The print is a drawing. It never needs access to the photo library.
+function PhotoPrint() {
+  return (
+    <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.print}>
+      <View style={styles.backPrint} />
+      <View style={styles.frontPrint}>
+        <View style={styles.sky}>
+          <View style={styles.sun} />
+          <View style={styles.hill} />
+          <View style={styles.shore} />
+        </View>
+      </View>
+    </View>
+  );
+}
 
 function Action({
   label,
@@ -134,61 +155,73 @@ export function PhotoImport() {
   }
   return (
     <View style={styles.panel}>
-      <View style={styles.line}>
-        <Text style={styles.heading}>
-          {!result?.scope && disabled
-            ? '사진을 어떻게 가져올까요?'
-            : label + (paused ? ' · 일시정지' : '')}
-        </Text>
-        {(!disabled || manual) && (
-          <Action
-            label={settings ? '닫기' : '범위 변경'}
-            onPress={() => {
-              choose(undefined);
-              show(!settings);
-            }}
-          />
-        )}
-      </View>
-      {(settings || (!manual && disabled)) && (
-        <>
-          <Text style={styles.hint}>
-            앱을 열 때 사진을 이 기기에만 모아요. 직접 선택하면 자동 가져오기가 꺼져요.
-          </Text>
-          <View style={styles.line}>
-            {(Object.keys(choices) as PhotoScope[]).map((scope) => (
-              <Action
-                key={scope}
-                label={choices[scope]}
-                disabled={changing}
-                onPress={() => (scope === 'selected' ? select() : choose(scope))}
-              />
-            ))}
-          </View>
-          {choice && (
-            <>
-              <Text style={styles.hint}>
-                {choices[choice]} · 허용한 사진의 범위를 고르세요. 범위를 바꾸면 대기 목록을 다시
-                만들어요. 저장한 기록은 그대로예요.
-              </Text>
-              <View style={styles.line}>
-                <Action
-                  label="앞으로 찍는 사진부터"
-                  disabled={changing}
-                  onPress={() => change(choice, 'new')}
-                />
-                <Action
-                  label="기존 사진도 포함"
-                  disabled={changing}
-                  onPress={() => change(choice, 'history')}
-                />
-              </View>
-            </>
-          )}
-        </>
+      {(!disabled || manual) && (
+        <View style={styles.line}>
+          <Text style={styles.heading}>{label + (paused ? ' · 일시정지' : '')}</Text>
+          <Action label={settings ? '닫기' : '범위 변경'} onPress={() => {
+            choose(undefined);
+            show(!settings);
+          }} />
+        </View>
       )}
-      {manual && <Action label="사진 고르기" onPress={select} />}
-      {manual && (
+      {(settings || (!manual && disabled)) && (
+        <View style={styles.intro}>
+          <View style={styles.masthead}>
+            <View style={styles.copy}>
+              <Text accessibilityRole="header" style={styles.title}>사진 가져오기</Text>
+              <Text style={styles.hint}>어떤 사진을 모아 볼까요?</Text>
+            </View>
+            <PhotoPrint />
+          </View>
+          {(Object.keys(choices) as PhotoScope[]).map((scope) => {
+            const active = scope === choice;
+            return (
+              <Pressable
+                key={scope}
+                accessibilityRole="button"
+                accessibilityLabel={choices[scope]}
+                accessibilityHint={scopeHints[scope]}
+                accessibilityState={{ selected: active, disabled: !!changing }}
+                disabled={changing}
+                onPress={() => scope === 'selected' ? select() : choose(scope)}
+                style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+              >
+                <View style={styles.copy}>
+                  <Text style={[styles.name, active && styles.accent]}>{choices[scope]}</Text>
+                  <Text style={styles.hint}>{scopeHints[scope]}</Text>
+                </View>
+                {scope === 'selected' ? (
+                  <Text style={styles.arrow}>↗</Text>
+                ) : (
+                  <View style={[styles.radio, active && styles.checked]}>
+                    {active && <View style={styles.dot} />}
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+          {choice ? (
+            <View style={styles.period}>
+              <Text style={styles.name}>{choices[choice]} · 언제부터 가져올까요?</Text>
+              <Text style={styles.hint}>
+                앱을 열 때 허용한 사진을 이 기기에 모아요. 범위를 바꾸면 대기 목록만 다시 만들어요.
+              </Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="앞으로 찍는 사진부터"
+                disabled={changing} onPress={() => change(choice, 'new')} style={styles.primary}>
+                <Text style={styles.primaryText}>앞으로 찍는 사진부터</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="기존 사진도 포함"
+                disabled={changing} onPress={() => change(choice, 'history')} style={styles.secondary}>
+                <Text style={styles.name}>기존 사진도 포함</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text style={styles.privacy}>저장이나 분석을 누르기 전까지 사진은 이 기기에만 있어요.</Text>
+          )}
+        </View>
+      )}
+      {manual && !settings && <Action label="사진 고르기" onPress={select} />}
+      {manual && !settings && (
         <Text style={styles.hint}>
           선택 목록은 앱을 닫기 전까지만 유지돼요. 사진에 메모만 붙여 저장할 수도 있어요.
         </Text>
@@ -288,6 +321,36 @@ export function PhotoImport() {
   );
 }
 const styles = StyleSheet.create({
+  intro: { paddingBottom: 4, backgroundColor: '#f7f6f1', paddingHorizontal: 18 },
+  masthead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 21 },
+  title: { fontSize: 23, letterSpacing: -0.8, color: '#211f1a' },
+  copy: { flex: 1, gap: 4 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 15, minHeight: 56,
+    borderTopWidth: 1, borderColor: '#cfcbbf' },
+  pressed: { backgroundColor: '#f2e9db' },
+  name: { fontSize: 15, fontWeight: '500', letterSpacing: -0.35, color: '#211f1a' },
+  accent: { color: '#973e24' },
+  arrow: { fontSize: 21, color: '#973e24' },
+  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: '#635f55',
+    alignItems: 'center', justifyContent: 'center' },
+  checked: { borderColor: '#973e24' },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#973e24' },
+  privacy: { paddingVertical: 14, fontSize: 12, lineHeight: 19, color: '#635f55',
+    borderTopWidth: 1, borderColor: '#cfcbbf' },
+  period: { borderTopWidth: 1, borderColor: '#cfcbbf', paddingTop: 17, gap: 7 },
+  primary: { minHeight: 48, marginTop: 7, alignItems: 'center', justifyContent: 'center',
+    padding: 10, backgroundColor: '#292a23', borderRadius: 3 },
+  primaryText: { fontSize: 15, color: '#f7f6f1' },
+  secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center', padding: 8 },
+  print: { width: 78, height: 76 },
+  backPrint: { position: 'absolute', left: 5, top: 4, width: 51, height: 64, borderWidth: 4,
+    borderColor: '#FFFFFF', backgroundColor: '#ac4326', transform: [{ rotate: '-13deg' }] },
+  frontPrint: { position: 'absolute', top: 7, right: 5, backgroundColor: '#FFFFFF',
+    padding: 4, paddingBottom: 11, transform: [{ rotate: '9deg' }] },
+  sky: { overflow: 'hidden', width: 46, height: 49, backgroundColor: '#f2e9db' },
+  sun: { width: 15, height: 15, borderRadius: 8, left: 21, top: 7, backgroundColor: '#ac4326' },
+  hill: { position: 'absolute', width: 72, height: 50, top: 23, left: 7, borderRadius: 36, backgroundColor: '#aaa595' },
+  shore: { position: 'absolute', width: 99, height: 64, top: 31, left: -52, borderRadius: 50, backgroundColor: '#4a443a' },
   panel: {
     marginHorizontal: 20,
     paddingVertical: 10,

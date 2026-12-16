@@ -55,3 +55,19 @@ it('사진 선택을 취소해도 원치 않게 자동 가져오기가 바뀌지
   expect(mockImport.pick).not.toHaveBeenCalled();
   await renderer.act(async () => tree.unmount());
 });
+
+it('처음에는 권한을 묻지 않고 범위와 시작 시점을 따로 보여 준다', async () => {
+  mockImport.configure.mockClear();
+  let tree: any;
+  await renderer.act(async () => { tree = renderer.create(<PhotoImport />); });
+  const find = (label: string) => tree.root.findAllByProps({ accessibilityLabel: label })[0];
+  expect(find('스크린샷만').props.accessibilityState.selected).toBe(false);
+  expect(find('기존 사진도 포함')).toBeUndefined();
+  await renderer.act(async () => find('스크린샷만').props.onPress());
+  expect(find('스크린샷만').props.accessibilityState.selected).toBe(true);
+  expect(find('전체 사진').props.accessibilityState.selected).toBe(false);
+  expect(mockImport.configure).not.toHaveBeenCalled();
+  await renderer.act(async () => find('기존 사진도 포함').props.onPress());
+  expect(mockImport.configure).toHaveBeenCalledWith('screenshots', 'history');
+  await renderer.act(async () => tree.unmount());
+});

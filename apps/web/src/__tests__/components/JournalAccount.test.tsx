@@ -50,3 +50,19 @@ it('이 기기 휴지통에서 재방문 후 복구하고 계정별로 구분합
   fireEvent.click(screen.getByRole('button', { name: '검색' }));
   expect(screen.getByRole('button', { name: title })).toBeTruthy();
 });
+
+it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 바로 저장하도록 안내한다', async () => {
+  vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
+  try {
+    render(<HomePage />);
+    await screen.findByRole('button', { name: '무드' });
+    expect(screen.queryByText('사진 여러 장 가져오기')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+    expect(screen.getByLabelText('사진이나 스크린샷')).toBeTruthy();
+    expect(screen.getByText('사진 한 장 고르기')).toBeTruthy();
+    expect(screen.getByText(/분석 없이 사진과 메모/)).toBeTruthy();
+    expect(screen.queryByText(/사진·인스타그램·스레드 내용 분석/)).toBeNull();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
