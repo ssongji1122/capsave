@@ -40,6 +40,7 @@ const Context = createContext<
   | (ImportView & {
       enable: () => Promise<void>;
       configure: (scope: PhotoScope, start: Start) => Promise<boolean>;
+      owner: string | null;
       selected: string[];
       pick: (uris: string[]) => void;
       reviewed: (id: string) => Promise<void>;
@@ -232,6 +233,7 @@ export function ScreenshotImportProvider({
     <Context.Provider
       value={{
         ...view,
+        owner: userId,
         act,
         enable: () => act('enable'),
         selected,

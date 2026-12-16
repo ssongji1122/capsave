@@ -1,5 +1,6 @@
 import type { CaptureItem as SharedCaptureItem, PaginatedResult } from '@scrave/shared';
 import type { CaptureItem as MobileCaptureItem, CaptureCategory } from './database';
+import { selectArchiveCaptures } from './archive-view';
 
 export interface SessionLike {
   user: {
@@ -8,7 +9,10 @@ export interface SessionLike {
 }
 
 interface LoadCapturesDeps {
-  getServerCaptures: () => Promise<Pick<PaginatedResult, 'items'>>;
+  getServerCaptures: (
+    cursor?: string,
+  ) => Promise<Pick<PaginatedResult, 'items'> & Partial<Pick<PaginatedResult, 'hasMore' | 'nextCursor'>>>;
+  isCurrent?: () => boolean;
   replaceCachedCaptures: (captures: MobileCaptureItem[]) => Promise<void>;
 }
 
@@ -38,14 +42,29 @@ export function toMobileCapture(item: SharedCaptureItem): MobileCaptureItem {
 
 export async function loadCapturesForSession(
   session: SessionLike | null,
-  deps: LoadCapturesDeps
+  deps: LoadCapturesDeps,
 ): Promise<MobileCaptureItem[]> {
   if (!session) {
     return [];
   }
 
-  const { items } = await deps.getServerCaptures();
-  const mobileItems = items.map(toMobileCapture);
+  const records = new Map<number, MobileCaptureItem>();
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const page = await deps.getServerCaptures(cursor);
+    if (deps.isCurrent?.() === false) return [];
+    for (const item of page.items) {
+      if (item.userId !== session.user.id) throw Error('기록의 소유 계정이 달라졌어요.');
+      if (!records.has(item.id)) records.set(item.id, toMobileCapture(item));
+    }
+    if (!page.hasMore) break;
+    if (!page.nextCursor || seen.has(page.nextCursor))
+      throw Error('이전 기록을 끝까지 불러오지 못했어요.');
+    cursor = page.nextCursor;
+    seen.add(cursor);
+  } while (cursor);
+  const mobileItems = [...records.values()];
   await deps.replaceCachedCaptures(mobileItems);
   return mobileItems;
 }
@@ -53,7 +72,7 @@ export async function loadCapturesForSession(
 export async function deleteCaptureForSession(
   session: SessionLike | null,
   id: number,
-  deps: DeleteCaptureForSessionDeps
+  deps: DeleteCaptureForSessionDeps,
 ): Promise<boolean> {
   if (session) {
     try {
@@ -71,7 +90,7 @@ export async function deleteCaptureForSession(
 export function getSessionVisibleCaptures(
   activeSessionUserId: string | null,
   capturesOwnerId: string | null,
-  captures: MobileCaptureItem[]
+  captures: MobileCaptureItem[],
 ): MobileCaptureItem[] {
   if (!activeSessionUserId || capturesOwnerId !== activeSessionUserId) {
     return [];
@@ -82,29 +101,7 @@ export function getSessionVisibleCaptures(
 
 export function searchVisibleCaptures(
   query: string,
-  visibleCaptures: MobileCaptureItem[]
+  visibleCaptures: MobileCaptureItem[],
 ): MobileCaptureItem[] {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) {
-    return visibleCaptures;
-  }
-
-  return visibleCaptures.filter((capture) => {
-    const searchableText = [
-      capture.title,
-      capture.summary,
-      capture.extractedText,
-      capture.tags.join(' '),
-      capture.places
-        .map((place) => [
-          place.name,
-          place.address,
-          place.date,
-          ...(place.links ?? []),
-        ].filter(Boolean).join(' '))
-        .join(' '),
-    ].join(' ').toLowerCase();
-
-    return searchableText.includes(normalizedQuery);
-  });
+  return selectArchiveCaptures(visibleCaptures, {}, { query, lens: 'all', section: 'all' });
 }

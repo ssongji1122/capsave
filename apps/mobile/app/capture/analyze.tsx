@@ -52,7 +52,7 @@ export default function AnalyzeScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
-  const [storagePath, setStoragePath] = useState<string | null>(null);
+  const saving = useRef(false);
   const [uploadError, setUploadError] = useState('');
 
   const isAnalyzing = useRef(false);
@@ -85,7 +85,7 @@ export default function AnalyzeScreen() {
     runAnalysis();
   }, [imageUri]);
 
-  const runUpload = async (): Promise<string | null> => {
+  const runUpload = async (owner: string): Promise<string | null> => {
     if (!imageUri) {
       setUploadStatus('error');
       setUploadError(ANALYZE_IMAGE_URI_MISSING_ERROR);
@@ -93,7 +93,7 @@ export default function AnalyzeScreen() {
     }
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
-    if (!userId) {
+    if (!userId || owner !== userId) {
       setUploadStatus('error');
       setUploadError('로그인이 필요합니다.');
       return null;
@@ -102,7 +102,6 @@ export default function AnalyzeScreen() {
     setUploadError('');
     try {
       const path = await uploadImageToStorage(imageUri, userId);
-      setStoragePath(path);
       setUploadStatus('done');
       return path;
     } catch (e) {
@@ -139,8 +138,8 @@ export default function AnalyzeScreen() {
   };
 
   const handleSave = async () => {
-    if (!result) return;
-
+    if (!result || saving.current) return;
+    saving.current = true;
     setIsSaving(true);
     try {
       const { data } = await supabase.auth.getSession();
@@ -156,10 +155,10 @@ export default function AnalyzeScreen() {
         userId,
         localCaptureCount: captures.length,
         maxCaptures: MAX_FREE_CAPTURES,
-        existingStoragePath: storagePath,
+        existingStoragePath: null,
         uploadStatus,
         countServerCaptures: (accountId) => countUserCaptures(supabase, accountId),
-        uploadImage: runUpload,
+        uploadImage: () => runUpload(userId),
         saveCapture,
         deleteUploadedImage: deleteImageFromStorage,
       });
@@ -169,12 +168,14 @@ export default function AnalyzeScreen() {
       await refresh();
       router.back();
     } catch (error) {
+      setUploadStatus('idle');
       if (error instanceof CaptureSaveLimitError) {
         Alert.alert('저장 한도 도달', `무료 플랜은 최대 ${MAX_FREE_CAPTURES}개까지 저장할 수 있습니다.`);
         return;
       }
       Alert.alert('저장 실패', '캡처를 저장하는 중 오류가 발생했습니다.');
     } finally {
+      saving.current = false;
       setIsSaving(false);
     }
   };
@@ -206,7 +207,7 @@ export default function AnalyzeScreen() {
             <Image
               source={{ uri: imageUri }}
               style={styles.image}
-              contentFit="cover"
+              contentFit="contain"
               transition={200}
             />
           ) : (
@@ -383,9 +384,9 @@ export default function AnalyzeScreen() {
             {uploadStatus === 'error' && (
               <View style={[styles.uploadIndicator, { borderColor: colors.error }]}>
                 <Text style={[styles.uploadText, { color: colors.error }]}>{uploadError}</Text>
-                <TouchableOpacity onPress={runUpload} style={[styles.retryButton, { backgroundColor: colors.primary }]}>
+                <TouchableOpacity disabled={isSaving} onPress={handleSave} style={[styles.retryButton, { backgroundColor: colors.primary }]}>
                   <Ionicons name="refresh" size={16} color="#FFF" />
-                  <Text style={styles.retryText}>다시 업로드</Text>
+                  <Text style={styles.retryText}>다시 저장</Text>
                 </TouchableOpacity>
               </View>
             )}

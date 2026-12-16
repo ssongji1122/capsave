@@ -10,6 +10,8 @@ const mockImport = {
   configure: jest.fn().mockResolvedValue(true),
 };
 jest.mock('@/contexts/ScreenshotImportContext', () => ({ useScreenshotImport: () => mockImport }));
+jest.mock('@/contexts/CapturesContext',()=>({useCaptures:()=>({captures:[],saveCapture:jest.fn()})}));
+jest.mock('@/services/supabase',()=>({supabase:{}}));
 jest.mock('@/components/ScraveText', () => ({ Text: require('react-native').Text }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));

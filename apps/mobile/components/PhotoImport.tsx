@@ -7,6 +7,7 @@ import { getAssetInfoAsync } from 'expo-media-library';
 import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import type { PhotoScope } from '@/services/screenshot-import';
 import { Text } from '@/components/ScraveText';
+import { PhotoNote } from './PhotoNote';
 
 const choices = { screenshots: '스크린샷만', photos: '전체 사진', selected: '선택한 사진만' };
 const PICK_LIMIT = 10;
@@ -38,11 +39,13 @@ function Preview({
   manual,
   done,
   analyze,
+  keep,
 }: {
   id: string;
   manual: boolean;
   done: () => void;
   analyze: (uri: string) => void;
+  keep: (uri: string) => void;
 }) {
   const [uri, setUri] = useState<string | null | undefined>(manual ? id : undefined);
   useEffect(() => {
@@ -60,12 +63,12 @@ function Preview({
     };
   }, [id, manual]);
   const [error, setError] = useState(false);
-  async function open() {
+  async function open(next: (uri: string) => void) {
     try {
-      if (uri) return analyze(uri);
+      if (uri) return next(uri);
       const info = await getAssetInfoAsync(id);
       if (!info.localUri) throw Error();
-      analyze(info.localUri);
+      next(info.localUri);
     } catch {
       setError(true);
     }
@@ -79,9 +82,10 @@ function Preview({
       )}
       <Action
         label={uri === null ? '불러와 분석' : '분석하기'}
-        onPress={open}
+        onPress={() => open(analyze)}
         disabled={uri === undefined}
       />
+      <Action label="분석 없이 저장" disabled={uri === undefined} onPress={() => open(keep)} />
       <Action label="목록에서 빼기" onPress={done} />
       {error && <Text style={styles.hint}>원본을 열지 못했어요. 사진 접근 범위를 확인해 주세요.</Text>}
     </View>
@@ -89,11 +93,12 @@ function Preview({
 }
 
 export function PhotoImport() {
-  const { result, act, configure, reviewed, selected, pick, limited, progress, error, changing } =
+  const { owner, result, act, configure, reviewed, selected, pick, limited, progress, error, changing } =
     useScreenshotImport();
   const [choice, choose] = useState<PhotoScope>();
   const [settings, show] = useState(false);
   const [review, open] = useState(false);
+  const [note, setNote] = useState<{ id: string; uri: string }>();
   const [pickerError, report] = useState('');
   const router = useRouter();
   if (!result && !error && !progress) return null;
@@ -185,7 +190,7 @@ export function PhotoImport() {
       {manual && <Action label="사진 고르기" onPress={select} />}
       {manual && (
         <Text style={styles.hint}>
-          선택 목록은 앱을 닫기 전까지만 유지돼요. 남길 사진은 분석한 뒤 저장해 주세요.
+          선택 목록은 앱을 닫기 전까지만 유지돼요. 사진에 메모만 붙여 저장할 수도 있어요.
         </Text>
       )}
       {limited && <Text style={styles.hint}>휴대폰에서 접근을 허용한 사진만 보여요.</Text>}
@@ -226,36 +231,57 @@ export function PhotoImport() {
           {error || pickerError}
         </Text>
       )}
-      <Modal visible={review} animationType="slide" onRequestClose={() => open(false)}>
+      <Modal
+        visible={review}
+        animationType="slide"
+        onRequestClose={() => (note ? setNote(undefined) : open(false))}
+      >
         <SafeAreaView style={styles.sheet}>
-          <View style={styles.panel}>
-            <View style={styles.line}>
-              <Text style={styles.heading}>가져온 사진 {ids.length}장</Text>
-              <Action label="닫기" onPress={() => open(false)} />
-            </View>
-            <Text style={styles.hint}>
-              분석을 누른 사진만 서버와 Google Gemini로 보내요. 목록에서 빼도 휴대폰 원본은 남아요.
-            </Text>
-          </View>
-          <FlatList
-            data={review ? ids : []}
-            keyExtractor={(id) => id}
-            contentContainerStyle={styles.list}
-            renderItem={({ item }) => (
-              <Preview
-                id={item}
-                manual={manual}
-                done={() => reviewed(item)}
-                analyze={(uri) => {
-                  open(false);
-                  router.push({
-                    pathname: '/capture/analyze',
-                    params: { imageUri: uri, importId: item },
-                  });
-                }}
+          {note && owner && ids.includes(note.id) ? (
+            <PhotoNote
+              key={note.id}
+              uri={note.uri}
+              owner={owner}
+              onCancel={() => setNote(undefined)}
+              onSaved={async () => {
+                await reviewed(note.id);
+                setNote(undefined);
+                if (ids.length === 1) open(false);
+              }}
+            />
+          ) : (
+            <>
+              <View style={styles.panel}>
+                <View style={styles.line}>
+                  <Text style={styles.heading}>가져온 사진 {ids.length}장</Text>
+                  <Action label="닫기" onPress={() => open(false)} />
+                </View>
+                <Text style={styles.hint}>
+                  분석을 누르면 Google Gemini로 보내요. 분석 없이 저장하면 사진과 메모만 내 계정에 올려요.
+                </Text>
+              </View>
+              <FlatList
+                data={review ? ids : []}
+                keyExtractor={(id) => id}
+                contentContainerStyle={styles.list}
+                renderItem={({ item }) => (
+                  <Preview
+                    id={item}
+                    manual={manual}
+                    done={() => reviewed(item)}
+                    keep={(uri) => setNote({ id: item, uri })}
+                    analyze={(uri) => {
+                      open(false);
+                      router.push({
+                        pathname: '/capture/analyze',
+                        params: { imageUri: uri, importId: item },
+                      });
+                    }}
+                  />
+                )}
               />
-            )}
-          />
+            </>
+          )}
         </SafeAreaView>
       </Modal>
     </View>

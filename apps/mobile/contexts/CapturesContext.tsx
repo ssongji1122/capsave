@@ -46,7 +46,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
   const [capturesOwnerId, setCapturesOwnerId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { session } = useAuth();
-  const isRefreshing = useRef(false);
+  const refreshVersion = useRef(0);
   const sessionUserId = session?.user.id ?? null;
   const visibleCaptures = useMemo(
     () => getSessionVisibleCaptures(sessionUserId, capturesOwnerId, captures),
@@ -59,27 +59,29 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
   }, [sessionUserId]);
 
   const refresh = useCallback(async () => {
-    if (isRefreshing.current) return;
-    isRefreshing.current = true;
+    const version = ++refreshVersion.current;
+    const isCurrent = () => version === refreshVersion.current;
     try {
       setIsLoading(true);
 
       const mobileItems = await loadCapturesForSession(session, {
-        getServerCaptures: () => supaGetAll(supabase),
+        getServerCaptures: cursor => supaGetAll(supabase, { cursor, limit: MAX_FREE_CAPTURES }),
+        isCurrent,
         replaceCachedCaptures: replaceAllCaptures,
       });
+      if (!isCurrent()) return;
       setCaptures(mobileItems);
       setCapturesOwnerId(session?.user.id ?? null);
     } catch (error) {
       console.error('Failed to load captures:', error);
     } finally {
-      setIsLoading(false);
-      isRefreshing.current = false;
+      if (isCurrent()) setIsLoading(false);
     }
   }, [session]);
 
   useEffect(() => {
     refresh();
+    return () => { refreshVersion.current++; };
   }, [refresh]);
 
   const saveCapture = useCallback(async (analysis: AnalysisResult, imageUrl: string, options?: { quiet?: boolean }) => {
