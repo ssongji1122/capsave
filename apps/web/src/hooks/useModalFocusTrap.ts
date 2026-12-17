@@ -1,64 +1,47 @@
 import { useEffect, useRef } from 'react';
 
 const FOCUSABLE_SELECTORS = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  'a[href]', 'button:not([disabled])', 'input:not([disabled])', 'select:not([disabled])',
+  'textarea:not([disabled])', '[tabindex]',
 ].join(', ');
 
-/**
- * Modal focus trap hook.
- * - Tab/Shift+Tab cycles only within the modal.
- * - ESC key closes the modal.
- * - Focuses first focusable element on open.
- */
 export function useModalFocusTrap(isOpen: boolean, onClose: () => void) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
 
   useEffect(() => {
-    if (!isOpen || !containerRef.current) return;
+    const container = containerRef.current;
+    if (!isOpen || !container) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusable = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS))
+      .filter(element => element.tabIndex >= 0 && !element.closest('[hidden], [inert]'));
 
-    // Focus first focusable element
-    const focusable = containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS);
-    if (focusable.length > 0) {
-      focusable[0].focus();
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
+    focusable()[0]?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close.current();
         return;
       }
-
-      if (e.key !== 'Tab' || !containerRef.current) return;
-
-      const focusableEls = Array.from(
-        containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS)
-      );
-      if (focusableEls.length === 0) return;
-
-      const first = focusableEls[0];
-      const last = focusableEls[focusableEls.length - 1];
-
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          last.focus();
-          e.preventDefault();
-        }
-      } else {
-        if (document.activeElement === last) {
-          first.focus();
-          e.preventDefault();
-        }
+      if (event.key !== 'Tab') return;
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const boundary = event.shiftKey ? first : last;
+      if (boundary && (document.activeElement === boundary || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     };
-
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (opener?.isConnected && (document.activeElement === document.body || container.contains(document.activeElement))) {
+        opener.focus();
+      }
+    };
+  }, [isOpen]);
 
   return containerRef;
 }

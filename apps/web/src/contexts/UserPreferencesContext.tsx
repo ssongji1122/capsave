@@ -75,3 +75,8 @@ export function useUserPreferences() {
   }
   return context;
 }
+
+/** 제공자가 없는 화면(테스트, 공개 페이지)에서도 쓸 수 있도록 예외 대신 null을 돌려줍니다. */
+export function useOptionalUserPreferences() {
+  return useContext(UserPreferencesContext);
+}

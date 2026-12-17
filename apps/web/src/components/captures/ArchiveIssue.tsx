@@ -5,7 +5,6 @@ import { useCaptures } from '@/contexts/CapturesContext';
 import { useGuestCaptures } from '@/contexts/GuestCapturesContext';
 import { createClient } from '@/lib/supabase/browser';
 import { countInIssue, issueRange } from '@/lib/archive-issue';
-import styles from './EditorialArchive.module.css';
 
 export function useArchiveToday() {
   const [today, setToday] = useState<Date>();
@@ -57,8 +56,8 @@ export function ArchiveIssue({ today }: { today?: Date }) {
     caption = count ? `이번 달에 ${count}장을 모았어요` : '이번 달 첫 캡처를 기다리고 있어요';
   }
   return <div className="min-w-0">
-    <p className={styles.eyebrow}>{issue?.label}</p>
-    <h1>my craves</h1>
-    <p className="mt-1 text-sm text-text-secondary">{caption}</p>
+    <p className="text-xs">{issue?.label}</p>
+    <p className="poster-wordmark">my craves</p>
+    <p className="mt-1 text-sm">{caption}</p>
   </div>;
 }

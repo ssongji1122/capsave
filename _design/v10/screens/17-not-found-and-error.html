@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>my craves — 없는 주소와 오류 안내 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<link rel="stylesheet" href="shell.css?v=20261208s" />
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-charcoal" role="application" aria-label="없는 주소와 오류 안내">
+  <header class="top-bar">
+    <a href="01-vault-mobile.html" class="top-link">← 홈</a>
+    <span class="top-label">안내</span>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="오류 종류">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="missing" aria-selected="true">없는 주소</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="failed" aria-selected="false">불러오기 실패</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="offline" aria-selected="false">연결 끊김</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-missing" data-field="field-charcoal">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">없는 주소</span>
+        <span class="photo-plate-sub">없는 주소</span>
+      </div>
+      <h1 class="page-title">찾는 화면이 없어요</h1>
+      <p class="lead">주소가 바뀌었거나 지운 캡처예요.</p>
+      <p class="lead">저장한 캡처는 그대로 있어요.</p>
+      <div class="blank"></div>
+      <a href="01-vault-mobile.html" class="rect-btn solid">홈으로</a>
+      <a href="07-search-results.html" class="rect-btn">캡처 검색하기</a>
+    </section>
+    <section class="view" hidden id="view-failed" data-field="field-butter">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">다시 시도</span>
+        <span class="photo-plate-sub">불러오기 실패</span>
+      </div>
+      <h1 class="page-title">화면을 불러오지 못했어요</h1>
+      <p class="lead">잠깐 문제가 생겼어요. 조금 뒤에 다시 시도해 주세요.</p>
+      <p class="lead">저장한 캡처는 그대로 있어요.</p>
+      <div class="blank"></div>
+      <button type="button" class="rect-btn solid" onclick="location.reload()">다시 시도</button>
+      <a href="01-vault-mobile.html" class="rect-btn">홈으로</a>
+    </section>
+    <section class="view" hidden id="view-offline" data-field="field-sky">
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">연결 끊김</span>
+        <span class="photo-plate-sub">연결 끊김</span>
+      </div>
+      <h1 class="page-title">인터넷 연결이 끊겼어요</h1>
+      <p class="lead">이 기기에 보관한 캡처는 지금도 볼 수 있어요.</p>
+      <p class="lead">새 캡처 분석은 다시 연결되면 이어서 해요.</p>
+      <div class="blank"></div>
+      <a href="01-vault-mobile.html" class="rect-btn solid">보관한 캡처 보기</a>
+      <button type="button" class="rect-btn" onclick="navigator.onLine ? location.reload() : toast('아직 연결되지 않았어요.')">다시 연결</button>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js?v=20261208s"></script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

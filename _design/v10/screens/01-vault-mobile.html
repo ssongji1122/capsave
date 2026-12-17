@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>Scrave — 보관함 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--stage-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, input, select {
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--f-title);
+    outline-offset: 2px;
+  }
+
+  /* 1. Collapsed Single-Line Top Bar (<= 56px: 52px) */
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    background: var(--stage-bg);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .top-link {
+    min-height: 44px;
+    padding: 0 2px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    font-weight: var(--weight-ui);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .top-link[aria-expanded="true"], .top-link[aria-pressed="true"] {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .top-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  }
+
+  /* 2. Folded Utility Drawer (Search, Categories, Lenses, Sort, Schedule, Review, Auto-Import) */
+  .drawer {
+    display: none;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    padding: 20px var(--pad-x) 24px;
+  }
+  .drawer.open { display: block; }
+
+  .drawer-panel { display: none; }
+  .drawer-panel.active { display: block; }
+
+  .drawer-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .drawer-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.2;
+    color: var(--f-title);
+  }
+  .drawer-meta {
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    color: var(--f-body);
+    white-space: nowrap;
+  }
+
+  .drawer-sec {
+    padding: 16px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .drawer-sec:first-child { padding-top: 0; border-top: none; }
+  .drawer-sec:last-child { padding-bottom: 0; }
+
+  .search-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+  }
+  .search-line input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-title);
+    font-size: var(--type-body);
+
+  }
+  .search-line input::placeholder { color: var(--f-body); opacity: 1; }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .opt-link {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-body);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+  .opt-link[aria-selected="true"], .opt-link[aria-pressed="true"] {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opt-link:hover {
+    color: var(--f-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  }
+
+  .flat-select {
+    width: 100%;
+    height: 44px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    cursor: pointer;
+  }
+
+  .urgent-box {
+    padding: 14px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .review-item {
+    padding: 12px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .review-item:first-child { padding-top: 0; border-top: none; }
+  .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .rect-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--clear);
+    color: var(--f-title);
+    font-size: var(--type-body);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rect-btn:hover { background: var(--f-tint); }
+  }
+  .rect-btn.solid {
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    border-color: var(--f-cta-bg);
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--f-line);
+    margin: 10px 0 12px;
+  }
+  .progress-track span {
+    display: block;
+    height: 100%;
+    width: 66%;
+    background: var(--f-title);
+  }
+
+  /* 3. Scrollable Viewport & Poster Feed */
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 64px;
+    background: var(--stage-bg);
+  }
+
+  .related-note {
+    display: none;
+    padding: 12px var(--pad-x);
+    background: var(--card-charcoal);
+    color: var(--charcoal-title);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    font-size: var(--type-body);
+  }
+  .related-note.visible { display: block; }
+
+  /* Default Mode: Full-Width Vertical Poster List (card = one phone screen) */
+  .poster-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-gap);
+  }
+
+  /* Toggle Mode: 2-Column 모아보기 (Exact 1:2.58 Ratio + Strictly 4 Elements) */
+  .poster-grid-2 {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .poster-card-mini {
+    width: 100%;
+    aspect-ratio: var(--card-ratio);
+    background: var(--f-bg);
+    color: var(--f-body);
+    padding: 12px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-wordmark {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    color: var(--f-title);
+    margin-bottom: 9px;
+    white-space: nowrap;
+  }
+  .poster-card-mini .mini-title-row {
+    margin-top: 7px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .poster-card-mini .mini-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-body);
+    font-weight: var(--weight-ui);
+    line-height: 1.25;
+    color: var(--f-title-sm);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .poster-card-mini .mini-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-body);
+    font-weight: var(--weight-ui);
+    line-height: 1.25;
+    color: var(--f-title-sm);
+    font-variant-numeric: lining-nums tabular-nums;
+    flex-shrink: 0;
+  }
+  .poster-card-mini .mini-body {
+    margin-top: 32px;
+    width: 82%;
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.4;
+    color: var(--f-body);
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-body p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .poster-card-mini .mini-body p + p {
+    margin-top: 6px;
+    -webkit-line-clamp: 1;
+  }
+  .poster-card-mini .mini-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: var(--type-footer);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--f-body);
+  }
+  .poster-card-mini .photo-plate {
+    padding: 10px;
+  }
+  .poster-card-mini .photo-plate-display {
+    font-size: var(--type-title);
+  }
+
+  /* Empty Search Result */
+  .empty-box {
+    margin: 22px;
+    padding: 28px 22px;
+    background: var(--card-charcoal);
+    color: var(--charcoal-body);
+  }
+
+  /* Feed Footer on var(--stage-bg) */
+  .feed-footer {
+    padding: 28px var(--pad-x) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--charcoal-body);
+  }
+  .guest-row {
+    padding: 16px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .colophon {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+    color: var(--charcoal-body);
+  }
+
+  /* 4. Minimal Bottom Navigation Bar (48px on var(--stage-bg)) */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    padding: 0 var(--pad-x);
+    background: var(--stage-bg);
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .dock-link {
+    min-height: 44px;
+    color: var(--charcoal-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dock-link.active {
+    color: var(--charcoal-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-link:hover {
+    color: var(--charcoal-title);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  }
+
+  .toast {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 60px;
+    background: var(--card-charcoal);
+    color: var(--charcoal-title);
+    border: var(--border-thin) solid var(--f-line-strong);
+    padding: 12px 14px;
+    font-size: var(--type-body);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 30;
+  }
+  .toast.show { display: flex; }
+
+
+  /* 위쪽: 검색창 하나와 더보기, 그 아래 분류 칩 한 줄 */
+  .top-bar { gap: 8px; }
+  .bar-search { flex: 1; min-width: 0; height: 44px; padding: 0 12px; background: var(--clear); border: var(--border-thin) solid var(--f-line-strong); border-radius: 0; color: var(--f-title); font: inherit; font-size: var(--type-body); }
+  .bar-search::placeholder { color: var(--f-body); }
+  .bar-btn { min-width: 56px; height: 44px; padding: 0 10px; background: var(--clear); border: var(--border-thin) solid var(--f-line); border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
+  .bar-btn[aria-expanded="true"] { color: var(--f-title); border-color: var(--f-line-strong); }
+  .bar-btn[hidden] { display: none; }
+  .bar-map { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: var(--border-thin) solid var(--f-line); color: var(--f-title); }
+  .bar-map .ico { width: 24px; height: 24px; }
+  .chip-row { height: var(--chips-h); padding: 0 var(--pad-x) 0 8px; background: var(--stage-bg); border-bottom: var(--border-thin) solid var(--f-line); display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; z-index: 19; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; min-width: 56px; height: 44px; padding: 0 12px; background: var(--clear); border: 0; border-radius: 0; color: var(--f-body); font: inherit; font-size: var(--type-footer); white-space: nowrap; cursor: pointer; }
+  .chip[aria-selected="true"], .chip[aria-expanded="true"] { color: var(--f-title); text-decoration: underline; text-underline-offset: 5px; }
+  /* 일정 알림은 분류를 옆으로 넘겨도 오른쪽에 붙어 있습니다 */
+  .chip-alert { margin-left: auto; position: sticky; right: 0; background: var(--stage-bg); border: var(--border-thin) solid var(--f-line-strong); color: var(--f-title); }
+  .viewport.is-gallery { scroll-snap-type: none; }
+  /* 갤러리: 휴대폰 사진첩처럼 한 줄에 세 장, 정사각 사진 아래 제목 한 줄만 둡니다 */
+  .poster-grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px; gap: 2px; }
+  .poster-card-mini { aspect-ratio: auto; padding: 0 0 8px; }
+  .poster-card-mini .poster-media > :not(.upload-x):not(.an-bar) { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .poster-card-mini .mini-title-row { margin-top: 6px; padding: 0 6px; }
+  .poster-card-mini .mini-num, .poster-card-mini .mini-body, .poster-card-mini .mini-footer { display: none; }
+  /* 읽는 중에는 제목 자리에 상태를 표시합니다. */
+  .poster-card-mini .photo-plate-display { font-size: var(--type-body); font-weight: var(--weight-ui); }
+  .poster-card-mini .poster-media .upload-x { width: 28px; height: 28px; top: 4px; right: 4px; }
+
+  .app-shell {
+    --chips-h: 48px;
+    --menu-space: var(--dock-h);
+    height: var(--phone-h);
+  }
+  @media (max-width: 430px) {
+    .app-shell {
+      --menu-space: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+      height: 100dvh;
+      min-height: 0;
+    }
+  }
+  body.in-iframe .app-shell { height: 100dvh; min-height: 0; }
+  .viewport { min-height: 0; padding-bottom: 0; margin-bottom: var(--menu-space); }
+  .viewport:not(.is-gallery) { scroll-snap-type: y mandatory; }
+  .vault-tools { display: flex; flex-direction: column; }
+  .app-shell:has(.poster-stack) .vault-tools {
+    display: none;
+    position: absolute;
+    inset: var(--header-h) 0 auto;
+    z-index: 19;
+    background: var(--stage-bg);
+  }
+  .app-shell:has(.poster-stack) .vault-tools:has(.drawer.open) { display: flex; }
+  .poster-stack { gap: 0; }
+  .poster-stack .poster-card {
+    --card-pad-top: 18px;
+    --card-pad-bottom: 25px;
+    --card-gap-wordmark: 15px;
+    --card-gap-title: 11px;
+    --card-gap-body: 92px;
+    display: grid;
+    grid-template-rows: auto minmax(0, min(330px, calc(var(--card-h) * .55 - var(--card-pad-top) - var(--type-wordmark) - var(--card-gap-wordmark)))) auto minmax(0, 1fr) auto;
+    width: min(100%, var(--card-w));
+    margin-inline: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  @media (max-width: 430px) {
+    .poster-stack { --card-h: calc(100dvh - var(--header-h) - var(--menu-space)); }
+  }
+  .in-iframe .poster-stack { --card-h: calc(100dvh - var(--header-h) - var(--menu-space)); }
+  .poster-stack .poster-media, .poster-stack .poster-media > * { height: 100%; min-height: 0; aspect-ratio: auto; }
+  .poster-stack .poster-copy { margin-top: var(--card-gap-body); min-height: 0; overflow: hidden; }
+  .poster-stack .poster-body { margin-top: 0; }
+  .poster-stack .poster-body.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .poster-stack .poster-body.clamped p { display: inline; }
+  .poster-stack .poster-footer { margin-top: 0; }
+  .feed-footer { scroll-snap-align: end; }
+
+  .home-title { font: var(--type-label) var(--font-serif); white-space: nowrap; }
+  .top-bar { padding-inline: 8px; gap: 4px; }
+  a.bar-btn, .home-strip { display: flex; align-items: center; text-decoration: none; }
+  .home-strip { background: var(--stage-bg); color: var(--f-title); padding: 0 12px; border: 0; border-bottom: 1px solid var(--f-line); font: inherit; cursor: pointer; }
+  .chip-row a { white-space: nowrap; flex: none; }
+  .drawer { padding: 4px 12px; max-height: 35vh; overflow-y: auto; }
+  .review-row { display: flex; justify-content: space-between; align-items: center; }
+  .poster-card-mini .mini-title { white-space: normal; overflow-wrap: anywhere; }
+  .upload-tile { position: relative; min-width: 0; background: var(--card-charcoal); }
+  .upload-tile .upload-x { width: 44px; height: 44px; }
+</style>
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-stage" role="application" aria-label="Scrave 모바일 보관함">
+  <header class="top-bar">
+    <h1 class="home-title">보관함</h1>
+    <input type="text" id="quick-search" class="bar-search" placeholder="캡처 검색" aria-label="캡처 검색" />
+    <button type="button" class="bar-btn" id="clear-search" hidden>지우기</button>
+    <a href="07-search-results.html" class="bar-btn">상세 —</a>
+    <button class="bar-btn" data-panel="filter" aria-controls="tools-drawer" aria-expanded="false">정렬 —</button>
+    <a href="04-map-and-place.html" class="bar-map" id="open-map" aria-label="저장한 장소 지도로 보기" data-icon="map"></a>
+  </header>
+
+  <div class="vault-tools">
+    <a class="home-strip" id="next-schedule"></a>
+    <button class="home-strip" id="review-trigger" data-panel="review" aria-controls="tools-drawer" aria-expanded="false" hidden></button>
+    <div class="chip-row" role="tablist" aria-label="보관함 분류">
+      <button type="button" class="chip num-tab" role="tab" aria-selected="true" data-cat="all">전체 08</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="place">갈 곳 03</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="travel">여행 02</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="info">궁금한 정보 02</button>
+      <button type="button" class="chip num-tab" role="tab" aria-selected="false" data-cat="item">물건 01</button>
+      <a class="opt-link" href="08-places-collection.html">동선 가이드 만들기 —</a>
+    </div>
+
+    <section class="drawer field-charcoal" id="tools-drawer" aria-label="보관함 도구" hidden>
+      <div class="drawer-panel" id="panel-filter" hidden>
+        <div class="link-row" aria-label="정렬 방식">
+          <button class="opt-link" data-sort="recent" aria-pressed="true">최근순</button>
+          <button class="opt-link" data-sort="schedule" aria-pressed="false">일정순</button>
+          <button class="opt-link" data-sort="related" aria-pressed="false">연관순</button>
+        </div>
+        <div class="link-row" aria-label="다시 꺼내 보기">
+          <button class="opt-link" data-lens="trip" aria-pressed="false">여행·예약</button>
+          <button class="opt-link" data-lens="action" aria-pressed="false">할 일·행동</button>
+          <button class="opt-link" data-lens="ref" aria-pressed="false">다시 발견</button>
+          <button class="opt-link" id="toggle-grid" aria-pressed="true">갤러리로 보기</button>
+        </div>
+      </div>
+      <div class="drawer-panel" id="panel-review" hidden>
+        <div class="review-row" data-review="book"><a class="opt-link" href="02-capture-detail.html#book">한남 서점 페이퍼룸</a><button class="opt-link" data-resolve="book">확인 완료</button></div>
+        <div class="review-row" data-review="recipe"><a class="opt-link" href="02-capture-detail.html#recipe">토마토 된장 파스타</a><button class="opt-link" data-resolve="recipe">확인 완료</button></div>
+      </div>
+    </section>
+
+    <div class="related-note" id="related-note">
+      기준 카드 「성수 로스터리 오르빗」과 태그·지역·출처가 겹치는 순서예요.
+    </div>
+  </div>
+
+  <main class="viewport" id="viewport">
+    <div id="capture-feed"></div>
+
+    <footer class="feed-footer">
+      <div class="guest-row" role="status">
+        <div style="min-width:0;">
+          <div style="color:var(--charcoal-title);">이 기기에 보관하고 있어요.</div>
+          <div class="num-tab" style="margin-top:2px;">무료 보관함 <span id="quota-count" data-count="0"></span> / 100장</div>
+        </div>
+        <a href="10-landing-and-login.html#login" class="opt-link" style="color:var(--charcoal-title);text-decoration:underline;text-underline-offset:5px;">로그인</a>
+      </div>
+
+      <div class="colophon num-tab">
+        <span>my craves · 2026.12</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="opt-link" id="toast-close" style="color:var(--charcoal-title);">닫기</button>
+  </div>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-link active" aria-current="page">보관함</a>
+    <a href="04-map-and-place.html" class="dock-link">지도</a>
+    <a href="08-places-collection.html" class="dock-link">모아보기</a>
+    <a href="05-guide-draft-and-share.html" class="dock-link">가이드</a>
+    <a href="09-settings-and-account.html" class="dock-link">설정</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const CAPTURES = [
+    {
+      id: 1, num: '01', date: '2026.12.07', shortDate: '12.07',
+      field: 'field-sky', cat: 'place', catRegion: '갈 곳 · 성수동',
+      title: '성수 로스터리 오르빗',
+      photoClass: 'photo-cafe-01', plateText: '',
+      p1: '오전 햇살이 깊게 드는 6인 바 좌석과 좌석마다 콘센트가 있는 성수동 로스터리예요. 에티오피아 게이샤 핸드드립과 자체 로스팅 원두를 함께 다뤄요.',
+      p2: '방문 후보로 남겨 두었어요. 목요일 오전 열 시 전에 들러 바 좌석에 앉아 보고 원두 이백 그램 패키지도 확인해 보려고 해요.',
+      lenses: ['action', 'ref'], due: '2026-12-10', relScore: 100
+    },
+    {
+      id: 2, num: '02', date: '2026.12.06', shortDate: '12.06',
+      field: 'field-cobalt', cat: 'travel', catRegion: '여행 · 제주 애월',
+      title: '제주 애월 스테이 모래결',
+      photoClass: 'photo-jeju-stay', plateText: '',
+      p1: '애월해안로 바다 바로 앞에 위치한 돌집 숙소 예약 확인이에요. 체크인은 오후 네 시, 예약번호는 ST-2026-8841로 확정되어 있어요.',
+      p2: '이번 여행에서 바로 꺼내 볼 예약 묶음에 고정해 두었어요. 입실 당일 오전 문자로 오는 도어락 비밀번호를 도착 전에 다시 확인해야 해요.',
+      lenses: ['trip', 'action'], due: '2026-12-19', relScore: 72
+    },
+    {
+      id: 3, num: '03', date: '2026.12.05', shortDate: '12.05',
+      field: 'field-charcoal', cat: 'item', catRegion: '물건 · 오디오',
+      title: '무선 이어폰 S-400',
+      photoClass: 'photo-earphones', plateText: '',
+      p1: '멀티포인트 두 대 동시 연결과 통화 잡음 억제 사십육 데시벨, 한쪽 무게 오 점 사 그램을 정리한 스펙 비교표예요.',
+      p2: '일주일 뒤 다시 보기로 남겨 두었어요. 지하철 통화 품질 후기를 한 번 더 읽어 보고 십이월 행사 기간에 구매를 결정하려고 해요.',
+      lenses: ['ref'], due: null, relScore: 30
+    },
+    {
+      id: 4, num: '04', date: '2026.12.04', shortDate: '12.04',
+      field: 'field-butter', cat: 'info', catRegion: '궁금한 정보 · 레시피',
+      title: '토마토 된장 파스타',
+      photoClass: 'photo-recipe', plateText: '',
+      p1: '방울토마토 열다섯 알과 된장 반 큰술, 마늘 네 쪽, 면수 백이십 밀리리터를 팬 하나에 볶아 십 분 만에 끝내는 파스타 레시피예요.',
+      p2: '나중에 읽기로 저장해 두었어요. 토요일 점심에 만들어 볼 예정이고 시판 된장 염도에 맞춰 간을 조금씩 보며 조절해야 해요.',
+      lenses: [], due: null, relScore: 55
+    },
+    {
+      id: 5, num: '05', date: '2026.12.03', shortDate: '12.03',
+      field: 'field-forest', cat: 'place', catRegion: '갈 곳 · 한남동',
+      title: '한남 서점 페이퍼룸',
+      photoClass: 'photo-bookstore', plateText: '',
+      p1: '건축 서적과 빈티지 사진집을 중심으로 서가를 꾸리는 한남동 독립 서점이에요. 이태원로 오십사길에 있고 매주 월요일은 쉬어요.',
+      p2: '작업과 디자인 참고로 남겨 두었어요. 성수 오르빗에 들른 뒤 이층 사진집 코너를 보러 가는 반나절 산책 동선으로 묶기 좋아요.',
+      lenses: ['ref'], due: null, relScore: 92
+    },
+    {
+      id: 6, num: '06', date: '2026.12.02', shortDate: '12.02',
+      field: 'field-sky', cat: 'travel', catRegion: '여행 · 인천 → 후쿠오카',
+      title: '인천 → 후쿠오카 항공권',
+      photoClass: '', plateText: 'ICN → FUK',
+      p1: '십이월 구일 오전 여덟 시 이십오 분 제1여객터미널 출발 항공권이에요. 편명 KR804, 예약번호 FK942M과 위탁 수하물 십오 킬로그램이 포함되어 있어요.',
+      p2: '공항 카운터에서 바로 제시하려고 묶어 두었어요. 출발 두 시간 전 수속 마감이라 오프라인 원본 화면으로 탑승권 QR을 곧장 열 수 있어요.',
+      lenses: ['trip', 'action'], due: '2026-12-09', relScore: 60
+    },
+    {
+      id: 7, num: '07', date: '2026.11.28', shortDate: '11.28',
+      field: 'field-butter', cat: 'place', catRegion: '갈 곳 · 연남동',
+      title: '연남 커피 바 하루',
+      photoClass: 'photo-cafe-02', plateText: '',
+      p1: '동교로 골목 안쪽에 위치한 에스프레소와 필터 커피 바예요. 주말 오전 열한 시 이십 분부터 원격 줄서기가 열려 대기 시간을 줄일 수 있어요.',
+      p2: '방문 후보로 저장해 두었어요. 한남 페이퍼룸을 둘러본 뒤 오후 일정 마무리로 들러 시그니처 필터 커피와 디저트를 맛보려고 해요.',
+      lenses: ['action'], due: null, relScore: 86
+    },
+    {
+      id: 8, num: '08', date: '2026.11.24', shortDate: '11.24',
+      field: 'field-charcoal', cat: 'info', catRegion: '궁금한 정보 · 리서치',
+      title: '실무용 AI 리서치 툴 6종',
+      photoClass: '', plateText: 'AI · 06',
+      p1: '출처 인용 검증과 피디에프 대조, 긴 문서 비교까지 실무에서 자주 쓰는 리서치 도구 여섯 가지의 무료 한도와 장단점을 정리한 글이에요.',
+      p2: '작업 시작할 때 다시 보려고 보관했어요. 다음 자료 조사 단계에서 인용 검증이 정확한 두 번째와 네 번째 도구를 먼저 써 볼 예정이에요.',
+      lenses: ['ref'], due: null, relScore: 45
+    }
+  ];
+
+  const state = { cat: 'all', lens: null, sort: 'recent', q: '', grid: false, activePanel: null };
+
+  function getFiltered() {
+    let list = CAPTURES.filter(c => {
+      if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.lens && !c.lenses.includes(state.lens)) return false;
+      if (state.q) {
+        const hay = (c.title + ' ' + c.catRegion + ' ' + c.p1 + ' ' + c.p2 + ' ' + c.plateText).toLowerCase();
+        if (!hay.includes(state.q.toLowerCase())) return false;
+      }
+      return true;
+    });
+    if (state.sort === 'schedule') list = [...list].sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
+    else if (state.sort === 'related') list = [...list].sort((a, b) => b.relScore - a.relScore);
+    return list;
+  }
+
+  function renderMedia(item) {
+    if (item.photoClass) {
+      return `<div class="photo-fill ${item.photoClass}" role="img" aria-label="${item.title} 사진"></div>`;
+    }
+    return `<div class="photo-plate" aria-label="${item.title} 요약 화면"><span class="photo-plate-display">${item.plateText}</span></div>`;
+  }
+
+  function renderFullPoster(item) {
+    return `
+      <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card ${item.field}" aria-label="${item.title} 상세 보기">
+        <div class="poster-wordmark">my craves</div>
+        <div class="poster-media">${renderMedia(item)}</div>
+        <div class="poster-title-row">
+          <h2 class="poster-title">${item.title}</h2>
+          <span class="poster-number">${item.num}</span>
+        </div>
+        <div class="poster-copy">
+          <div class="poster-body">
+            <p>${item.p1}</p>
+            <p>${item.p2}</p>
+          </div>
+        </div>
+        <div class="poster-footer">
+          <span class="poster-footer-left">${item.catRegion}</span>
+          <span class="poster-footer-right">${item.date}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  const DETAIL_HASH = { '01': '#orbit', '02': '#stay', '03': '#ear', '04': '#recipe', '05': '#book', '06': '#flight', '07': '#haru', '08': '#ai' };
+  // ＋로 방금 넣은 사진·링크 타일
+  function renderUploadTile(u) {
+    const media = u.kind === 'sample' ? renderMedia(CAPTURES.find(c => DETAIL_HASH[c.num] === '#' + u.sample)) : u.kind === 'image'
+      ? `<div class="photo-fill" style="background-image:url('${escHtml(u.src)}')" role="img" aria-label="넣은 사진"></div>`
+      : `<div class="photo-plate"><span class="photo-plate-display">${u.kind === 'link' ? '링크' : '메모'}</span></div>`;
+    return `
+      <article class="upload-tile"><a href="02-capture-detail.html#${escHtml(u.id)}" class="poster-card-mini field-charcoal" aria-label="방금 넣은 캡처 보기">
+        <div class="poster-media" style="position:relative">${media}${progressBar(u)}</div>
+        <div class="mini-title-row"><h2 class="mini-title">${u.analysis ? escHtml(u.analysis.title) : u.kind === 'image' ? progressText(u) : escHtml(u.text)}</h2></div>
+        <div class="mini-footer"><span class="poster-footer-left">${progressText(u)}</span><span class="poster-footer-right">${escHtml(u.date)}</span></div>
+      </a><button type="button" class="upload-x" data-del="${escHtml(u.id)}" aria-label="이 캡처 지우기">${ICON.close}</button>${recoveryControl(u)}</article>`;
+  }
+  window.addEventListener('uploads-changed', renderFeed);
+  window.addEventListener('storage', renderFeed);
+  window.addEventListener('pageshow', renderFeed);
+  document.getElementById('open-map').innerHTML = ICON.map;
+  // 타일의 X: 상세로 들어가지 않고 바로 지웁니다
+  document.addEventListener('click', e => { const x = e.target.closest('.upload-x'); if (!x) return; e.preventDefault(); e.stopPropagation(); removeUpload(x.dataset.del); }, true);
+  function renderMiniPoster(item) {
+    return `
+      <a href="02-capture-detail.html${DETAIL_HASH[item.num] || ''}" class="poster-card-mini ${item.field}" aria-label="${item.title} 상세 보기">
+        <div class="poster-media">${renderMedia(item)}</div>
+        <div class="mini-title-row">
+          <h2 class="mini-title">${item.title}</h2>
+          <span class="mini-num">${item.num}</span>
+        </div>
+        <div class="mini-body">
+          <p>${item.p1}</p>
+          <p>${item.p2}</p>
+        </div>
+        <div class="mini-footer">
+          <span class="poster-footer-left">${item.catRegion}</span>
+          <span class="poster-footer-right">${item.shortDate}</span>
+        </div>
+      </a>
+    `;
+  }
+
+  // 분석 결과의 분류 이름을 위 탭의 분류로 바꿉니다
+  const CAT_OF = { '갈 곳': 'place', '여행': 'travel', '궁금한 정보': 'info', '물건': 'item' };
+  const uploadCat = u => u.analysis ? CAT_OF[u.analysis.category] || 'etc' : 'etc';
+  const uploadHay = u => [u.text, u.analysis && u.analysis.title, u.analysis && u.analysis.summary, ...((u.analysis && u.analysis.facts) || []).map(f => f.key + ' ' + f.value), ...((u.analysis && u.analysis.places) || []).map(p => p.name + ' ' + p.address)].filter(Boolean).join(' ').toLowerCase();
+  const myUploads = () => (window.getUploads ? getUploads() : []).filter(u => (state.cat === 'all' || uploadCat(u) === state.cat) && !state.lens && (!state.q || uploadHay(u).includes(state.q.toLowerCase())));
+  // 탭 개수에 내가 넣은 것도 셉니다
+  function updateCatCounts() {
+    const ups = window.getUploads ? getUploads() : [];
+    // 아래 무료 보관함 칸도 같은 개수를 씁니다
+    refreshCounts();
+    document.querySelectorAll('[data-cat]').forEach(chip => {
+      const k = chip.dataset.cat;
+      const n = k === 'all' ? captureCount() : CAPTURES.filter(c => c.cat === k).length + ups.filter(u => uploadCat(u) === k).length;
+      chip.textContent = chip.textContent.replace(/\d+$/, String(n).padStart(2, '0'));
+    });
+  }
+
+  const fitPosterCopy = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const body = target.firstElementChild;
+      body.classList.remove('clamped');
+      body.classList.toggle('clamped', body.offsetHeight > target.clientHeight);
+    }
+  });
+
+  function renderFeed() {
+    fitPosterCopy.disconnect();
+    const root = document.getElementById('capture-feed');
+    const items = getFiltered();
+    const ups = myUploads();
+    updateCatCounts();
+    document.getElementById('related-note').classList.toggle('visible', state.sort === 'related');
+
+    if (items.length === 0 && ups.length === 0) {
+      root.innerHTML = `
+        <div class="empty-box">
+          <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--charcoal-title);">${state.q ? `“${escHtml(state.q)}” 검색 결과가 없어요` : '조건에 맞는 캡처가 없어요'}</div>
+          <p style="margin-top:12px;">선택한 분류나 검색어를 바꿔 다시 찾아보세요.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // 갤러리에서는 자유롭게 넘기고, 한 장씩 볼 때만 카드 단위로 멈춥니다
+    document.querySelector('.viewport').classList.toggle('is-gallery', state.grid);
+    if (state.grid) {
+      const mine = ups.map(renderUploadTile).join('');
+      const posters = items.map(renderMiniPoster).join('');
+      root.innerHTML = `<div class="poster-grid-2">${state.sort === 'recent' ? mine + posters : posters + mine}</div>`;
+    } else {
+      root.innerHTML = `<div class="poster-stack">${ups.map(renderUploadTile).join('')}${items.map(renderFullPoster).join('')}</div>`;
+      root.querySelectorAll('.poster-copy').forEach(copy => fitPosterCopy.observe(copy));
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._vt);
+    window._vt = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  document.getElementById('toast-close').onclick = () => document.getElementById('toast').classList.remove('show');
+
+  // Folded Header Drawer Controls
+  const drawer = document.getElementById('tools-drawer');
+  document.querySelectorAll('[data-panel]').forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.panel;
+      const isSame = state.activePanel === target && drawer.classList.contains('open');
+      document.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.drawer-panel').forEach(p => { p.hidden = isSame || p.id !== 'panel-' + target; p.classList.toggle('active', !p.hidden); });
+      if (isSame) {
+        drawer.hidden = true;
+        drawer.classList.remove('open');
+        state.activePanel = null;
+      } else {
+        drawer.hidden = false;
+        drawer.classList.add('open');
+        document.getElementById('panel-' + target).classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+        state.activePanel = target;
+      }
+    };
+  });
+
+  document.getElementById('toggle-grid').onclick = (e) => {
+    state.grid = !state.grid;
+    if (!state.grid) {
+      const filter = document.querySelector('[data-panel="filter"]');
+      filter.click();
+      filter.focus();
+    }
+    e.currentTarget.setAttribute('aria-pressed', String(!state.grid));
+    e.currentTarget.textContent = state.grid ? '한 장씩 크게 보기' : '갤러리로 보기';
+    renderFeed();
+  };
+
+  document.getElementById('quick-search').oninput = (e) => {
+    document.getElementById('clear-search').hidden = !e.target.value;
+    state.q = e.target.value.trim();
+    renderFeed();
+  };
+  document.getElementById('clear-search').onclick = () => {
+    document.getElementById('quick-search').value = '';
+    document.getElementById('clear-search').hidden = true;
+    state.q = '';
+    renderFeed();
+  };
+
+  document.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.cat = btn.dataset.cat;
+      renderFeed();
+    };
+  });
+
+  // 사진 목록을 옆으로 밀면 이웃 분류 탭으로 넘어갑니다.
+  // 화면 가장자리에서 시작한 밀기는 브라우저의 뒤로 가기에 남겨 두고, 옆으로 뚜렷이 민 것만 셉니다.
+  const SWIPE_EDGE = 24;
+  const SWIPE_MIN = 60;
+  const SWIPE_RATIO = 1.5;
+  const SWIPE_MAX_MS = 600;
+  let swipeStart = null;
+  const feedView = document.querySelector('.viewport');
+  feedView.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    swipeStart = e.touches.length === 1 && t.clientX > SWIPE_EDGE && t.clientX < innerWidth - SWIPE_EDGE && !e.target.closest('input, textarea, .chip-row') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+  }, { passive: true });
+  feedView.addEventListener('touchend', e => {
+    if (!swipeStart) return;
+    const t = e.changedTouches[0]; const dx = t.clientX - swipeStart.x; const dy = t.clientY - swipeStart.y;
+    const quick = Date.now() - swipeStart.at < SWIPE_MAX_MS; swipeStart = null;
+    if (!quick || Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return;
+    const chips = [...document.querySelectorAll('[data-cat]')];
+    const next = chips[chips.findIndex(c => c.dataset.cat === state.cat) + (dx < 0 ? 1 : -1)];
+    if (!next) return;
+    next.click();
+    next.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    feedView.scrollTop = 0;
+  }, { passive: true });
+
+  document.querySelectorAll('[data-lens]').forEach(btn => {
+    btn.onclick = () => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      document.querySelectorAll('[data-lens]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      if (!active) {
+        btn.setAttribute('aria-pressed', 'true');
+        state.lens = btn.dataset.lens;
+      } else {
+        state.lens = null;
+      }
+      renderFeed();
+    };
+  });
+
+  document.querySelectorAll('[data-sort]').forEach(btn => {
+    btn.onclick = () => {
+      state.sort = btn.dataset.sort;
+      document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFeed();
+    };
+  });
+
+  const upcoming = CAPTURES.filter(c => c.due && daysUntil(c.due) >= 0)
+    .sort((a, b) => daysUntil(a.due) - daysUntil(b.due))[0];
+  const strip = document.getElementById('next-schedule');
+  if (upcoming) {
+    strip.href = '02-capture-detail.html' + DETAIL_HASH[upcoming.num];
+    strip.textContent = dayLabel(upcoming.due) + ' · ' + upcoming.title + ' · 보기 —';
+  } else { strip.hidden = true; }
+
+  const reviewTrigger = document.getElementById('review-trigger');
+  function refreshReviews() {
+    let left = 0;
+    document.querySelectorAll('[data-review]').forEach(row => {
+      row.hidden = sessionStorage.getItem('reviewed-' + row.dataset.review) === '1';
+      if (!row.hidden) left++;
+    });
+    reviewTrigger.hidden = left === 0;
+    reviewTrigger.textContent = '확인 필요 ' + String(left).padStart(2, '0') + ' —';
+  }
+  document.querySelectorAll('[data-resolve]').forEach(btn => {
+    btn.onclick = () => {
+      sessionStorage.setItem('reviewed-' + btn.dataset.resolve, '1');
+      refreshReviews();
+      if (reviewTrigger.hidden) {
+        reviewTrigger.click();
+        document.getElementById('quick-search').focus();
+      } else { reviewTrigger.focus(); }
+      showToast('확인을 마쳤어요.');
+    };
+  });
+  refreshReviews();
+  renderFeed();
+</script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

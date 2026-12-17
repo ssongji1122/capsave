@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>Scrave — 동선 가이드 초안과 공유 페이지 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a, input {
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--f-body);
+    outline-offset: 2px;
+  }
+
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .top-link {
+    min-height: 44px;
+    min-width: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mode-tabs {
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mode-tab {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-tab.active {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--card-pad-top) var(--pad-x) var(--card-pad-bottom);
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .wordmark-head {
+    font-family: var(--font-serif);
+    font-size: var(--type-wordmark);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    letter-spacing: var(--track-wordmark);
+    color: var(--f-title);
+    margin-bottom: var(--card-gap-wordmark);
+  }
+
+  .notice-box {
+    padding: 14px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    margin-bottom: 20px;
+  }
+
+  .title-block {
+    padding-bottom: 16px;
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    margin-bottom: 18px;
+  }
+  .kicker {
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+  .guide-h1 {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+    margin-top: 8px;
+  }
+
+  .stop-block {
+    padding: 18px 0;
+    border-bottom: var(--border-thin) solid var(--f-line);
+  }
+  .stop-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .stop-name {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.2;
+    color: var(--f-title);
+  }
+  .stop-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+    font-variant-numeric: lining-nums tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .reorder-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .text-act {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-body);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .field-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .flat-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--f-tint);
+    color: var(--f-body);
+    font-size: var(--type-body);
+  }
+
+  .action-stack {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .action-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rect-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: var(--border-thin) solid var(--f-line-strong);
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-body);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rect-btn:hover { background: var(--f-tint); }
+  }
+  .rect-btn.solid {
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    border-color: var(--f-cta-bg);
+  }
+
+  /* View 2: Public Shared Guide */
+  .summary-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: var(--border-thin) solid var(--f-line-strong);
+    border-bottom: var(--border-thin) solid var(--f-line-strong);
+    margin: 18px 0 20px;
+  }
+  .sum-cell {
+    padding: 14px 6px;
+    text-align: center;
+    border-right: var(--border-thin) solid var(--f-line);
+  }
+  .sum-cell:last-child { border-right: none; }
+  .sum-val {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .sum-lbl {
+    margin-top: 4px;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+  }
+
+  .mini-map {
+    height: 156px;
+    background: var(--f-plate);
+    border: var(--border-thin) solid var(--f-line-strong);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  /* 가이드 경로 지도 (route-map.js) */
+  [data-route-map] { position: relative; }
+  [data-route-map].route-on { height: 260px; }
+  [data-route-map].route-on > :not(.route-live):not(.route-again) { display: none; }
+  .route-live { position: absolute; inset: 0; }
+  .route-again { position: absolute; right: 8px; bottom: 8px; z-index: 2; min-height: 44px; padding: 0 12px; background: var(--f-cta-bg); color: var(--f-cta-fg); border: 0; border-radius: 0; font: inherit; font-size: var(--type-footer); cursor: pointer; }
+  .route-legs { display: flex; flex-direction: column; gap: 4px; margin: -12px 0 22px; color: var(--f-body); font-size: var(--type-footer); }
+  .route-legs:empty { display: none; }
+  
+  .guide-item[hidden] { display: none; }
+  .toast-undo { margin-left: 12px; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 4px 10px;
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    font-size: var(--type-footer);
+    white-space: nowrap;
+  }
+
+  .shared-card {
+    background: var(--f-bg);
+    color: var(--f-body);
+    padding: 20px 18px 22px;
+    margin-bottom: 20px;
+  }
+  .facts-list {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: var(--border-thin) solid var(--f-line);
+    line-height: 1.75;
+  }
+  .src-line {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: var(--border-thin) solid var(--f-line);
+    font-size: var(--type-footer);
+    letter-spacing: 0.03em;
+  }
+
+  /* View 3: Guide List */
+  .guide-item {
+    padding: 18px 0;
+    border-bottom: var(--border-thin) solid var(--f-line);
+  }
+
+  .colophon {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+
+  .toast {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    bottom: 20px;
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    padding: 12px 14px;
+    font-size: var(--type-body);
+    display: none;
+    z-index: 30;
+  }
+  .toast.show { display: block; }
+</style>
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-butter" id="app-shell" role="application" aria-label="Scrave 동선 가이드">
+  <header class="top-bar">
+    <a href="08-places-collection.html" class="top-link">← 장소 · 텍스트</a>
+    <button type="button" class="top-link" onclick="shareGuide()">공유</button>
+  </header>
+
+  <div class="mode-tabs" role="tablist" aria-label="가이드 화면 전환">
+    <button type="button" class="mode-tab num-tab active" data-view="draft" role="tab" aria-selected="true">초안</button>
+    <button type="button" class="mode-tab num-tab" data-view="share" role="tab" aria-selected="false">공개 공유</button>
+    <button type="button" class="mode-tab num-tab" data-view="list" role="tab" aria-selected="false">목록 02/20</button>
+  </div>
+
+  <main class="viewport">
+    <!-- VIEW 1: AI DRAFT (Butter) -->
+    <section class="view-panel active" id="view-draft" aria-label="AI 동선 가이드 초안">
+
+      <div class="notice-box">
+        AI 초안 · 방문 전 확인 필요 — 이동 거리와 영업시간을 고려해 순서를 묶었어요.
+      </div>
+
+      <div class="title-block">
+        <div class="kicker num-tab">당일 코스 · <span class="num-unit">캡처 03장</span> · <span class="num-unit">장소 03곳</span></div>
+        <h1 class="guide-h1">서울 주말 커피·책 산책</h1>
+        <p style="margin-top:8px;">성수 오전 드립에서 출발해 한남 서점을 거쳐 연남 커피 바로 이어지는 동선이에요.</p>
+      </div>
+
+      <div class="mini-map" id="draft-route" data-route-map data-stops="1,5,7" aria-label="이동 순서를 그린 지도"><span class="sketch-label">약도</span>
+        <svg width="100%" height="100%" viewBox="0 0 340 156" aria-hidden="true">
+          <path d="M 268 62 Q 186 84 168 94 Q 114 70 70 52" fill="none" stroke="var(--f-body)" stroke-width="1.5" stroke-dasharray="6 4" />
+        </svg>
+        <span class="map-pin num-tab" style="left:78%;top:40%;">01 성수</span>
+        <span class="map-pin num-tab" style="left:49%;top:62%;">02 한남</span>
+        <span class="map-pin num-tab" style="left:22%;top:34%;">03 연남</span>
+      </div>
+
+      <div id="draft-stops"></div>
+
+      <div class="notice-box" style="margin-top:20px;">
+        <div class="num-tab">위치를 못 찾은 장소 <span class="num-unit">01곳</span></div>
+        <p style="margin-top:4px;">캡처에 주소가 없는 임시 팝업 메모는 동선 계산에서 뺐어요. 주소를 입력하면 순서에 다시 넣을 수 있어요.</p>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" class="rect-btn solid" onclick="toast('가이드 보관함에 저장했어요 (02 / 20)')">가이드 보관함에 저장</button>
+        <div class="action-2col">
+          <button type="button" class="rect-btn" id="share-toggle-btn" onclick="toggleShare()">링크 공유 켜기</button>
+          <button type="button" class="rect-btn" onclick="shareGuide()">공유 링크 복사</button>
+        </div>
+        <button type="button" class="rect-btn" onclick="toast('3곳을 내 지도에 저장했어요')">내 지도에 저장</button>
+      </div>
+
+      <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+
+    <!-- VIEW 2: PUBLIC SHARED GUIDE (Forest) -->
+    <section class="view-panel" hidden id="view-share" aria-label="공개 공유 가이드">
+
+      <div class="title-block" style="border-bottom:none;padding-bottom:0;margin-bottom:0;">
+        <div class="kicker">공개 공유 · 로그인 불필요 · 서울</div>
+        <h1 class="guide-h1">서울 주말 커피·책 산책</h1>
+        <p style="margin-top:8px;">성수동에서 시작해 한남동을 경유하고 연남동에서 마무리하는 당일 동선 가이드예요.</p>
+      </div>
+
+      <div class="summary-3">
+        <div class="sum-cell">
+          <div class="sum-val">03</div>
+          <div class="sum-lbl">장소</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-val">07</div>
+          <div class="sum-lbl">확인 자료</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-val">12.07</div>
+          <div class="sum-lbl">마지막 확인</div>
+        </div>
+      </div>
+
+      <div class="mini-map" data-route-map data-stops="1,5,7" aria-label="추천 순서 번호 핀 지도"><span class="sketch-label">약도</span>
+        <svg width="100%" height="100%" viewBox="0 0 340 156" aria-hidden="true">
+          <path d="M 268 62 Q 186 84 168 94 Q 114 70 70 52" fill="none" stroke="var(--forest-body)" stroke-width="1.5" stroke-dasharray="6 4" />
+        </svg>
+        <span class="map-pin num-tab" style="left:78%;top:40%;">01 성수</span>
+        <span class="map-pin num-tab" style="left:49%;top:62%;">02 한남</span>
+        <span class="map-pin num-tab" style="left:22%;top:34%;">03 연남</span>
+      </div>
+
+      <article class="shared-card field-sky">
+        <div class="photo-fill photo-cafe-01" role="img" aria-label="성수 로스터리 오르빗 사진"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:15px;">
+          <h2 style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">성수 로스터리 오르빗</h2>
+          <span style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">01</span>
+        </div>
+        <div class="num-tab" style="margin-top:4px;">저장한 캡처 · <span class="num-unit">09:30 - 11:00</span></div>
+        <p style="margin-top:12px;">오전 햇빛과 콘센트가 있는 6인 바 좌석이에요. 에티오피아 게이샤 드립을 마시며 동선을 정리하기 좋아요.</p>
+        <div class="facts-list">
+          <div>주소 · 서울 성동구 연무장길 41-8</div>
+          <div>영업시간 · <span class="num-unit">매일 09:00 - 20:00</span> (화 휴무)</div>
+          <div>가기 전 확인 · 주말 오전 <span class="num-unit">10시</span> 이후 바 좌석 만석 잦음</div>
+        </div>
+        <div class="src-line num-tab">
+          <span class="num-unit">03개 자료로 확인</span> · 공식 · 지역 가이드 · 후기(협찬 제외)
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="text-act" onclick="toast('네이버 지도에서 성수 로스터리 오르빗을 열었어요')">지도 앱에서 보기</button>
+        </div>
+      </article>
+
+      <article class="shared-card field-butter">
+        <div class="photo-fill photo-bookstore" role="img" aria-label="한남 서점 페이퍼룸 사진"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:15px;">
+          <h2 style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">한남 서점 페이퍼룸</h2>
+          <span style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);">02</span>
+        </div>
+        <div class="num-tab" style="margin-top:4px;">저장한 캡처 · <span class="num-unit">11:30 - 12:30</span></div>
+        <div class="facts-list">
+          <div>주소 · 서울 용산구 이태원로54길 18</div>
+          <div>영업시간 · <span class="num-unit">11:00 - 19:30</span> (월 휴무)</div>
+        </div>
+        <div class="src-line num-tab">
+          <span class="num-unit">02개 자료로 확인</span> · 관광청 · 영상(장면 확인)
+        </div>
+      </article>
+
+      <div class="notice-box">
+        추천과 사실을 나눠서 저장했습니다. 영업시간·주소·휴무일은 확인 날짜(<span class="num-unit">2026.12.07</span>) 기준 공식 자료를 대조했고, 추천 시간대와 순서는 AI 동선 제안이에요.
+      </div>
+
+      <button type="button" class="rect-btn solid" onclick="shareGuide()">이 가이드 공유하기</button>
+      <a href="16-shared-guide.html" class="rect-btn">받는 사람이 보는 공개 페이지 열기</a>
+      <p style="margin-top:12px;">캡처에서 시작해, 확인 가능한 여행 자산으로.</p>
+
+      <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+
+    <!-- VIEW 3: MY GUIDES LIST (Sky) -->
+    <section class="view-panel" hidden id="view-list" aria-label="내 여행·동선 가이드 목록">
+
+      <div class="title-block" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
+        <h1 class="guide-h1" style="margin-top:0;">내 동선 가이드</h1>
+        <span class="num-unit">02 / 20개</span>
+      </div>
+
+      <article class="guide-item">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="kicker">링크 공개</span>
+          <span class="num-unit">2026.12.07</span>
+        </div>
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);margin-top:6px;">서울 주말 커피·책 산책</div>
+        <p class="num-tab" style="margin-top:4px;"><span class="num-unit">장소 03곳</span> · 성수 → 한남 → 연남 당일 동선</p>
+        <div class="reorder-row">
+          <button type="button" class="text-act" onclick="switchView('share')">열기</button>
+          <button type="button" class="text-act" onclick="shareGuide()">공유 링크 복사</button>
+          <button type="button" class="text-act" onclick="deleteGuide(this)">삭제</button>
+        </div>
+      </article>
+
+      <article class="guide-item">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="kicker">나만 보기</span>
+          <span class="num-unit">2026.12.06</span>
+        </div>
+        <div style="font-family:var(--font-serif);font-size:var(--type-title);color:var(--f-title);margin-top:6px;">겨울 후쿠오카·제주 예약 묶음</div>
+        <p class="num-tab" style="margin-top:4px;"><span class="num-unit">장소 02곳</span> · 인천→후쿠오카(<span class="num-unit">12.09</span>), 제주 애월(<span class="num-unit">12.19</span>)</p>
+        <div class="reorder-row">
+          <button type="button" class="text-act" onclick="switchView('draft')">열기</button>
+          <button type="button" class="text-act" onclick="deleteGuide(this)">삭제</button>
+        </div>
+      </article>
+
+      <div class="notice-box" style="margin-top:22px;">
+        장소 탭에서 캡처 <span class="num-unit">2~10장</span>을 고르면 AI가 이동 거리와 방문 시간대를 고려해 동선 가이드를 만들어 드립니다.
+      </div>
+
+      <a href="08-places-collection.html" class="rect-btn solid">장소 골라 새 가이드 만들기</a>
+
+      <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  let stops = [
+    { id: 1, name: '성수 로스터리 오르빗', addr: '서울 성동구 연무장길 41-8', time: '09:30 - 11:00', check: '화요일 휴무 · 오전 바 좌석 확인', attached: true },
+    { id: 5, name: '한남 서점 페이퍼룸', addr: '서울 용산구 이태원로54길 18', time: '11:30 - 12:30', check: '월요일 휴무 · 2층 사진집 코너', attached: false },
+    { id: 7, name: '연남 커피 바 하루', addr: '서울 마포구 동교로 243-12', time: '13:00 - 14:00', check: '11:20 원격 줄서기 미리 등록', attached: true }
+  ];
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._gt);
+    window._gt = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function renderDraftStops() {
+    const routeBox = document.getElementById('draft-route');
+    if (routeBox && routeBox._route && window.drawRoute) window.drawRoute(routeBox, stops.map(s => s.id));
+    else if (routeBox) routeBox.dataset.stops = stops.map(s => s.id).join(',');
+    document.getElementById('draft-stops').innerHTML = stops.map((s, idx) => `
+      <article class="stop-block">
+        <div class="stop-head">
+          <span class="stop-name">${s.name}</span>
+          <span class="stop-num">0${idx + 1}</span>
+        </div>
+        <div style="margin-top:4px;">${s.addr}</div>
+        <div class="reorder-row">
+          ${idx > 0 ? `<button type="button" class="text-act" onclick="moveStop(${idx},-1)">위로</button>` : ''}
+          ${idx < stops.length - 1 ? `<button type="button" class="text-act" onclick="moveStop(${idx},1)">아래로</button>` : ''}
+          <button type="button" class="text-act" onclick="removeStop(${idx})">빼기</button>
+        </div>
+        <div class="field-stack">
+          <input type="text" class="flat-input num-tab" value="${s.time}" aria-label="방문 시간" />
+          <input type="text" class="flat-input" value="${s.check}" aria-label="가기 전 확인" />
+        </div>
+        <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="num-tab">${s.attached ? '<span class="num-unit">후기·영상 02건</span> 붙음' : '붙은 후기·영상 없음'}</span>
+          <button type="button" class="text-act" onclick="toggleAttach(${idx})">${s.attached ? '후기 확인' : '후기·영상 붙이기'}</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  window.moveStop = (idx, dir) => {
+    const next = idx + dir;
+    if (next < 0 || next >= stops.length) return;
+    [stops[idx], stops[next]] = [stops[next], stops[idx]];
+    renderDraftStops();
+    toast('장소 순서를 바꿨어요');
+  };
+  const UNDO_MS = 6000;
+  let lastRemoved = null;
+  window.undoRemove = () => {
+    if (!lastRemoved) return;
+    stops.splice(lastRemoved.idx, 0, lastRemoved.stop);
+    lastRemoved = null;
+    renderDraftStops();
+    toast('장소를 다시 넣었어요');
+  };
+  window.removeStop = (idx) => {
+    if (stops.length <= 2) { toast('동선 가이드는 최소 2곳 이상 필요해요'); return; }
+    lastRemoved = { idx, stop: stops.splice(idx, 1)[0] };
+    renderDraftStops();
+    const t = document.getElementById('toast');
+    t.innerHTML = '장소를 동선에서 뺐어요 <button type="button" class="toast-undo" onclick="undoRemove()">되돌리기</button>';
+    t.classList.add('show');
+    clearTimeout(window._gt);
+    window._gt = setTimeout(() => t.classList.remove('show'), UNDO_MS);
+  };
+  window.toggleAttach = (idx) => {
+    stops[idx].attached = true;
+    renderDraftStops();
+    toast('협찬 제외 후기와 장면 확인 영상을 붙였어요');
+  };
+
+  let shareOn = false;
+  window.toggleShare = () => {
+    shareOn = !shareOn;
+    document.getElementById('share-toggle-btn').textContent = shareOn ? '링크 공개 켜짐' : '링크 공유 켜기';
+    toast(shareOn ? '누구나 로그인 없이 볼 수 있게 열었어요' : '나만 보기로 바꿨어요');
+  };
+
+  window.deleteGuide = (btn) => {
+    const item = btn.closest('.guide-item');
+    item.hidden = true;
+    const t = document.getElementById('toast');
+    t.innerHTML = '가이드를 지웠어요 <button type="button" class="toast-undo" id="undo-guide">되돌리기</button>';
+    t.classList.add('show');
+    clearTimeout(window._gt);
+    window._gt = setTimeout(() => t.classList.remove('show'), UNDO_MS);
+    document.getElementById('undo-guide').onclick = () => { item.hidden = false; toast('가이드를 되돌렸어요'); };
+  };
+
+  const VIEW_FIELDS = { draft: 'field-butter', share: 'field-forest', list: 'field-sky' };
+  window.switchView = (v) => {
+    document.getElementById('app-shell').className = 'app-shell ' + VIEW_FIELDS[v];
+    document.querySelectorAll('.mode-tab').forEach(b => {
+      const active = b.dataset.view === v;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.view-panel').forEach(p => { p.hidden = p.id !== 'view-' + v; p.classList.toggle('active', !p.hidden); });
+    document.getElementById('view-' + v).classList.add('active');
+  };
+
+  document.querySelectorAll('.mode-tab').forEach(b => { b.onclick = () => switchView(b.dataset.view); });
+  renderDraftStops();
+  // 아래 메뉴의 가이드는 목록에서 시작합니다 (#list, #share, #draft)
+  const startView = location.hash.slice(1);
+  if (VIEW_FIELDS[startView]) switchView(startView);
+</script>
+<script src="route-cache.js?v=20261208s"></script>
+<script src="route-map.js?v=20261208s"></script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

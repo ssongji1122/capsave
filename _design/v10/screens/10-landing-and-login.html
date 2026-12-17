@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>my craves — 랜딩과 로그인 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<link rel="stylesheet" href="shell.css?v=20261208s" />
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body data-nav="public">
+<div class="app-shell field-cobalt" role="application" aria-label="랜딩과 로그인">
+  <header class="top-bar">
+    <span class="top-label">AI 캡처 정리</span>
+    <button type="button" class="top-link" data-go="login">로그인</button>
+  </header>
+  <nav class="mode-row" role="tablist" aria-label="랜딩과 로그인">
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="landing" aria-selected="true">첫 화면</button>
+    <button type="button" class="mode-tab num-tab" role="tab" data-view="login" aria-selected="false">로그인</button>
+  </nav>
+
+  <main class="viewport">
+    <section class="view active" id="view-landing" data-field="field-cobalt">
+      <div class="wordmark-head">my craves</div>
+      <a href="03-add-and-analyze.html" class="photo-plate plate-wide" style="text-decoration:none;" aria-label="사진 고르기">
+        <span class="photo-plate-display">+</span>
+        <span class="photo-plate-sub">사진 고르기 · <span class="num-unit">최대 10장</span></span>
+      </a>
+      <h1 class="page-title">캡처해 두고 잊은 화면을 정리해요</h1>
+      <p class="lead">스크린샷을 올리면 AI가 읽고 갈 곳과 읽을 글로 나눠 담아요. 로그인하지 않아도 오늘 <span class="num-unit">10장</span>까지 해 볼 수 있어요.</p>
+      <p class="lead">화면 어디에나 붙여 넣거나 끌어 놓아도 돼요.</p>
+
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">오늘 체험</h2><span class="ed-num">01</span></div>
+        <div class="quota-row"><span>분석</span><span class="num-unit">03 / 10회</span></div>
+        <div class="bar"><span style="width:30%;"></span></div>
+        <div class="quota-row"><span>이 기기에 보관</span><span class="num-unit"><span data-count="0"></span>장</span></div>
+        <div class="bar"><span data-count-bar></span></div>
+        <p>체험한 캡처는 이 기기에만 보관해요.</p>
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-head"><h2 class="ed-title">체험한 캡처</h2><span class="ed-num">02</span></div>
+        <p class="num-tab">최근 예시 <span class="num-unit">03</span> · 장소 <span class="num-unit">02</span> · 텍스트 <span class="num-unit">01</span></p>
+        <a href="02-capture-detail.html#orbit" class="list-row">
+          <span class="thumb photo-cafe-01" role="img" aria-label="성수 로스터리 오르빗 사진"></span>
+          <span class="row-main"><span class="row-name">성수 로스터리 오르빗</span><br />장소 · 성수동 · 오전 바 좌석과 핸드드립</span>
+          <span class="row-side num-unit">12.07</span>
+        </a>
+        <a href="02-capture-detail.html#book" class="list-row">
+          <span class="thumb photo-bookstore" role="img" aria-label="한남 서점 페이퍼룸 사진"></span>
+          <span class="row-main"><span class="row-name">한남 서점 페이퍼룸</span><br />장소 · 한남동 · 건축 서적과 사진집</span>
+          <span class="row-side num-unit">12.07</span>
+        </a>
+        <a href="02-capture-detail.html#recipe" class="list-row">
+          <span class="thumb photo-recipe" role="img" aria-label="토마토 된장 파스타 사진"></span>
+          <span class="row-main"><span class="row-name">토마토 된장 파스타</span><br />텍스트 · 레시피 · 팬 하나로 십 분</span>
+          <span class="row-side num-unit">12.07</span>
+        </a>
+
+        <div class="framed-box" id="nudge">
+          <div class="box-title">캡처 <span class="num-unit">3개</span>를 분석했어요</div>
+          <p style="margin-top:4px;">로그인하면 이 캡처를 계정으로 옮기고 <span class="num-unit">100장</span>까지 보관할 수 있어요.</p>
+          <div class="row-2">
+            <button type="button" class="rect-btn solid" data-go="login">무료로 시작하기</button>
+            <button type="button" class="rect-btn" onclick="document.getElementById('nudge').style.display='none'">나중에 할게요</button>
+          </div>
+        </div>
+      </section>
+    <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+
+    <section class="view" hidden id="view-login" data-field="field-sky">
+      <div class="wordmark-head">my craves</div>
+      <div class="photo-plate plate-wide" aria-hidden="true">
+        <span class="photo-plate-display">로그인</span>
+        <span class="photo-plate-sub">2026 · 12월호</span>
+      </div>
+      <h1 class="page-title">로그인</h1>
+      <p class="lead">소셜 계정으로 로그인하면 계정이 자동으로 만들어져요.</p>
+      <div class="blank"></div>
+      <a href="14-guest-to-account.html" class="rect-btn solid">카카오로 시작하기</a>
+      <a href="14-guest-to-account.html" class="rect-btn">Google로 시작하기</a>
+      <p style="margin-top:14px;">모바일 앱은 Google 로그인을 지원해요. 로그인하면 이 기기에 있는 캡처 <span class="num-unit"><span data-count="0"></span>장</span>을 계정으로 옮길지 물어봐요.</p>
+      <div class="text-links">
+        <button type="button" class="text-act" data-go="landing">체험하기</button>
+        <a href="01-vault-mobile.html" class="text-act">보관함 둘러보기</a>
+      </div>
+    <footer class="colophon num-tab"><span>my craves</span><span class="num-unit">2026.12</span></footer>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="shell.js?v=20261208s"></script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

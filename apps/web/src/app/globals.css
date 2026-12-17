@@ -1,8 +1,51 @@
 @import "tailwindcss";
+@import "./vault.css";
+@import "./detail.css";
 
 @font-face { font-family: 'SUIT'; src: url('/fonts/SUIT-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'SUIT'; src: url('/fonts/SUIT-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'SUIT'; src: url('/fonts/SUIT-SemiBold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+
+@theme static {
+  --color-vault-stage-bg: #141414;
+  --color-vault-card-sky: #D2E4E8;
+  --color-vault-sky-title: #53666A;
+  --color-vault-sky-body: #53666A;
+  --color-vault-card-cobalt: #0273C3;
+  --color-vault-cobalt-title: #9DE5FF;
+  --color-vault-cobalt-body: #FFFFFF;
+  --color-vault-cobalt-title-sm: #EBFAFF;
+  --color-vault-card-charcoal: #2F3237;
+  --color-vault-charcoal-title: #C3D0D9;
+  --color-vault-charcoal-body: #8E9DA5;
+  --color-vault-card-butter: #EED38F;
+  --color-vault-butter-title: #7E6427;
+  --color-vault-butter-body: #6E5822;
+  --color-vault-card-forest: #2A4E37;
+  --color-vault-forest-title: #97C9AE;
+  --color-vault-forest-body: #97C9AE;
+  --font-vault-serif: var(--vault-cormorant), var(--vault-noto), Georgia, serif;
+  --font-vault-sans: "Pretendard Variable", Pretendard, "SUIT", sans-serif;
+  --text-vault-wordmark: 44px;
+  --text-vault-title: 24px;
+  --text-vault-body: 14px;
+  --text-vault-footer: 12px;
+  --spacing-vault-header: 52px;
+  --spacing-vault-dock: 48px;
+  --spacing-vault-pad: 22px;
+  --spacing-vault-top: 18px;
+  --spacing-vault-bottom: 25px;
+  --spacing-vault-wordmark-gap: 15px;
+  --spacing-vault-title-gap: 11px;
+  --spacing-vault-copy-gap: 92px;
+  --spacing-vault-photo: 330px;
+  --spacing-vault-card: 390px;
+  --spacing-vault-desktop-card: 248px;
+  --spacing-vault-desktop-height: 639px;
+  --spacing-vault-desktop-gap: 30px;
+  --spacing-vault-copy: 295px;
+  --ease-vault-press: cubic-bezier(.2,.8,.2,1);
+}
 
 @theme {
   /* Backgrounds */

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icons/icon-180.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="scrave" />
+<link rel="apple-touch-icon" href="../icons/icon-180.png" />
+<title>Scrave — 빈 보관함 첫 실행 (모바일 390×844)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../palette.css?v=20261208s" />
+<style>
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    font-weight: var(--weight-body);
+    line-height: 1.5;
+    background: var(--stage-bg);
+    color: var(--charcoal-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: var(--card-w);
+    min-height: 844px;
+    background: var(--f-bg);
+    color: var(--f-body);
+    border: var(--border-thin) solid var(--f-line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .app-shell { max-width: 100%; min-height: 100vh; border: none; }
+  }
+  body.in-iframe { padding: 0; }
+  body.in-iframe .app-shell { max-width: 100%; min-height: 844px; border: none; }
+
+  button, a {
+    transition: transform 160ms var(--press-easing), background-color 160ms var(--press-easing), color 160ms var(--press-easing);
+  }
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--f-body);
+    outline-offset: 2px;
+  }
+
+  .top-bar {
+    height: var(--header-h);
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .cat-nav {
+    padding: 0 var(--pad-x);
+    border-bottom: var(--border-thin) solid var(--f-line);
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .cat-nav::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    min-height: 44px;
+    border: none;
+    background: var(--clear);
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cat-tab[aria-selected="true"] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--card-pad-top) var(--pad-x) 76px;
+  }
+
+  .wordmark-head {
+    font-family: var(--font-serif);
+    font-size: var(--type-wordmark);
+    font-weight: var(--weight-serif);
+    line-height: 1;
+    letter-spacing: var(--track-wordmark);
+    color: var(--f-title);
+    margin-bottom: var(--card-gap-wordmark);
+  }
+
+  .empty-plate {
+    width: 100%;
+    height: 220px;
+    background: var(--f-plate);
+    border: var(--border-thin) solid var(--f-line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+  }
+  .empty-plate-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-wordmark);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .empty-title-row {
+    margin-top: var(--card-gap-title);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .empty-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+    color: var(--f-title);
+  }
+  .empty-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+    font-variant-numeric: lining-nums tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .empty-desc {
+    margin-top: 20px;
+    width: var(--card-body-w);
+    max-width: 100%;
+  }
+
+  .rect-btn {
+    margin-top: 22px;
+    width: 100%;
+    min-height: 44px;
+    border: var(--border-thin) solid var(--f-cta-bg);
+    background: var(--f-cta-bg);
+    color: var(--f-cta-fg);
+    font-size: var(--type-body);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ed-sec {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: var(--border-thin) solid var(--f-line-strong);
+  }
+  .ed-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .ed-title {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+  }
+  .ed-num {
+    font-family: var(--font-serif);
+    font-size: var(--type-title);
+    font-weight: var(--weight-serif);
+    color: var(--f-title);
+  }
+
+  .step-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: var(--border-thin) solid var(--f-line);
+  }
+  .step-row:first-of-type { border-top: none; padding-top: 0; }
+
+  .text-links {
+    display: flex;
+    gap: 18px;
+    margin-top: 12px;
+  }
+  .text-link {
+    min-height: 44px;
+    color: var(--f-body);
+    font-size: var(--type-body);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .colophon {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-transform: uppercase;
+  }
+
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    padding: 0 var(--pad-x);
+    background: var(--f-bg);
+    border-top: var(--border-thin) solid var(--f-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dock-link {
+    min-height: 44px;
+    color: var(--f-body);
+    font-size: var(--type-footer);
+    letter-spacing: var(--track-footer);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dock-link.active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  }
+</style>
+<link rel="stylesheet" href="desktop.css?v=20261208s" />
+<link rel="stylesheet" href="dock.css?v=20261208s" />
+<script src="uploads.js?v=20261208s"></script>
+<script src="icons.js?v=20261208s"></script>
+<script src="prototype.js"></script>
+</head>
+<body>
+<div class="app-shell field-sky" id="app-shell" role="application" aria-label="Scrave 빈 보관함 첫 실행">
+  <header class="top-bar num-tab">
+    <span class="num-unit">2026 · 12월호</span>
+    <span class="num-unit">00 / 100장</span>
+  </header>
+
+  <nav class="cat-nav" aria-label="분류별 빈 화면 미리보기" role="tablist">
+    <button type="button" class="cat-tab num-tab" role="tab" aria-selected="true" data-key="all">전체 00</button>
+    <button type="button" class="cat-tab num-tab" role="tab" aria-selected="false" data-key="item">물건 00</button>
+    <button type="button" class="cat-tab num-tab" role="tab" aria-selected="false" data-key="place">갈 곳 00</button>
+    <button type="button" class="cat-tab num-tab" role="tab" aria-selected="false" data-key="info">궁금한 정보 00</button>
+    <button type="button" class="cat-tab num-tab" role="tab" aria-selected="false" data-key="travel">여행 00</button>
+  </nav>
+
+  <main class="viewport" data-desk-split>
+    <section aria-live="polite">
+      <div class="empty-plate" aria-hidden="true">
+        <span class="empty-plate-num" id="empty-plate-label">00</span>
+      </div>
+
+      <div class="empty-title-row">
+        <h1 class="empty-title" id="empty-title">첫 캡처를 모아 볼까요</h1>
+        <span class="empty-num">00</span>
+      </div>
+
+      <p class="empty-desc" id="empty-desc">
+        이번 달 첫 캡처를 기다리고 있어요. 사진첩에 쌓인 맛집, 예약 확인, 읽을 글 스크린샷을 올려 두면 사진을 읽고 알맞게 정리해 드려요.
+      </p>
+
+      <a href="03-add-and-analyze.html" class="rect-btn">캡처 추가</a>
+    </section>
+
+    <section class="ed-sec" aria-label="시작하는 3가지 방법">
+      <div class="ed-head">
+        <h2 class="ed-title">이렇게 시작해 보세요</h2>
+        <span class="ed-num">01</span>
+      </div>
+      <div class="step-row">
+        <span class="num-unit">01</span>
+        <div>사진첩에서 <span class="num-unit">최대 10장</span> 선택 — 항공권 QR, 예약번호, 전화번호가 잘리지 않게 원본 그대로 보관해요.</div>
+      </div>
+      <div class="step-row">
+        <span class="num-unit">02</span>
+        <div>스크린샷 자동 가져오기 켜기 — 사진 접근을 허용하면 새 스크린샷을 AI로 분석해 자동 분류해요.</div>
+      </div>
+      <div class="step-row">
+        <span class="num-unit">03</span>
+        <div>링크로 저장 · JSON 가져오기 — 인스타그램·스레드 주소나 미리 정리한 파일을 바로 불러와요.</div>
+      </div>
+    </section>
+
+    <section class="ed-sec" aria-label="비로그인 체험 안내">
+      <div class="ed-head">
+        <h2 class="ed-title">비로그인 체험</h2>
+        <span class="num-unit">10 / 10회</span>
+      </div>
+      <p>로그인 없이 이 기기에서 바로 써 볼 수 있어요. 나중에 카카오나 Google로 로그인하면 기기에 저장한 캡처를 계정으로 그대로 옮겨 드려요.</p>
+      <div class="text-links">
+        <a href="10-landing-and-login.html#login" class="text-link">무료로 시작하기</a>
+        <a href="01-vault-mobile.html" class="text-link">쌓인 보관함 보기</a>
+      </div>
+    </section>
+
+    <footer class="colophon num-tab">
+      <span>my craves</span>
+      <span class="num-unit">2026.12</span>
+    </footer>
+  </main>
+
+  <nav class="bottom-dock" aria-label="주요 이동">
+    <a href="01-vault-mobile.html" class="dock-link active" aria-current="page">보관함</a>
+    <a href="04-map-and-place.html" class="dock-link">지도</a>
+    <a href="08-places-collection.html" class="dock-link">모아보기</a>
+    <a href="05-guide-draft-and-share.html" class="dock-link">가이드</a>
+    <a href="09-settings-and-account.html" class="dock-link">설정</a>
+  </nav>
+</div>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const EMPTY_COPY = {
+    all: {
+      field: 'field-sky', plate: '00',
+      title: '첫 캡처를 모아 볼까요',
+      desc: '이번 달 첫 캡처를 기다리고 있어요. 사진첩에 쌓인 맛집, 예약 확인, 읽을 글 스크린샷을 올려 두면 사진을 읽고 알맞게 정리해 드려요.'
+    },
+    item: {
+      field: 'field-cobalt', plate: 'ITEM',
+      title: '눈여겨본 물건을 모아 볼까요',
+      desc: '비교표, 가격 캡처, 사고 싶은 제품 페이지를 저장해 두고 세일이나 구매 시점에 다시 꺼내 보세요.'
+    },
+    place: {
+      field: 'field-butter', plate: 'PLACE',
+      title: '가고 싶은 곳을 모아 볼까요',
+      desc: '인스타그램이나 블로그에서 캡처한 카페와 식당을 주소·좌표와 함께 지도에 핀으로 모아 드려요.'
+    },
+    info: {
+      field: 'field-charcoal', plate: 'NOTES',
+      title: '다시 읽고 싶은 정보를 모아 볼까요',
+      desc: 'AI 툴 정리, 레시피, 코드 메모처럼 나중에 꺼내 쓸 글에서 본문과 관련 검색어를 뽑아 정리해 드려요.'
+    },
+    travel: {
+      field: 'field-forest', plate: 'TRIP',
+      title: '여행에서 꺼내 볼 일정을 모아 볼까요',
+      desc: '항공권 예약 확인서와 숙소 바우처를 묶어 두면 공항이나 현장에서 QR과 예약번호를 바로 보여 줄 수 있어요.'
+    }
+  };
+
+  function setEmpty(key) {
+    const c = EMPTY_COPY[key];
+    document.getElementById('app-shell').className = 'app-shell ' + c.field;
+    document.getElementById('empty-plate-label').textContent = c.plate;
+    document.getElementById('empty-title').textContent = `${c.title}`;
+    document.getElementById('empty-desc').textContent = c.desc;
+  }
+
+  document.querySelectorAll('.cat-tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.cat-tab').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      setEmpty(btn.dataset.key);
+    };
+  });
+</script>
+<script src="desktop.js?v=20261208s"></script>
+<script src="dock.js?v=20261208s"></script>
+</body>
+</html>

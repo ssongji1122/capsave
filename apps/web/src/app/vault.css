@@ -1,0 +1,185 @@
+.vault-shell {
+  --font-vault-serif: var(--vault-cormorant), var(--vault-noto), Georgia, serif;
+  --vault-menu-space: calc(var(--spacing-vault-dock) + env(safe-area-inset-bottom, 0px));
+  --vault-available: calc(100dvh - var(--spacing-vault-header) - var(--vault-menu-space));
+  --vault-line: color-mix(in srgb, var(--color-vault-charcoal-body) 32%, transparent);
+  min-height: 100dvh;
+}
+.vault-main { padding-bottom: var(--vault-menu-space); }
+.vault-header, .vault-dock, .vault-home {
+  background: var(--color-vault-stage-bg);
+  color: var(--color-vault-charcoal-title);
+  font: 400 var(--text-vault-body)/1.5 var(--font-vault-sans);
+}
+.vault-header {
+  height: var(--spacing-vault-header);
+  padding: 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--vault-line);
+}
+.vault-header-actions, .vault-links { display: flex; align-items: center; gap: 12px; }
+.vault-links { flex-wrap: wrap; }
+.vault-header :is(a, button), .vault-dock :is(a, button), .vault-links :is(a, button) {
+  min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.vault-header :is(a, button), .vault-dock { font-size: var(--text-vault-footer); letter-spacing: .04em; }
+.vault-mobile-title { font: 400 16px/1.25 var(--font-vault-serif); }
+.vault-header .vault-wide { display: none; }
+.vault-header button, .vault-colophon a, .vault-drawer a, .vault-links [aria-selected="true"], .vault-links [aria-pressed="true"], .vault-header [aria-current] {
+  text-decoration: underline; text-underline-offset: 5px;
+}
+.vault-dock {
+  position: fixed; inset: auto 0 0; z-index: 45;
+  height: var(--vault-menu-space); padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-items: center;
+  border-top: 1px solid var(--vault-line);
+}
+.vault-dock a { position: relative; }
+.vault-dock a[aria-current]::after { content: ''; position: absolute; bottom: 3px; width: 16px; height: 2px; background: currentColor; }
+.vault-dock .dock-add { width: 56px; color: var(--color-vault-stage-bg); background: var(--color-vault-charcoal-title); }
+.vault-shell :is(.vault-dock,.vault-header,.vault-drawer,.vault-empty,.vault-colophon,.vault-alert,.vault-sheet) :is(button,a,select),
+.vault-poster {
+  border-radius: 0; box-shadow: none;
+  transition: transform 160ms var(--ease-vault-press);
+}
+.vault-shell :is(.vault-dock,.vault-header,.vault-drawer,.vault-empty,.vault-colophon,.vault-alert,.vault-sheet) :is(button,a,select):active,
+.vault-poster:has(.poster-title button:active) { transform: scale(.97); }
+.vault-shell :is(a, button, input, select, summary):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 0; }
+.vault-home { position: relative; min-width: 0; }
+.vault-home [hidden] { display: none !important; }
+.vault-viewport, .vault-detail { height: var(--vault-available); overflow-y: auto; overscroll-behavior-y: contain; }
+.vault-viewport { scrollbar-width: none; }
+.vault-viewport[data-view="poster"] { scroll-snap-type: y mandatory; }
+.vault-wall { display: grid; justify-items: center; }
+.vault-poster {
+  --poster-bg: var(--color-vault-card-sky);
+  --poster-title: var(--color-vault-sky-title);
+  --poster-ink: var(--color-vault-sky-body);
+  --poster-plate: color-mix(in srgb, var(--poster-ink) 16%, var(--poster-bg));
+  --copy-gap: var(--spacing-vault-copy-gap);
+  position: relative; isolation: isolate;
+  width: min(100%, var(--spacing-vault-card)); height: var(--vault-available);
+  padding: var(--spacing-vault-top) var(--spacing-vault-pad) var(--spacing-vault-bottom);
+  display: grid;
+  grid-template-rows: auto minmax(0, min(var(--spacing-vault-photo), calc(var(--vault-available) * .55 - var(--spacing-vault-top) - var(--text-vault-wordmark) - var(--spacing-vault-wordmark-gap)))) auto minmax(0,1fr) auto;
+  overflow: hidden; background: var(--poster-bg); color: var(--poster-ink);
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
+.vault-poster[data-color="cobalt"] {
+  --poster-bg: var(--color-vault-card-cobalt); --poster-title: var(--color-vault-cobalt-title); --poster-ink: var(--color-vault-cobalt-body);
+  --poster-plate: color-mix(in srgb, var(--color-vault-stage-bg) 22%, var(--poster-bg));
+  --poster-small-title: var(--color-vault-cobalt-title-sm);
+}
+.vault-poster[data-color="charcoal"] {
+  --poster-bg: var(--color-vault-card-charcoal); --poster-title: var(--color-vault-charcoal-title); --poster-ink: var(--color-vault-charcoal-body);
+  --poster-plate: color-mix(in srgb, var(--color-vault-stage-bg) 26%, var(--poster-bg));
+}
+.vault-poster[data-color="butter"] {
+  --poster-bg: var(--color-vault-card-butter); --poster-title: var(--color-vault-butter-title); --poster-ink: var(--color-vault-butter-body);
+  --poster-small-title: var(--poster-ink);
+}
+.vault-poster[data-color="forest"] {
+  --poster-bg: var(--color-vault-card-forest); --poster-title: var(--color-vault-forest-title); --poster-ink: var(--color-vault-forest-body);
+  --poster-plate: color-mix(in srgb, var(--color-vault-stage-bg) 22%, var(--poster-bg));
+}
+.poster-wordmark { margin-bottom: var(--spacing-vault-wordmark-gap); color: var(--poster-title); font: 300 var(--text-vault-wordmark)/1 var(--font-vault-serif); letter-spacing: .01em; }
+.poster-media { min-width: 0; min-height: 0; background: var(--poster-plate); }
+.poster-media img { width: 100%; height: 100%; object-fit: contain; }
+.poster-plate { display: grid; place-content: center; height: 100%; overflow: hidden; padding: 14px; text-align: center; overflow-wrap: anywhere; font: 300 var(--text-vault-wordmark)/1.05 var(--font-vault-serif); }
+.poster-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: var(--spacing-vault-title-gap); color: var(--poster-title); font: 300 var(--text-vault-title)/1.2 var(--font-vault-serif); font-variant-numeric: lining-nums tabular-nums; }
+.poster-title h2 { min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-open { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; cursor: pointer; }
+.vault-poster:has(.poster-title button:focus-visible) { outline: 2px solid var(--poster-ink); outline-offset: -4px; }
+.poster-copy-area { margin-top: var(--copy-gap); min-height: 0; overflow: hidden; width: min(100%, var(--spacing-vault-copy)); }
+.poster-copy { font-size: var(--text-vault-body); overflow-wrap: anywhere; }
+.poster-copy p + p { margin-top: 1.5em; }
+.poster-copy[data-clamped] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.poster-copy[data-clamped] p { display: inline; }
+.poster-copy[data-clamped] p + p::before { content: ' '; }
+.poster-footer { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--text-vault-footer); line-height: 1.3; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.poster-footer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poster-footer time { white-space: nowrap; }
+.vault-poster:has(.poster-evidence) { --copy-gap: 12px; grid-template-rows: auto minmax(0, .9fr) auto minmax(0,.4fr) minmax(64px,.6fr) auto; }
+.poster-evidence { position: relative; z-index: 2; min-height: 0; overflow: auto; }
+.poster-evidence :is(div,summary,span) { color: inherit; font-weight: 400; }
+
+.vault-viewport[data-view="gallery"] .vault-wall { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; padding: 2px; }
+.vault-viewport[data-view="gallery"] .vault-poster { display: flex; flex-direction: column; height: auto; width: 100%; padding: 0 0 12px; }
+.vault-viewport[data-view="gallery"] :is(.poster-wordmark,.poster-copy-area,.poster-footer,.poster-title > span) { display: none; }
+.vault-viewport[data-view="gallery"] .poster-title { margin: 8px 10px 0; font-size: 16px; color: var(--poster-small-title,var(--poster-title)); }
+.vault-viewport[data-view="gallery"] .poster-media { aspect-ratio: 1; }
+.vault-viewport[data-view="gallery"] .poster-plate { font-size: var(--text-vault-title); }
+.vault-viewport[data-view="gallery"] .poster-evidence { padding-inline: 10px; }
+.vault-empty, .vault-colophon { padding: 24px var(--spacing-vault-pad); text-align: center; scroll-snap-align: end; }
+.vault-empty { min-height: 65%; display: grid; justify-items: center; align-content: center; gap: 16px; }
+.vault-empty h2, .vault-drawer h2, .vault-drawer legend { font: 300 var(--text-vault-title)/1.25 var(--font-vault-serif); }
+.vault-colophon:empty { display: none; }
+.vault-colophon { border-top: 1px solid var(--vault-line); }
+.vault-colophon a, .vault-drawer :is(a,button), .vault-home :is(select,summary), .vault-empty button, .vault-colophon button, .vault-detail > button, .vault-alert button {
+  min-height: 44px; min-width: 44px;
+}
+.vault-colophon a { display: inline-flex; align-items: center; }
+.vault-empty button, .vault-close, .vault-colophon button { border: 1px solid currentColor; padding: 0 14px; }
+.vault-detail, .vault-viewport[data-view="category"] { background: var(--color-background); color: var(--color-text-primary); }
+.vault-detail { padding: 0 16px 20px; }
+.vault-detail > article { max-width: 740px; margin-inline: auto; }
+.vault-drawer, .vault-sheet, .vault-alert { background: var(--color-vault-card-charcoal); color: var(--color-vault-charcoal-title); font: 400 var(--text-vault-body)/1.5 var(--font-vault-sans); }
+.vault-drawer { width: 100%; max-width: 100%; margin: 0 auto; inset: var(--spacing-vault-header) 0 auto; padding: 0; border: 1px solid var(--vault-line); max-height: var(--vault-available); overflow: auto; }
+.vault-drawer::backdrop, .vault-sheet-backdrop { background: color-mix(in srgb, var(--color-vault-stage-bg) 30%, transparent); }
+.vault-drawer-content { display: grid; gap: 12px; padding: 16px var(--spacing-vault-pad); }
+.vault-tool-group > div:has(input) { margin: 0; border-radius: 0; background: transparent; border-color: var(--vault-line); }
+.vault-tool-group { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.vault-tool-group > button, .vault-tool-group section button { text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.vault-drawer input, .vault-drawer input::placeholder, .vault-drawer button, .vault-drawer .vault-issue p { color: inherit; }
+.vault-drawer aside { margin: 0; border-radius: 0; border-color: var(--vault-line); background: transparent; }
+.vault-drawer aside span { color: inherit; font-weight: 400; }
+.vault-drawer select { background: var(--color-vault-card-charcoal); max-width: 100%; border: 1px solid var(--vault-line); padding: 0 8px; }
+.vault-issue { display: flex; align-items: center; gap: 18px; border-top: 1px solid var(--vault-line); padding-top: 12px; }
+.vault-issue .poster-wordmark { margin: 0; }
+.vault-alert { position: fixed; z-index: 46; inset: auto 12px calc(var(--vault-menu-space) + 8px); margin: auto; width: fit-content; border: 1px solid var(--vault-line); padding: 6px 12px; }
+.vault-sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; justify-items: center; padding: 8px 8px calc(var(--vault-menu-space) + 8px); }
+.vault-sheet { width: min(100%,414px); padding: 12px; border: 1px solid var(--vault-line); animation: vault-enter 180ms var(--ease-vault-press); }
+.vault-sheet :is(button,a) { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; width: 100%; }
+.vault-sheet header { display: flex; align-items: center; justify-content: space-between; }
+.vault-sheet header button { width: 44px; justify-content: center; }
+.vault-sheet h2 { font: 300 var(--text-vault-title)/1.2 var(--font-vault-serif); }
+@keyframes vault-enter { from { transform: translateY(8px); opacity: 0; } }
+@media (hover: hover) and (pointer: fine) {
+  .vault-header :is(a,button):hover, .vault-links :is(a,button):hover { text-decoration: underline; text-underline-offset: 5px; }
+  .vault-poster:hover { filter: brightness(.97); }
+}
+@media (min-width: 760px) {
+  .vault-shell { --vault-menu-space: 0px; }
+  .vault-dock, .vault-mobile-title, .vault-header .vault-mobile-view { display: none; }
+  .vault-header { padding-inline: clamp(14px, 2.78vw, 40px); }
+  .vault-header .vault-wide { display: flex; gap: clamp(8px, 1.5vw, 22px); }
+  .vault-header-actions { gap: clamp(8px,1.5vw,22px); }
+  .vault-header h1.vault-mobile-title { display: block; position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .vault-drawer-content { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; padding: 24px 40px; }
+  .vault-viewport[data-view] { scroll-snap-type: none; }
+  .vault-viewport:is([data-view="poster"],[data-view="gallery"]) .vault-wall {
+    display: grid; grid-template-columns: repeat(5,minmax(0,var(--spacing-vault-desktop-card)));
+    gap: 36px min(2.1vw, var(--spacing-vault-desktop-gap)); justify-content: center; padding: 48px clamp(12px,2.78vw,40px);
+  }
+  .vault-viewport:is([data-view="poster"],[data-view="gallery"]) .vault-poster {
+    --copy-gap: clamp(14px,4.45vw,64px); width: 100%; height: auto; aspect-ratio: 160 / 412; min-height: 400px;
+    display: grid; grid-template-rows: auto minmax(0, 46%) auto minmax(0,1fr) auto; padding: 16px 14px 22px;
+  }
+  .vault-viewport[data-view] .poster-wordmark { display: block; font-size: 28px; margin-bottom: 12px; }
+  .vault-viewport[data-view] .poster-media { aspect-ratio: auto; }
+  .vault-viewport[data-view] .poster-title { margin: 10px 0 0; font-size: 16px; font-weight: 400; color: var(--poster-small-title,var(--poster-title)); }
+  .vault-viewport[data-view] .poster-title > span, .vault-viewport[data-view] .poster-copy-area { display: block; }
+  .vault-viewport[data-view] .poster-footer { display: flex; }
+  .vault-viewport[data-view] .poster-copy-area { width: 78%; }
+  .vault-viewport[data-view] .poster-plate { font-size: 28px; }
+  .vault-viewport[data-view] .vault-poster:has(.poster-evidence) { --copy-gap: 10px; grid-template-rows: auto minmax(0,36%) auto minmax(0,1fr) minmax(70px,1fr) auto; }
+  .vault-sheet-backdrop { align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-shell *, .vault-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .vault-shell :is(button,a,select):active, .vault-poster:has(.poster-title button:active) { transform: none !important; }
+}
