@@ -20,7 +20,7 @@ import {
 import { createClient } from '@/lib/supabase/browser';
 import { showErrorToast } from '@/lib/notifications';
 import { requestCaptureCoordinates } from '@/lib/capture-coordinates';
-import { updateJournalEntry } from '@/lib/journal-entry';
+import { updateJournalEntry, type JournalPatch } from '@/lib/journal-entry';
 import { getRealUserId } from '@/lib/auth-user';
 import {
   applyRealtimeCaptureDelete,
@@ -32,7 +32,7 @@ export { MAX_FREE_CAPTURES };
 
 interface CapturesContextValue {
   accountId: string | null;
-  editCapture: (id: number, patch: {title:string; summary:string}) => Promise<CaptureItem>;
+  editCapture: (id: number, patch: JournalPatch) => Promise<CaptureItem>;
   captures: CaptureItem[];
   isLoading: boolean;
   hasMore: boolean;
@@ -167,7 +167,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     };
   }, [client, userId]);
 
-  const editCapture = useCallback(async (id:number,patch:{title:string;summary:string})=>{
+  const editCapture = useCallback(async (id:number,patch:JournalPatch)=>{
     if(!userId)throw Error('로그인이 필요합니다.');
     const changed=await updateJournalEntry(client,userId,id,patch);
     setCaptures(previous=>previous.map(item=>item.id===changed.id?changed:item));

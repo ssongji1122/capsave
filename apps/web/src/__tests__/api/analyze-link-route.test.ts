@@ -110,3 +110,29 @@ it('rejects an unreadable image-only post', async () => {
   expect(response.status).toBe(502);
   expect((await response.json()).error).toBe('게시물을 읽지 못했습니다. 비공개 게시물이거나 주소가 바뀌었을 수 있습니다.');
 });
+
+it('미리보기는 공개 본문과 첫 이미지만 읽고 모델을 호출하지 않는다',async()=>{
+ const original=await sharp({create:{width:20,height:20,channels:3,background:'white'}}).jpeg().toBuffer();
+ fetchMock.mockResolvedValueOnce(embed('한강 산책',[image])).mockResolvedValueOnce(new Response(new Uint8Array(original)));
+ const response=await POST(new NextRequest('https://example.org/api/analyze-link',{method:'POST',body:JSON.stringify({url:post,metadataOnly:true})}));
+ expect(await response.json()).toMatchObject({result:{summary:expect.stringContaining('한강 산책')},cover:expect.any(String)});
+ expect(modelParts()).toEqual([]);
+});
+
+it.each([
+  ['https://youtu.be/abcdefghijk?si=abc','https://www.youtube.com/watch?v=abcdefghijk'],
+  ['https://blog.naver.com/scrave/1234?x=1','https://m.blog.naver.com/scrave/1234']
+])('공개 페이지 %s의 제목과 설명을 읽고 외부 이미지 주소는 무시한다', async(url,canonical)=>{
+ fetchMock.mockResolvedValueOnce(new Response('<meta property="og:title" content="한강"><meta property="og:description" content="산책"><meta property="og:image" content="https://example.org/p.jpg">'));
+ const response=await POST(new NextRequest('https://example.org/api/analyze-link',{method:'POST',body:JSON.stringify({url,metadataOnly:true})}));
+ expect(await response.json()).toMatchObject({result:{title:'한강',summary:'산책'},cover:null});
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ expect(fetchMock).toHaveBeenCalledWith(canonical,expect.objectContaining({redirect:'error'}));
+});
+
+it('미리보기 배포에서는 요청 옵션이 없어도 유료 분석을 호출하지 않는다',async()=>{
+ vi.stubEnv('VERCEL_ENV','preview');
+ fetchMock.mockResolvedValueOnce(embed('한강 산책'));
+ expect((await request()).status).toBe(200);
+ expect(modelParts()).toEqual([]);
+});

@@ -1,15 +1,6 @@
 'use client';
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Bookmark,
-  ChevronDown,
-  List,
-  AlignLeft,
-  Search,
-  Plus,
-} from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Bookmark, ChevronDown, List, AlignLeft, Search, Plus } from 'lucide-react';
 import { sampleImage, groupTones, type Tone } from '@/lib/journal-palette';
 import { toRow, domain, number, searchJournal, type JournalItem, type Row } from '@/lib/journal-entry';
 import type { CaptureItem } from '@scrave/shared';
@@ -19,17 +10,7 @@ import './journal.css';
 const tabs = { home: '기록', topics: '주제', mood: '무드', palette: '팔레트' };
 export type { JournalItem } from '@/lib/journal-entry';
 const kinds = ['전체', '사진', '글', '링크'] as const;
-const papers = [
-  '#e5d6c6',
-  '#c2cdb9',
-  '#ebe0c9',
-  '#c0ceba',
-  '#e1c28f',
-  '#c9c5d6',
-  '#adc6d4',
-  '#dba882',
-  '#e1d8ca',
-];
+const papers = ['#c2cdb9', '#c0ceba', '#e1c28f', '#c9c5d6', '#adc6d4'];
 type Props = {
   items: JournalItem[];
   onOpen: (id: string) => void;
@@ -108,10 +89,7 @@ export function PersonalJournal({
     }
   }
   async function erase(r: JournalItem) {
-    if (
-      !remove ||
-      !window.confirm('계정에서 이 기록과 저장한 사진을 삭제할까요? 삭제하면 복구할 수 없어요.')
-    )
+    if (!remove || !window.confirm('계정에서 이 기록과 저장한 사진을 삭제할까요? 삭제하면 복구할 수 없어요.'))
       return;
     if (await remove(Number(r.id))) changeTrash(trash.filter((x) => x !== r.id));
     else report('삭제하지 못했어요. 다시 시도해 주세요.');
@@ -188,8 +166,10 @@ export function PersonalJournal({
       filterKind('전체');
     }
   }
+  const [draftNumber, nextDraft] = useState(0);
   function onAdd() {
     if (save) {
+      if (writing && detail) nextDraft((n) => n + 1);
       composeNew(true);
       show(undefined);
       report('');
@@ -202,8 +182,8 @@ export function PersonalJournal({
   const active = rows.find((r) => r.id === detail);
   const back = () => {
     report('');
-    if (writing) composeNew(false);
-    else if (detail) show(undefined);
+    if (detail) show(undefined);
+    else if (writing) composeNew(false);
     else visit(name === 'topic' ? 'topics' : 'home');
   };
   const tab = name === 'topic' ? 'topics' : ['quotes', 'links'].includes(name) ? 'home' : name;
@@ -216,8 +196,7 @@ export function PersonalJournal({
       scroll.current = window.scrollY;
       if (scroll.current) window.scrollTo({ top: 0, behavior: 'instant' });
       return () => {
-        if (scroll.current !== window.scrollY)
-          window.scrollTo({ top: scroll.current, behavior: 'instant' });
+        if (scroll.current !== window.scrollY) window.scrollTo({ top: scroll.current, behavior: 'instant' });
       };
     }
   }, [!!current]);
@@ -250,8 +229,7 @@ export function PersonalJournal({
   }
   function entry(r: Row, brief = false, q = '') {
     const info = r.url ? domain(r) : r.source,
-      match =
-        q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase()));
+      match = q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase()));
     return (
       <article key={r.id} className={'entry ' + (r.photo ? 'thumb ' : '') + (brief ? 'brief' : '')}>
         <button className="read" aria-label={r.title} onClick={() => view(r)}>
@@ -324,10 +302,7 @@ export function PersonalJournal({
       const canPair = (x: Row | undefined) => x?.photo || (x?.quote && x.text.length <= 46);
       if (canPair(r) && canPair(n) && (r.photo || n.photo)) {
         result.push(
-          <div
-            className="pair"
-            key={r.id}
-          >
+          <div className="pair" key={r.id}>
             {tile(r)}
             {tile(n)}
           </div>,
@@ -532,8 +507,7 @@ export function PersonalJournal({
       .filter((x) => !only || x.topic === only)
       .sort(
         (a, b) =>
-          a.topic.localeCompare(b.topic) ||
-          (colors[a.id]?.hex || '').localeCompare(colors[b.id]?.hex || ''),
+          a.topic.localeCompare(b.topic) || (colors[a.id]?.hex || '').localeCompare(colors[b.id]?.hex || ''),
       );
     const words = plain ? [] : quotes.filter((r) => !only || r.topic === only);
     const wall: ReactNode[] = [];
@@ -695,39 +669,58 @@ export function PersonalJournal({
       </header>
       <nav>
         {Object.entries(tabs).map(([k, t]) => (
-          <button
-            key={k}
-            aria-current={!current && tab === k ? 'page' : undefined}
-            onClick={() => visit(k)}
-          >
+          <button key={k} aria-current={!current && tab === k ? 'page' : undefined} onClick={() => visit(k)}>
             {t}
           </button>
         ))}
       </nav>
       {notice && <p role="status">{notice}</p>}
-      {current ? (
+      {writing && (
+        <div hidden={!!active}>
+          <JournalCompose
+            key={draftNumber}
+            existing={rows.flatMap((r) =>
+              r.capture && r.capture.userId === account && r.capture.id > 0 ? [r.capture] : [],
+            )}
+            save={save}
+            edit={edit}
+            topics={grouped}
+            onInspect={(id) => {
+              show(String(id));
+              if (window.scrollY) window.scrollTo({ top: 0 });
+            }}
+            onSaved={(item, message) => {
+              if (!item) visit('home');
+              composeNew(false);
+              show(item ? String(item.id) : undefined);
+              report(message);
+            }}
+          />
+        </div>
+      )}
+      {active ? (
         <JournalCompose
           trash={
-            active && account && active.capture && active.capture.id > 0
+            !writing && account && active.capture && active.capture.id > 0
               ? () => changeTrash([...trash, active.id])
               : undefined
           }
-          key={active?.id || 'new'}
-          existing={rows.flatMap(r => r.capture && r.capture.userId === account && r.capture.id > 0 ? [r.capture] : [])}
+          key={active.id}
           save={save}
-          edit={edit}
-          remove={remove}
+          edit={writing ? undefined : edit}
+          remove={writing ? undefined : remove}
           item={active?.capture}
           photo={active?.photo}
           topics={grouped}
-          onDetail={() => active && onOpen(active.id)}
+          onDetail={writing ? undefined : () => onOpen(active.id)}
+          onResume={writing ? back : undefined}
           onSaved={(item, message) => {
             composeNew(false);
             show(item ? String(item.id) : undefined);
             report(message);
           }}
         />
-      ) : (
+      ) : writing ? null : (
         <>
           {(
             {

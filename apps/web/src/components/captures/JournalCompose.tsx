@@ -1,18 +1,25 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  digestHex,
   findDuplicate,
   type Duplicate,
   buildArchiveLinks,
   type CaptureItem,
   type AnalysisResult,
 } from '@scrave/shared';
-import { ArrowUpRight, Check } from 'lucide-react';
-import { draftResult, analyzeDraft, sourceLink } from '@/lib/journal-entry';
-import { saveSingleCaptureFile } from '@/lib/single-capture-flow';
-import { uploadCaptureFile } from '@/lib/capture-upload';
-import { MAX_UPLOAD_SIZE } from '@/lib/constants';
+import { ArrowUpRight, Check, ChevronDown, Link2, Tag } from 'lucide-react';
+import {
+  draftResult,
+  analyzeDraft,
+  sourceLink,
+  journalPatch,
+  primaryTopic,
+  type JournalPatch,
+} from '@/lib/journal-entry';
+import { photoDigest, reviewPhotos, writePhoto, type PickedPhoto } from '@/lib/journal-photos';
+import { publicPost } from '@/lib/public-post';
+import { MAX_BATCH_FILES } from '@/lib/constants';
+import { JournalPhotoGrid } from './JournalPhotoGrid';
 
 type Props = {
   trash?: () => void;
@@ -21,10 +28,12 @@ type Props = {
   item?: CaptureItem;
   photo?: string;
   save?: (result: AnalysisResult, imageUrl: string, enrich?: boolean) => Promise<CaptureItem>;
-  edit?: (id: number, patch: { title: string; summary: string }) => Promise<CaptureItem>;
+  edit?: (id: number, patch: JournalPatch) => Promise<CaptureItem>;
   remove?: (id: number) => Promise<boolean>;
   onSaved: (item: CaptureItem | undefined, message: string) => void;
-  onDetail: () => void;
+  onDetail?: () => void;
+  onInspect?: (id: number) => void;
+  onResume?: () => void;
 };
 export function JournalCompose({
   trash,
@@ -37,6 +46,8 @@ export function JournalCompose({
   remove,
   onSaved,
   onDetail,
+  onInspect,
+  onResume,
 }: Props) {
   const previewOnly = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview';
   const [mode, change] = useState<'edit' | 'read' | 'trash'>(item ? 'read' : 'edit');
@@ -78,51 +89,103 @@ export function JournalCompose({
       wait(false);
     }
   }
-  async function submit(data: FormData) {
+  const [batch, setBatch] = useState<PickedPhoto[]>([]);
+  const [link, setLink] = useState('');
+  const [memo, setMemo] = useState('');
+  const [canAppend, allowAppend] = useState(false);
+  const [progress, setProgress] = useState('');
+  const chosen = batch.filter((p) => p.selected && !p.saved);
+  const finished = batch.filter((p) => p.saved).length;
+  const failed = batch.some((p) => p.failed);
+  const multi = batch.length > 0;
+  async function choose(files: File[]) {
+    if (!files.length) return;
+    if (files.length === 1) {
+      setBatch([]);
+      pick(files[0]);
+      warn(undefined);
+      report('');
+      return;
+    }
+    await run(async () => {
+      const reviewed = await reviewPhotos(files, existing);
+      setBatch(reviewed);
+      pick(undefined);
+      warn(undefined);
+    });
+  }
+  async function submit(data: FormData, append = false) {
     const get = (key: string) => String(data.get(key) || '').trim();
-    const title = get('title'),
-      note = get('note');
-    if (item && edit) {
-      const changed = await edit(item.id, { title, summary: note });
+    const draft = {
+      file,
+      title: get('title'),
+      note: get('note'),
+      topic: get('topic'),
+      quote: data.has('quote'),
+      url: get('url'),
+    };
+    if (multi && save) {
+      if (!chosen.length) return;
+      const queue = batch.slice();
+      let total = finished;
+      try {
+        for (const [i, p] of queue.entries()) {
+          if (!p.selected || p.saved) continue;
+          setProgress(`${total + 1} / ${finished + chosen.length}장 저장 중…`);
+          try {
+            const result = draftResult({ ...draft, file: p.file, quote: false });
+            await writePhoto(p.file, p.digest, (path) => save(result, path, false));
+            total++;
+            queue[i] = { ...p, selected: false, saved: true, failed: false };
+          } catch {
+            queue[i] = { ...p, failed: true };
+          }
+          setBatch(queue.slice());
+        }
+      } finally {
+        setProgress('');
+      }
+      if (queue.some((p) => p.failed && p.selected))
+        throw Error(`${total}장 저장했어요. 저장하지 못한 사진을 다시 시도해 주세요.`);
+      onSaved(undefined, `사진 ${total}장을 저장했어요.`);
+      return;
+    }
+    const digest = file ? await photoDigest(file) : undefined;
+    const target = append ? duplicate?.item : item;
+    if (target && edit) {
+      const patch = journalPatch(target, draft, append);
+      const attach = file && !target.imageUrl ? file : undefined;
+      const changed = attach
+        ? await writePhoto(attach, digest, (path) => edit(target.id, { ...patch, imageUrl: path }))
+        : await edit(target.id, patch);
+      pick(undefined);
       change('read');
-      onSaved(changed, '수정했어요.');
+      onSaved(changed, append ? '기존 기록에 덧붙였어요.' : '수정했어요.');
       return;
     }
     if (!save) throw Error('저장하려면 로그인해 주세요.');
-    if (file && file.size > MAX_UPLOAD_SIZE) throw Error('5MB 이하의 사진을 골라 주세요.');
-    const draft = { file, title, note, topic: get('topic'), quote: data.has('quote'), url: get('url') };
-    const digest =
-      file && globalThis.crypto?.subtle
-        ? digestHex(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
-        : undefined;
     const match = findDuplicate(existing, draftResult(draft), digest);
     if (match && (match.item.id !== duplicate?.item.id || match.kind !== duplicate.kind)) {
+      const patch = journalPatch(match.item, draft, true);
+      allowAppend(
+        !!(
+          patch.summary !== match.item.summary ||
+          patch.tags ||
+          patch.links ||
+          (file && !match.item.imageUrl)
+        ),
+      );
       warn(match);
       return;
     }
-    const prepared = await analyzeDraft(draft, undefined, analyze);
+    const prepared = await analyzeDraft(draft, undefined, analyze, data.has('metadata'));
     const image = prepared.file;
-    let written: CaptureItem | undefined;
-    if (image) {
-      await saveSingleCaptureFile({
-        file: image,
-        imageUrl: '',
-        isGuest: false,
-        result: prepared.result,
-        uploadFile: (selected) => uploadCaptureFile(selected, digest),
-        onSave: async (result, path) => {
-          written = await save(result, path, analyze);
-        },
-        deleteUploadedFile: (path) =>
-          fetch('/api/upload', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ paths: [path] }),
-          }),
-      });
-    } else written = await save(prepared.result, '');
+    const written = image
+      ? await writePhoto(image, digest, (path) => save(prepared.result, path, analyze))
+      : await save(prepared.result, '');
     onSaved(written, prepared.notice || '내 기록에 저장했어요.');
   }
+
   const feedback = error && <p role="alert">{error}</p>;
   if (item && mode === 'trash')
     return (
@@ -193,9 +256,16 @@ export function JournalCompose({
             <ArrowUpRight size={16} />
           </a>
         ))}
-        <button className="related" onClick={onDetail}>
-          출처와 관련 정보 보기 <ArrowUpRight size={16} />
-        </button>
+        {onDetail && (
+          <button className="related" onClick={onDetail}>
+            출처와 관련 정보 보기 <ArrowUpRight size={16} />
+          </button>
+        )}
+        {onResume && (
+          <button className="related" onClick={onResume}>
+            작성으로 돌아가기
+          </button>
+        )}
         <div className="detailLine">
           {edit && item.id > 0 && <button onClick={() => change('edit')}>수정</button>}
           {remove && <button onClick={() => change('trash')}>삭제</button>}
@@ -221,7 +291,13 @@ export function JournalCompose({
         <span>내 기록</span>
       </div>
       <fieldset disabled={busy}>
-        {!item && (
+        {item && photo && (
+          <div className="photoChoice">
+            <img src={photo} alt={item.title} />
+            <small>기존 사진을 유지해요.</small>
+          </div>
+        )}
+        {!item?.imageUrl && (
           <div className="photoChoice">
             {preview && <img src={preview} alt="선택한 사진" />}
             <label>
@@ -231,8 +307,14 @@ export function JournalCompose({
                 </span>
               )}
               <span className="photoText">
-                <span>{file?.name || '사진 한 장 고르기'}</span>
-                <small>{file ? '다른 사진으로 바꾸기' : '사진 또는 스크린샷 · 최대 5MB'}</small>
+                <span>{multi ? '사진 ' + batch.length + '장' : file?.name || '사진 고르기'}</span>
+                <small>
+                  {file || multi
+                    ? '다시 고르기'
+                    : item
+                      ? '사진 한 장 · 최대 5MB'
+                      : `최대 ${MAX_BATCH_FILES}장 · 한 장에 5MB까지`}
+                </small>
               </span>
               <ArrowUpRight aria-hidden size={18} />
               <input
@@ -240,13 +322,19 @@ export function JournalCompose({
                 type="file"
                 key={file?.name || 'no-file'}
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => pick(e.target.files?.[0])}
+                multiple={!item}
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  e.target.value = '';
+                  void choose(files);
+                }}
               />
             </label>
-            {file && (
+            {(file || multi) && (
               <button
                 type="button"
                 onClick={() => {
+                  setBatch([]);
                   pick(undefined);
                   warn(undefined);
                 }}
@@ -256,55 +344,78 @@ export function JournalCompose({
             )}
           </div>
         )}
-        <label>
-          글이나 메모
-          <textarea
-            name="note"
-            defaultValue={item?.summary}
-            rows={3}
-            placeholder="다시 보고 싶은 이유를 적어 보세요."
-          />
-        </label>
+        {multi && <JournalPhotoGrid photos={batch} change={setBatch} />}
+        <textarea
+          aria-label="글이나 메모"
+          name="note"
+          defaultValue={item?.summary}
+          rows={item ? 5 : 3}
+          onChange={(e) => setMemo(e.target.value)}
+          placeholder={item ? '한마디 더 남기기' : '링크나 짧은 메모를 남겨도 좋아요'}
+        />
         {!item && (
-          <>
+          <details className="journalExtras">
+            <summary>
+              <Link2 size={17} /> {link.trim() ? '원문 링크' : '링크 따로 넣기'} <ChevronDown size={16} />
+            </summary>
+            <input
+              name="url"
+              type="url"
+              aria-label="원문 링크"
+              placeholder="링크 붙여넣기"
+              onChange={(e) => setLink(e.target.value)}
+            />
+          </details>
+        )}
+        {previewOnly && !item && !multi && publicPost(link.trim() || memo.trim()) && (
+          <label className="checkbox">
+            <input type="checkbox" name="metadata" defaultChecked />
+            {file ? '공개 글 가져오기' : '공개 글과 대표 사진 가져오기'}
+          </label>
+        )}
+        <details className="journalExtras" open={!!item}>
+          <summary>
+            <Tag size={16} /> {item ? '제목과 주제' : '제목과 주제 더하기'} <ChevronDown size={16} />
+          </summary>
+          <label>
+            제목
+            <input
+              name="title"
+              defaultValue={item?.title}
+              required={!!item}
+              placeholder="비워 두면 알아서 정해요"
+            />
+          </label>
+          <label>
+            주제
+            <input
+              name="topic"
+              defaultValue={item ? primaryTopic(item) : undefined}
+              list="book-topics"
+              placeholder="어디에 모아둘까요?"
+            />
+          </label>
+          <datalist id="book-topics">
+            {topics.map((topic) => (
+              <option key={topic} value={topic} />
+            ))}
+          </datalist>
+          {!item && !multi && !file && (
             <label className="checkbox">
               <input type="checkbox" name="quote" />
               문장 모음에 넣기
             </label>
-            <label>
-              원문 링크
-              <input name="url" type="url" placeholder="https://" />
-            </label>
-          </>
-        )}
-        <label>
-          제목
-          <input
-            name="title"
-            defaultValue={item?.title}
-            required={!!item}
-            placeholder="비워 두면 내용에서 가져와요."
-          />
-        </label>
-        {!item && (
+          )}
+          {!item && (previewOnly || multi) && (
+            <small>인공지능 분석 없이 사진과 메모를 내 계정에 저장해요.</small>
+          )}
+        </details>
+        {!item && !previewOnly && !multi && (
           <>
-            <label>
-              주제
-              <input name="topic" list="book-topics" placeholder="예를 들어 여행, 집과 가구" />
+            <label className="checkbox">
+              <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
+              사진·인스타그램·스레드 내용 분석
             </label>
-            <datalist id="book-topics">
-              {topics.map((topic) => (
-                <option key={topic} value={topic} />
-              ))}
-            </datalist>
-            {previewOnly ? (
-              <small>미리보기에서는 분석 없이 사진과 메모를 내 계정에 저장해요.</small>
-            ) : (
-              <label className="checkbox">
-                <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
-                사진·인스타그램·스레드 내용 분석
-              </label>
-            )}
             {analyze && <small>분석할 사진이나 공개 게시물은 Google Gemini로 보내요.</small>}
           </>
         )}
@@ -320,17 +431,54 @@ export function JournalCompose({
             </p>
             <strong>{duplicate.item.title}</strong>
             <small>{new Date(duplicate.item.createdAt).toLocaleDateString('ko-KR')}</small>
-            <button type="button" onClick={() => onSaved(duplicate.item, '기존 기록을 열었어요.')}>
+            <button
+              type="button"
+              onClick={() =>
+                onInspect ? onInspect(duplicate.item.id) : onSaved(duplicate.item, '기존 기록을 열었어요.')
+              }
+            >
               기존 기록 열기 <ArrowUpRight size={16} />
             </button>
+            {canAppend && edit && (!file || !duplicate.item.imageUrl || duplicate.kind === 'photo') && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+                  if (form) {
+                    const data = new FormData(form);
+                    void run(() => submit(data, true));
+                  }
+                }}
+              >
+                기존 기록에 덧붙이기
+              </button>
+            )}
+            {file && duplicate.item.imageUrl && duplicate.kind !== 'photo' && (
+              <small>원래 사진을 유지하려면 새 사진을 빼고 메모를 덧붙이거나 따로 저장해 주세요.</small>
+            )}
           </div>
         )}
-        <button type="submit">
-          {busy ? '저장 중…' : item ? '수정 저장' : duplicate ? '따로 저장' : '저장하기'}{' '}
+        <button type="submit" disabled={multi && !chosen.length}>
+          {busy
+            ? progress || '저장 중…'
+            : multi
+              ? chosen.length + (failed ? '장 다시 저장하기' : '장 저장하기')
+              : item
+                ? '수정 저장'
+                : duplicate
+                  ? '따로 저장'
+                  : '저장하기'}{' '}
           <Check size={16} />
         </button>
         {item && (
-          <button type="button" onClick={() => change('read')}>
+          <button
+            type="button"
+            onClick={() => {
+              pick(undefined);
+              report('');
+              change('read');
+            }}
+          >
             취소
           </button>
         )}

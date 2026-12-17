@@ -1,3 +1,32 @@
+/* Hallmark · Scrave · editorial · app · 보관함의 사진과 한 줄 메모 */
+:root {
+  --journal-sans: BookSans, SUIT, sans-serif;
+  --journal-serif: BookSerif, serif;
+  --journal-white: #ffffff;
+  --journal-ink: #211f1a;
+  --journal-night: #1b1c19;
+  --journal-dim: #514f47;
+  --journal-light: #c8c5bb;
+  --journal-line: color-mix(in srgb, var(--color-text-secondary) 21%, var(--journal-white));
+  --journal-wash: color-mix(in srgb, var(--color-text-secondary) 6%, var(--journal-white));
+  --journal-clay: #ac4326;
+  --journal-quote: #27241e;
+  --journal-accent: #a24126;
+  --journal-quote-meta: #555041;
+  --journal-accent-border: #b54829;
+  --journal-spine: #211f1a42;
+  --journal-cover-ink: #4a443a;
+  --journal-cover: #9e452c;
+  --journal-highlight: #f2d791;
+  --journal-alert: #9f4021;
+  --journal-backdrop: #151515;
+  --journal-photo-shadow: #1619150c;
+  --journal-muted-line: #211f1a22;
+  --journal-swatch-label: #3f3e36;
+  --journal-shadow: #211f1a0d;
+  --journal-action: #292a23;
+  --journal-print: #aaa595;
+}
 .scraveBook * {
   box-sizing: border-box;
   margin: 0;
@@ -5,13 +34,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 main:has(.scraveBook) {
-  background: #dfded6;
+  background: var(--journal-white);
 }
 .scraveBook {
-  color: #211f1a;
-  font:
-    300 13.5px/1.65 SUIT,
-    sans-serif;
+  font: 300 13.5px/1.65 var(--journal-sans);
   letter-spacing: -0.012em;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -19,11 +45,11 @@ main:has(.scraveBook) {
   -webkit-font-smoothing: antialiased;
 }
 .scraveBook {
-  --background: #f7f6f1;
-  --ink: #211f1a;
-  --sub: #635f55;
-  --rule: #cfcbbf;
-  --red: #ac4326;
+  --background: var(--journal-white);
+  --ink: var(--journal-ink);
+  --sub: var(--color-text-secondary);
+  --rule: var(--journal-line);
+  --red: var(--journal-clay);
   container-type: inline-size;
   max-width: 390px;
   padding: calc(12px + env(safe-area-inset-top)) clamp(17px, 5.6vw, 22px)
@@ -34,10 +60,10 @@ main:has(.scraveBook) {
   color: var(--ink);
 }
 .scraveBook.night {
-  --background: #1b1c19;
-  --ink: #faf6ec;
-  --sub: #c8c5bb;
-  --rule: #514f47;
+  --background: var(--journal-night);
+  --ink: var(--journal-white);
+  --sub: var(--journal-light);
+  --rule: var(--journal-dim);
 }
 .scraveBook button,
 .scraveBook select,
@@ -97,9 +123,7 @@ main:has(.scraveBook) {
 }
 .scraveBook b,
 .scraveBook h1 {
-  font:
-    300 31px/1 Newsreader,
-    serif;
+  font: 300 31px/1 var(--journal-serif);
   letter-spacing: -0.04em;
 }
 .scraveBook header {
@@ -217,13 +241,13 @@ main:has(.scraveBook) {
   gap: 0;
   background: var(--paper);
   padding: 14px 18px 12px;
-  color: #27241e;
+  color: var(--journal-quote);
   position: relative;
 }
 .scraveBook .quote b {
   display: block;
   font-size: 50px;
-  color: #a24126;
+  color: var(--journal-accent);
   height: 28px;
   margin-top: 2px;
   line-height: 1;
@@ -231,7 +255,7 @@ main:has(.scraveBook) {
 .scraveBook .quote small {
   justify-content: space-between;
   width: 100%;
-  color: #555041;
+  color: var(--journal-quote-meta);
 }
 .scraveBook .quote small span {
   display: flex;
@@ -249,7 +273,7 @@ main:has(.scraveBook) {
 .scraveBook .stroke:before {
   content: '';
   width: 105%;
-  border-top: 1px solid #b54829;
+  border-top: 1px solid var(--journal-accent-border);
   position: absolute;
   bottom: -2px;
   left: -1px;
@@ -332,7 +356,7 @@ main:has(.scraveBook) {
   padding: 15px 17px;
   gap: 21px;
   margin-bottom: 6px;
-  color: #211f1a;
+  color: var(--journal-ink);
   min-height: 89px;
 }
 .scraveBook .shelf b {
@@ -341,7 +365,7 @@ main:has(.scraveBook) {
 }
 .scraveBook .shelf span {
   flex: 1;
-  border-left: 1px solid #211f1a42;
+  border-left: 1px solid var(--journal-spine);
   padding-left: 19px;
 }
 .scraveBook .shelf strong {
@@ -349,7 +373,7 @@ main:has(.scraveBook) {
   font-size: 16px;
 }
 .scraveBook .shelf small {
-  color: #4a443a;
+  color: var(--journal-cover-ink);
 }
 .scraveBook .shelf svg {
   align-self: flex-start;
@@ -406,11 +430,11 @@ main:has(.scraveBook) {
   margin-left: auto;
 }
 .scraveBook .slip:nth-child(5n + 3) .quote {
-  background: #9e452c;
-  color: #fff4de;
+  background: var(--journal-cover);
+  color: var(--journal-white);
 }
 .scraveBook .slip:nth-child(5n + 3) small {
-  color: #f4e7cb;
+  color: var(--journal-white);
 }
 .scraveBook .links .entry {
   gap: 15px;
@@ -431,7 +455,7 @@ main:has(.scraveBook) {
   margin: 4px 0;
 }
 .scraveBook .links small {
-  color: #60594d;
+  color: var(--journal-quote-meta);
 }
 .scraveBook .detailLine,
 .scraveBook .related,
@@ -487,9 +511,7 @@ main:has(.scraveBook) {
   display: block;
 }
 .scraveBook .topic small:first-child {
-  font:
-    300 30px Newsreader,
-    serif;
+  font: 300 30px var(--journal-serif);
   letter-spacing: -0.045em;
   color: var(--ink);
 }
@@ -497,7 +519,7 @@ main:has(.scraveBook) {
   margin: 14px 0 1px;
 }
 .scraveBook a {
-  background: #e8e3d6;
+  background: var(--journal-wash);
   margin-top: 17px;
   padding: 14px 16px;
   justify-content: flex-start;
@@ -507,7 +529,7 @@ main:has(.scraveBook) {
   margin-left: auto;
 }
 .scraveBook mark {
-  background: #f2d791;
+  background: var(--journal-highlight);
   color: inherit;
 }
 .scraveBook .empty {
@@ -523,8 +545,8 @@ main:has(.scraveBook) {
   gap: 9px;
 }
 .scraveBook [role='alert'] {
-  color: #9f4021;
-  background: #f2e9db;
+  color: var(--journal-alert);
+  background: var(--journal-wash);
   padding: 10px;
 }
 @media (max-width: 355px) {
@@ -764,7 +786,7 @@ main:has(.scraveBook) {
   bottom: 8px;
   right: 8px;
   padding: 7px;
-  background: #f7f6f1;
+  background: var(--journal-white);
   width: 31px;
   height: 31px;
 }
@@ -773,7 +795,7 @@ main:has(.scraveBook) {
   inset: 0;
   height: 100%;
   width: 100%;
-  background: #151515;
+  background: var(--journal-backdrop);
   z-index: 5;
 }
 .scraveBook .zoom img {
@@ -796,7 +818,7 @@ main:has(.scraveBook) {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  color: #221f1a;
+  color: var(--journal-ink);
   min-width: 0;
 }
 .scraveBook .volume > span {
@@ -814,7 +836,7 @@ main:has(.scraveBook) {
 }
 .scraveBook .volume b {
   text-align: right;
-  font-family: SUIT, sans-serif;
+  font-family: var(--journal-sans);
   font-weight: 200;
   font-size: 16cqw;
   letter-spacing: -0.08em;
@@ -826,7 +848,7 @@ main:has(.scraveBook) {
   height: 31cqw;
 }
 .scraveBook .volume .sampleText {
-  background: #1619150c;
+  background: var(--journal-photo-shadow);
   justify-content: flex-end;
   text-align: right;
   align-items: end;
@@ -834,7 +856,7 @@ main:has(.scraveBook) {
   line-height: 1.5;
 }
 .scraveBook .volume:has(.sampleText) b {
-  border-bottom: 1px solid #211f1a22;
+  border-bottom: 1px solid var(--journal-muted-line);
 }
 .scraveBook .topicFeed {
   margin-top: 14px;
@@ -874,7 +896,7 @@ main:has(.scraveBook) {
   line-height: 1.7;
 }
 .scraveBook .wall .quote small {
-  color: #3f3e36;
+  color: var(--journal-swatch-label);
 }
 .scraveBook.night .bar button.sel {
   box-shadow: inset 0 -1px var(--ink);
@@ -1016,12 +1038,12 @@ main:has(.scraveBook) {
   font-display: swap;
 }
 .scraveBook {
-  font-family: BookSans, SUIT, sans-serif;
+  font-family: var(--journal-sans);
   max-width: 620px;
 }
 .scraveBook h1,
 .scraveBook b {
-  font-family: BookSerif, serif;
+  font-family: var(--journal-serif);
 }
 .scraveBook header button,
 .scraveBook header button:first-child:not(.logo) {
@@ -1031,7 +1053,7 @@ main:has(.scraveBook) {
 .scraveBook textarea {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #aaa595;
+  border: 1px solid var(--journal-line);
   padding: 10px;
   font-size: 16px;
   background: transparent;
@@ -1040,7 +1062,7 @@ main:has(.scraveBook) {
 .scraveBook .kinds {
   display: flex;
   padding: 4px;
-  background: #211f1a0d;
+  background: var(--journal-shadow);
   margin: 12px 0;
 }
 .scraveBook .kinds button {
@@ -1049,7 +1071,7 @@ main:has(.scraveBook) {
   justify-content: center;
 }
 .scraveBook .kinds [aria-checked='true'] {
-  background: #f7f6f1;
+  background: var(--journal-white);
 }
 .scraveBook .bookForm fieldset {
   display: grid;
@@ -1068,13 +1090,13 @@ main:has(.scraveBook) {
 .scraveBook .checkbox input {
   width: 19px;
   height: 19px;
-  accent-color: #292a23;
+  accent-color: var(--journal-action);
 }
 .scraveBook .bookForm button[type='submit'] {
   justify-content: center;
   min-height: 48px;
-  color: #f7f6f1;
-  background: #292a23;
+  color: var(--journal-white);
+  background: var(--journal-action);
   border-radius: 3px;
 }
 .scraveBook .bookForm .photoChoice {
@@ -1129,7 +1151,7 @@ main:has(.scraveBook) {
   display: grid;
   gap: 4px;
   padding: 14px;
-  background: #f2e9db;
+  background: var(--journal-wash);
   scroll-margin-bottom: 72px;
 }
 .scraveBook .duplicate p {
@@ -1203,14 +1225,14 @@ main:has(.scraveBook) {
   content: '';
   position: absolute;
   background: var(--red);
-  border: 4px solid white;
+  border: 4px solid var(--journal-white);
   border-bottom-width: 11px;
   width: 54px;
   height: 64px;
   left: 5px;
   top: 4px;
   transform: rotate(-13deg);
-  box-shadow: 0 2px 6px #211f1a0d;
+  box-shadow: 0 2px 6px var(--journal-shadow);
 }
 .scraveBook .photoPrint span {
   left: auto;
@@ -1218,10 +1240,9 @@ main:has(.scraveBook) {
   top: 7px;
   transform: rotate(9deg);
   background:
-    radial-gradient(ellipse 50px 32px at -3px 63px, #4a443a 99%, transparent 100%),
-    radial-gradient(ellipse 36px 25px at 43px 48px, #aaa595 99%, transparent 100%),
-    radial-gradient(circle 7.5px at 28px 15px, var(--red) 95%, transparent 100%),
-    #f2e9db;
+    radial-gradient(ellipse 50px 32px at -3px 63px, var(--journal-cover-ink) 99%, transparent 100%),
+    radial-gradient(ellipse 36px 25px at 43px 48px, var(--journal-print) 99%, transparent 100%),
+    radial-gradient(circle 7.5px at 28px 15px, var(--red) 95%, transparent 100%), var(--journal-wash);
 }
 .scraveBook .photoChoice label:focus-within {
   outline: 2px solid var(--ink);
@@ -1240,10 +1261,15 @@ main:has(.scraveBook) {
   gap: 8px;
 }
 .scraveBook .bookForm textarea {
-  height: 82px;
+  resize: vertical;
+  min-height: 110px;
+  border: 0;
+  padding: 12px 0;
+  line-height: 1.8;
+  scroll-margin-bottom: 84px;
 }
 .scraveBook .bookForm .checkbox {
-  min-height: 40px;
+  min-height: 44px;
 }
 .scraveBook .bookForm button[type='submit'] {
   position: sticky;
@@ -1252,4 +1278,149 @@ main:has(.scraveBook) {
 }
 .scraveBook .bookForm label:not(.photoChoice label) {
   gap: 3px;
+}
+
+.scraveBook .bookForm .checkbox[hidden] {
+  display: none;
+}
+.scraveBook .photoText,
+.scraveBook .pickGrid small {
+  overflow-wrap: anywhere;
+}
+.scraveBook .pickReview {
+  padding-block: 8px;
+}
+.scraveBook .pickReview small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.scraveBook .pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin-top: 12px;
+}
+.scraveBook .pickGrid label {
+  align-content: start;
+  cursor: pointer;
+}
+.scraveBook .pickGrid span {
+  position: relative;
+  aspect-ratio: 4/5;
+  background: var(--rule);
+}
+.scraveBook .pickGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.scraveBook .pickGrid span:has(input:not(:checked)) img {
+  opacity: 0.45;
+}
+.scraveBook .pickGrid input {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.scraveBook .pickGrid small {
+  white-space: normal;
+}
+.scraveBook .bookForm fieldset {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scraveBook .bookForm textarea:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -1px var(--sub);
+}
+.scraveBook .bookForm textarea::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+.scraveBook .bookForm .photoChoice {
+  border-block: 1px solid var(--rule);
+}
+.scraveBook .bookForm .photoChoice label {
+  border: 0;
+}
+.scraveBook .photoChoice button,
+.scraveBook .bookForm button[type='button'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+.scraveBook .journalExtras {
+  border-top: 1px solid var(--rule);
+}
+.scraveBook .journalExtras summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  color: var(--sub);
+  cursor: pointer;
+  list-style: none;
+}
+.scraveBook .journalExtras summary::-webkit-details-marker {
+  display: none;
+}
+.scraveBook .journalExtras summary svg:last-child {
+  margin-left: auto;
+}
+.scraveBook .journalExtras[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.scraveBook .journalExtras[open] {
+  padding-bottom: 12px;
+}
+.scraveBook .journalExtras label + label {
+  margin-top: 12px;
+}
+.scraveBook .bookForm .journalExtras input:not([type='checkbox']) {
+  background: var(--journal-wash);
+  border: none;
+  border-radius: 8px;
+}
+.scraveBook .bookForm button[type='submit'] {
+  margin-top: 16px;
+  border-radius: 10px;
+}
+.scraveBook .bookForm button:disabled {
+  color: var(--sub);
+  background: var(--journal-wash);
+  cursor: not-allowed;
+}
+.scraveBook .bookForm .checkbox {
+  min-height: 44px;
+  gap: 8px;
+}
+.scraveBook .bookForm .duplicate {
+  color: var(--ink);
+  margin-top: 14px;
+  border-radius: 10px;
+}
+.scraveBook .bookForm .duplicate button:last-child {
+  font-weight: 500;
+  color: var(--red);
+}
+.scraveBook .pickGrid label {
+  min-width: 0;
+}
+.scraveBook .pickGrid small:empty {
+  display: none;
+}
+.scraveBook .bookForm .pickGrid label {
+  gap: 4px;
+}
+.scraveBook .bookForm input,
+.scraveBook .bookForm summary {
+  scroll-margin-bottom: 84px;
+}
+.scraveBook h1 {
+  min-width: 0;
+  overflow-wrap: break-word;
 }

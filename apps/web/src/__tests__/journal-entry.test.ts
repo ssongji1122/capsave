@@ -31,10 +31,7 @@ it('글에서 링크와 태그를 꺼내고 단서 여러 개로 검색합니다
   expect(d.links).toContain('https://example.org/cafe');
   expect(d.tags).toContain('여행');
   expect(
-    searchJournal(
-      { ...SAMPLE_CAPTURES[0], ...d, places: [{ name: '바다', address: '안목' }] },
-      '안목 여행',
-    ),
+    searchJournal({ ...SAMPLE_CAPTURES[0], ...d, places: [{ name: '바다', address: '안목' }] }, '안목 여행'),
   ).toBe(true);
 });
 it('읽지 못한 소셜 게시물도 원문과 메모를 남깁니다', async () => {
@@ -66,4 +63,30 @@ it('사진 분석을 꺼도 원본 파일과 링크를 그대로 저장할 수 �
   expect(prepared.file).toBe(file);
   expect(prepared.result.summary).toBe('창가');
   expect(prepared.result.links).toEqual([input.url]);
+});
+it('사진과 주제를 바꿀 때 지정하지 않은 원문과 추출문은 덮어쓰지 않는다', async () => {
+  const query: any = {};
+  for (const key of ['from', 'update', 'eq', 'is', 'select']) query[key] = vi.fn(() => query);
+  query.single = vi.fn().mockResolvedValue({ data: { id: 5, links: [], tags: [], places: [] } });
+  await updateJournalEntry(query, 'owner', 5, {
+    title: '제목',
+    summary: '메모',
+    tags: ['산책'],
+    imageUrl: 'owner/1.png',
+  });
+  expect(query.update).toHaveBeenCalledWith({
+    title: '제목',
+    summary: '메모',
+    tags: ['산책'],
+    image_url: 'owner/1.png',
+  });
+});
+it('미리보기에서 링크를 읽지 못하면 주소와 메모만 저장한다', async () => {
+  const request = vi.fn().mockResolvedValue({ ok: false });
+  const input = { url: 'https://www.instagram.com/reel/ExampleTest/', note: '산책' };
+  const out = await analyzeDraft(input, request, false, true);
+  expect(request).toHaveBeenCalledWith('/api/analyze-link', expect.stringContaining('"metadataOnly":true'));
+  expect(out.result.links).toEqual([input.url]);
+  expect(out.result.summary).toBe(input.note);
+  expect(out.notice).toContain('원문');
 });
