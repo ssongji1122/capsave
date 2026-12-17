@@ -21,7 +21,9 @@ import {
   APP_NAME_KO,
   ARCHIVE_SECTIONS,
   ARCHIVE_SECTION_GUIDE,
-  LAUNCH_TAGLINE,
+  FIRST_SAVE_PROMPT,
+  ACCOUNT_PLAN_LINE,
+  TASTE_LINE,
   FREE_PLAN_LINE,
   getPlaceStatus,
   PLACE_STATUS_LABELS,
@@ -217,6 +219,7 @@ export function PersonalJournal({
     else onOpen(r.id);
   }
   const active = rows.find((r) => r.id === detail);
+  const activeSection = sections.find((s) => s.id === active?.section);
   useEffect(() => {
     const dialog = sheet.current;
     if (!dialog) return;
@@ -440,16 +443,16 @@ export function PersonalJournal({
           ) : (
             <section className="firstRecord">
               <small>{APP_NAME_KO}</small>
-              <h2>{LAUNCH_TAGLINE}</h2>
+              <h2>{FIRST_SAVE_PROMPT}</h2>
               <p>
                 {account
-                  ? '스크린샷을 고르거나 링크와 메모를 붙여 넣어 보세요.'
+                  ? '사진에서 캡처를 고르거나 링크와 메모를 남겨 보세요. 저장한 기록은 주제별로 모이고, 기억나는 말로 찾을 수 있어요.'
                   : '스크린샷을 올리거나 붙여 넣어 보세요.'}
               </p>
               <button onClick={onAdd}>
                 첫 기록 남기기 <ArrowUpRight size={16} />
               </button>
-              <small>{FREE_PLAN_LINE}</small>
+              <small>{account ? ACCOUNT_PLAN_LINE : FREE_PLAN_LINE}</small>
             </section>
           ))}
         {days.map((d, i) => (
@@ -570,7 +573,7 @@ export function PersonalJournal({
         {rr.length ? (
           <div className="journalGrid">{rr.map((r, i) => quote(r, false, i))}</div>
         ) : (
-          empty('마음에 남은 한 문장을 적어 보세요.')
+          empty('글을 저장할 때 ‘문장 모음에 넣기’를 고르면 여기에 모여요.')
         )}
       </>
     );
@@ -681,7 +684,7 @@ export function PersonalJournal({
         {wall.length ? (
           <div className={wide || !plain || !pics.length ? 'wall' : 'wall three'}>{wall}</div>
         ) : (
-          empty('사진이나 문장을 모아 보세요.')
+          empty('사진과 마음에 남은 문장을 함께 볼 수 있어요.')
         )}
         {pictures.length > 0 && filter()}
       </>
@@ -700,7 +703,7 @@ export function PersonalJournal({
       <>
         {section('Palette', '사진 ' + pictures.length + '장')}
         {!pictures.length ? (
-          empty('사진을 저장하면 색이 모여요.')
+          empty('사진을 저장하면 사진 속 색이 모여 내 팔레트가 돼요.')
         ) : (
           <>
             {groups.length > 0 && (
@@ -722,7 +725,7 @@ export function PersonalJournal({
               </div>
             )}
             <div className="albumBar">
-              <span aria-live="polite">{selected ? selected.label + ' 계열' : '전체 사진'}</span>
+              <span aria-live="polite">{selected ? selected.label + ' 계열' : TASTE_LINE}</span>
               {selected && (
                 <button className="clear" onClick={() => choose('')}>
                   전체 보기
@@ -779,7 +782,7 @@ export function PersonalJournal({
           autoFocus
           type="search"
           aria-label="검색어"
-          placeholder="제목, 메모, 장소, 출처 검색"
+          placeholder="기억나는 단어나 앱 이름으로 찾기"
           value={keyword}
           onChange={(e) => query(e.target.value)}
         />
@@ -795,7 +798,9 @@ export function PersonalJournal({
           rr.map((r) => entry(r, true, s))
         ) : (
           <div className="empty">
-            다른 단어로 찾아보세요.<button onClick={() => visit('search')}>검색 초기화</button>
+            다른 단어로 찾거나 주제로 둘러보세요.
+            <button onClick={() => visit('search')}>검색 초기화</button>
+            <button onClick={() => visit('topics')}>주제 보기</button>
           </div>
         )}
       </>
@@ -881,6 +886,11 @@ export function PersonalJournal({
           item={active?.capture}
           photo={active?.photo}
           topics={grouped}
+          sectionLink={
+            !writing && activeSection
+              ? { label: activeSection.label, open: () => visit('section', activeSection.id) }
+              : undefined
+          }
           onDetail={writing ? undefined : () => onOpen(active.id)}
           onResume={writing ? back : undefined}
           onSaved={(item, message) => {

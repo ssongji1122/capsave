@@ -21,13 +21,14 @@ describe('출시 첫 화면 문구', () => {
   });
 
   it('첫 문장은 쓰는 장면을 말합니다', () => {
-    expect(LAUNCH_TAGLINE).toBe('인스타에서 저장한 맛집·카페, 지도 한 장에 모아 드려요');
+    expect(LAUNCH_TAGLINE).toBe('여기저기 저장한 것들, 한곳에.');
     expect(LAUNCH_TAGLINE).not.toContain('오거나이저');
   });
 
   it('넣는 방법을 한 줄로 말합니다', () => {
     expect(INPUT_METHODS_LINE).toContain('스크린샷');
     expect(INPUT_METHODS_LINE).toContain('링크');
+    expect(INPUT_METHODS_LINE).toContain('메모');
     expect(MOBILE_INPUT_METHODS_LINE).toContain('스크린샷');
     expect(MOBILE_INPUT_METHODS_LINE).toContain('링크');
   });

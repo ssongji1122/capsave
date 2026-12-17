@@ -14,8 +14,8 @@ test.describe('랜딩 페이지', () => {
   });
 
   test('히어로 — 메인 카피', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: '인스타에서 저장한 맛집·카페, 지도 한 장에 모아 드려요' })).toBeVisible();
-    await expect(page.getByText('SNS, 지도, 블로그 캡처를 선택하면 장소와 텍스트로 정리합니다.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '여기저기 저장한 것들, 한곳에.' })).toBeVisible();
+    await expect(page.getByText('사진에서 글과 장소를 찾아 정리해요.')).toBeVisible();
   });
 
   test('업로드존 — 드래그앤드롭 영역', async ({ page }) => {

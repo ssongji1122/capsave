@@ -67,6 +67,13 @@
 .welcomePicker {
   margin: 28px 0 12px;
 }
+.welcomeStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 19px;
+}
+.welcomeStart,
 .welcomePicker [role='button'] {
   background: #fff;
   border: solid #dadcd7;

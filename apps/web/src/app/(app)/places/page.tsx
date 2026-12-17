@@ -76,7 +76,7 @@ export default function PlacesPage() {
           onDelete={handleDelete}
           emptyIcon={<MapPin size={40} className="text-place-accent" />}
           emptyTitle="저장된 장소가 없습니다"
-          emptySubtitle={'맛집, 카페, 여행지 스크린샷을 캡처하면\n자동으로 여기에 정리됩니다'}
+          emptySubtitle={'저장한 기록에서 찾은 장소를\n여기서 한눈에 볼 수 있어요.'}
         />
       )}
     </div>

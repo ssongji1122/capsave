@@ -152,5 +152,5 @@ export type { Duplicate } from './utils/capture-duplicate';
 // 출시 전 고객 반응(2026-12-17) 반영
 export { getPlaceStatus, summarizePlaceStatuses, correctPlace, PLACE_STATUS_LABELS, PLACE_STATUS_HINTS, type PlaceStatus, type PlaceCorrection } from './utils/place-status';
 export { getEventEndDate, isEventEnded, type EventPeriodCapture } from './utils/event-period';
-export { APP_NAME, APP_NAME_KO, GUEST_DAILY_ANALYSES, LAUNCH_TAGLINE, INPUT_METHODS_LINE, PHOTO_PRIVACY_LINE, PHOTO_ACCESS_LINE, FREE_PLAN_LINE, FREE_PLAN_FULL_LINE, WEB_GUEST_PHOTO_LINE, WEB_ACCOUNT_PHOTO_LINE, MOBILE_INPUT_METHODS_LINE } from './utils/launch-copy';
+export { APP_NAME, APP_NAME_KO, GUEST_DAILY_ANALYSES, LAUNCH_TAGLINE, ARCHIVE_PROMISE, FIRST_SAVE_PROMPT, TASTE_LINE, ACCOUNT_PLAN_LINE, INPUT_METHODS_LINE, PHOTO_PRIVACY_LINE, PHOTO_ACCESS_LINE, FREE_PLAN_LINE, FREE_PLAN_FULL_LINE, WEB_GUEST_PHOTO_LINE, WEB_ACCOUNT_PHOTO_LINE, MOBILE_INPUT_METHODS_LINE } from './utils/launch-copy';
 export { buildPlaceListGuide, buildPlaceListSlug, collectConfirmedPlaces, distanceMeters, formatDistance, nearbySavedPlaces, PLACE_LIST_MIN, PLACE_LIST_MAX, NEARBY_DEFAULT_RADIUS_KM, type ConfirmedPlace, type PlaceListCapture } from './utils/place-list';

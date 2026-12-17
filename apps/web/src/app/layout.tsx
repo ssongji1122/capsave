@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { APP_NAME, APP_NAME_KO, LAUNCH_TAGLINE } from '@scrave/shared';
+import { APP_NAME, APP_NAME_KO, ARCHIVE_PROMISE, LAUNCH_TAGLINE } from '@scrave/shared';
 import { SITE_ORIGIN } from '@/lib/site-config';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: `${APP_NAME} ${APP_NAME_KO} — ${LAUNCH_TAGLINE}`,
-  description: LAUNCH_TAGLINE,
+  description: ARCHIVE_PROMISE,
   appleWebApp: { capable: true, title: 'Scrave', statusBarStyle: 'default' },
 };
 

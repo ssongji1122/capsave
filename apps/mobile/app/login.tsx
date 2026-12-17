@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
 import { useColorScheme } from '@/components/useColorScheme';
 import { Colors } from '@/constants/Colors';
-import { APP_NAME_KO, FREE_PLAN_LINE, LAUNCH_TAGLINE } from '@scrave/shared';
+import { APP_NAME_KO, ACCOUNT_PLAN_LINE, LAUNCH_TAGLINE } from '@scrave/shared';
 
 export default function LoginScreen() {
   const { signInWithGoogle, devSkipLogin } = useAuth();
@@ -28,7 +28,7 @@ export default function LoginScreen() {
           Scrave <Text style={[styles.titleKo, { color: colors.textSecondary }]}>{APP_NAME_KO}</Text>
         </Text>
         <Text style={[styles.subtitle, { color: colors.text }]}>{LAUNCH_TAGLINE}</Text>
-        <Text style={[styles.freePlan, { color: colors.textSecondary }]}>{FREE_PLAN_LINE}</Text>
+        <Text style={[styles.freePlan, { color: colors.textSecondary }]}>{ACCOUNT_PLAN_LINE}</Text>
 
         <TouchableOpacity
           style={[styles.googleButton, { backgroundColor: colors.text }]}

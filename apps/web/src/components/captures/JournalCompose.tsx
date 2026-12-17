@@ -36,6 +36,7 @@ type Props = {
   edit?: (id: number, patch: JournalPatch) => Promise<CaptureItem>;
   remove?: (id: number) => Promise<boolean>;
   onSaved: (item: CaptureItem | undefined, message: string) => void;
+  sectionLink?: { label: string; open: () => void };
   onDetail?: () => void;
   onInspect?: (id: number) => void;
   onResume?: () => void;
@@ -52,6 +53,7 @@ export function JournalCompose({
   edit,
   remove,
   onSaved,
+  sectionLink,
   onDetail,
   onInspect,
   onResume,
@@ -274,6 +276,11 @@ export function JournalCompose({
             <ArrowUpRight size={16} />
           </a>
         ))}
+        {sectionLink && (
+          <button className="related" onClick={sectionLink.open}>
+            {sectionLink.label} 모아보기 <ArrowUpRight size={16} />
+          </button>
+        )}
         {onDetail && (
           <button className="related" onClick={onDetail}>
             출처와 관련 정보 보기 <ArrowUpRight size={16} />
@@ -408,7 +415,7 @@ export function JournalCompose({
               name="topic"
               defaultValue={item ? primaryTopic(item) : undefined}
               list="book-topics"
-              placeholder="어디에 모아둘까요?"
+              placeholder="따로 모으고 싶을 때만 적어요"
             />
           </label>
           <datalist id="book-topics">
@@ -426,7 +433,7 @@ export function JournalCompose({
         {!item && (
           <small id="photo-privacy">
             {previewOnly || multi
-              ? '고른 사진만 읽고, 인공지능 분석 없이 사진과 메모를 내 계정에 저장해요.'
+              ? '고른 사진만 내 계정에 저장해요. 사진 속 글은 읽지 않으니, 나중에 찾을 단어가 있다면 메모에 남겨 보세요.'
               : analyze
                 ? '고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요.'
                 : '고른 사진만 내 계정에 저장해요. 내용은 분석하지 않아요.'}

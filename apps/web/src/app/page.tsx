@@ -9,10 +9,11 @@ import { UploadZone } from '@/components/upload/UploadZone';
 import { AnalyzeModal } from '@/components/upload/AnalyzeModal';
 import { BatchAnalyzeModal } from '@/components/upload/BatchAnalyzeModal';
 import { CaptureList } from '@/components/captures/CaptureList';
-import { APP_NAME_KO, ARCHIVE_SECTION_GUIDE, FREE_PLAN_FULL_LINE, FREE_PLAN_LINE, INPUT_METHODS_LINE, LAUNCH_TAGLINE, WEB_GUEST_PHOTO_LINE } from '@scrave/shared';
-import { Archive, Camera, FileText, Map, MapPin, Sparkles } from 'lucide-react';
+import { APP_NAME_KO, ACCOUNT_PLAN_LINE, ARCHIVE_PROMISE, ARCHIVE_SECTION_GUIDE, FREE_PLAN_FULL_LINE, FREE_PLAN_LINE, INPUT_METHODS_LINE, LAUNCH_TAGLINE, WEB_GUEST_PHOTO_LINE } from '@scrave/shared';
+import { Archive, ArrowUpRight, Camera, FileText, Map, MapPin, Sparkles } from 'lucide-react';
 
 function LandingContent() {
+  const preview = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview';
   const { guestCaptures, remainingSlots, isGuestFull, addCapture, deleteCapture } = useGuestCaptures();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [batchFiles, setBatchFiles] = useState<File[] | null>(null);
@@ -84,27 +85,34 @@ function LandingContent() {
         <section>
           <div className="welcomeIntro">
             <h2>{LAUNCH_TAGLINE}</h2>
-            <p>{INPUT_METHODS_LINE}</p>
+            <p>{preview ? ARCHIVE_PROMISE : INPUT_METHODS_LINE}</p>
             <div className="welcomePicker">
-              <UploadZone
-                onImageSelected={handleFileSelected}
-                onMultipleSelected={handleMultipleFiles}
-                multiple
-                photoNotice={WEB_GUEST_PHOTO_LINE}
-              />
+              {preview ? (
+                <Link href="/login?next=%2Fdashboard" className="welcomeStart">
+                  로그인하고 모으기 <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
+              ) : (
+                <UploadZone
+                  onImageSelected={handleFileSelected}
+                  onMultipleSelected={handleMultipleFiles}
+                  multiple
+                  photoNotice={WEB_GUEST_PHOTO_LINE}
+                />
+              )}
             </div>
           </div>
 
           <aside className="welcomePlan">
+            {preview && <p>사진 앱에서 원하는 캡처를 직접 골라요. 링크나 글만 저장해도 돼요.</p>}
             <details>
-              <summary>{FREE_PLAN_LINE}</summary>
+              <summary>{preview ? ACCOUNT_PLAN_LINE : FREE_PLAN_LINE}</summary>
               <p>{FREE_PLAN_FULL_LINE}</p>
             </details>
-            <div className="welcomeLimit">
+            {!preview && <div className="welcomeLimit">
               <span>{isGuestFull ? '이 브라우저 보관 한도 도달' : `이 브라우저에 ${remainingSlots}개 더 보관`}</span>
               <span>{usedSlots} / 3</span>
-            </div>
-            {isGuestFull && <Link href="/login">로그인하고 계속 저장</Link>}
+            </div>}
+            {!preview && isGuestFull && <Link href="/login">로그인하고 계속 저장</Link>}
             {visibleCount > 0 && (
             <div className="divide-y divide-border">
               {filterStats.map(({ key, label, value, icon: Icon, tone, surface }) => (
@@ -161,7 +169,7 @@ function LandingContent() {
         ) : (
           <details className="welcomeGuide">
             <summary>저장한 기록은 어디에서 보나요?</summary>
-            <p>맛집과 카페는 갈 곳에서 보거나 지도에서 찾을 수 있어요.</p>
+            <p>로그인하면 기록에 날짜순으로 쌓여요. 주제에서 관련 기록을 모아 보고, 링크는 원문으로 바로 열 수 있어요.</p>
             <p>{ARCHIVE_SECTION_GUIDE}</p>
           </details>
         )}

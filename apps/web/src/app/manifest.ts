@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { APP_NAME, APP_NAME_KO, LAUNCH_TAGLINE } from '@scrave/shared';
+import { APP_NAME, APP_NAME_KO, ARCHIVE_PROMISE } from '@scrave/shared';
 
 const APP_BACKGROUND = '#FFFFFF';
 
@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${APP_NAME} ${APP_NAME_KO}`,
     short_name: 'Scrave',
-    description: LAUNCH_TAGLINE,
+    description: ARCHIVE_PROMISE,
     lang: 'ko',
     start_url: '/dashboard',
     scope: '/',

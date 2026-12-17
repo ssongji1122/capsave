@@ -84,9 +84,22 @@ export function draftResult(input: Draft, observed?: AnalysisResult): AnalysisRe
     tags,
   };
 }
+const sourceNames: Record<string, string> = {
+  instagram: '인스타그램',
+  threads: '스레드',
+  youtube: '유튜브',
+  naver: '네이버',
+  google: '구글',
+};
+
 export function searchJournal(item: CaptureItem, query: string) {
+  const source = [item.source, sourceNames[item.source], item.sourceAccountId];
+  for (const link of item.links) {
+    const post = publicPost(link);
+    if (post) source.push(sourceNames[post.source]);
+  }
   return (
-    filterCapturesByArchiveQuery([{ ...item, source: [item.source, item.sourceAccountId].join(' ') }], query)
+    filterCapturesByArchiveQuery([{ ...item, source: source.join(' ') }], query)
       .length > 0
   );
 }

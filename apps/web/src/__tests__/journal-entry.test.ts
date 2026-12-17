@@ -5,6 +5,8 @@ it('서로 다른 릴스를 구분하고 메모, 주제, 원본과 추출 정보
   const url = 'https://www.instagram.com/reel/ExampleTest/';
   const entry = draftResult({ url, note: '친구가 추천한 카페', topic: '여행' });
   expect(entry.title).toContain('ExampleTest');
+  expect(searchJournal({ ...SAMPLE_CAPTURES[0], ...entry }, '인스타 친구')).toBe(true);
+  expect(searchJournal({ ...SAMPLE_CAPTURES[0], ...entry }, '유튜브 친구')).toBe(false);
   expect(entry.title).not.toEqual(draftResult({ url: 'https://www.instagram.com/reel/other/' }).title);
   expect(entry.links[0]).toBe(url);
   expect(entry.tags).toContain('여행');

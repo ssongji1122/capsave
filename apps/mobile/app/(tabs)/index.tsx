@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { CaptureItem } from '@/services/database';
-import { ARCHIVE_SECTIONS, ARCHIVE_SECTION_GUIDE, MOBILE_INPUT_METHODS_LINE, classifyArchiveCapture, type ArchiveSection, CAPTURE_SORT_OPTIONS, sortCaptures, relatedCaptures, type CaptureSort } from '@scrave/shared';
+import { ARCHIVE_SECTIONS, FIRST_SAVE_PROMPT, ARCHIVE_SECTION_GUIDE, MOBILE_INPUT_METHODS_LINE, classifyArchiveCapture, type ArchiveSection, CAPTURE_SORT_OPTIONS, sortCaptures, relatedCaptures, type CaptureSort } from '@scrave/shared';
 import { ArchiveIllustration } from '@/components/ArchiveIllustration';
 import { CategoryShape } from '@/components/CategoryShape';
 import { CaptureCard } from '@/components/CaptureCard';
@@ -94,10 +94,10 @@ export default function HomeScreen() {
         <ArchiveIllustration kind="add" size={96} />
       </View>
       <Text style={[styles.emptyTitle, { color: colors.text }]}>
-        {allCaptures.length ? '조건에 맞는 캡처가 없습니다' : '첫 캡처를 추가합니다'}
+        {allCaptures.length ? '조건에 맞는 캡처가 없습니다' : FIRST_SAVE_PROMPT}
       </Text>
       <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-        {allCaptures.length ? '검색어나 분류를 바꾸면 다른 캡처를 확인할 수 있습니다.' : '스크린샷을 선택하면 내용을 분석해 정리합니다.'}
+        {allCaptures.length ? '검색어나 분류를 바꾸면 다른 캡처를 확인할 수 있습니다.' : '다시 보고 싶은 화면을 골라 주세요. 글과 장소를 찾아 정리해요.'}
       </Text>
       <TouchableOpacity
         style={[styles.emptyButton, { backgroundColor: colors.primary }]}

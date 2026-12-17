@@ -233,7 +233,7 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
       </div>
       <p className="text-lg font-bold text-text-primary">스크린샷 추가</p>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-secondary">
-        SNS, 지도, 블로그 캡처를 선택하면 장소와 텍스트로 정리합니다.
+        사진에서 글과 장소를 찾아 정리해요.
       </p>
       <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-text-tertiary">{photoNotice}</p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-text-tertiary">

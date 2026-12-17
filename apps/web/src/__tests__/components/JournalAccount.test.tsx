@@ -62,7 +62,7 @@ it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 
     expect(screen.getByLabelText('사진이나 스크린샷')).toBeTruthy();
     expect(screen.getByText('사진 고르기')).toBeTruthy();
     expect((screen.getByLabelText('사진이나 스크린샷') as HTMLInputElement).multiple).toBe(true);
-    expect(screen.getByText(/분석 없이 사진과 메모/)).toBeTruthy();
+    expect(screen.getByText(/사진 속 글은 읽지 않으니/)).toBeTruthy();
     expect(screen.queryByText(/사진·인스타그램·스레드 내용 분석/)).toBeNull();
   } finally {
     vi.unstubAllEnvs();
