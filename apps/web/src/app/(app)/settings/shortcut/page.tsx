@@ -5,6 +5,12 @@ import { useCaptures } from '@/contexts/CapturesContext';
 import { ShortcutSetup } from '@/components/captures/ShortcutSetup';
 import { shortcutConnection } from '@/lib/shortcut-connection';
 
+const templateURL = process.env.NEXT_PUBLIC_SCRAVE_SHORTCUT_URL;
+const template =
+  templateURL && /^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/.test(templateURL)
+    ? templateURL
+    : undefined;
+
 export default function ShortcutPage() {
   const { accountId, isAuthReady } = useCaptures();
   const api = useMemo(() => (accountId ? shortcutConnection(accountId) : null), [accountId]);
@@ -20,5 +26,5 @@ export default function ShortcutPage() {
         로그인하고 연결하기
       </a>
     );
-  return <ShortcutSetup key={accountId} api={api} />;
+  return <ShortcutSetup key={accountId} api={api} template={template} />;
 }
