@@ -32,7 +32,7 @@ export const TIMESTAMP_ONLY_ADDRESS = /^\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T]\d{1
 const TRAVEL = /여행\s*(준비|계획|일정)|항공권|탑승권|항공편|여정|(?:공항|여객)\s*터미널|제?\s*\d+\s*터미널|체크인|호텔\s*예약|숙소\s*예약|boarding|itinerary|flight\s*\d|\b[A-Z0-9]{2}\d{3,4}\b/i;
 const RESERVATION = /예약(?:이)?\s*(?:확정|완료)|예약\s*확인서|예약\s*번호|예매\s*(?:완료|확인|번호)|입장권|모바일\s*티켓|(?:booking|reservation)\s*confirmed/i;
 // 카페 소개글의 「인테리어가 예쁜」 같은 말은 장소로 두고, 장소가 없는 캡처만 물건·인테리어로 보냅니다.
-const INTERIOR = /인테리어|가구|소파|수납|러그|커튼|조명\s*(?:배치|추천)|오늘의\s*집|홈\s*스타일링|룸\s*투어/i;
+const INTERIOR = /인테리어|가구|소파|수납|(?:^|[^플])러그|커튼|조명\s*(?:배치|추천)|오늘의\s*집|홈\s*스타일링|룸\s*투어/i;
 const SHOPPING = /장바구니|구매|구입|상품|배송|최저가|가격\s*비교|옵션|쿠팡|\bproducts?\b|\bshopping\b|add to cart/i;
 const PRIVATE_LABEL = /예약\s*번호|주문\s*번호|승객|여권|연락처|전화번호|카드번호|confirmation|booking\s*(id|ref)/i;
 const MAX_QUERY_LENGTH = 100;

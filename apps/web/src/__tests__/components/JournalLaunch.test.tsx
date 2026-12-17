@@ -94,3 +94,11 @@ it('상세에서 같은 분류로 이동해 저장한 기록을 다시 찾는다
   expect(screen.getByRole('region', { name: '장소 목록 도구' })).toBeTruthy();
   expect(screen.getByRole('button', { name: items[0].title })).toBeTruthy();
 });
+
+it('메모가 있어도 검색한 단어가 나온 사진 속 문장을 보여 준다', () => {
+  const capture = { ...items[0].capture, extractedText: '디자인 플러그인\n설치는 터미널에 한 줄씩 붙여넣기' };
+  render(<PersonalJournal {...props} items={[{ ...items[0], capture }]} />);
+  click('검색');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '터미널 디자인' } });
+  expect(screen.getByRole('button', { name: items[0].title }).querySelector('mark')?.textContent).toBe('터미널');
+});

@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   findDuplicate,
+  classifyArchiveCapture,
+  ARCHIVE_SECTIONS,
   FREE_PLAN_FULL_LINE,
   type Duplicate,
   buildArchiveLinks,
@@ -19,6 +21,8 @@ import {
   type JournalPatch,
 } from '@/lib/journal-entry';
 import { photoDigest, reviewPhotos, writePhoto, type PickedPhoto } from '@/lib/journal-photos';
+import { createPhotoReader } from '@/lib/photo-reader';
+import { applyReading } from '@/lib/journal-ocr';
 import { publicPost } from '@/lib/public-post';
 import { MAX_BATCH_FILES } from '@/lib/constants';
 import { JournalPhotoGrid } from './JournalPhotoGrid';
@@ -71,6 +75,18 @@ export function JournalCompose({
     if (duplicate) choice.current?.scrollIntoView?.({ block: 'center' });
   }, [duplicate]);
   const lock = useRef(false);
+  const reader = useRef<ReturnType<typeof createPhotoReader> | undefined>(undefined);
+  const [readText, setReadText] = useState(true);
+  const local = previewOnly && !item && readText;
+  async function readPhoto(original: AnalysisResult, selected: File) {
+    if (!local) return original;
+    reader.current ??= createPhotoReader();
+    try {
+      return applyReading(original, await reader.current.read(selected), selected);
+    } catch {
+      return original;
+    }
+  }
   useEffect(() => {
     if (!file) {
       show('');
@@ -94,6 +110,9 @@ export function JournalCompose({
           : '저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.',
       );
     } finally {
+      reader.current?.close();
+      reader.current = undefined;
+      setProgress('');
       lock.current = false;
       wait(false);
     }
@@ -146,13 +165,18 @@ export function JournalCompose({
       if (!chosen.length) return;
       const queue = batch.slice();
       let total = finished;
+      let unread = 0;
       try {
         for (const [i, p] of queue.entries()) {
           if (!p.selected || p.saved) continue;
-          setProgress(`${total + 1} / ${finished + chosen.length}장 저장 중…`);
+          const position = `${total + 1} / ${finished + chosen.length}장`;
+          setProgress(position + (local ? ' · 글 읽는 중…' : ' 저장 중…'));
           try {
-            const result = draftResult({ ...draft, file: p.file, quote: false });
+            const original = draftResult({ ...draft, file: p.file, quote: false });
+            const result = await readPhoto(original, p.file);
+            setProgress(position + ' 저장 중…');
             await writePhoto(p.file, p.digest, (path) => save(result, path, false));
+            if (local && result === original) unread++;
             total++;
             queue[i] = { ...p, selected: false, saved: true, failed: false };
           } catch {
@@ -165,7 +189,10 @@ export function JournalCompose({
       }
       if (queue.some((p) => p.failed && p.selected))
         throw Error(`${total}장 저장했어요. 저장하지 못한 사진을 다시 시도해 주세요.`);
-      onSaved(undefined, `사진 ${total}장을 저장했어요.`);
+      onSaved(
+        undefined,
+        `사진 ${total}장을 저장했어요.` + (unread ? ` ${unread}장에서는 글을 읽지 못했어요.` : ''),
+      );
       return;
     }
     const digest = file ? await photoDigest(file) : undefined;
@@ -198,10 +225,23 @@ export function JournalCompose({
     }
     const prepared = await analyzeDraft(draft, undefined, analyze, data.has('metadata'));
     const image = prepared.file;
+    let result = prepared.result;
+    let notice = prepared.notice;
+    if (file && local) {
+      setProgress('사진 속 글을 읽고 있어요…');
+      result = await readPhoto(prepared.result, file);
+      const section = ARCHIVE_SECTIONS.find((s) => s.id === classifyArchiveCapture(result));
+      const message =
+        result === prepared.result
+          ? '글을 읽지 못해 사진을 그대로 저장했어요.'
+          : `사진 속 글을 읽고 ‘${section?.label}’에 모았어요.`;
+      notice = [notice, message].filter(Boolean).join(' ');
+      setProgress('저장 중…');
+    }
     const written = image
-      ? await writePhoto(image, digest, (path) => save(prepared.result, path, analyze))
-      : await save(prepared.result, '');
-    onSaved(written, prepared.notice || '내 기록에 저장했어요.');
+      ? await writePhoto(image, digest, (path) => save(result, path, analyze))
+      : await save(result, '');
+    onSaved(written, notice || '내 기록에 저장했어요.');
   }
 
   const feedback = error && <p role="alert">{error}</p>;
@@ -432,12 +472,20 @@ export function JournalCompose({
         </details>
         {!item && (
           <small id="photo-privacy">
-            {previewOnly || multi
-              ? '고른 사진만 내 계정에 저장해요. 사진 속 글은 읽지 않으니, 나중에 찾을 단어가 있다면 메모에 남겨 보세요.'
-              : analyze
-                ? '고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요.'
-                : '고른 사진만 내 계정에 저장해요. 내용은 분석하지 않아요.'}
+            {local
+              ? '저장할 때 이 기기에서 사진 속 글을 읽고 주제별로 모아요. 사진과 읽은 글은 내 계정에 저장해요.'
+              : previewOnly || multi
+                ? '사진 속 글을 읽지 않고 고른 사진과 메모를 내 계정에 저장해요.'
+                : analyze
+                  ? '고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요.'
+                  : '고른 사진만 내 계정에 저장해요. 내용은 분석하지 않아요.'}
           </small>
+        )}
+        {!item && previewOnly && (file || multi) && (
+          <label className="checkbox">
+            <input type="checkbox" checked={readText} onChange={(e) => setReadText(e.target.checked)} />
+            사진 속 글 자동으로 읽기
+          </label>
         )}
         {!item && !previewOnly && !multi && (
           <label className="checkbox">
@@ -485,7 +533,7 @@ export function JournalCompose({
           </div>
         )}
         {capacityNotice && <p role="status">{capacityNotice}</p>}
-        <button type="submit" disabled={!!capacityNotice || (multi && !chosen.length)}>
+        <button type="submit" aria-live="polite" disabled={!!capacityNotice || (multi && !chosen.length)}>
           {busy
             ? progress || '저장 중…'
             : multi

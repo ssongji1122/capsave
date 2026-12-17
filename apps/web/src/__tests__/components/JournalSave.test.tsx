@@ -1,3 +1,4 @@
+import { createPhotoReader } from '@/lib/photo-reader';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { JournalCompose } from '../../components/captures/JournalCompose';
@@ -23,6 +24,7 @@ const props = {
 };
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
+  vi.mocked(createPhotoReader).mockReturnValue({ read: vi.fn().mockResolvedValue(''), close: vi.fn() });
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal(
     'URL',
@@ -134,4 +136,49 @@ it('처음에는 한 줄 메모와 사진, 링크만 보이고 제목과 주제�
   expect(options.contains(screen.getByLabelText('주제'))).toBe(true);
   expect(options.contains(note)).toBe(false);
   expect(screen.queryByText('다시 보고 싶은 이유를 적어 보세요.')).toBeNull();
+});
+
+vi.mock('@/lib/photo-reader', () => ({ createPhotoReader: vi.fn() }));
+it('사진을 저장하면 기기에서 읽은 글과 제목이 계정에 저장되고 외부 분석은 사용하지 않는다', async () => {
+  const read = vi.fn().mockResolvedValue('클로드에 디자인 재료 붙이는 플러그인 5개\n터미널에 붙여넣기');
+  const close = vi.fn();
+  vi.mocked(createPhotoReader).mockReturnValue({ read, close });
+  vi.stubGlobal('fetch', vi.fn());
+  render(<JournalCompose {...props} />);
+  choose(photo('one'));
+  fireEvent.click(screen.getByText('저장하기'));
+  await waitFor(() =>
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: '클로드에 디자인 재료 붙이는 플러그인 5개',
+        extractedText: expect.stringContaining('터미널'),
+      }),
+      'owner/1.png',
+      false,
+    ),
+  );
+  expect(fetch).not.toHaveBeenCalled();
+  expect(close).toHaveBeenCalledOnce();
+});
+it('여러 장은 선택한 순서로 읽고 인식 실패도 숨기지 않고 사진을 남긴다', async () => {
+  const read = vi.fn().mockResolvedValueOnce('장바구니 구매하기').mockRejectedValueOnce(Error('offline'));
+  const close = vi.fn();
+  vi.mocked(createPhotoReader).mockReturnValue({ read, close });
+  render(<JournalCompose {...props} />);
+  choose(photo('one'), photo('one'), photo('two'));
+  fireEvent.click(await screen.findByText('2장 저장하기'));
+  await waitFor(() => expect(props.onSaved).toHaveBeenCalledWith(undefined, expect.stringContaining('1장')));
+  expect(read.mock.calls.map(([f]) => f.name)).toEqual(['one.png', 'two.png']);
+  expect(props.save.mock.calls[0][0].extractedText).toContain('장바구니');
+  expect(props.save.mock.calls[1][0].extractedText).toBe('');
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it('자동 읽기를 끄면 엔진을 불러오지 않고 사진을 저장한다', async () => {
+  render(<JournalCompose {...props} />);
+  choose(photo('one'));
+  fireEvent.click(screen.getByLabelText('사진 속 글 자동으로 읽기'));
+  fireEvent.click(screen.getByText('저장하기'));
+  await waitFor(() => expect(props.save).toHaveBeenCalledOnce());
+  expect(createPhotoReader).not.toHaveBeenCalled();
 });

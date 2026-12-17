@@ -52,7 +52,7 @@ it('이 기기 휴지통에서 재방문 후 복구하고 계정별로 구분합
   expect(screen.getByRole('button', { name: title })).toBeTruthy();
 });
 
-it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 바로 저장하도록 안내한다', async () => {
+it('미리보기에서 사진을 기기에서 읽고 계정에 저장한다고 안내한다', async () => {
   vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
   try {
     render(<HomePage />);
@@ -62,7 +62,7 @@ it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 
     expect(screen.getByLabelText('사진이나 스크린샷')).toBeTruthy();
     expect(screen.getByText('사진 고르기')).toBeTruthy();
     expect((screen.getByLabelText('사진이나 스크린샷') as HTMLInputElement).multiple).toBe(true);
-    expect(screen.getByText(/사진 속 글은 읽지 않으니/)).toBeTruthy();
+    expect(screen.getByText(/이 기기에서 사진 속 글을 읽고/)).toBeTruthy();
     expect(screen.queryByText(/사진·인스타그램·스레드 내용 분석/)).toBeNull();
   } finally {
     vi.unstubAllEnvs();

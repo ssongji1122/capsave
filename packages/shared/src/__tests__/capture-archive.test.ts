@@ -84,3 +84,7 @@ it('일반 가격 정보와 상품 주소를 흉내 낸 링크는 쇼핑으로 �
     'https://smartstore.naver.com.example.org/a/products/123', 'https://www.coupang.com/'];
   expect(classifyArchiveCapture({ ...base, title: '카페 메뉴 가격', places: [{name: '카페'}], links })).toBe('places');
 });
+it('플러그인을 인테리어 러그와 구별한다', () => {
+  expect(classifyArchiveCapture({ ...base, extractedText: '디자인 플러그인' })).toBe('questions');
+  expect(classifyArchiveCapture({ ...base, title: '거실 러그' })).toBe('shopping');
+});
