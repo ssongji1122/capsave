@@ -13,7 +13,7 @@ it('확인된 장소로 링크 공개 목록을 저장하고 공유 주소를 �
   const [guide, visibility] = save.mock.calls[0] as unknown as [{ places: unknown[]; slug: string }, string];
   expect(visibility).toBe('unlisted');
   expect(guide.places).toHaveLength(2);
-  expect(guide.slug).toBe('my-list-aaaaaaaaaa');
+  expect(guide.slug).toBe('my-list-' + 'a'.repeat(24));
 });
 
 it('위치 권한을 받으면 가까운 확인 장소를 거리순으로 돌려줍니다', async () => {

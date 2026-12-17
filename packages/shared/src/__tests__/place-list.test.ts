@@ -51,10 +51,17 @@ describe('장소 목록 공유', () => {
     expect(buildPlaceListGuide(many, { slug: 'my-list-abcdefghij', title: 'x', now }).places).toHaveLength(12);
   });
 
-  it('추측하기 어려운 주소를 만듭니다', () => {
+  it('추측하기 어려운 24자 주소를 편향 없이 만듭니다', () => {
     const slug = buildPlaceListSlug((n) => new Uint8Array(Array.from({ length: n }, (_, i) => i)));
-    expect(slug).toBe('my-list-0123456789'.replace('0123456789', 'abcdefghij'));
-    expect(slug).toMatch(/^my-list-[a-z0-9]{10}$/);
+    expect(slug).toBe('my-list-abcdefghijklmnopqrstuvwx');
+    expect(slug).toMatch(/^my-list-[a-z0-9]{24}$/);
+  });
+
+  it('252 이상인 바이트는 버리고 다시 뽑습니다', () => {
+    let calls = 0;
+    const slug = buildPlaceListSlug((n) => new Uint8Array(n).fill(calls++ === 0 ? 255 : 1));
+    expect(calls).toBe(2);
+    expect(slug).toBe('my-list-' + 'b'.repeat(24));
   });
 });
 

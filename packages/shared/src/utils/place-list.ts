@@ -7,7 +7,10 @@ export const PLACE_LIST_MIN = 2;
 export const PLACE_LIST_MAX = 12;
 export const NEARBY_DEFAULT_RADIUS_KM = 3;
 const SLUG_PREFIX = 'my-list-';
-const SLUG_RANDOM_LENGTH = 10;
+// 링크만 알면 볼 수 있는 목록이라 추측할 수 없게 약 124비트(36진수 24자)를 씁니다.
+const SLUG_RANDOM_LENGTH = 24;
+// 256을 36으로 나눈 나머지 편향을 없애려고 252 이상 바이트는 버립니다.
+const UNBIASED_BYTE_LIMIT = 252;
 const SLUG_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const EARTH_RADIUS_M = 6_371_000;
 
@@ -51,9 +54,17 @@ export function collectConfirmedPlaces(captures: PlaceListCapture[], now: Date):
   return [...byKey.values()];
 }
 
+/** randomBytes는 암호학적으로 안전한 난수(crypto.getRandomValues, expo-crypto)를 넘겨야 합니다. */
 export function buildPlaceListSlug(randomBytes: (length: number) => Uint8Array): string {
-  const bytes = randomBytes(SLUG_RANDOM_LENGTH);
-  return SLUG_PREFIX + Array.from(bytes, (byte) => SLUG_ALPHABET[byte % SLUG_ALPHABET.length]).join('');
+  let suffix = '';
+  while (suffix.length < SLUG_RANDOM_LENGTH) {
+    for (const byte of randomBytes(SLUG_RANDOM_LENGTH)) {
+      if (byte >= UNBIASED_BYTE_LIMIT) continue;
+      suffix += SLUG_ALPHABET[byte % SLUG_ALPHABET.length];
+      if (suffix.length === SLUG_RANDOM_LENGTH) break;
+    }
+  }
+  return SLUG_PREFIX + suffix;
 }
 
 /**
