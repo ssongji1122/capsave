@@ -46,7 +46,8 @@ import {
 import { CaptureGallery } from './CaptureGallery';
 import { captureImages, savedImagePath, canonicalInstagramPost } from '@scrave/shared';
 import { ArchiveSources } from './ArchiveSources';
-import { classifyArchiveCapture, ARCHIVE_SECTIONS } from '@scrave/shared';
+import { classifyArchiveCapture, ARCHIVE_SECTIONS, isEventEnded } from '@scrave/shared';
+import { CapturePlaces } from './CapturePlaces';
 import { PlaceReviews } from './PlaceReviews';
 
 interface CaptureCardProps {
@@ -229,9 +230,10 @@ export function CaptureCard({ item: initialItem, cover = false, initiallyExpande
   const summary = item.summary || primaryPlace?.name || '저장한 캡처';
   const preview = summary.match(/^.*?(?:[.!?](?=\s|$)|$)/m)?.[0] || summary;
   const zoomLabel = originalPost ? '사진 확대' : '원본 보기';
+  const ended = isEventEnded(item, new Date());
 
   return (
-    <article data-expanded={expanded} data-cover={cover} className={`rounded-3xl overflow-hidden border ${borderColor} bg-surface transition-all duration-200 hover:scale-[1.01] hover:border-border-light`}>
+    <article data-expanded={expanded} data-cover={cover} data-ended={ended || undefined} className={`rounded-3xl overflow-hidden border ${borderColor} bg-surface transition-all duration-200 hover:scale-[1.01] hover:border-border-light ${ended ? 'opacity-60' : ''}`}>
       {/* Image */}
       <div className="relative w-full h-64 bg-surface-elevated">
         {displayedImage ? (
@@ -257,6 +259,7 @@ export function CaptureCard({ item: initialItem, cover = false, initiallyExpande
       <div className={cover ? styles.coverCaption : 'p-4'}>
         {cover && <time dateTime={item.createdAt} className={styles.coverDate}>{formatDate(item.createdAt)}</time>}
         <h3 className="font-semibold text-base leading-6 text-text-primary">{item.title}</h3>
+        {ended && <p className="mt-1 text-xs font-semibold text-text-tertiary">기간이 끝났어요</p>}
         <p className={`mt-1.5 text-sm leading-5 text-text-secondary ${cover ? "wrap-anywhere" : "truncate"}`} title={item.summary}>{cover ? preview : summary}</p>
         <SearchEvidence evidence={getCaptureSearchEvidence(initialItem, searchQuery, searchSources)} />
         {originalPost && <a href={originalPost} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-primary">게시물 열기 ↗</a>}
@@ -368,6 +371,8 @@ export function CaptureCard({ item: initialItem, cover = false, initiallyExpande
                 ))}
               </ul>
             )}
+
+            {item.places.length > 0 && <CapturePlaces item={item} />}
 
             {/* Numbered place list with per-place review links */}
             {isPlace && item.places.length > 0 && (

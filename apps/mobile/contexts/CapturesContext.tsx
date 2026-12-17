@@ -7,7 +7,9 @@ import {
   saveCapture as dbSaveCapture,
 } from '@/services/database';
 import { CaptureCategory, AnalysisResult } from '@/services/ai-analyzer';
+import Constants from 'expo-constants';
 import { useAuth } from './AuthContext';
+import { fixMobileCapturePlace, requestMobileCaptureCoordinates } from '@/services/place-fix';
 import { supabase } from '@/services/supabase';
 import {
   MAX_FREE_CAPTURES,
@@ -15,6 +17,9 @@ import {
   getAllCaptures as supaGetAll,
   saveCapture as supaSave,
   deleteCapture as supaDelete,
+  updateCapturePlaces as supaUpdatePlaces,
+  type PlaceCorrection,
+  type PlaceInfo,
 } from '@scrave/shared';
 import {
   deleteCaptureForSession,
@@ -37,9 +42,19 @@ interface CapturesContextValue {
   deleteCapture: (id: number) => Promise<boolean>;
   searchCaptures: (query: string) => Promise<CaptureItem[]>;
   getCapturesByCategory: (category: CaptureCategory) => CaptureItem[];
+  /** 장소 하나의 이름·주소를 고쳐 저장하고 지도에서 다시 찾습니다. 실패하면 null입니다. */
+  fixPlace: (id: number, index: number, input: PlaceCorrection) => Promise<PlaceInfo[] | null>;
 }
 
 const CapturesContext = createContext<CapturesContextValue | null>(null);
+
+const apiDeps = {
+  serverUrl:
+    (Constants.expoConfig?.extra?.serverUrl as string | undefined) ||
+    process.env.EXPO_PUBLIC_API_URL ||
+    'https://scrave.vercel.app',
+  getToken: async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
+};
 
 export function CapturesProvider({ children }: { children: React.ReactNode }) {
   const [captures, setCaptures] = useState<CaptureItem[]>([]);
@@ -111,6 +126,12 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
       await dbSaveCapture(analysis, imageUrl).catch(error => console.warn('Capture cache write failed:', error));
       setCapturesOwnerId(session.user.id);
       setCaptures((prev) => [mobileItem, ...prev]);
+      // 근처 저장 장소와 장소 확인 상태에 쓰도록 좌표를 미리 찾아 둡니다. 실패해도 저장은 끝난 상태입니다.
+      if (saved.places.length > 0) {
+        void requestMobileCaptureCoordinates(saved.id, apiDeps).then((places) => {
+          if (places) setCaptures((prev) => prev.map((c) => (c.id === saved.id ? { ...c, places } : c)));
+        });
+      }
       return saved.id;
     } catch (error) {
       if (error instanceof CaptureSaveLimitError) {
@@ -149,6 +170,22 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     [visibleCaptures]
   );
 
+  const fixPlace = useCallback(async (id: number, index: number, input: PlaceCorrection) => {
+    const capture = visibleCaptures.find((c) => c.id === id);
+    if (!session || !capture) return null;
+    try {
+      const places = await fixMobileCapturePlace(capture, index, input, {
+        ...apiDeps,
+        savePlaces: async (captureId, next) => (await supaUpdatePlaces(supabase, captureId, next)).places,
+      });
+      setCaptures((prev) => prev.map((c) => (c.id === id ? { ...c, places } : c)));
+      return places;
+    } catch (error) {
+      console.warn('[captures] place fix failed', error);
+      return null;
+    }
+  }, [session, visibleCaptures]);
+
   return (
     <CapturesContext.Provider
       value={{
@@ -159,6 +196,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
         deleteCapture,
         searchCaptures,
         getCapturesByCategory,
+        fixPlace,
       }}
     >
       {children}

@@ -1,7 +1,8 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { GUEST_DAILY_ANALYSES } from '@scrave/shared';
 
-// 시험 종료 후 비로그인 체험 한도입니다.
-export const GUEST_RATE_LIMIT_MAX_REQUESTS = 10;
+// 비로그인 체험 한도입니다. 첫 화면 문구와 같은 상수를 씁니다.
+export const GUEST_RATE_LIMIT_MAX_REQUESTS = GUEST_DAILY_ANALYSES;
 // Guide drafts per signed-in user per UTC day (decision D5, approved 2026-09-26).
 export const GUIDE_DRAFT_DAILY_LIMIT = 5;
 

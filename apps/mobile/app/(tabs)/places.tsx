@@ -8,6 +8,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { CaptureCard } from '@/components/CaptureCard';
 import { PlacesMapView } from '@/components/PlacesMapView';
+import { PlaceListToolsNative } from '@/components/PlaceListToolsNative';
 import { useCaptures } from '@/contexts/CapturesContext';
 import { PlaceInfo } from '@/services/analyzers/types';
 import { supabase } from '@/services/supabase';
@@ -198,6 +199,8 @@ export default function PlacesScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {!selectingForGuide && captures.length > 0 && <PlaceListToolsNative captures={captures} />}
 
       {/* Content */}
       {viewMode === 'map' ? (

@@ -7,6 +7,7 @@ import { CaptureList } from '@/components/captures/CaptureList';
 import { CaptureItem } from '@scrave/shared';
 import { MapPin, Sparkles } from 'lucide-react';
 import { GuideCapturePicker } from '@/components/guides/GuideCapturePicker';
+import { PlaceListTools } from '@/components/captures/PlaceListTools';
 import { isPickableCapture } from '@/lib/guide-draft-edit';
 import {
   getProtectedCategoryPageModel,
@@ -65,6 +66,7 @@ export default function PlacesPage() {
           </button>
         )}
       </div>
+      {!picking && dbCaptures.length > 0 && <PlaceListTools captures={dbCaptures} />}
       {picking ? (
         <GuideCapturePicker captures={pageModel.captures} onCancel={() => setPicking(false)} />
       ) : (

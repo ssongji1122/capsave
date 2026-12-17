@@ -17,10 +17,11 @@ import {
   mapRowToCapture,
   MAX_FREE_CAPTURES,
 } from '@scrave/shared';
+import { correctPlace, type PlaceCorrection } from '@scrave/shared';
 import { createClient } from '@/lib/supabase/browser';
 import { showErrorToast } from '@/lib/notifications';
 import { requestCaptureCoordinates } from '@/lib/capture-coordinates';
-import { updateJournalEntry } from '@/lib/journal-entry';
+import { updateJournalEntry, type JournalPatch } from '@/lib/journal-entry';
 import { getRealUserId } from '@/lib/auth-user';
 import {
   applyRealtimeCaptureDelete,
@@ -32,7 +33,7 @@ export { MAX_FREE_CAPTURES };
 
 interface CapturesContextValue {
   accountId: string | null;
-  editCapture: (id: number, patch: {title:string; summary:string}) => Promise<CaptureItem>;
+  editCapture: (id: number, patch: JournalPatch) => Promise<CaptureItem>;
   captures: CaptureItem[];
   isLoading: boolean;
   hasMore: boolean;
@@ -53,6 +54,8 @@ interface CapturesContextValue {
     places: PlaceInfo[] | null
   ) => Promise<CaptureItem | null>;
   updateCapturePlaces?: (id: number, places: PlaceInfo[]) => Promise<CaptureItem | null>;
+  /** 장소 하나의 이름·주소를 고쳐 저장하고 지도에서 다시 찾습니다. 실패하면 null입니다. */
+  fixCapturePlace?: (id: number, index: number, input: PlaceCorrection) => Promise<PlaceInfo[] | null>;
   saveCapture: (result: AnalysisResult, imageUrl: string, enrich?:boolean) => Promise<CaptureItem>;
 }
 
@@ -167,7 +170,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     };
   }, [client, userId]);
 
-  const editCapture = useCallback(async (id:number,patch:{title:string;summary:string})=>{
+  const editCapture = useCallback(async (id:number,patch:JournalPatch)=>{
     if(!userId)throw Error('로그인이 필요합니다.');
     const changed=await updateJournalEntry(client,userId,id,patch);
     setCaptures(previous=>previous.map(item=>item.id===changed.id?changed:item));
@@ -234,6 +237,21 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     }
   }, [client, userId]);
 
+  const handleFixPlace = useCallback(async (id: number, index: number, input: PlaceCorrection) => {
+    const capture = captures.find((c) => c.id === id);
+    if (!userId || !capture) return null;
+    try {
+      const corrected = await updateCapturePlacesQuery(client, id, correctPlace(capture.places, index, input));
+      setCaptures((prev) => applyRealtimeCaptureUpdate(prev, corrected, userId));
+      const places = (await requestCaptureCoordinates(id)) ?? corrected.places;
+      setCaptures((prev) => prev.map((c) => (c.id === id ? { ...c, places } : c)));
+      return places;
+    } catch (error) {
+      console.warn('Failed to fix capture place:', error);
+      return null;
+    }
+  }, [captures, client, userId]);
+
   const handleSave = useCallback(async (result: AnalysisResult, imageUrl: string, enrich=true) => {
     if (!userId) {
       showErrorToast('로그인이 필요합니다.');
@@ -297,12 +315,18 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
         getCapturesByCategory: handleGetByCategory,
         reclassifyCapture: handleReclassify,
         updateCapturePlaces: handleUpdateCapturePlaces,
+        fixCapturePlace: handleFixPlace,
         saveCapture: handleSave,
       }}
     >
       {children}
     </CapturesContext.Provider>
   );
+}
+
+/** 보관함 밖(비로그인 첫 화면 등)에서도 쓰는 구성 요소를 위해 없으면 null을 돌려줍니다. */
+export function useOptionalCaptures() {
+  return useContext(CapturesContext);
 }
 
 export function useCaptures() {

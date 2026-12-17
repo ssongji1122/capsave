@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FileText, ImagePlus, LockKeyhole, MapPin } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { getAuthCallbackNextPath } from '@/lib/auth-redirect';
+import { APP_NAME_KO, FREE_PLAN_LINE, LAUNCH_TAGLINE } from '@scrave/shared';
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
@@ -19,13 +20,14 @@ export default function LoginForm() {
               <ImagePlus size={21} className="text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-3xl font-extrabold text-primary">Scrave</h1>
+              <h1 className="text-3xl font-extrabold text-primary">Scrave <span className="text-xl font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
               <p className="text-xs text-text-tertiary" style={{ fontFamily: 'var(--font-label)' }}>CAPTURE ARCHIVE</p>
             </div>
           </div>
           <h2 className="max-w-sm text-3xl font-extrabold leading-tight text-text-primary">
-            내 캡처 보관함으로 들어가기
+            {LAUNCH_TAGLINE}
           </h2>
+          <p className="mt-3 max-w-sm text-sm text-text-secondary">{FREE_PLAN_LINE}</p>
           <div className="mt-8 space-y-3">
             <div className="flex items-center gap-3 rounded-3xl border border-place-border bg-place-surface p-4">
               <MapPin size={20} className="text-place-accent" aria-hidden="true" />
@@ -56,8 +58,9 @@ export default function LoginForm() {
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-border bg-primary-surface">
               <ImagePlus size={22} className="text-primary" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-extrabold text-primary">Scrave</h1>
-            <p className="text-sm text-text-secondary">AI 캡처 오거나이저</p>
+            <h1 className="text-3xl font-extrabold text-primary">Scrave <span className="text-xl font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
+            <p className="mt-1 text-sm text-text-secondary [text-wrap:balance]">{LAUNCH_TAGLINE}</p>
+            <p className="mt-1 text-xs text-text-tertiary">{FREE_PLAN_LINE}</p>
           </div>
 
           <div className="mb-6 hidden lg:block">

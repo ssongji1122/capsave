@@ -57,9 +57,7 @@ test('무드 사진은 다섯 번째와 마지막까지 균일하고 상세에�
   expect((await meta.boundingBox())!.height).toBeLessThan(80);
 });
 
-test('이미 보관한 글을 다시 저장해도 별도 저장 버튼이 기존 기록 열기를 가리지 않는다', async ({
-  page,
-}) => {
+test('이미 보관한 글을 다시 저장해도 별도 저장 버튼이 기존 기록 열기를 가리지 않는다', async ({ page }) => {
   const rows = createCaptureRows();
   await mockAuthenticatedBackend(page, rows);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -76,4 +74,18 @@ test('이미 보관한 글을 다시 저장해도 별도 저장 버튼이 기존
   expect(box.y + box.height).toBeLessThanOrEqual((await separate.boundingBox())!.y);
   await open.click();
   await expect(page.locator('.bookDetail h2')).toHaveText(rows[0].title);
+});
+
+test('밝은 보관함과 새 기록의 흰 배경을 유지하고 제목 없이도 바로 쓴다', async ({ page }) => {
+  await mockAuthenticatedBackend(page, createCaptureRows());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/dashboard');
+  const book = page.locator('.scraveBook');
+  await expect(book).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.getByRole('button', { name: '추가', exact: true }).click();
+  await expect(page.getByLabel('제목', { exact: true })).not.toBeVisible();
+  await expect(page.getByLabel('글이나 메모')).toBeVisible();
+  await expect(page.getByRole('button', { name: '저장하기' })).toBeInViewport({ ratio: 1 });
+  await page.getByText('제목과 주제 더하기').click();
+  await expect(page.getByLabel('제목', { exact: true })).toBeVisible();
 });

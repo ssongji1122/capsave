@@ -8,6 +8,7 @@ import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import type { PhotoScope } from '@/services/screenshot-import';
 import { Text } from '@/components/ScraveText';
 import { PhotoNote } from './PhotoNote';
+import { FREE_PLAN_FULL_LINE, PHOTO_ACCESS_LINE, PHOTO_PRIVACY_LINE } from '@scrave/shared';
 
 const choices = { screenshots: '스크린샷만', photos: '전체 사진', selected: '선택한 사진만' };
 const PICK_LIMIT = 10;
@@ -216,10 +217,15 @@ export function PhotoImport() {
               </Pressable>
             </View>
           ) : (
-            <Text style={styles.privacy}>저장이나 분석을 누르기 전까지 사진은 이 기기에만 있어요.</Text>
+            <View>
+              <Text style={styles.privacy}>저장이나 분석을 누르기 전까지 사진은 이 기기에만 있어요.</Text>
+              <Text style={styles.privacy}>{PHOTO_PRIVACY_LINE}</Text>
+              <Text style={styles.privacy}>{PHOTO_ACCESS_LINE}</Text>
+            </View>
           )}
         </View>
       )}
+      {manual && !settings && <Text style={styles.hint}>{PHOTO_PRIVACY_LINE}</Text>}
       {manual && !settings && <Action label="사진 고르기" onPress={select} />}
       {manual && !settings && (
         <Text style={styles.hint}>
@@ -251,7 +257,7 @@ export function PhotoImport() {
         </Text>
       )}
       {progress > 0 && <Text style={styles.hint}>분석 중 · {progress}장 남음</Text>}
-      {result?.state === 'save_limit' && <Text style={styles.hint}>저장 한도에 도달했어요.</Text>}
+      {result?.state === 'save_limit' && <Text style={styles.hint}>{FREE_PLAN_FULL_LINE}</Text>}
       {result?.state === 'daily_limit' && <Text style={styles.hint}>오늘의 분석 한도에 도달했어요.</Text>}
       {!!result?.failed && (
         <Action label={'분석 실패 ' + result.failed + '장 다시 시도'} onPress={() => act('retry')} />

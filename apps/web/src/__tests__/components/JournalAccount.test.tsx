@@ -6,6 +6,7 @@ const empty: never[] = [];
 const accountRows = SAMPLE_CAPTURES.map((item, i) => ({ ...item, id: i + 1, userId: 'owner' }));
 const saved = vi.fn();
 vi.mock('@/contexts/CapturesContext', () => ({
+  useOptionalCaptures: () => null,
   useCaptures: () => ({
     accountId: 'owner',
     captures: accountRows,
@@ -59,7 +60,8 @@ it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 
     expect(screen.queryByText('사진 여러 장 가져오기')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '추가' }));
     expect(screen.getByLabelText('사진이나 스크린샷')).toBeTruthy();
-    expect(screen.getByText('사진 한 장 고르기')).toBeTruthy();
+    expect(screen.getByText('사진 고르기')).toBeTruthy();
+    expect((screen.getByLabelText('사진이나 스크린샷') as HTMLInputElement).multiple).toBe(true);
     expect(screen.getByText(/분석 없이 사진과 메모/)).toBeTruthy();
     expect(screen.queryByText(/사진·인스타그램·스레드 내용 분석/)).toBeNull();
   } finally {
@@ -81,8 +83,22 @@ it('저장 전에 같은 글을 안내하고 기존 기록을 열거나 별도 �
   await duplicate();
   expect(saved).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('기존 기록 열기'));
-  expect(screen.getByRole('heading', {name: accountRows[0].title})).toBeTruthy();
+  expect(screen.getByRole('heading', { name: accountRows[0].title })).toBeTruthy();
   await duplicate();
   fireEvent.click(screen.getByText('따로 저장'));
   await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+});
+
+it('중복된 원문을 읽고 뒤로 가면 쓰던 메모와 주소가 그대로 남는다', async () => {
+  render(<HomePage />);
+  fireEvent.click(await screen.findByRole('button', { name: '추가' }));
+  const url = accountRows[0].links[0];
+  fireEvent.change(screen.getByLabelText('원문 링크'), { target: { value: url } });
+  fireEvent.change(screen.getByLabelText('글이나 메모'), { target: { value: '한강 산책' } });
+  fireEvent.click(screen.getByText('저장하기'));
+  fireEvent.click(await screen.findByText('기존 기록 열기'));
+  expect(screen.getByRole('heading', { name: accountRows[0].title })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
+  expect((screen.getByLabelText('글이나 메모') as HTMLTextAreaElement).value).toBe('한강 산책');
+  expect((screen.getByLabelText('원문 링크') as HTMLInputElement).value).toBe(url);
 });
