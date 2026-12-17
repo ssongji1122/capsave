@@ -66,3 +66,23 @@ it('분석을 사용하지 않는 미리보기에서 고른 사진을 메모와 
     vi.unstubAllEnvs();
   }
 });
+
+it('저장 전에 같은 글을 안내하고 기존 기록을 열거나 별도 저장한다', async () => {
+  saved.mockClear();
+  saved.mockResolvedValue(accountRows[0]);
+  render(<HomePage />);
+  await screen.findByRole('button', { name: '무드' });
+  const duplicate = async () => {
+    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+    fireEvent.change(screen.getByLabelText('글이나 메모'), { target: { value: accountRows[0].summary } });
+    fireEvent.click(screen.getByText('저장하기'));
+    await screen.findByText('같은 내용의 글이 있어요.');
+  };
+  await duplicate();
+  expect(saved).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('기존 기록 열기'));
+  expect(screen.getByRole('heading', {name: accountRows[0].title})).toBeTruthy();
+  await duplicate();
+  fireEvent.click(screen.getByText('따로 저장'));
+  await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+});

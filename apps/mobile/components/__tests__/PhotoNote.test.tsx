@@ -4,12 +4,17 @@ import { PhotoNote } from '../PhotoNote';
 import { uploadImageToStorage, deleteImageFromStorage } from '@/services/supabase';
 const renderer = require('react-test-renderer');
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+const mockCaptures: any[] = [];
+const mockDigest = 'ab'.repeat(32);
+jest.mock('@/services/photo-upload', () => ({
+  preparePhoto: async () => ({ digest: mockDigest, data: new ArrayBuffer(0) }),
+}));
 const mockSave = jest.fn(),
   mockUser = jest.fn(),
   mockAnalyze = jest.fn();
 jest.mock('@/services/ai-analyzer', () => ({ analyzeImage: mockAnalyze }));
 jest.mock('@/contexts/CapturesContext', () => ({
-  useCaptures: () => ({ captures: [], saveCapture: mockSave }),
+  useCaptures: () => ({ captures: mockCaptures, saveCapture: mockSave }),
 }));
 jest.mock('@/components/ScraveText', () => ({ Text: require('react-native').Text }));
 jest.mock('@/services/supabase', () => ({
@@ -17,16 +22,17 @@ jest.mock('@/services/supabase', () => ({
   uploadImageToStorage: jest.fn(),
   deleteImageFromStorage: jest.fn(),
 }));
-jest.mock('@scrave/shared', () => ({ countUserCaptures: async () => 0, MAX_FREE_CAPTURES: 100 }));
+jest.mock('@scrave/shared', () => ({ ...jest.requireActual('@scrave/shared'), countUserCaptures: async () => 0, MAX_FREE_CAPTURES: 100 }));
 const done = jest.fn();
 let tree: any;
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockCaptures.length = 0;
   mockUser.mockResolvedValue({ data: { session: { user: { id: 'one' } } } });
   (uploadImageToStorage as jest.Mock).mockResolvedValue('one/photo.jpg');
   await renderer.act(async () => {
     tree = renderer.create(
-      <PhotoNote uri="file:///선택.jpg" owner="one" onSaved={done} onCancel={jest.fn()} />,
+      <PhotoNote uri="file:///선택.jpg" owner="one" onExisting={jest.fn()} onSaved={done} onCancel={jest.fn()} />,
     );
   });
 });
@@ -44,7 +50,7 @@ it('선택한 사진에 글을 붙여 분석 없이 명시적으로 저장한다
   });
   await save();
   expect(mockAnalyze).not.toHaveBeenCalled();
-  expect(uploadImageToStorage).toHaveBeenCalledWith('file:///선택.jpg', 'one');
+  expect(uploadImageToStorage).toHaveBeenCalledWith('file:///선택.jpg', 'one', expect.objectContaining({digest: mockDigest}));
   expect(mockSave).toHaveBeenCalledWith(
     expect.objectContaining({ title: '창가', summary: '오후 조명 #거실', tags: ['거실'] }),
     'one/photo.jpg',
@@ -65,4 +71,13 @@ it('선택한 뒤 다른 계정으로 바뀌면 사진을 업로드하지 않는
   await save();
   expect(uploadImageToStorage).not.toHaveBeenCalled();
   expect(mockSave).not.toHaveBeenCalled();
+});
+
+it('이미 보관한 사진은 한 번 더 확인할 때까지 올리지 않는다', async () => {
+  mockCaptures.push({ id: 2, imageUri: 'one/100_a_' + mockDigest + '.jpg', title: '창가', summary: '', links: [] });
+  await save();
+  expect(uploadImageToStorage).not.toHaveBeenCalled();
+  expect(mockSave).not.toHaveBeenCalled();
+  await renderer.act(async () => tree.root.findAllByProps({accessibilityLabel:'따로 저장'})[0].props.onPress());
+  expect(mockSave).toHaveBeenCalledTimes(1);
 });

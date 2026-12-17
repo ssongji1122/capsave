@@ -1,8 +1,15 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { buildArchiveLinks, type CaptureItem, type AnalysisResult } from '@scrave/shared';
+import {
+  digestHex,
+  findDuplicate,
+  type Duplicate,
+  buildArchiveLinks,
+  type CaptureItem,
+  type AnalysisResult,
+} from '@scrave/shared';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { analyzeDraft, sourceLink } from '@/lib/journal-entry';
+import { draftResult, analyzeDraft, sourceLink } from '@/lib/journal-entry';
 import { saveSingleCaptureFile } from '@/lib/single-capture-flow';
 import { uploadCaptureFile } from '@/lib/capture-upload';
 import { MAX_UPLOAD_SIZE } from '@/lib/constants';
@@ -10,6 +17,7 @@ import { MAX_UPLOAD_SIZE } from '@/lib/constants';
 type Props = {
   trash?: () => void;
   topics: string[];
+  existing?: CaptureItem[];
   item?: CaptureItem;
   photo?: string;
   save?: (result: AnalysisResult, imageUrl: string, enrich?: boolean) => Promise<CaptureItem>;
@@ -21,6 +29,7 @@ type Props = {
 export function JournalCompose({
   trash,
   topics,
+  existing = [],
   item,
   photo,
   save,
@@ -36,6 +45,11 @@ export function JournalCompose({
   const [busy, wait] = useState(false),
     [error, report] = useState(''),
     [analyze, request] = useState(!previewOnly);
+  const [duplicate, warn] = useState<Duplicate<CaptureItem>>();
+  const choice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (duplicate) choice.current?.scrollIntoView?.({ block: 'center' });
+  }, [duplicate]);
   const lock = useRef(false);
   useEffect(() => {
     if (!file) {
@@ -77,6 +91,15 @@ export function JournalCompose({
     if (!save) throw Error('저장하려면 로그인해 주세요.');
     if (file && file.size > MAX_UPLOAD_SIZE) throw Error('5MB 이하의 사진을 골라 주세요.');
     const draft = { file, title, note, topic: get('topic'), quote: data.has('quote'), url: get('url') };
+    const digest =
+      file && globalThis.crypto?.subtle
+        ? digestHex(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
+        : undefined;
+    const match = findDuplicate(existing, draftResult(draft), digest);
+    if (match && (match.item.id !== duplicate?.item.id || match.kind !== duplicate.kind)) {
+      warn(match);
+      return;
+    }
     const prepared = await analyzeDraft(draft, undefined, analyze);
     const image = prepared.file;
     let written: CaptureItem | undefined;
@@ -86,7 +109,7 @@ export function JournalCompose({
         imageUrl: '',
         isGuest: false,
         result: prepared.result,
-        uploadFile: uploadCaptureFile,
+        uploadFile: (selected) => uploadCaptureFile(selected, digest),
         onSave: async (result, path) => {
           written = await save(result, path, analyze);
         },
@@ -142,10 +165,13 @@ export function JournalCompose({
     const actions = buildArchiveLinks(item).filter((l) => ['map', 'shopping'].includes(l.kind));
     return (
       <article className="bookDetail">
-        <div className="detailLine">
-          <small>{item.tags.join(' · ') || item.source}</small>
+        <section className="detailLine">
+          <small>
+            {item.tags.join(' · ') ||
+              (item.source === 'other' ? (photo ? '내 사진' : '내 메모') : item.source)}
+          </small>
           <small>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</small>
-        </div>
+        </section>
         <h2>{item.title}</h2>
         {photo && <img src={photo} alt={item.title} />}
         {original && (
@@ -180,6 +206,10 @@ export function JournalCompose({
   return (
     <form
       className="bookForm"
+      onChange={() => warn(undefined)}
+      onKeyDown={(e) => {
+        if (duplicate && e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -214,7 +244,13 @@ export function JournalCompose({
               />
             </label>
             {file && (
-              <button type="button" onClick={() => pick(undefined)}>
+              <button
+                type="button"
+                onClick={() => {
+                  pick(undefined);
+                  warn(undefined);
+                }}
+              >
                 빼기
               </button>
             )}
@@ -273,8 +309,25 @@ export function JournalCompose({
           </>
         )}
         {feedback}
+        {duplicate && (
+          <div className="duplicate" role="alert" ref={choice}>
+            <p>
+              {duplicate.kind === 'photo'
+                ? '같은 사진이 있어요.'
+                : duplicate.kind === 'link'
+                  ? '같은 링크가 있어요.'
+                  : '같은 내용의 글이 있어요.'}
+            </p>
+            <strong>{duplicate.item.title}</strong>
+            <small>{new Date(duplicate.item.createdAt).toLocaleDateString('ko-KR')}</small>
+            <button type="button" onClick={() => onSaved(duplicate.item, '기존 기록을 열었어요.')}>
+              기존 기록 열기 <ArrowUpRight size={16} />
+            </button>
+          </div>
+        )}
         <button type="submit">
-          {busy ? '저장 중…' : item ? '수정 저장' : '저장하기'} <Check size={16} />
+          {busy ? '저장 중…' : item ? '수정 저장' : duplicate ? '따로 저장' : '저장하기'}{' '}
+          <Check size={16} />
         </button>
         {item && (
           <button type="button" onClick={() => change('read')}>

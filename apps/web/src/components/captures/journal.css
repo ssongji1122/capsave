@@ -612,11 +612,8 @@ main:has(.scraveBook) {
 .scraveBook .memoPair {
   display: grid;
   gap: 7px;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 4px;
-}
-.scraveBook .pair.reverse {
-  grid-template-columns: 1fr 1.12fr;
 }
 .scraveBook .shot {
   display: block;
@@ -625,8 +622,10 @@ main:has(.scraveBook) {
   line-height: 1.48;
 }
 .scraveBook .shot img {
-  height: 51cqw;
-  object-position: 55% 50%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
   margin-bottom: 7px;
 }
 .scraveBook .shot span {
@@ -662,16 +661,6 @@ main:has(.scraveBook) {
   display: flex;
   align-items: flex-start;
 }
-.scraveBook .duet .photo:nth-child(2) img {
-  height: 40cqw;
-}
-.scraveBook .duet .photo:first-child img {
-  height: 49cqw;
-}
-.scraveBook .memoPair {
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 14px;
-}
 .scraveBook .memoPair .read {
   padding: 0;
 }
@@ -687,18 +676,12 @@ main:has(.scraveBook) {
 .scraveBook .memoPair strong {
   font-size: 14px;
 }
-.scraveBook .memoPair .shot img {
-  height: 44cqw;
-  object-position: 68% center;
-}
 .scraveBook .bookBlock > .photo {
+  width: calc((100% - 7px) / 2);
   padding: 10px 0 15px;
 }
 .scraveBook .bookBlock > .photo:first-child {
   padding-top: 0;
-}
-.scraveBook .bookBlock > .photo img {
-  height: 53cqw;
 }
 .scraveBook .bookBlock > .entry + .feature,
 .scraveBook .bookBlock > .entry + .pair,
@@ -860,7 +843,13 @@ main:has(.scraveBook) {
   margin: 16px -7px 0;
   gap: 6px;
 }
-.scraveBook .wall .panel,
+.scraveBook .wall .panel {
+  aspect-ratio: 4 / 5;
+  align-self: start;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
 .scraveBook .wall .feature {
   margin: 0;
   min-height: 55cqw;
@@ -886,10 +875,6 @@ main:has(.scraveBook) {
 }
 .scraveBook .wall .quote small {
   color: #3f3e36;
-}
-.scraveBook .wall > button:nth-child(7n + 5) {
-  grid-column: span 2;
-  min-height: 53cqw;
 }
 .scraveBook.night .bar button.sel {
   box-shadow: inset 0 -1px var(--ink);
@@ -983,12 +968,6 @@ main:has(.scraveBook) {
 .scraveBook .bookBlock > .memoPair + .pair,
 .scraveBook .bookBlock > .memoPair + .memoPair {
   margin-top: 16px;
-}
-.scraveBook .wall .panel {
-  min-width: 0;
-}
-.scraveBook .wall .panel img[alt='작은 방에 독서등 놓기'] {
-  object-position: 69% center;
 }
 .scraveBook .wall > .feature:last-child:nth-child(odd) {
   grid-column: 1/-1;
@@ -1113,7 +1092,7 @@ main:has(.scraveBook) {
   flex: 1;
 }
 .scraveBook .bookDetail > img {
-  max-height: 60svh;
+  height: auto;
   object-fit: contain;
   width: 100%;
   margin: 18px 0;
@@ -1146,8 +1125,25 @@ main:has(.scraveBook) {
 .scraveBook .bookBlock {
   min-width: 0;
 }
-.scraveBook .shot img {
-  object-fit: contain;
+.scraveBook .duplicate {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  background: #f2e9db;
+  scroll-margin-bottom: 72px;
+}
+.scraveBook .duplicate p {
+  color: var(--red);
+}
+.scraveBook .duplicate strong {
+  font-weight: 500;
+}
+.scraveBook .bookForm .duplicate + button[type='submit'] {
+  position: static;
+}
+.scraveBook .duplicate button {
+  justify-self: start;
+  min-height: 44px;
 }
 @media (max-width: 1023px) {
   body:has(.scraveBook) nav[aria-label='하단 메뉴'] {

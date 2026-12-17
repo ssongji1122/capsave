@@ -325,7 +325,7 @@ export function PersonalJournal({
       if (canPair(r) && canPair(n) && (r.photo || n.photo)) {
         result.push(
           <div
-            className={'pair ' + (r.photo && n.photo ? 'duet' : '') + (r.quote ? ' reverse' : '')}
+            className="pair"
             key={r.id}
           >
             {tile(r)}
@@ -713,6 +713,7 @@ export function PersonalJournal({
               : undefined
           }
           key={active?.id || 'new'}
+          existing={rows.flatMap(r => r.capture && r.capture.userId === account && r.capture.id > 0 ? [r.capture] : [])}
           save={save}
           edit={edit}
           remove={remove}

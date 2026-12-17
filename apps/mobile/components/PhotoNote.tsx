@@ -1,19 +1,22 @@
 import React, { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
+import { preparePhoto } from '@/services/photo-upload';
+import { DuplicateNotice, type SavedMatch } from './DuplicateNotice';
+import { findDuplicate, countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
 import { Text } from '@/components/ScraveText';
 import { useCaptures } from '@/contexts/CapturesContext';
 import { deleteImageFromStorage, supabase, uploadImageToStorage } from '@/services/supabase';
 import { saveAnalyzedCapture, CaptureSaveLimitError } from '@/services/analyze-save-flow';
 import { photoNoteResult } from '@/services/photo-note';
 
-type Props = { uri: string; owner: string; onSaved: () => Promise<void>; onCancel: () => void };
-export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
+type Props = { uri: string; owner: string; onExisting: (id: number) => void; onSaved: () => Promise<void>; onCancel: () => void };
+export function PhotoNote({ uri, owner, onExisting, onSaved, onCancel }: Props) {
   const { captures, saveCapture } = useCaptures();
   const [title, setTitle] = useState(''),
     [memo, setMemo] = useState('');
   const [error, report] = useState(''),
     [busy, wait] = useState(false);
+  const [match, warn] = useState<SavedMatch>();
   const locked = useRef(false);
   async function ensureOwner() {
     const { data } = await supabase.auth.getSession();
@@ -27,10 +30,17 @@ export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
     let stored = false;
     try {
       await ensureOwner();
+      const prepared = await preparePhoto(uri);
+      const draft = photoNoteResult(title, memo);
+      const found = findDuplicate(captures, draft, prepared.digest);
+      if (found && found.item.id !== match?.item.id) {
+        warn(found);
+        return;
+      }
       const result = await saveAnalyzedCapture({
         userId: owner,
         imageUri: uri,
-        result: photoNoteResult(title, memo),
+        result: draft,
         localCaptureCount: captures.length,
         maxCaptures: MAX_FREE_CAPTURES,
         existingStoragePath: null,
@@ -38,7 +48,7 @@ export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
         countServerCaptures: (id) => countUserCaptures(supabase, id),
         uploadImage: async () => {
           await ensureOwner();
-          return uploadImageToStorage(uri, owner);
+          return uploadImageToStorage(uri, owner, prepared);
         },
         saveCapture: async (data, path) => {
           await ensureOwner();
@@ -83,7 +93,7 @@ export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
         editable={!busy}
         accessibilityLabel="제목"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={value => { warn(undefined); setTitle(value); }}
         placeholder="비우면 메모의 첫 줄을 써요"
         placeholderTextColor="#635f55"
       />
@@ -94,11 +104,12 @@ export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
         multiline
         accessibilityLabel="메모"
         value={memo}
-        onChangeText={setMemo}
+        onChangeText={value => { warn(undefined); setMemo(value); }}
         placeholder="예를 들어 창가에 둘 조명 #거실"
         placeholderTextColor="#635f55"
       />
       <Text style={styles.hint}>이 사진과 메모를 내 계정에 저장해요. 외부 분석에는 보내지 않아요.</Text>
+      {match && <DuplicateNotice match={match} busy={busy} open={onExisting} />}
       {!!error && (
         <Text accessibilityRole="alert" style={styles.error}>
           {error}
@@ -106,12 +117,12 @@ export function PhotoNote({ uri, owner, onSaved, onCancel }: Props) {
       )}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="계정에 저장"
+        accessibilityLabel={match ? '따로 저장' : '계정에 저장'}
         onPress={save}
         disabled={busy || locked.current}
         style={styles.submit}
       >
-        <Text style={styles.submitText}>{busy ? '저장 중…' : '계정에 저장'}</Text>
+        <Text style={styles.submitText}>{busy ? '저장 중…' : match ? '따로 저장' : '계정에 저장'}</Text>
       </Pressable>
     </ScrollView>
   );

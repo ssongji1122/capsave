@@ -1,3 +1,6 @@
+import { preparePhoto } from '@/services/photo-upload';
+import { findDuplicate } from '@scrave/shared';
+import { DuplicateNotice, type SavedMatch } from '@/components/DuplicateNotice';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Animated, Alert, StatusBar } from 'react-native';
 import { Text } from '@/components/ScraveText';
@@ -41,6 +44,7 @@ export default function AnalyzeScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
   const colors = Colors[colorScheme];
   const router = useRouter();
+  const [match, warn] = useState<SavedMatch>();
   const { imageUri: imageUriParam, importId } = useLocalSearchParams<{ imageUri?: string | string[]; importId?: string }>();
   const { reviewed } = useScreenshotImport();
   const imageUriState = getAnalyzeImageUriState(imageUriParam);
@@ -82,10 +86,11 @@ export default function AnalyzeScreen() {
 
   // Auto-analyze on mount
   useEffect(() => {
+    warn(undefined);
     runAnalysis();
   }, [imageUri]);
 
-  const runUpload = async (owner: string): Promise<string | null> => {
+  const runUpload = async (owner: string, prepared: Awaited<ReturnType<typeof preparePhoto>>): Promise<string | null> => {
     if (!imageUri) {
       setUploadStatus('error');
       setUploadError(ANALYZE_IMAGE_URI_MISSING_ERROR);
@@ -101,7 +106,7 @@ export default function AnalyzeScreen() {
     setUploadStatus('uploading');
     setUploadError('');
     try {
-      const path = await uploadImageToStorage(imageUri, userId);
+      const path = await uploadImageToStorage(imageUri, userId, prepared);
       setUploadStatus('done');
       return path;
     } catch (e) {
@@ -149,6 +154,13 @@ export default function AnalyzeScreen() {
         return;
       }
 
+      if (!imageUri) throw new Error(ANALYZE_IMAGE_URI_MISSING_ERROR);
+      const prepared = await preparePhoto(imageUri);
+      const found = findDuplicate(captures, result, prepared.digest);
+      if (found && found.item.id !== match?.item.id) {
+        warn(found);
+        return;
+      }
       const saved = await saveAnalyzedCapture({
         result,
         imageUri,
@@ -158,7 +170,7 @@ export default function AnalyzeScreen() {
         existingStoragePath: null,
         uploadStatus,
         countServerCaptures: (accountId) => countUserCaptures(supabase, accountId),
-        uploadImage: () => runUpload(userId),
+        uploadImage: () => runUpload(userId, prepared),
         saveCapture,
         deleteUploadedImage: deleteImageFromStorage,
       });
@@ -391,6 +403,7 @@ export default function AnalyzeScreen() {
               </View>
             )}
 
+            {match && <DuplicateNotice match={match} busy={isSaving} open={id => router.replace(`/capture/${id}`)} />}
             {(uploadStatus === 'idle' || uploadStatus === 'done') && (
               <TouchableOpacity
                 style={[styles.saveButton, { backgroundColor: colors.primary }]}
@@ -402,7 +415,7 @@ export default function AnalyzeScreen() {
                 ) : (
                   <>
                     <Ionicons name="checkmark-circle" size={22} color="#FFF" />
-                    <Text style={styles.saveText}>저장하기</Text>
+                    <Text style={styles.saveText}>{match ? '따로 저장' : '저장하기'}</Text>
                   </>
                 )}
               </TouchableOpacity>

@@ -275,6 +275,11 @@ export function PhotoImport() {
               key={note.id}
               uri={note.uri}
               owner={owner}
+              onExisting={id => {
+                setNote(undefined);
+                open(false);
+                router.push(`/capture/${id}`);
+              }}
               onCancel={() => setNote(undefined)}
               onSaved={async () => {
                 await reviewed(note.id);

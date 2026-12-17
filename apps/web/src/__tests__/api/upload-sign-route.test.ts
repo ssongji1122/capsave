@@ -43,6 +43,14 @@ describe('POST /api/upload/sign', () => {
     });
   });
 
+  it('keeps only valid photo digests in unique storage paths', async () => {
+    for (const digest of ['ab'.repeat(32), '../invalid']) {
+      const response = await POST(signRequest({ contentType: 'image/png', size: TEN_MB, digest }));
+      const { path } = await response.json();
+      expect(path.includes('_' + digest + '.png')).toBe(digest.length === 64);
+    }
+  });
+
   it('rejects guests', async () => {
     mocks.getAuthUserAndTouch.mockResolvedValue(null);
     const response = await POST(signRequest({ contentType: 'image/png', size: TEN_MB }));

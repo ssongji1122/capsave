@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
+import { createHash } from 'node:crypto';
+import { withPhotoDigest, countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import { validateUploadFile } from '@/lib/upload-validation';
@@ -45,9 +46,9 @@ export async function POST(request: NextRequest) {
     const timestamp = Date.now();
     const random = Math.random().toString(36).substring(2, 8);
     const extension = contentType.split('/')[1];
-    const fileName = `${user.id}/${timestamp}_${random}.${extension}`;
-
     const buffer = Buffer.from(await file.arrayBuffer());
+    const digest = createHash('sha256').update(buffer).digest('hex');
+    const fileName = withPhotoDigest(`${user.id}/${timestamp}_${random}.${extension}`, digest);
 
     const { error: uploadError } = await supabase.storage
       .from('captures')

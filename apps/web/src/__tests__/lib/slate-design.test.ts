@@ -9,9 +9,10 @@ describe('approved slate archive design', () => {
   expect(read('../mobile/constants/Colors.ts')).toContain("primary: '#526985'");
   expect(read('../mobile/constants/Colors.ts')).toContain("background: '#FFFFFF'");
  });
- it('staggers mobile cards and expands the desktop grid', () => {
+ it('aligns the mobile thumbnail grid and expands the desktop grid', () => {
   const css=read('src/components/captures/EditorialArchive.module.css');
-  expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*?:nth-child\(even\)/);
+  expect(css).not.toContain('[data-expanded="false"]:nth-child(even)');
+  expect(css).toContain('aspect-ratio: 4 / 5');
   expect(css).toContain('repeat(3, minmax(0, 1fr))');
   expect(css).toContain('repeat(4, minmax(0, 1fr))');
  });

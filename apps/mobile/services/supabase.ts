@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
-import { readPhotoUpload } from './photo-upload';
+import { withPhotoDigest } from '@scrave/shared';
+import { preparePhoto } from './photo-upload';
 import { buildStoragePath } from './upload-flow';
 
 const supabaseUrl =
@@ -33,9 +34,13 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 /**
  * 로컬 이미지 URI를 Supabase Storage에 업로드하고 path를 반환한다.
  */
-export async function uploadImageToStorage(localUri: string, userId: string): Promise<string> {
-  const { data, contentType, extension } = await readPhotoUpload(localUri);
-  const path = buildStoragePath(userId).replace(/\.jpg$/, '.' + extension);
+export async function uploadImageToStorage(
+  localUri: string,
+  userId: string,
+  prepared?: Awaited<ReturnType<typeof preparePhoto>>,
+): Promise<string> {
+  const { data, contentType, extension, digest } = prepared ?? await preparePhoto(localUri);
+  const path = withPhotoDigest(buildStoragePath(userId).replace(/\.jpg$/, '.' + extension), digest);
 
   const { error } = await supabase.storage.from('captures').upload(path, data, {
     contentType,

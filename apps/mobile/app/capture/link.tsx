@@ -1,3 +1,5 @@
+import { findDuplicate } from '@scrave/shared';
+import { DuplicateNotice, type SavedMatch } from '@/components/DuplicateNotice';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
@@ -14,6 +16,7 @@ import { deleteImageFromStorage, supabase, uploadImageToStorage } from '@/servic
 export default function LinkScreen() {
   const colors = Colors[useColorScheme() ?? 'light'];
   const router = useRouter();
+  const [match, warn] = useState<SavedMatch>();
   const { captures, saveCapture } = useCaptures();
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +37,11 @@ export default function LinkScreen() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('링크를 저장하려면 로그인해 주세요.');
+      const found = findDuplicate(captures, { links: [url.trim()], summary: '' });
+      if (found && found.item.id !== match?.item.id) {
+        warn(found);
+        return;
+      }
       const post = await analyzeLink(url, async () => session.access_token);
       imageUri = post.imageUri;
       if (!mounted.current) return;
@@ -66,13 +74,14 @@ export default function LinkScreen() {
       <Text style={{ color: colors.text }}>인스타그램 또는 스레드 게시물 주소</Text>
       <TextInput accessibilityLabel="게시물 주소" placeholder="게시물 주소 붙여넣기" placeholderTextColor={colors.textTertiary}
         keyboardType="url" autoCapitalize="none" autoCorrect={false} editable={!busy} value={url}
-        onChangeText={value => { setUrl(value); setError(''); }} onSubmitEditing={submit}
+        onChangeText={value => { warn(undefined); setUrl(value); setError(''); }} onSubmitEditing={match ? undefined : submit}
         style={[styles.input, { color: colors.text, backgroundColor: colors.surfaceElevated, borderColor: colors.border }]} />
+      {match && <DuplicateNotice match={match} busy={busy} open={id => router.replace(`/capture/${id}`)} />}
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled} onPress={submit}
         style={[styles.button, { backgroundColor: disabled ? colors.surfaceElevated : colors.primary }]}>
         {busy && <ActivityIndicator color={colors.primary} />}
         <Text style={{ color: disabled ? colors.textSecondary : colors.surface, fontWeight: '600' }}>
-          {busy ? '분석하고 저장하는 중' : '분석하기'}
+          {busy ? '분석하고 저장하는 중' : match ? '따로 저장' : '분석하기'}
         </Text>
       </TouchableOpacity>
       {!!error && <Text accessibilityRole="alert" style={{ color: colors.text }}>{error}</Text>}

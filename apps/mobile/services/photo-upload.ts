@@ -1,3 +1,5 @@
+import { digest, CryptoDigestAlgorithm } from 'expo-crypto';
+import { digestHex } from '@scrave/shared';
 import { File } from 'expo-file-system';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 
@@ -52,4 +54,10 @@ export async function readPhotoUpload(uri: string) {
       }
     }
   }
+}
+
+export async function preparePhoto(uri: string) {
+  const photo = await readPhotoUpload(uri);
+  const bytes = await digest(CryptoDigestAlgorithm.SHA256, new Uint8Array(photo.data));
+  return { ...photo, digest: digestHex(bytes) };
 }
