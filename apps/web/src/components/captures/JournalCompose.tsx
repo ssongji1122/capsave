@@ -4,6 +4,7 @@ import {
   findDuplicate,
   type Duplicate,
   buildArchiveLinks,
+  isEventEnded,
   type CaptureItem,
   type AnalysisResult,
 } from '@scrave/shared';
@@ -20,6 +21,7 @@ import { photoDigest, reviewPhotos, writePhoto, type PickedPhoto } from '@/lib/j
 import { publicPost } from '@/lib/public-post';
 import { MAX_BATCH_FILES } from '@/lib/constants';
 import { JournalPhotoGrid } from './JournalPhotoGrid';
+import { CapturePlaces } from './CapturePlaces';
 
 type Props = {
   trash?: () => void;
@@ -243,7 +245,9 @@ export function JournalCompose({
             <ArrowUpRight size={16} />
           </a>
         )}
+        {isEventEnded(item, new Date()) && <small>기간이 끝난 행사예요</small>}
         <p>{item.summary}</p>
+        {item.places.length > 0 && <CapturePlaces item={item} />}
         {item.extractedText && item.extractedText !== item.summary && (
           <details>
             <summary>추출한 글</summary>

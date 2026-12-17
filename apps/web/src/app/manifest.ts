@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
+import { APP_NAME, APP_NAME_KO, LAUNCH_TAGLINE } from '@scrave/shared';
 
 const APP_BACKGROUND = '#FFFFFF';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Scrave',
+    name: `${APP_NAME} ${APP_NAME_KO}`,
     short_name: 'Scrave',
-    description: '스크린샷을 AI가 자동 분석·분류·정리해주는 캡처 오거나이저',
+    description: LAUNCH_TAGLINE,
     lang: 'ko',
     start_url: '/dashboard',
     scope: '/',

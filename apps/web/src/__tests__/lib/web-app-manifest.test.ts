@@ -5,7 +5,7 @@ import { metadata, viewport } from '@/app/layout';
 describe('home screen web app', () => {
   it('opens the archive as a standalone app', () => {
     const m = manifest();
-    expect(m.name).toBe('Scrave');
+    expect(m.name).toBe('Scrave 스크레이브');
     expect(m.start_url).toBe('/dashboard');
     expect(m.display).toBe('standalone');
     expect(m.lang).toBe('ko');

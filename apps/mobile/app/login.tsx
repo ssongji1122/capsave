@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
 import { useColorScheme } from '@/components/useColorScheme';
 import { Colors } from '@/constants/Colors';
+import { APP_NAME_KO, FREE_PLAN_LINE, LAUNCH_TAGLINE } from '@scrave/shared';
 
 export default function LoginScreen() {
   const { signInWithGoogle, devSkipLogin } = useAuth();
@@ -23,8 +24,11 @@ export default function LoginScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.primary }]}>Scrave</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>AI 캡처 오거나이저</Text>
+        <Text style={[styles.title, { color: colors.primary }]}>
+          Scrave <Text style={[styles.titleKo, { color: colors.textSecondary }]}>{APP_NAME_KO}</Text>
+        </Text>
+        <Text style={[styles.subtitle, { color: colors.text }]}>{LAUNCH_TAGLINE}</Text>
+        <Text style={[styles.freePlan, { color: colors.textSecondary }]}>{FREE_PLAN_LINE}</Text>
 
         <TouchableOpacity
           style={[styles.googleButton, { backgroundColor: colors.text }]}
@@ -70,9 +74,20 @@ const styles = StyleSheet.create({
     fontFamily: 'SUIT-SemiBold',
     marginBottom: 4,
   },
+  titleKo: {
+    fontSize: 20,
+  },
   subtitle: {
-    fontSize: 14,
-    marginBottom: 48,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  freePlan: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginBottom: 40,
   },
   googleButton: {
     width: '100%',

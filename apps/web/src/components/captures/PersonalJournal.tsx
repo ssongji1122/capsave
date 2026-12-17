@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, Bookmark, ChevronDown, List, AlignLeft, Search, Plus } from 'lucide-react';
 import { sampleImage, groupTones, type Tone } from '@/lib/journal-palette';
 import { toRow, domain, number, searchJournal, type JournalItem, type Row } from '@/lib/journal-entry';
-import type { CaptureItem } from '@scrave/shared';
+import { isEventEnded, type CaptureItem } from '@scrave/shared';
 import { JournalCompose } from './JournalCompose';
 import './journal.css';
 
@@ -229,9 +229,15 @@ export function PersonalJournal({
   }
   function entry(r: Row, brief = false, q = '') {
     const info = r.url ? domain(r) : r.source,
-      match = q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase()));
+      match = q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase())),
+      ended = !!r.capture && isEventEnded(r.capture, new Date());
     return (
-      <article key={r.id} className={'entry ' + (r.photo ? 'thumb ' : '') + (brief ? 'brief' : '')}>
+      <article
+        key={r.id}
+        data-ended={ended || undefined}
+        style={ended ? { opacity: 0.5 } : undefined}
+        className={'entry ' + (r.photo ? 'thumb ' : '') + (brief ? 'brief' : '')}
+      >
         <button className="read" aria-label={r.title} onClick={() => view(r)}>
           {r.photo && <img alt={r.title} data-kind="photo" src={r.photo} />}
           <small>
@@ -239,6 +245,7 @@ export function PersonalJournal({
             {hit(info, q)}
             <span>·</span>
             {r.topic}
+            {ended && <span>· 기간 끝남</span>}
             {r.url && <ArrowUpRight size={13} />}
           </small>
           <strong>{hit(r.title, q)}</strong>

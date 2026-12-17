@@ -22,6 +22,7 @@ import { EMPTY_CAPTURE_META } from '../../../../packages/shared/src/utils/captur
 import { useCaptures } from '@/contexts/CapturesContext';
 import { getMapLinks, openMap, openUrl, sortByPreferredProvider } from '@/services/map-linker';
 import { PlaceQuickSearch } from '@/components/PlaceQuickSearch';
+import { PlaceStatusRows } from '@/components/PlaceStatusRows';
 import { ArchiveSources } from '@/components/ArchiveSources';
 import { PlaceReviews } from '@/components/PlaceReviews';
 import { runCaptureDetailDeleteFlow } from '@/services/capture-delete-flow';
@@ -56,7 +57,7 @@ export default function CaptureDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { captures, deleteCapture } = useCaptures();
+  const { captures, deleteCapture, fixPlace } = useCaptures();
   const { metaMap, ready: metaReady, error: metaError, updateMeta } = useCaptureMeta();
   const item = captures.find((c) => c.id === Number(id));
 
@@ -335,6 +336,7 @@ export default function CaptureDetailScreen() {
           {isPlace && item.places.length > 0 && (
             <View style={[styles.section, { borderTopColor: colors.border }]}>
               <Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>장소</Text>
+              <PlaceStatusRows places={item.places} onFix={(index, input) => fixPlace(item.id, index, input)} />
               {item.places.map((place, idx) => (
                 <View key={idx} style={idx < item.places.length - 1 ? styles.placeBlockGap : undefined}>
                   {/* 장소 행 — 탭하면 ActionSheet (네이버맵/구글맵) */}

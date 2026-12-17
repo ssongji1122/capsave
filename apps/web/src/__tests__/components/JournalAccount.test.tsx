@@ -6,6 +6,7 @@ const empty: never[] = [];
 const accountRows = SAMPLE_CAPTURES.map((item, i) => ({ ...item, id: i + 1, userId: 'owner' }));
 const saved = vi.fn();
 vi.mock('@/contexts/CapturesContext', () => ({
+  useOptionalCaptures: () => null,
   useCaptures: () => ({
     accountId: 'owner',
     captures: accountRows,

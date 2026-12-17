@@ -9,6 +9,7 @@ import { AnalyzeModal } from '@/components/upload/AnalyzeModal';
 import { BatchAnalyzeModal } from '@/components/upload/BatchAnalyzeModal';
 import { CaptureList } from '@/components/captures/CaptureList';
 import { getVisibleArchiveCaptures } from '@/lib/sample-captures';
+import { APP_NAME_KO, ARCHIVE_SECTION_GUIDE, FREE_PLAN_FULL_LINE, FREE_PLAN_LINE, INPUT_METHODS_LINE, LAUNCH_TAGLINE, WEB_GUEST_PHOTO_LINE } from '@scrave/shared';
 import { Archive, Camera, FileText, ImagePlus, Map, MapPin, Sparkles } from 'lucide-react';
 
 function LandingContent() {
@@ -82,7 +83,7 @@ function LandingContent() {
               <ImagePlus size={19} className="text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-primary">Scrave</h1>
+              <h1 className="text-xl font-extrabold text-primary">Scrave <span className="text-base font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
               <p className="text-xs text-text-tertiary" style={{ fontFamily: 'var(--font-label)' }}>CAPTURE ARCHIVE</p>
             </div>
           </div>
@@ -100,14 +101,15 @@ function LandingContent() {
           <div className="overflow-hidden rounded-3xl border border-border bg-surface">
             <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold text-primary" style={{ fontFamily: 'var(--font-label)' }}>INBOX</p>
-                <h2 className="mt-1 text-2xl font-extrabold leading-tight text-text-primary sm:text-[28px]">
-                  스크린샷 아카이브
+                <h2 className="text-2xl font-extrabold leading-tight text-text-primary sm:text-[28px]">
+                  {LAUNCH_TAGLINE}
                 </h2>
+                <p className="mt-2 text-sm text-text-secondary">{INPUT_METHODS_LINE}</p>
+                <p className="mt-1 text-sm text-text-secondary">{FREE_PLAN_LINE}</p>
               </div>
               <div className="flex items-center gap-2 rounded-full border border-primary-border bg-primary-surface px-3 py-1.5 text-xs font-semibold text-primary">
                 <Sparkles size={13} aria-hidden="true" />
-                {isGuestFull ? '체험 한도 도달' : `체험 저장 ${remainingSlots}개 남음`}
+                {isGuestFull ? '이 브라우저 보관 한도 도달' : `이 브라우저에 ${remainingSlots}개 더 보관`}
               </div>
             </div>
 
@@ -116,6 +118,7 @@ function LandingContent() {
                 onImageSelected={handleFileSelected}
                 onMultipleSelected={handleMultipleFiles}
                 multiple
+                photoNotice={WEB_GUEST_PHOTO_LINE}
               />
             </div>
           </div>
@@ -150,7 +153,7 @@ function LandingContent() {
             </div>
             <div className="px-5 py-4">
               <div className="mb-2 flex items-center justify-between text-xs text-text-tertiary">
-                <span>무료 체험</span>
+                <span>이 브라우저에 보관</span>
                 <span>{usedSlots} / 3</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
@@ -209,6 +212,7 @@ function LandingContent() {
                 링크, 메모, 레시피, 코드 조각은 검색 가능한 텍스트 아카이브로 쌓입니다.
               </p>
             </div>
+            <p className="text-sm leading-6 text-text-tertiary md:col-span-2">{ARCHIVE_SECTION_GUIDE}</p>
           </section>
         )}
 
@@ -232,10 +236,9 @@ function LandingContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl w-full max-w-sm p-8 text-center border border-border">
             <Sparkles size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
-            <h3 className="text-xl font-bold text-text-primary">캡처 3개를 분석했어요!</h3>
-            <p className="text-text-secondary text-sm mt-2 mb-6">
-              가입하면 무제한으로 캡처를 저장하고{'\n'}어디서든 접근할 수 있어요
-            </p>
+            <h3 className="text-xl font-bold text-text-primary">이 브라우저에 3개까지 보관했어요</h3>
+            <p className="text-text-secondary text-sm mt-2">{FREE_PLAN_LINE}</p>
+            <p className="text-text-tertiary text-xs mt-2 mb-6">{FREE_PLAN_FULL_LINE}</p>
             <Link
               href="/login"
               className="block w-full py-3 rounded-xl bg-primary text-black font-bold hover:bg-primary-light transition-colors mb-3"

@@ -6,6 +6,7 @@ import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { ARCHIVE_ADD_FORM } from '../layout/useArchiveCapacity';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
 import { MAX_BATCH_FILES } from '@/lib/constants';
+import { WEB_ACCOUNT_PHOTO_LINE } from '@scrave/shared';
 import { SELECTED_IMAGE_SIZE_ERROR, UPLOAD_EMPTY_ERROR, UPLOAD_TYPE_ERROR, validateSelectedImageFile } from '@/lib/upload-validation';
 
 const ARCHIVE_FILE_ERRORS: Record<string, string> = {
@@ -20,11 +21,13 @@ interface UploadZoneProps {
   onMultipleSelected?: (files: File[]) => void;
   multiple?: boolean;
   archive?: boolean;
+  /** 파일을 고르기 전에 사진이 어디로 가는지 알려 주는 한 줄입니다. */
+  photoNotice?: string;
   blockedReason?: string;
   checkingAccess?: boolean;
 }
 
-export function UploadZone({ onImageSelected, onMultipleSelected, multiple = false, archive = false, blockedReason = '', checkingAccess = false }: UploadZoneProps) {
+export function UploadZone({ onImageSelected, onMultipleSelected, multiple = false, archive = false, blockedReason = '', checkingAccess = false, photoNotice = WEB_ACCOUNT_PHOTO_LINE }: UploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadWarning, setUploadWarning] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -199,6 +202,7 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
             <button type="button" aria-label="캡처 추가 닫기" onClick={closeMenu} className="grid size-11 place-items-center rounded-full"><X aria-hidden="true" /></button>
           </div>
           <button type="button" onClick={() => { closeMenu(); openFilePicker(); }} className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface-elevated px-4 text-left"><Images aria-hidden="true" />사진 고르기</button>
+          <p className="mt-2 px-1 text-xs leading-5 text-text-tertiary">{photoNotice}</p>
           <a href="/import" className="mt-2 flex min-h-11 items-center gap-2 rounded-xl px-4 text-primary"><Clipboard aria-hidden="true" />정리한 캡처 가져오기</a>
         </div>
       </div>}
@@ -231,6 +235,7 @@ export function UploadZone({ onImageSelected, onMultipleSelected, multiple = fal
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-secondary">
         SNS, 지도, 블로그 캡처를 선택하면 장소와 텍스트로 정리합니다.
       </p>
+      <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-text-tertiary">{photoNotice}</p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-text-tertiary">
         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5">
           <Images size={13} aria-hidden="true" />

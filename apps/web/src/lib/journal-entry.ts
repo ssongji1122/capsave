@@ -199,7 +199,7 @@ export async function updateJournalEntry(
   return mapRowToCapture(data);
 }
 
-const subjects = { places: '장소', questions: '읽을거리', shopping: '쇼핑', travel: '여행' };
+const subjects = { places: '장소', questions: '읽을거리', shopping: '물건·인테리어', travel: '여행·예약' };
 export const number = (n: number) => String(n).padStart(2, '0');
 export type JournalItem = {
   id: string;

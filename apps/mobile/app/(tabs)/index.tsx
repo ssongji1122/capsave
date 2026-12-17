@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { CaptureItem } from '@/services/database';
-import { ARCHIVE_SECTIONS, classifyArchiveCapture, type ArchiveSection, CAPTURE_SORT_OPTIONS, sortCaptures, relatedCaptures, type CaptureSort } from '@scrave/shared';
+import { ARCHIVE_SECTIONS, ARCHIVE_SECTION_GUIDE, MOBILE_INPUT_METHODS_LINE, classifyArchiveCapture, type ArchiveSection, CAPTURE_SORT_OPTIONS, sortCaptures, relatedCaptures, type CaptureSort } from '@scrave/shared';
 import { ArchiveIllustration } from '@/components/ArchiveIllustration';
 import { CategoryShape } from '@/components/CategoryShape';
 import { CaptureCard } from '@/components/CaptureCard';
@@ -121,6 +121,9 @@ export default function HomeScreen() {
           <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
             캡처로 모아 둔 일상과 취향
           </Text>
+          <Text style={{ color: colors.textTertiary, fontSize: 12, lineHeight: 18, marginTop: 4, maxWidth: 260 }}>
+            {MOBILE_INPUT_METHODS_LINE}
+          </Text>
         </View>
         <View style={{alignItems:'center'}}>
           <ArchiveIllustration kind="archive" size={64} />
@@ -142,6 +145,7 @@ export default function HomeScreen() {
       <View style={styles.archiveFilters} accessibilityLabel="캡처 종류">
         {[{id:'all' as const,label:'전체'},...ARCHIVE_SECTIONS].map(section => <TouchableOpacity key={section.id} accessibilityRole="button" accessibilityState={{selected:archiveSection===section.id}} onPress={() => setArchiveSection(section.id)} style={[styles.archiveFilter, {borderBottomColor:archiveSection===section.id?colors.primary:'transparent'}]}>{section.id !== 'all' && <CategoryShape section={section.id}/>}<Text style={{fontSize: 12,color:archiveSection===section.id?colors.text:colors.textSecondary}}>{section.label} {displayCaptures.filter(item=>section.id==='all'||classifyArchiveCapture(item)===section.id).length}</Text></TouchableOpacity>)}
       </View>
+      <Text style={{ color: colors.textTertiary, fontSize: 12, lineHeight: 18, paddingHorizontal: 16 }}>{ARCHIVE_SECTION_GUIDE}</Text>
       {/* Search Bar */}
       <View style={[styles.searchContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Ionicons name="search" size={18} color={colors.textTertiary} />
