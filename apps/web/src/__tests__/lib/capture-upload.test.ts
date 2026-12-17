@@ -52,3 +52,15 @@ describe('uploadCaptureFile', () => {
     await expect(uploadCaptureFile(fileOfSize(9_000_000))).rejects.toThrow('저장하지 못했습니다');
   });
 });
+it('큰 사진을 직접 저장할 때도 중복 비교용 값을 전달한다', async () => {
+  const digest = 'a1'.repeat(32);
+  fetchMock.mockClear().mockResolvedValue(new Response(JSON.stringify({ path: 'user-1/b.png', token: 't' })));
+  mocks.uploadToSignedUrl.mockResolvedValue({ error: null });
+  vi.stubGlobal('fetch', fetchMock);
+  try {
+    await uploadCaptureFile(fileOfSize(SERVER_UPLOAD_MAX_BYTES + 1), digest);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).digest).toBe(digest);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

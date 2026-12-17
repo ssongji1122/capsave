@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
+import { withPhotoDigest, countUserCaptures, MAX_FREE_CAPTURES } from '@scrave/shared';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import { getJsonRecord, parseJsonBody } from '@/lib/http-json';
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const timestamp = Date.now();
     const random = Math.random().toString(36).substring(2, 8);
     const extension = contentType.split('/')[1];
-    const path = `${user.id}/${timestamp}_${random}.${extension}`;
+    const path = withPhotoDigest(`${user.id}/${timestamp}_${random}.${extension}`, body.digest);
 
     const { data, error } = await supabase.storage.from('captures').createSignedUploadUrl(path);
     if (error || !data) {

@@ -235,7 +235,7 @@ export function CaptureCard({ item: initialItem, cover = false, initiallyExpande
       {/* Image */}
       <div className="relative w-full h-64 bg-surface-elevated">
         {displayedImage ? (
-          <CaptureGallery images={images} title={item.title} onChange={setImageIndex} onOpen={index => { setViewCapture(false); setImageIndex(index); setShowOriginalModal(true); }} />
+          <CaptureGallery thumbnail={!expanded} images={images} title={item.title} onChange={setImageIndex} onOpen={index => { setViewCapture(false); setImageIndex(index); setShowOriginalModal(true); }} />
         ) : <p className="p-6 text-text-secondary">{item.title}</p>}
         {!cover && <span className={styles.categoryBadge}><CategoryShape section={section} />{sectionLabel}</span>}
 

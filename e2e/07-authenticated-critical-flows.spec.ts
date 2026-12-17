@@ -24,6 +24,7 @@ test.describe('인증 사용자 핵심 플로우', () => {
       await route.fallback();
     });
     await page.goto('/dashboard');
+    await page.getByRole('button', {name:'기존 보기'}).click();
 
     const imgPath = await createTinyPng('scrave_authenticated_save.png');
     await page.getByRole('button', { name: '캡처 추가', exact: true }).click();
@@ -55,6 +56,7 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto('/dashboard');
+    await page.getByRole('button', {name:'기존 보기'}).click();
     const banner = page.getByRole('complementary', { name: '곧 필요한 캡처' });
     await expect(banner).toContainText('3일 뒤');
     await expect(banner).toContainText(near.title);
@@ -92,6 +94,7 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await page.route('**/api/capture-enrich', route => route.fulfill({ json: { results: [] } }));
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto('/dashboard');
+    await page.getByRole('button', {name:'기존 보기'}).click();
 
     const juneHeading = page.getByRole('heading', { level: 2, name: /6월.*2장/ });
     const mayHeading = page.getByRole('heading', { level: 2, name: /5월.*1장/ });
@@ -105,12 +108,19 @@ test.describe('인증 사용자 핵심 플로우', () => {
     const left = (await first.boundingBox())!;
     const right = (await second.boundingBox())!;
     expect(right.x).toBeGreaterThan(left.x);
-    expect(right.y).toBeGreaterThan(left.y);
+    expect(right.y).toBeCloseTo(left.y, 1);
     const photo = first.locator('[data-capture-gallery] img');
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(200);
     const photoBox = (await photo.boundingBox())!;
-    expect(photoBox.width / photoBox.height).toBeCloseTo(2, 1);
+    expect(photoBox.width / photoBox.height).toBeCloseTo(4 / 5, 1);
+    await expect(photo).toHaveCSS('object-fit', 'cover');
+    await photo.click();
+    const original = page.getByRole('img', { name: june.title + ' 원본 전체' });
+    await expect(original).toBeVisible();
+    const originalBox = (await original.boundingBox())!;
+    expect(originalBox.width / originalBox.height).toBeCloseTo(2, 1);
+    await page.getByRole('button', {name:'원본 확대 닫기'}).click();
 
     const tools = page.getByRole('group', { name: '카드 보기 방식' });
     const headingBox = (await juneHeading.boundingBox())!;

@@ -160,3 +160,49 @@ it('AI 한도로 받은 분석 대기 결과는 저장하지 않고, 시도 횟�
   expect((await deps.store.readMeta()).dailyCount).toBe(0);
   expect((await deps.store.openItems()).every(item => item.attempts === 0)).toBe(true);
 });
+it('전체 사진은 기기에서만 모으며 범위를 좁히면 이전 대기 사진을 분석하지 않는다', async () => {
+  const deps = await setup();
+  const photos = [asset('camera', 5, 'IMG.jpg'), asset('screen', 3)];
+  photos[0].mediaSubtypes = [];
+  deps.media.getAssetsAsync.mockResolvedValue({assets: photos, hasNextPage:false});
+  await deps.store.configure('photos',0);
+  expect(await runScreenshotImport(deps)).toMatchObject({pending:2, analyzed:0, scope:'photos'});
+  expect(deps.media.getAssetsAsync.mock.calls[0][0].mediaSubtypes).toBeUndefined();
+  expect(deps.media.getAssetInfoAsync).not.toHaveBeenCalled();
+  expect(deps.analyzeImage).not.toHaveBeenCalled();
+  await deps.store.configure('screenshots',0);
+  expect(await runScreenshotImport(deps)).toMatchObject({pending:1,scope:'screenshots'});
+  expect((await deps.store.openItems()).map(x=>x.id)).toEqual(['screen']);
+  await deps.store.reviewed('screen');
+  await deps.store.configure('photos',0);
+  expect(await runScreenshotImport(deps)).toMatchObject({pending:1});
+  expect((await deps.store.openItems())[0].id).toBe('camera');
+  await deps.store.configure('selected',now);
+  deps.media.getPermissionsAsync.mockClear();
+  expect(await runScreenshotImport(deps)).toMatchObject({state:'disabled',pending:0,scope:'selected'});
+  expect(deps.media.getPermissionsAsync).not.toHaveBeenCalled();
+  expect(deps.analyzeImage).not.toHaveBeenCalled();
+});
+it('기준일 이전 사진을 제외하고 안드로이드의 제한 접근과 중복을 처리한다',async()=>{
+  const deps=await setup();
+  deps.platform='android';
+  deps.media.getPermissionsAsync.mockResolvedValue({granted:true,accessPrivileges:'limited'});
+  await deps.store.configure('photos',now-3);
+  deps.media.getAssetsAsync.mockResolvedValue({assets:[asset('old',5),asset('new',1)],hasNextPage:false});
+  expect(await runScreenshotImport(deps)).toMatchObject({limited:true,pending:1,imported:1});
+  expect(await runScreenshotImport(deps)).toMatchObject({pending:1,imported:0});
+  expect(deps.media.getAlbumAsync).not.toHaveBeenCalled();
+  expect(deps.analyzeImage).not.toHaveBeenCalled();
+});
+it('전체 사진을 불러올 때 한 번에 한 묶음만 읽고 그 다음부터 이어간다',async()=>{
+ const deps=await setup();
+ await deps.store.configure('photos',0);
+ const first=Array.from({length:200},(_,i)=>asset('x'+i,400-i));
+ deps.media.getAssetsAsync.mockResolvedValueOnce({assets:first,hasNextPage:true,endCursor:'200'})
+ .mockResolvedValueOnce({assets:[asset('next')],hasNextPage:false});
+ expect(await runScreenshotImport(deps)).toMatchObject({pending:200,more:true});
+ expect(deps.media.getAssetsAsync).toHaveBeenCalledTimes(1);
+ expect(await runScreenshotImport(deps)).toMatchObject({pending:201,more:false});
+ expect(deps.media.getAssetsAsync.mock.calls[1][0].after).toBe('200');
+ expect(deps.analyzeImage).not.toHaveBeenCalled();
+});

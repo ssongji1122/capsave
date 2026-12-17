@@ -21,11 +21,11 @@ async function uploadThroughServer(file: File): Promise<string> {
   return path;
 }
 
-async function uploadDirectToStorage(file: File): Promise<string> {
+async function uploadDirectToStorage(file: File, digest?: string): Promise<string> {
   const signResponse = await fetch('/api/upload/sign', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contentType: file.type, size: file.size }),
+    body: JSON.stringify({ contentType: file.type, size: file.size, digest }),
   });
   if (!signResponse.ok) throw new Error(await readError(signResponse));
   const { path, token } = await signResponse.json();
@@ -38,6 +38,6 @@ async function uploadDirectToStorage(file: File): Promise<string> {
 }
 
 /** 캡처 이미지를 저장소에 올리고 저장 경로를 돌려줍니다. 원본을 줄이지 않습니다. */
-export function uploadCaptureFile(file: File): Promise<string> {
-  return file.size > SERVER_UPLOAD_MAX_BYTES ? uploadDirectToStorage(file) : uploadThroughServer(file);
+export function uploadCaptureFile(file: File, digest?: string): Promise<string> {
+  return file.size > SERVER_UPLOAD_MAX_BYTES ? uploadDirectToStorage(file, digest) : uploadThroughServer(file);
 }

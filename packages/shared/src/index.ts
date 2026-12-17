@@ -146,3 +146,5 @@ export type {
 export * from './utils/capture-intent';
 export { cleanBodyText } from './utils/body-text';
 export { commonTags, cardRows, averageColor, arrangePhotos, describeTaste } from './utils/taste-card';
+export { findDuplicate, withPhotoDigest, digestHex } from './utils/capture-duplicate';
+export type { Duplicate } from './utils/capture-duplicate';

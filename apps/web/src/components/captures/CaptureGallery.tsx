@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { extractStoragePath, type CaptureItem } from '@scrave/shared';
-export function CaptureGallery({images,title,onOpen,onChange}: {images: NonNullable<CaptureItem['gallery']>;title:string;onOpen:(index:number)=>void;onChange?:(index:number)=>void}) {
+export function CaptureGallery({images,title,onOpen,onChange,thumbnail=false}: {thumbnail?:boolean;images: NonNullable<CaptureItem['gallery']>;title:string;onOpen:(index:number)=>void;onChange?:(index:number)=>void}) {
   const [position,setPosition] = useState(0);
   const start = useRef<{x:number;y:number}|null>(null);
   const swiped = useRef(false);
@@ -17,7 +17,7 @@ export function CaptureGallery({images,title,onOpen,onChange}: {images: NonNulla
     onPointerCancel={()=>{start.current=null;}}
     onClickCapture={event=>{if(swiped.current){event.preventDefault();event.stopPropagation();swiped.current=false;}}}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={src} alt={`${title} · ${image.label} ${index+1}/${images.length}`} className="h-full w-full object-contain cursor-pointer" loading="lazy" draggable={false} onClick={()=>onOpen(index)}/>
+    <img src={src} alt={`${title} · ${image.label} ${index+1}/${images.length}`} className={`h-full w-full cursor-pointer ${thumbnail ? 'object-cover' : 'object-contain'}`} loading="lazy" draggable={false} onClick={()=>onOpen(index)}/>
     {images.length>1&&<nav aria-label="게시물 이미지 넘기기" className="absolute bottom-2 inset-x-2 flex items-center justify-between rounded-full bg-surface/95 text-primary">
       <button type="button" aria-label="이전 이미지" disabled={index===0} className="h-11 w-11 disabled:opacity-30" onClick={event=>{event.stopPropagation();move(-1);}}>←</button>
       <span role="status" aria-live="polite" className="text-xs">{index+1} / {images.length}</span>

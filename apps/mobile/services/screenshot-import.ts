@@ -13,7 +13,11 @@ export interface ImportItem extends ImportAsset {
   attempts: number;
 }
 
+export type PhotoScope = 'photos' | 'screenshots' | 'selected';
 export interface ImportMeta {
+  scope?: PhotoScope;
+  page?: string;
+  highWater?: number;
   enabled: boolean;
   paused: boolean;
   cursor: number | null;

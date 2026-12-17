@@ -21,7 +21,9 @@ import {
 } from '@/lib/capture-intent';
 import { Bookmark, CheckCircle2, Compass, Layers, Plus, Search, Settings } from 'lucide-react';
 
-import { ARCHIVE_SECTIONS, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
+import { sourceLink } from '@/lib/journal-entry';
+import { PersonalJournal } from '@/components/captures/PersonalJournal';
+import { ARCHIVE_SECTIONS, extractStoragePath, isLocalAssetRef, classifyArchiveCapture, type ArchiveSection } from '@scrave/shared';
 import { CaptureCard } from '@/components/captures/CaptureCard';
 import { UpcomingCaptureBanner } from '@/components/captures/UpcomingCaptureBanner';
 import { ArchiveIssue, useArchiveToday } from '@/components/captures/ArchiveIssue';
@@ -30,6 +32,7 @@ import { ArchiveSections } from '@/components/captures/ArchiveSections';
 import { ArchiveIllustration } from '@/components/captures/ArchiveIllustration';
 import editorial from '@/components/captures/EditorialArchive.module.css';
 
+const JOURNAL_KEY = 'scrave.journal-view';
 const SEARCH_STORAGE_KEY = 'scrave_dashboard_search_query';
 const CONFIDENCE_THRESHOLD = 0.5;
 
@@ -69,7 +72,7 @@ const LENS_TABS: {
 ];
 
 export default function HomePage() {
-  const { captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
+  const { accountId,editCapture,captures, isLoading, hasMore, isLoadingMore, loadMore, deleteCapture, searchCaptures, reclassifyCapture, saveCapture, isAuthenticated, isAuthReady, loadError, refresh } = useCaptures();
   const {
     guestCaptures,
     addCapture: addGuestCapture,
@@ -77,6 +80,18 @@ export default function HomePage() {
     reclassifyCapture: reclassifyGuestCapture,
   } = useGuestCaptures();
   const today = useArchiveToday();
+  const [journal, setJournal] = useState(false);
+  useEffect(() => {
+    try {
+      const preference = localStorage.getItem(JOURNAL_KEY);
+      setJournal(preference === 'on' || (!!accountId && preference !== 'off'));
+    } catch { setJournal(!!accountId); }
+  }, [accountId]);
+  function switchView(enabled: boolean) {
+    setJournal(enabled);
+    try { localStorage.setItem(JOURNAL_KEY, enabled ? 'on' : 'off'); } catch { /* This visit only. */ }
+  }
+
   const [saved, setSaved] = useState<CaptureItem[]>([]);
   const [viewing, setViewing] = useState<CaptureItem[]>([]);
   const archiveHeading = useRef<HTMLElement>(null);
@@ -118,6 +133,19 @@ export default function HomePage() {
     () => mergeArchiveCaptures(captures, guestCaptures),
     [captures, guestCaptures],
   );
+  const journalItems = useMemo(() => journal ? archiveCaptures.map(item => ({
+    id: String(item.id),
+    capture:item,
+    url:sourceLink(item),
+    title: item.title,
+    section: classifyArchiveCapture(item),
+    createdAt: item.createdAt,
+    note: metaMap[item.id]?.note ?? '',
+    keywords: [item.summary, item.extractedText, ...item.tags, ...item.links].join(' '),
+    src: !item.imageUrl || isLocalAssetRef(item.imageUrl) ? undefined
+      : item.imageUrl.startsWith('data:') ? item.imageUrl
+      : `/api/image?path=${encodeURIComponent(extractStoragePath(item.imageUrl))}`,
+  })) : [], [journal, archiveCaptures, metaMap]);
   const visibleArchiveCaptures = useMemo(
     () => archiveCaptures,
     [archiveCaptures],
@@ -290,9 +318,28 @@ export default function HomePage() {
 
   return (
     <div className={`${editorial.archive} pb-28 lg:pb-8`}>
+      {journal && <div hidden={viewing.length > 0}>
+        <PersonalJournal key={accountId||'guest'} items={journalItems}
+          account={accountId||undefined}
+          save={accountId?saveCapture:undefined}
+          edit={accountId?editCapture:undefined}
+          remove={async id=>{if(id<0){deleteGuestCapture(id);return true}return deleteCapture(id)}}
+          extra={accountId && process.env.NEXT_PUBLIC_VERCEL_ENV !== 'preview' ? <button className="bookBatch" onClick={()=>{const form=document.getElementById(ARCHIVE_ADD_FORM);if(form instanceof HTMLFormElement)form.requestSubmit()}}>사진 여러 장 가져오기</button>:undefined} onOpen={id => {
+          const item = archiveCaptures.find(entry => String(entry.id) === id);
+          if (item) viewCaptures([item]);
+        }} onAdd={() => {
+          const form = document.getElementById(ARCHIVE_ADD_FORM);
+          if (form instanceof HTMLFormElement) form.requestSubmit();
+        }} onExit={() => switchView(false)}
+          more={hasMore ? <button type="button" className="mt-4 w-full" disabled={isLoadingMore}
+            onClick={() => loadMore()}>{isLoadingMore ? '불러오는 중' : '이전 기록 더 불러오기'}</button> : undefined}
+        />
+      </div>}
+      {!journal && <>
       <header ref={archiveHeading} tabIndex={-1} className={editorial.archiveHeader}>
         <ArchiveIssue today={today} />
         <div className={editorial.headerTools}>
+          <button type="button" className="min-h-11 text-sm text-primary" onClick={() => switchView(true)}>새 보관함</button>
           <button type="button" aria-label="검색" aria-expanded={searchOpen && !viewing.length} aria-controls="archive-search"
             onClick={() => {
               viewOpener.current = null;
@@ -316,6 +363,7 @@ export default function HomePage() {
         </div>
         <ArchiveSections value={archiveSection} onChange={setArchiveSection} counts={{ all: baseShown.length, ...Object.fromEntries(ARCHIVE_SECTIONS.map(section => [section.id, baseShown.filter(item => classifyArchiveCapture(item) === section.id).length])) } as Record<ArchiveSection | 'all', number>} />
       </div>
+      </>}
       {loadError && <div role="alert" className="p-4">{loadError}<button type="button" onClick={() => refresh()} className="min-h-11 underline ml-3">다시 불러오기</button></div>}
       {isAuthReady && !isAuthenticated && <p className="mx-4 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">이 기기에 보관하고 있어요. <a href="/login" className="inline-flex min-h-11 items-center underline">로그인해서 내 캡처 불러오기</a></p>}
       <UploadZone archive multiple checkingAccess={checking} blockedReason={blockedReason || (selectedFile || batchFiles ? '열린 사진을 먼저 확인해 주세요.' : '')}
@@ -335,7 +383,7 @@ export default function HomePage() {
             initiallyExpanded onDelete={handleDelete} onMetaChange={handleMetaChange} />)}
         </section>
       )}
-      <div hidden={viewing.length > 0}>
+      {!journal && <div hidden={viewing.length > 0}>
         {uncertainFirst && reviewQueue}
 
         {/* List */}
@@ -356,7 +404,7 @@ export default function HomePage() {
           searchQuery={searchQuery}
         />}
         {!uncertainFirst && reviewQueue}
-      </div>
+      </div>}
 
       {/* Single file analyze modal */}
       {selectedFile && (
