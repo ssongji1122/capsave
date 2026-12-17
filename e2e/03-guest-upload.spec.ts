@@ -155,7 +155,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await uploadTinyPngAndSave(page, 'scrave_single_save.png');
 
     // 슬롯이 1 줄었는지 확인
-    await expect(page.getByText('체험 저장 2개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 2개 더 보관')).toBeVisible();
     await expect(page.getByText('테스트 장소')).toBeVisible();
   });
 
@@ -173,7 +173,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await card.getByRole('button', { name: '더 보기' }).click();
     await card.getByRole('button', { name: '테스트 장소 삭제' }).click();
 
-    await expect(page.getByText('체험 저장 3개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 3개 더 보관')).toBeVisible();
     await expect(page.getByText('테스트 장소')).toHaveCount(0);
   });
 
@@ -185,7 +185,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await uploadTinyPngAndSave(page, 'scrave_limit_2.png');
     await uploadTinyPngAndSave(page, 'scrave_limit_3.png');
 
-    await expect(page.getByText('체험 한도 도달')).toBeVisible();
+    await expect(page.getByText('이 브라우저 보관 한도 도달')).toBeVisible();
 
     const imgPath = await createTinyPng('scrave_limit_4.png');
     const [fileChooser] = await Promise.all([
@@ -194,7 +194,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     ]);
     await fileChooser.setFiles(imgPath);
 
-    await expect(page.getByRole('heading', { name: '캡처 3개를 분석했어요!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '이 브라우저에 3개까지 보관했어요' })).toBeVisible();
     await expect(page.getByRole('link', { name: '무료로 시작하기' })).toHaveAttribute('href', '/login');
   });
 
@@ -219,7 +219,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
     const saved = page.getByRole('article');
     await expect(saved.getByRole('heading', { name: '첫 번째 장소', exact: true })).toBeVisible();
     await expect(saved.getByRole('heading', { name: '두 번째 텍스트', exact: true })).toBeVisible();
-    await expect(page.getByText('체험 저장 1개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 1개 더 보관')).toBeVisible();
   });
 
   test('보관함에서 여러 장을 읽을 때 동작 줄이기를 따르고 저장한 두 캡처를 연다', async ({ page }) => {
@@ -264,7 +264,7 @@ test.describe('게스트 업로드 & AI 분석', () => {
 
     await uploadTinyPngAndSave(page, 'scrave_batch_capacity_1.png');
     await uploadTinyPngAndSave(page, 'scrave_batch_capacity_2.png');
-    await expect(page.getByText('체험 저장 1개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 1개 더 보관')).toBeVisible();
 
     const firstPath = await createTinyPng('scrave_batch_capacity_over_1.png');
     const secondPath = await createTinyPng('scrave_batch_capacity_over_2.png');
@@ -278,9 +278,9 @@ test.describe('게스트 업로드 & AI 분석', () => {
     await expect(page.getByRole('dialog', { name: '통합 분석 결과' })).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: '2개 모두 저장' }).click();
 
-    await expect(page.getByRole('heading', { name: '캡처 3개를 분석했어요!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '이 브라우저에는 1개 더 보관할 수 있어요' })).toBeVisible();
     await expect(page.getByText('첫 번째 장소')).toHaveCount(0);
     await expect(page.getByText('두 번째 텍스트')).toHaveCount(0);
-    await expect(page.getByText('체험 저장 1개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 1개 더 보관')).toBeVisible();
   });
 });

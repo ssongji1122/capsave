@@ -14,7 +14,6 @@ import {
   PLACE_LIST_MIN,
   summarizePlaceStatuses,
   type CaptureItem,
-  type ConfirmedPlace,
 } from '@scrave/shared';
 
 const RADIUS_OPTIONS_KM = [1, NEARBY_DEFAULT_RADIUS_KM, 10] as const;
@@ -28,16 +27,19 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
   const counts = summarizePlaceStatuses(saved.flatMap((c) => c.places), now);
   const unconfirmed = counts.candidate + counts.not_found;
   const [shareUrl, setShareUrl] = useState('');
+  const [copied, setCopied] = useState(false);
   const [shareError, setShareError] = useState('');
   const [sharing, setSharing] = useState(false);
   const [radiusKm, setRadiusKm] = useState<number>(NEARBY_DEFAULT_RADIUS_KM);
-  const [near, setNear] = useState<(ConfirmedPlace & { distanceM: number })[] | null>(null);
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
+  const near = origin ? nearbySavedPlaces(saved, origin, now, { radiusKm }) : null;
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
 
   async function share() {
     setSharing(true);
+    setShareUrl('');
+    setCopied(false);
     setShareError('');
     try {
       const title = `내 저장 장소 ${Math.min(confirmed.length, PLACE_LIST_MAX)}곳`;
@@ -57,7 +59,9 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
       const url = `${window.location.origin}/g/${data.guide.slug}`;
       setShareUrl(url);
       if (navigator.share) await navigator.share({ title, url }).catch(() => undefined);
-      else await navigator.clipboard?.writeText(url).catch(() => undefined);
+      else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false));
+      }
     } catch (error) {
       setShareError(error instanceof Error ? error.message : '목록을 만들지 못했어요.');
     } finally {
@@ -65,7 +69,8 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
     }
   }
 
-  function locate(km = radiusKm) {
+  function locate() {
+    setOrigin(null);
     setLocationError('');
     if (!navigator.geolocation) {
       setLocationError('이 브라우저에서는 위치를 확인할 수 없어요.');
@@ -76,7 +81,6 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
       ({ coords }) => {
         const here = { lat: coords.latitude, lng: coords.longitude };
         setOrigin(here);
-        setNear(nearbySavedPlaces(saved, here, new Date(), { radiusKm: km }));
         setLocating(false);
       },
       () => {
@@ -85,11 +89,6 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
       },
       { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: 60_000 },
     );
-  }
-
-  function changeRadius(km: number) {
-    setRadiusKm(km);
-    if (origin) setNear(nearbySavedPlaces(saved, origin, new Date(), { radiusKm: km }));
   }
 
   return (
@@ -115,13 +114,26 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
         </button>
       </div>
       <p className="text-xs leading-5 text-text-tertiary">
-        공유 목록은 링크를 받은 사람만 볼 수 있어요. 확인된 장소만 담기고 사진은 담기지 않아요.
+        공유 목록은 링크를 받은 사람만 볼 수 있어요. 확인된 장소의 이름, 주소, 위치와 요약을 담고 사진은 제외해요.
         {confirmed.length < PLACE_LIST_MIN && ` 확인된 장소가 ${PLACE_LIST_MIN}곳 이상이어야 공유할 수 있어요.`}
       </p>
+      {confirmed.length >= PLACE_LIST_MIN && (
+        <details>
+          <summary className="cursor-pointer text-xs">공유할 내용 보기</summary>
+          <ol>
+            {confirmed.slice(0, PLACE_LIST_MAX).map(({place, summary}, index) => (
+              <li key={index} className="py-2 text-sm">
+                {place.name} · {place.address}
+                <p className="text-xs">{summary}</p>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {shareError && <p role="alert" className="text-sm text-accent-ink">{shareError}</p>}
       {shareUrl && (
         <p role="status" className="break-all text-sm text-text-secondary">
-          링크를 복사했어요: <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="text-primary">{shareUrl}</a>
+          {copied ? '링크를 복사했어요.' : '공유 링크를 만들었어요.'} <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="text-primary">{shareUrl}</a>
         </p>
       )}
       {locationError && <p role="alert" className="text-sm text-accent-ink">{locationError}</p>}
@@ -134,7 +146,7 @@ export function PlaceListTools({ captures }: { captures: CaptureItem[] }) {
                 key={km}
                 type="button"
                 aria-pressed={radiusKm === km}
-                onClick={() => changeRadius(km)}
+                onClick={() => setRadiusKm(km)}
                 className="min-h-11 rounded-full border border-border px-3 aria-pressed:border-text-primary aria-pressed:font-semibold"
               >
                 {km}km

@@ -1,11 +1,40 @@
 'use client';
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, Bookmark, ChevronDown, List, AlignLeft, Search, Plus } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  List,
+  AlignLeft,
+  Search,
+  Plus,
+  Grid2X2,
+  Grid3X3,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { sampleImage, groupTones, type Tone } from '@/lib/journal-palette';
 import { toRow, domain, number, searchJournal, type JournalItem, type Row } from '@/lib/journal-entry';
-import { isEventEnded, type CaptureItem } from '@scrave/shared';
+import {
+  APP_NAME_KO,
+  ARCHIVE_SECTIONS,
+  ARCHIVE_SECTION_GUIDE,
+  LAUNCH_TAGLINE,
+  FREE_PLAN_LINE,
+  getPlaceStatus,
+  PLACE_STATUS_LABELS,
+  isEventEnded,
+  type CaptureItem,
+} from '@scrave/shared';
 import { JournalCompose } from './JournalCompose';
+import { PlaceListTools } from './PlaceListTools';
 import './journal.css';
+
+const sections = (['places', 'questions', 'shopping', 'travel'] as const).map((key) =>
+  ARCHIVE_SECTIONS.find((section) => section.id === key)!,
+);
 
 const tabs = { home: '기록', topics: '주제', mood: '무드', palette: '팔레트' };
 export type { JournalItem } from '@/lib/journal-entry';
@@ -13,6 +42,8 @@ const kinds = ['전체', '사진', '글', '링크'] as const;
 const papers = ['#c2cdb9', '#c0ceba', '#e1c28f', '#c9c5d6', '#adc6d4'];
 type Props = {
   items: JournalItem[];
+  remaining?: number;
+  blockedReason?: string;
   onOpen: (id: string) => void;
   onAdd: () => void;
   onExit?: () => void;
@@ -57,6 +88,8 @@ function useColors(key: string, images: Row[], enabled: boolean) {
 }
 export function PersonalJournal({
   items,
+  remaining,
+  blockedReason,
   onAdd: externalAdd,
   onOpen,
   onExit,
@@ -119,7 +152,10 @@ export function PersonalJournal({
     [kind, filterKind] = useState<(typeof kinds)[number]>('전체');
   const [shade, tone] = useState(''),
     [styled, matchTone] = useState(true),
-    [plain, photosOnly] = useState(false);
+    [plain, photosOnly] = useState(true);
+  const [wide, setWide] = useState(false);
+  const [offset, rotate] = useState(0);
+  const sheet = React.useRef<HTMLDialogElement>(null);
   const [detail, show] = useState<string>(),
     [writing, composeNew] = useState(false),
     [notice, report] = useState('');
@@ -146,7 +182,7 @@ export function PersonalJournal({
   const colors = useColors(
     pictures.map((x) => x.id + x.photo).join('|'),
     pictures,
-    name === 'palette' || name === 'mood',
+    name === 'palette' || name === 'mood' || name === 'home',
   );
   const grouped = [...new Set(rows.map((r) => r.topic))];
   const linkRows = rows.filter((r) => r.url),
@@ -157,6 +193,7 @@ export function PersonalJournal({
     identify(subject);
     select('');
     tone('');
+    rotate(0);
     favorites(false);
     show(undefined);
     composeNew(false);
@@ -180,15 +217,27 @@ export function PersonalJournal({
     else onOpen(r.id);
   }
   const active = rows.find((r) => r.id === detail);
+  useEffect(() => {
+    const dialog = sheet.current;
+    if (!dialog) return;
+    if (writing && !active) {
+      if (dialog.showModal) dialog.showModal();
+      else dialog.setAttribute('open', '');
+    } else dialog.close?.();
+  }, [writing, active]);
   const back = () => {
     report('');
     if (detail) show(undefined);
     else if (writing) composeNew(false);
-    else visit(name === 'topic' ? 'topics' : 'home');
+    else visit(['topic', 'section'].includes(name) ? 'topics' : 'home');
   };
-  const tab = name === 'topic' ? 'topics' : ['quotes', 'links'].includes(name) ? 'home' : name;
-  const dark = !active && !writing && ['topics', 'quotes', 'mood'].includes(name);
-  const current = active || writing;
+  const tab = ['topic', 'section'].includes(name)
+    ? 'topics'
+    : ['quotes', 'links'].includes(name)
+      ? 'home'
+      : name;
+  const dark = !active && ['topics', 'quotes'].includes(name);
+  const current = !!active;
   const goBack = current || !Object.hasOwn(tabs, name);
   const scroll = React.useRef(0);
   useEffect(() => {
@@ -199,7 +248,7 @@ export function PersonalJournal({
         if (scroll.current !== window.scrollY) window.scrollTo({ top: scroll.current, behavior: 'instant' });
       };
     }
-  }, [!!current]);
+  }, [current]);
   const section = (title: string, side: string) => (
     <div className="title">
       <h1>{title}</h1>
@@ -243,6 +292,12 @@ export function PersonalJournal({
           <small>
             <i style={{ background: tint(r.topic) }} />
             {hit(info, q)}
+            {name === 'section' &&
+              id === 'places' &&
+              r.capture &&
+              Array.from(new Set(r.capture.places.map((p) => getPlaceStatus(p, new Date())))).map(
+                (status) => <span key={status}>{PLACE_STATUS_LABELS[status]}</span>,
+              )}
             <span>·</span>
             {r.topic}
             {ended && <span>· 기간 끝남</span>}
@@ -287,11 +342,18 @@ export function PersonalJournal({
   );
   function shot(r: Row) {
     return (
-      <article key={r.id} className="photo">
+      <article
+        key={r.id}
+        className="photo"
+        data-ended={(r.capture && isEventEnded(r.capture, new Date())) || undefined}
+      >
         <button className="shot" aria-label={r.title} onClick={() => view(r)}>
           <img data-kind="photo" src={r.photo} alt={r.title} />
           <span>{r.title}</span>
-          <small>{r.source}</small>
+          <small>
+            {r.topic}
+            {r.capture && isEventEnded(r.capture, new Date()) && ' · 기간 끝남'}
+          </small>
         </button>
       </article>
     );
@@ -337,6 +399,15 @@ export function PersonalJournal({
     return (
       <>
         {section(mo(now), now.slice(0, 4))}
+        {pictures.some((p) => colors[p.id]) && (
+          <button className="paletteShortcut" aria-label="내 팔레트" onClick={() => visit('palette')}>
+            내 팔레트
+            <span>
+              {pictures.map((p) => colors[p.id] && <i key={p.id} style={{ background: colors[p.id].hex }} />)}
+            </span>
+            <ArrowUpRight size={15} />
+          </button>
+        )}
         <div className="bar">
           <button className={!starred ? 'sel' : ''} onClick={() => favorites(false)}>
             <span>전체</span> {rows.length}
@@ -364,7 +435,23 @@ export function PersonalJournal({
           </button>
         </div>
         {!rr.length &&
-          empty(starred ? '책갈피를 누른 기록이 여기에 모여요.' : '처음 남기고 싶은 글이 있나요?')}
+          (starred ? (
+            empty('책갈피를 누른 기록이 여기에 모여요.')
+          ) : (
+            <section className="firstRecord">
+              <small>{APP_NAME_KO}</small>
+              <h2>{LAUNCH_TAGLINE}</h2>
+              <p>
+                {account
+                  ? '스크린샷을 고르거나 링크와 메모를 붙여 넣어 보세요.'
+                  : '스크린샷을 올리거나 붙여 넣어 보세요.'}
+              </p>
+              <button onClick={onAdd}>
+                첫 기록 남기기 <ArrowUpRight size={16} />
+              </button>
+              <small>{FREE_PLAN_LINE}</small>
+            </section>
+          ))}
         {days.map((d, i) => (
           <React.Fragment key={d}>
             {i > 0 && days[i - 1].slice(0, 7) !== d.slice(0, 7) && section(mo(d), d.slice(0, 4))}
@@ -388,36 +475,74 @@ export function PersonalJournal({
   function index() {
     return (
       <>
-        {section('Index', grouped.length + '개 주제')}
-
+        {section('Index', '전체 ' + rows.length)}
         <div className="bookcase">
-          {grouped.map((g, i) => {
-            const group = rows.filter((x) => x.topic === g),
-              hero = group.find((x) => x.photo);
+          {sections.map(({ id: key, label }, i) => {
+            const group = rows.filter((r) => r.section === key);
+            const cover = group.find((r) => r.photo);
             return (
               <button
                 className="volume"
-                aria-label={g + ' ' + group.length + '개'}
-                key={g}
-                style={{ background: tint(g) }}
-                onClick={() => visit('topic', g)}
+                key={key}
+                data-section={key}
+                aria-label={label + ' ' + group.length + '개'}
+                onClick={() => visit('section', key)}
               >
                 <span>
-                  <strong>{g}</strong>
-                  <small>{group.length}</small>
+                  <strong>
+                    {label} <sup>{group.length}</sup>
+                  </strong>
+                  <ArrowUpRight size={15} />
                 </span>
                 <b>{number(i + 1)}</b>
-                {hero ? (
-                  <img data-kind="photo" alt={hero.title} src={hero.photo} />
+                {cover ? (
+                  <img alt="" src={cover.photo} />
                 ) : (
-                  <span className="sampleText">{group[0].title}</span>
+                  <span className="sampleText">{group[0]?.title}</span>
                 )}
               </button>
             );
           })}
         </div>
-        {!grouped.length && empty('주제별로 글과 링크를 모아 볼 수 있어요.')}
+        <details className="topicList">
+          <summary>
+            주제별로 더 보기 <ChevronDown size={16} />
+          </summary>
+          {grouped.map((g) => {
+            const count = rows.filter((x) => x.topic === g).length;
+            return (
+              <button key={g} aria-label={g + ' ' + count + '개'} onClick={() => visit('topic', g)}>
+                {g}
+                <small>{count}</small>
+              </button>
+            );
+          })}
+          <p>{ARCHIVE_SECTION_GUIDE}</p>
+        </details>
       </>
+    );
+  }
+  function archiveSection() {
+    const selected = sections.find((s) => s.id === id)!;
+    const records = rows.filter((r) => r.section === id);
+    const saved = records.flatMap((r) =>
+      r.capture && r.capture.userId === account && r.capture.id > 0 ? [r.capture] : [],
+    );
+    return (
+      <section className="archiveGroup">
+        <h2>
+          {selected.label} <small>{records.length}개</small>
+        </h2>
+        {id === 'places' && account && saved.length > 0 && (
+          <>
+            <PlaceListTools captures={saved} />
+            <a className="mapLink" href="/map">
+              지도에서 보기 <ArrowUpRight size={16} />
+            </a>
+          </>
+        )}
+        {records.length ? records.map((r) => entry(r)) : empty('이곳에 모인 기록이 아직 없어요.')}
+      </section>
     );
   }
   function filter() {
@@ -516,7 +641,7 @@ export function PersonalJournal({
         (a, b) =>
           a.topic.localeCompare(b.topic) || (colors[a.id]?.hex || '').localeCompare(colors[b.id]?.hex || ''),
       );
-    const words = plain ? [] : quotes.filter((r) => !only || r.topic === only);
+    const words = plain && pics.length ? [] : quotes.filter((r) => !only || r.topic === only);
     const wall: ReactNode[] = [];
     for (const p of pics) {
       wall.push(
@@ -534,72 +659,96 @@ export function PersonalJournal({
     wall.push(...words.map((w) => quote(w, true)));
     return (
       <>
-        {section('Mood', wall.length + '개 기록')}
-        <div className="bar">
-          {filter()}
-          <button className="end" aria-pressed={plain} onClick={() => photosOnly(!plain)}>
-            {plain ? '같이 보기' : '사진만'}
+        {section('Mood', '사진 ' + pics.length + '장')}
+        <div className="bar moodTools">
+          <button aria-pressed={styled} onClick={() => matchTone(!styled)}>
+            <SlidersHorizontal size={17} />
+            {styled ? '톤 맞춤' : '원본 색'}
           </button>
-          <button className={!styled ? 'sel' : ''} onClick={() => matchTone(false)}>
-            원본
-          </button>
-          <button className={styled ? 'sel' : ''} onClick={() => matchTone(true)}>
-            톤 맞춤
+          {quotes.length > 0 && (
+            <button aria-pressed={!plain} onClick={() => photosOnly(!plain)}>
+              {plain ? '문장 함께' : '사진만'}
+            </button>
+          )}
+          <button
+            className="end"
+            aria-label={wide ? '세 칸으로 보기' : '두 칸으로 보기'}
+            onClick={() => setWide(!wide)}
+          >
+            {wide ? <Grid3X3 size={18} /> : <Grid2X2 size={18} />}
           </button>
         </div>
-        {wall.length ? <div className="wall">{wall}</div> : empty('사진이나 문장을 모아 보세요.')}
+        {wall.length ? (
+          <div className={wide || !plain || !pics.length ? 'wall' : 'wall three'}>{wall}</div>
+        ) : (
+          empty('사진이나 문장을 모아 보세요.')
+        )}
+        {pictures.length > 0 && filter()}
       </>
     );
   }
   function palette() {
     const groups = groupTones(pictures.map((p) => ({ id: p.id, tone: colors[p.id] || null })));
-    const matches = pictures.filter((p) => colors[p.id] && (!shade || colors[p.id].label === shade));
+    const selected = groups.find((g) => g.label === shade);
+    const matches = selected ? pictures.filter((p) => colors[p.id]?.label === shade) : pictures;
+    const start = offset % (matches.length || 1);
+    function choose(label: string) {
+      tone(label === shade ? '' : label);
+      rotate(0);
+    }
     return (
       <>
-        {section('Palette', pictures.length + '장')}
+        {section('Palette', '사진 ' + pictures.length + '장')}
         {!pictures.length ? (
           empty('사진을 저장하면 색이 모여요.')
         ) : (
           <>
-            <div className="swatches">
-              {groups.map((g) => (
-                <button
-                  key={g.label}
-                  aria-label={g.label + ' 계열'}
-                  aria-pressed={g.label === shade}
-                  onClick={() => tone(shade === g.label ? '' : g.label)}
-                  style={{ flex: Math.sqrt(g.ids.length) }}
-                >
-                  {g.colors.map((hex, i) => (
-                    <span key={i} style={{ background: hex }} />
-                  ))}
+            {groups.length > 0 && (
+              <div className="swatches" role="group" aria-label="색으로 찾기">
+                {groups.map((g) => (
+                  <button
+                    key={g.label}
+                    aria-label={g.label + ' 계열'}
+                    title={g.label}
+                    aria-pressed={selected === g}
+                    onClick={() => choose(g.label)}
+                    style={{ flexGrow: g.ids.length }}
+                  >
+                    {g.colors.map((hex, i) => (
+                      <span key={i} style={{ background: hex }} />
+                    ))}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="albumBar">
+              <span aria-live="polite">{selected ? selected.label + ' 계열' : '전체 사진'}</span>
+              {selected && (
+                <button className="clear" onClick={() => choose('')}>
+                  전체 보기
                 </button>
-              ))}
+              )}
+              {matches.length > 1 && (
+                <>
+                  <button
+                    aria-label="이전 사진"
+                    onClick={() => rotate((start + matches.length - 1) % matches.length)}
+                  >
+                    <ArrowLeft size={18} />
+                  </button>
+                  <button aria-label="다음 사진" onClick={() => rotate((start + 1) % matches.length)}>
+                    <ArrowRight size={18} />
+                  </button>
+                </>
+              )}
             </div>
-            <div className="chips">
-              {groups.map((g) => (
-                <button
-                  key={g.label}
-                  aria-pressed={g.label === shade}
-                  onClick={() => tone(shade === g.label ? '' : g.label)}
-                >
-                  <i style={{ background: g.colors[0] }} />
-                  {g.label} {g.ids.length}
-                </button>
-              ))}
-            </div>
-            <small>
-              {groups.length
-                ? '사진마다 원본에서 한 가지 색을 모았어요.'
-                : '색을 읽을 수 있는 사진을 찾고 있어요.'}
-            </small>
             <div className="samples">
-              {matches.map((p) => (
-                <button key={p.id} onClick={() => view(p)}>
-                  <img alt={p.title} src={p.photo} />
-                  <span style={{ borderBottom: '12px solid ' + colors[p.id].hex }}>
-                    {colors[p.id].label}
-                    <span>{colors[p.id].hex.toUpperCase()}</span>
+              {[...matches.slice(start), ...matches.slice(0, start)].map((p) => (
+                <button key={p.id} aria-label={p.title} onClick={() => view(p)}>
+                  <img alt="" src={p.photo} />
+                  <span>
+                    {colors[p.id] && <i style={{ background: colors[p.id].hex }} />}
+                    {p.title}
                   </span>
                 </button>
               ))}
@@ -683,9 +832,22 @@ export function PersonalJournal({
       </nav>
       {notice && <p role="status">{notice}</p>}
       {writing && (
-        <div hidden={!!active}>
+        <dialog
+          ref={sheet}
+          className="saveSheet"
+          aria-label="기록 추가"
+          onCancel={(e) => {
+            e.preventDefault();
+            back();
+          }}
+        >
+          <button className="sheetClose" aria-label="닫기" onClick={back}>
+            <X size={19} />
+          </button>
           <JournalCompose
             key={draftNumber}
+            blockedReason={blockedReason}
+            remaining={remaining}
             existing={rows.flatMap((r) =>
               r.capture && r.capture.userId === account && r.capture.id > 0 ? [r.capture] : [],
             )}
@@ -703,7 +865,7 @@ export function PersonalJournal({
               report(message);
             }}
           />
-        </div>
+        </dialog>
       )}
       {active ? (
         <JournalCompose
@@ -727,7 +889,7 @@ export function PersonalJournal({
             report(message);
           }}
         />
-      ) : writing ? null : (
+      ) : (
         <>
           {(
             {
@@ -735,6 +897,7 @@ export function PersonalJournal({
               trash: bin,
               topics: index,
               topic: group,
+              section: archiveSection,
               links,
               quotes: sentences,
               mood,

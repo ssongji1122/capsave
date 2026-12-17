@@ -321,6 +321,8 @@ export default function HomePage() {
       {journal && <div hidden={viewing.length > 0}>
         <PersonalJournal key={accountId||'guest'} items={journalItems}
           account={accountId||undefined}
+          remaining={remaining}
+          blockedReason={blockedReason}
           save={accountId?saveCapture:undefined}
           edit={accountId?editCapture:undefined}
           remove={async id=>{if(id<0){deleteGuestCapture(id);return true}return deleteCapture(id)}}

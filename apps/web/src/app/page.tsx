@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import './welcome.css';
 import { AnalysisResult } from '@scrave/shared';
 import { GuestCapturesProvider, useGuestCaptures } from '@/contexts/GuestCapturesContext';
 import { UploadZone } from '@/components/upload/UploadZone';
 import { AnalyzeModal } from '@/components/upload/AnalyzeModal';
 import { BatchAnalyzeModal } from '@/components/upload/BatchAnalyzeModal';
 import { CaptureList } from '@/components/captures/CaptureList';
-import { getVisibleArchiveCaptures } from '@/lib/sample-captures';
 import { APP_NAME_KO, ARCHIVE_SECTION_GUIDE, FREE_PLAN_FULL_LINE, FREE_PLAN_LINE, INPUT_METHODS_LINE, LAUNCH_TAGLINE, WEB_GUEST_PHOTO_LINE } from '@scrave/shared';
-import { Archive, Camera, FileText, ImagePlus, Map, MapPin, Sparkles } from 'lucide-react';
+import { Archive, Camera, FileText, Map, MapPin, Sparkles } from 'lucide-react';
 
 function LandingContent() {
   const { guestCaptures, remainingSlots, isGuestFull, addCapture, deleteCapture } = useGuestCaptures();
@@ -18,7 +18,7 @@ function LandingContent() {
   const [batchFiles, setBatchFiles] = useState<File[] | null>(null);
   const [showSignupPrompt, setShowSignupPrompt] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'place' | 'text'>('all');
-  const visibleCaptures = getVisibleArchiveCaptures(guestCaptures);
+  const visibleCaptures = guestCaptures;
 
   const filteredCaptures = categoryFilter === 'all'
     ? visibleCaptures
@@ -27,7 +27,6 @@ function LandingContent() {
   const textCount = visibleCaptures.filter((c) => c.category === 'text').length;
   const usedSlots = guestCaptures.length;
   const visibleCount = visibleCaptures.length;
-  const trialProgress = Math.min(100, (usedSlots / 3) * 100);
   const activeFilterLabel = categoryFilter === 'all' ? '전체 캡처' : categoryFilter === 'place' ? '장소 캡처' : '텍스트 캡처';
   const filterStats = [
     { key: 'all' as const, label: '전체', value: visibleCount, icon: Archive, tone: 'text-primary', surface: 'bg-primary-surface' },
@@ -76,44 +75,17 @@ function LandingContent() {
 
   return (
     <div className="min-h-screen bg-background text-text-primary">
-      <header className="border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-5 lg:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-primary-border bg-primary-surface">
-              <ImagePlus size={19} className="text-primary" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-primary">Scrave <span className="text-base font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
-              <p className="text-xs text-text-tertiary" style={{ fontFamily: 'var(--font-label)' }}>CAPTURE ARCHIVE</p>
-            </div>
-          </div>
-          <Link
-            href="/login"
-            className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-light hover:text-text-primary"
-          >
-            로그인
-          </Link>
-        </div>
+      <header className="welcomeHeader">
+        <h1>Scrave <span>{APP_NAME_KO}</span></h1>
+        <Link href="/login">로그인</Link>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-5 lg:px-6 lg:py-8">
-        <section className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-          <div className="overflow-hidden rounded-3xl border border-border bg-surface">
-            <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-2xl font-extrabold leading-tight text-text-primary sm:text-[28px]">
-                  {LAUNCH_TAGLINE}
-                </h2>
-                <p className="mt-2 text-sm text-text-secondary">{INPUT_METHODS_LINE}</p>
-                <p className="mt-1 text-sm text-text-secondary">{FREE_PLAN_LINE}</p>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-primary-border bg-primary-surface px-3 py-1.5 text-xs font-semibold text-primary">
-                <Sparkles size={13} aria-hidden="true" />
-                {isGuestFull ? '이 브라우저 보관 한도 도달' : `이 브라우저에 ${remainingSlots}개 더 보관`}
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-5">
+      <main className="welcomeArchive">
+        <section>
+          <div className="welcomeIntro">
+            <h2>{LAUNCH_TAGLINE}</h2>
+            <p>{INPUT_METHODS_LINE}</p>
+            <div className="welcomePicker">
               <UploadZone
                 onImageSelected={handleFileSelected}
                 onMultipleSelected={handleMultipleFiles}
@@ -123,19 +95,25 @@ function LandingContent() {
             </div>
           </div>
 
-          <aside className="rounded-3xl border border-border bg-surface">
-            <div className="border-b border-border px-5 py-4">
-              <p className="text-xs font-semibold text-ai-accent" style={{ fontFamily: 'var(--font-label)' }}>TRIAGE</p>
-              <h2 className="mt-1 text-xl font-bold text-text-primary">분류 현황</h2>
+          <aside className="welcomePlan">
+            <details>
+              <summary>{FREE_PLAN_LINE}</summary>
+              <p>{FREE_PLAN_FULL_LINE}</p>
+            </details>
+            <div className="welcomeLimit">
+              <span>{isGuestFull ? '이 브라우저 보관 한도 도달' : `이 브라우저에 ${remainingSlots}개 더 보관`}</span>
+              <span>{usedSlots} / 3</span>
             </div>
+            {isGuestFull && <Link href="/login">로그인하고 계속 저장</Link>}
+            {visibleCount > 0 && (
             <div className="divide-y divide-border">
               {filterStats.map(({ key, label, value, icon: Icon, tone, surface }) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setCategoryFilter(key)}
-                  className={`flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-surface-elevated ${
-                    categoryFilter === key ? 'bg-surface-elevated' : ''
+                  className={`flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-white ${
+                    categoryFilter === key ? 'bg-white' : ''
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -151,23 +129,7 @@ function LandingContent() {
                 </button>
               ))}
             </div>
-            <div className="px-5 py-4">
-              <div className="mb-2 flex items-center justify-between text-xs text-text-tertiary">
-                <span>이 브라우저에 보관</span>
-                <span>{usedSlots} / 3</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${trialProgress}%` }} />
-              </div>
-              {isGuestFull && (
-                <Link
-                  href="/login"
-                  className="mt-4 block rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-black transition-colors hover:bg-primary-light"
-                >
-                  로그인하고 계속 저장
-                </Link>
-              )}
-            </div>
+            )}
           </aside>
         </section>
 
@@ -197,23 +159,11 @@ function LandingContent() {
             />
           </section>
         ) : (
-          <section className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-3xl border border-place-border bg-place-surface p-5">
-              <MapPin size={24} className="text-place-accent" aria-hidden="true" />
-              <h2 className="mt-4 text-lg font-bold text-text-primary">장소 캡처</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">
-                맛집, 카페, 여행지 캡처가 저장되면 장소 목록과 지도에서 이어집니다.
-              </p>
-            </div>
-            <div className="rounded-3xl border border-text-border bg-text-surface p-5">
-              <FileText size={24} className="text-text-accent" aria-hidden="true" />
-              <h2 className="mt-4 text-lg font-bold text-text-primary">텍스트 캡처</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">
-                링크, 메모, 레시피, 코드 조각은 검색 가능한 텍스트 아카이브로 쌓입니다.
-              </p>
-            </div>
-            <p className="text-sm leading-6 text-text-tertiary md:col-span-2">{ARCHIVE_SECTION_GUIDE}</p>
-          </section>
+          <details className="welcomeGuide">
+            <summary>저장한 기록은 어디에서 보나요?</summary>
+            <p>맛집과 카페는 갈 곳에서 보거나 지도에서 찾을 수 있어요.</p>
+            <p>{ARCHIVE_SECTION_GUIDE}</p>
+          </details>
         )}
 
       {visibleCaptures.some((c) => c.category === 'place') && (
@@ -236,7 +186,7 @@ function LandingContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-3xl w-full max-w-sm p-8 text-center border border-border">
             <Sparkles size={40} className="text-primary mx-auto mb-4" aria-hidden="true" />
-            <h3 className="text-xl font-bold text-text-primary">이 브라우저에 3개까지 보관했어요</h3>
+            <h3 className="text-xl font-bold text-text-primary">{isGuestFull ? '이 브라우저에 3개까지 보관했어요' : `이 브라우저에는 ${remainingSlots}개 더 보관할 수 있어요`}</h3>
             <p className="text-text-secondary text-sm mt-2">{FREE_PLAN_LINE}</p>
             <p className="text-text-tertiary text-xs mt-2 mb-6">{FREE_PLAN_FULL_LINE}</p>
             <Link

@@ -51,3 +51,22 @@ it('위치 권한을 거절하면 이유를 알려 줍니다', async () => {
   fireEvent.click(screen.getByRole('button', { name: '근처 저장 장소 보기' }));
   expect((await screen.findByRole('alert')).textContent).toContain('위치');
 });
+
+it('클립보드를 쓸 수 없어도 생성된 링크를 표시하고 복사 성공으로 안내하지 않는다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ guide: { slug: 'my-list' } }) }));
+  vi.stubGlobal('navigator', {});
+  render(<PlaceListTools captures={captures} />);
+  fireEvent.click(screen.getByRole('button', { name: '확인된 장소 2곳 공유' }));
+  expect(await screen.findByText(/\/g\/my-list/)).toBeTruthy();
+  expect(screen.queryByText(/링크를 복사했어요/)).toBeNull();
+});
+it('저장한 장소가 바뀌면 이미 연 근처 목록도 현재 보관함과 맞춘다', async () => {
+  vi.stubGlobal('navigator', {
+    geolocation: { getCurrentPosition: (ok: (p: unknown) => void) => ok({ coords: { latitude: 37.545, longitude: 127.056 } }) },
+  });
+  const {rerender} = render(<PlaceListTools captures={captures} />);
+  fireEvent.click(screen.getByRole('button', { name: '근처 저장 장소 보기' }));
+  expect(await screen.findByRole('list', {name:'근처 저장 장소'})).toBeTruthy();
+  rerender(<PlaceListTools captures={captures.slice(1)} />);
+  expect(screen.queryByRole('list', {name:'근처 저장 장소'})).toBeNull();
+});

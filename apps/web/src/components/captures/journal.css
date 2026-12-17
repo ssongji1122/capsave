@@ -3,11 +3,11 @@
   --journal-sans: BookSans, SUIT, sans-serif;
   --journal-serif: BookSerif, serif;
   --journal-white: #ffffff;
-  --journal-ink: #211f1a;
-  --journal-night: #1b1c19;
-  --journal-dim: #514f47;
+  --journal-ink: #1d1e1b;
+  --journal-night: #1d1e1b;
+  --journal-dim: #50514c;
   --journal-light: #c8c5bb;
-  --journal-line: color-mix(in srgb, var(--color-text-secondary) 21%, var(--journal-white));
+  --journal-line: #dadcd7;
   --journal-wash: color-mix(in srgb, var(--color-text-secondary) 6%, var(--journal-white));
   --journal-clay: #ac4326;
   --journal-quote: #27241e;
@@ -47,7 +47,7 @@ main:has(.scraveBook) {
 .scraveBook {
   --background: var(--journal-white);
   --ink: var(--journal-ink);
-  --sub: var(--color-text-secondary);
+  --sub: #626560;
   --rule: var(--journal-line);
   --red: var(--journal-clay);
   container-type: inline-size;
@@ -174,7 +174,7 @@ main:has(.scraveBook) {
   margin: 25px 0 11px;
 }
 .scraveBook h1 {
-  font-size: clamp(42px, 17.7cqw, 74px);
+  font-size: clamp(42px, 19cqw, 74px);
   letter-spacing: -0.042em;
 }
 .scraveBook .title > span {
@@ -217,20 +217,6 @@ main:has(.scraveBook) {
 .scraveBook aside small {
   display: block;
   margin-top: 1px;
-}
-.scraveBook .today {
-  color: var(--red);
-}
-.scraveBook .today:before {
-  content: '';
-  position: absolute;
-  left: -2px;
-  top: -2px;
-  width: 36px;
-  height: 30px;
-  border: 1px solid;
-  border-radius: 52% 49% 54% 46%;
-  transform: rotate(-17deg);
 }
 .scraveBook .quote {
   width: 100%;
@@ -862,8 +848,8 @@ main:has(.scraveBook) {
   margin-top: 14px;
 }
 .scraveBook .wall {
-  margin: 16px -7px 0;
-  gap: 6px;
+  margin: 15px 0;
+  gap: 4px;
 }
 .scraveBook .wall .panel {
   aspect-ratio: 4 / 5;
@@ -903,61 +889,79 @@ main:has(.scraveBook) {
 }
 .scraveBook .swatches {
   display: flex;
-  height: 98px;
-  margin: 17px 0;
+  margin: 8px 0 4px;
+  overflow-x: auto;
 }
 .scraveBook .swatches button {
   gap: 0;
-  align-items: stretch;
-  min-width: 0;
+  flex-basis: 0;
+  min-width: 28px;
+  min-height: 44px;
+  outline-offset: -2px;
+  position: relative;
 }
 .scraveBook .swatches span {
   flex: 1;
+  height: 24px;
 }
-.scraveBook .swatches [aria-pressed='true'] {
-  outline: 2px solid;
-  outline-offset: 3px;
-  z-index: 1;
+.scraveBook .swatches:has([aria-pressed='true']) [aria-pressed='false'] span {
+  opacity: .2;
 }
-.scraveBook .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 15px;
-  margin-bottom: 14px;
-}
-.scraveBook .chips button {
-  font-size: 12px;
-  min-height: 33px;
-}
-.scraveBook .chips [aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.scraveBook .chips i {
-  width: 15px;
-  height: 15px;
+.scraveBook .swatches [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
+  background: var(--ink);
+}
+.scraveBook .albumBar {
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-right: -10px;
+  font-size: 13px;
+}
+.scraveBook .albumBar span {
+  flex: 1;
+}
+.scraveBook .albumBar button {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.scraveBook .albumBar .clear {
+  margin-right: 14px;
+  color: var(--sub);
 }
 .scraveBook .samples {
-  margin-top: 16px;
+  gap: 18px 8px;
 }
 .scraveBook .samples button {
   display: block;
-  min-width: 0;
+  align-self: start;
 }
 .scraveBook .samples img {
-  height: 42cqw;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
 }
 .scraveBook .samples button > span {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 12px;
+  align-items: center;
+  gap: 7px;
+  padding-top: 7px;
   font-size: 13px;
 }
-.scraveBook .samples button > span span {
-  font-size: 12px;
-  letter-spacing: 0.02em;
+.scraveBook .samples i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
 }
 @media (max-width: 355px) {
   .scraveBook .pair .quote {
@@ -977,9 +981,6 @@ main:has(.scraveBook) {
   }
   .scraveBook .bar .end:has(svg) {
     min-width: 17px;
-  }
-  .scraveBook .samples button > span {
-    padding: 9px;
   }
   .scraveBook .volume > span {
     padding-inline: 10px;
@@ -1214,36 +1215,6 @@ main:has(.scraveBook) {
   color: var(--red);
   flex-shrink: 0;
 }
-.scraveBook .photoPrint {
-  position: relative;
-  width: 78px;
-  height: 76px;
-  flex: none;
-}
-.scraveBook .photoPrint::before,
-.scraveBook .photoPrint span {
-  content: '';
-  position: absolute;
-  background: var(--red);
-  border: 4px solid var(--journal-white);
-  border-bottom-width: 11px;
-  width: 54px;
-  height: 64px;
-  left: 5px;
-  top: 4px;
-  transform: rotate(-13deg);
-  box-shadow: 0 2px 6px var(--journal-shadow);
-}
-.scraveBook .photoPrint span {
-  left: auto;
-  right: 5px;
-  top: 7px;
-  transform: rotate(9deg);
-  background:
-    radial-gradient(ellipse 50px 32px at -3px 63px, var(--journal-cover-ink) 99%, transparent 100%),
-    radial-gradient(ellipse 36px 25px at 43px 48px, var(--journal-print) 99%, transparent 100%),
-    radial-gradient(circle 7.5px at 28px 15px, var(--red) 95%, transparent 100%), var(--journal-wash);
-}
 .scraveBook .photoChoice label:focus-within {
   outline: 2px solid var(--ink);
 }
@@ -1423,4 +1394,203 @@ main:has(.scraveBook) {
 .scraveBook h1 {
   min-width: 0;
   overflow-wrap: break-word;
+}
+
+.scraveBook .wall.three {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.scraveBook .moodTools {
+  min-height: 50px;
+}
+.scraveBook .photo[data-ended] { opacity: .55; }
+.scraveBook .paletteShortcut {
+  width: 100%;
+  min-height: 56px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  gap: 16px;
+}
+.scraveBook .paletteShortcut span {
+  display: flex;
+  flex: 1;
+  height: 24px;
+}
+.scraveBook .paletteShortcut i { flex: 1; height: 100%; }
+.scraveBook .firstRecord {
+  padding: 36px 0;
+  display: grid;
+  gap: 14px;
+}
+.scraveBook .firstRecord h2,
+.scraveBook .archiveGroup h2 {
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -.045em;
+}
+.scraveBook .firstRecord button,
+.scraveBook a.mapLink {
+  border-block: 1px solid var(--rule);
+  min-height: 48px;
+  justify-content: space-between;
+}
+.scraveBook.night .title:has(+ .bookcase) h1 {
+  font-family: var(--journal-sans);
+  letter-spacing: -.075em;
+  font-size: 17cqw;
+}
+.scraveBook .volume[data-section='places'] { background: #39472e; color: #e1eacb; }
+.scraveBook .volume[data-section='questions'] { background: #a74b2f; color: var(--journal-white); }
+.scraveBook .volume[data-section='shopping'] { background: #cbc9db; }
+.scraveBook .volume[data-section='travel'] { background: #a0bfcf; }
+.scraveBook .volume b { line-height: 1; font-size: 14cqw; padding: 10px; }
+.scraveBook .volume img { object-fit: cover; }
+.scraveBook .volume strong { font-size: 13px; }
+.scraveBook .volume .sampleText {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 12px;
+  text-align: left;
+}
+.scraveBook .topicList { margin-top: 22px; }
+.scraveBook .topicList summary,
+.scraveBook .topicList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  min-height: 50px;
+  width: 100%;
+  cursor: pointer;
+}
+.scraveBook .topicList p {
+  color: var(--sub);
+  margin-top: 18px;
+}
+.scraveBook .archiveGroup h2 { margin: 24px 0; }
+.scraveBook .archiveGroup section[aria-label='장소 목록 도구'] {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+  padding-block: 10px;
+}
+.scraveBook .archiveGroup section button,
+.scraveBook .archiveGroup summary {
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 6px;
+}
+.scraveBook .archiveGroup summary { align-content: center; }
+.scraveBook .archiveGroup section button[aria-pressed=true] { text-decoration: underline; }
+.scraveBook .archiveGroup section p { color: var(--sub); font-size: 12px; line-height: 1.65; }
+.scraveBook .archiveGroup section li { padding-block: 7px; }
+.scraveBook .archiveGroup section button:disabled { opacity: .45; }
+.scraveBook .archiveGroup section [role='alert'] { color: var(--red); }
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] {
+  border-block: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] p {
+  font-size: 13px;
+  margin: 5px 0;
+  white-space: normal;
+  line-height: 1.6;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] li {
+  border: 0;
+  padding-block: 9px;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] form { display: grid; gap: 10px; }
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] button { min-height: 44px; }
+html:has(.saveSheet[open]) { overflow: hidden; }
+.scraveBook .saveSheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto auto 0;
+  width: min(100%, 620px);
+  max-width: 100%;
+  max-height: 92dvh;
+  background: var(--journal-white);
+  color: var(--journal-ink);
+  --ink: var(--journal-ink);
+  --sub: #626560;
+  --rule: var(--journal-line);
+  border: none;
+  border-radius: 20px 20px 0 0;
+  padding: 15px 22px calc(28px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.scraveBook .saveSheet::backdrop { background: rgb(16 18 15 / 33%); }
+.scraveBook .saveSheet::before {
+  content: '';
+  display: block;
+  margin: 0 auto;
+  height: 3px;
+  width: 34px;
+  border-radius: 3px;
+  background: var(--rule);
+}
+.scraveBook .sheetClose {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook .saveSheet .title { margin: 16px 0 0; }
+.scraveBook .saveSheet h1 { font-size: 42px; }
+.scraveBook .saveSheet .bookForm textarea { min-height: 78px; padding: 6px 0; resize: none; }
+.scraveBook .saveSheet .bookForm .photoChoice { border-bottom: 0; }
+.scraveBook .saveSheet .bookForm .photoChoice label {
+  min-height: 48px;
+  padding: 6px 0;
+  gap: 6px;
+}
+.scraveBook .saveSheet .photoText {
+  display:flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.scraveBook .saveSheet .photoChoice svg { color: var(--ink); }
+
+.scraveBook .saveSheet .bookForm button[type='submit'] {
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--journal-white);
+  position: static;
+}
+.scraveBook .saveSheet .bookForm button[type='submit']:disabled { opacity: .45; }
+.scraveBook #photo-privacy { display: block; padding: 6px 0; line-height: 1.6; }
+.scraveBook .saveSheet .bookForm fieldset {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scraveBook .saveSheet fieldset > * { grid-column: 1 / -1; }
+.scraveBook .saveSheet fieldset > .photoChoice:not([data-picked]),
+.scraveBook .saveSheet fieldset > details:not([open]) {
+  grid-column: auto;
+  min-width: 0;
+}
+.scraveBook .saveSheet .journalExtras:not([open]) summary,
+.scraveBook .saveSheet .photoChoice:not([data-picked]) label {
+  justify-content: center;
+  font-size: 12px;
+  gap: 5px;
+  color: var(--ink);
+}
+.scraveBook .saveSheet .photoChoice:not([data-picked]) .photoText { flex: none; font-size: 12px; }
+.scraveBook .saveSheet .photoChoice:not([data-picked]) small,
+.scraveBook .saveSheet .photoChoice:not([data-picked]) .photoText + svg,
+.scraveBook .saveSheet .journalExtras:not([open]) summary svg:last-child { display: none; }
+.scraveBook .saveSheet fieldset:has(details[open], [data-picked]) > :is(.photoChoice,details) {
+  grid-column: 1 / -1;
+}
+.scraveBook .saveSheet .bookForm .checkbox { display: flex; align-items: center; gap: 8px; }
+.scraveBook .saveSheet .bookForm input[type='checkbox'] { flex: none; }
+@media (max-width: 360px) {
+  .scraveBook .saveSheet .journalExtras:not([open]) summary svg { display: none; }
 }

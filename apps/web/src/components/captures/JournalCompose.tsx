@@ -2,13 +2,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   findDuplicate,
+  FREE_PLAN_FULL_LINE,
   type Duplicate,
   buildArchiveLinks,
   isEventEnded,
   type CaptureItem,
   type AnalysisResult,
 } from '@scrave/shared';
-import { ArrowUpRight, Check, ChevronDown, Link2, Tag } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, ImagePlus, Link2, Tag } from 'lucide-react';
 import {
   draftResult,
   analyzeDraft,
@@ -26,6 +27,8 @@ import { CapturePlaces } from './CapturePlaces';
 type Props = {
   trash?: () => void;
   topics: string[];
+  remaining?: number;
+  blockedReason?: string;
   existing?: CaptureItem[];
   item?: CaptureItem;
   photo?: string;
@@ -40,6 +43,8 @@ type Props = {
 export function JournalCompose({
   trash,
   topics,
+  remaining,
+  blockedReason,
   existing = [],
   item,
   photo,
@@ -100,6 +105,14 @@ export function JournalCompose({
   const finished = batch.filter((p) => p.saved).length;
   const failed = batch.some((p) => p.failed);
   const multi = batch.length > 0;
+  const capacityNotice = item
+    ? ''
+    : remaining === 0
+      ? FREE_PLAN_FULL_LINE
+      : blockedReason ||
+        (multi && remaining !== undefined && chosen.length > remaining
+          ? '지금은 ' + remaining + '장까지 더 저장할 수 있어요. 사진을 다시 골라 주세요.'
+          : '');
   async function choose(files: File[]) {
     if (!files.length) return;
     if (files.length === 1) {
@@ -117,6 +130,7 @@ export function JournalCompose({
     });
   }
   async function submit(data: FormData, append = false) {
+    if (capacityNotice && !append) return;
     const get = (key: string) => String(data.get(key) || '').trim();
     const draft = {
       file,
@@ -292,9 +306,17 @@ export function JournalCompose({
     >
       <div className="title">
         <h1>{item ? 'Edit' : 'Save'}</h1>
-        <span>내 기록</span>
+        {item && <span>내 기록</span>}
       </div>
       <fieldset disabled={busy}>
+        <textarea
+          aria-label="글이나 메모"
+          name="note"
+          defaultValue={item?.summary}
+          rows={item ? 5 : 2}
+          onChange={(e) => setMemo(e.target.value)}
+          placeholder={item ? '한마디 더 남기기' : '링크나 짧은 메모를 남겨도 좋아요'}
+        />
         {item && photo && (
           <div className="photoChoice">
             <img src={photo} alt={item.title} />
@@ -302,14 +324,10 @@ export function JournalCompose({
           </div>
         )}
         {!item?.imageUrl && (
-          <div className="photoChoice">
+          <div className="photoChoice" data-picked={!!file || multi || undefined}>
             {preview && <img src={preview} alt="선택한 사진" />}
             <label>
-              {!file && (
-                <span className="photoPrint" aria-hidden="true">
-                  <span />
-                </span>
-              )}
+              {!file && <ImagePlus size={17} aria-hidden="true" />}
               <span className="photoText">
                 <span>{multi ? '사진 ' + batch.length + '장' : file?.name || '사진 고르기'}</span>
                 <small>
@@ -323,6 +341,7 @@ export function JournalCompose({
               <ArrowUpRight aria-hidden size={18} />
               <input
                 aria-label="사진이나 스크린샷"
+                aria-describedby={item ? undefined : 'photo-privacy'}
                 type="file"
                 key={file?.name || 'no-file'}
                 accept="image/jpeg,image/png,image/webp"
@@ -348,19 +367,12 @@ export function JournalCompose({
             )}
           </div>
         )}
+        {item && !item.imageUrl && <small>고른 사진만 내 계정에 저장해요.</small>}
         {multi && <JournalPhotoGrid photos={batch} change={setBatch} />}
-        <textarea
-          aria-label="글이나 메모"
-          name="note"
-          defaultValue={item?.summary}
-          rows={item ? 5 : 3}
-          onChange={(e) => setMemo(e.target.value)}
-          placeholder={item ? '한마디 더 남기기' : '링크나 짧은 메모를 남겨도 좋아요'}
-        />
         {!item && (
           <details className="journalExtras">
             <summary>
-              <Link2 size={17} /> {link.trim() ? '원문 링크' : '링크 따로 넣기'} <ChevronDown size={16} />
+              <Link2 size={17} /> {link.trim() ? '원문 링크' : '링크'} <ChevronDown size={16} />
             </summary>
             <input
               name="url"
@@ -410,18 +422,21 @@ export function JournalCompose({
               문장 모음에 넣기
             </label>
           )}
-          {!item && (previewOnly || multi) && (
-            <small>인공지능 분석 없이 사진과 메모를 내 계정에 저장해요.</small>
-          )}
         </details>
+        {!item && (
+          <small id="photo-privacy">
+            {previewOnly || multi
+              ? '고른 사진만 읽고, 인공지능 분석 없이 사진과 메모를 내 계정에 저장해요.'
+              : analyze
+                ? '고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요.'
+                : '고른 사진만 내 계정에 저장해요. 내용은 분석하지 않아요.'}
+          </small>
+        )}
         {!item && !previewOnly && !multi && (
-          <>
-            <label className="checkbox">
-              <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
-              사진·인스타그램·스레드 내용 분석
-            </label>
-            {analyze && <small>분석할 사진이나 공개 게시물은 Google Gemini로 보내요.</small>}
-          </>
+          <label className="checkbox">
+            <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
+            사진·인스타그램·스레드 내용 분석
+          </label>
         )}
         {feedback}
         {duplicate && (
@@ -462,7 +477,8 @@ export function JournalCompose({
             )}
           </div>
         )}
-        <button type="submit" disabled={multi && !chosen.length}>
+        {capacityNotice && <p role="status">{capacityNotice}</p>}
+        <button type="submit" disabled={!!capacityNotice || (multi && !chosen.length)}>
           {busy
             ? progress || '저장 중…'
             : multi

@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { createCaptureRows, mockAuthenticatedBackend } from './helpers/authenticated-flow';
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/image?*', (route) =>
+    route.fulfill({
+      path: 'apps/web/public/illustrations/places.webp',
+      contentType: 'image/webp',
+    }),
+  );
+});
+
 test('로그인한 보관함에서 메모를 저장하고 검색·복구합니다', async ({ page }) => {
   await mockAuthenticatedBackend(page, createCaptureRows());
   await page.setViewportSize({ width: 390, height: 844 });
@@ -36,6 +45,11 @@ test('무드 사진은 다섯 번째와 마지막까지 균일하고 상세에�
   await page.getByRole('button', { name: '무드', exact: true }).click();
   const tiles = page.locator('.wall .panel img');
   await expect(tiles).toHaveCount(rows.length);
+  await expect
+    .poll(() =>
+      tiles.evaluateAll((images) => images.every((img) => (img as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true);
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const sizes = await tiles.evaluateAll((images) =>
@@ -88,4 +102,39 @@ test('밝은 보관함과 새 기록의 흰 배경을 유지하고 제목 없이
   await expect(page.getByRole('button', { name: '저장하기' })).toBeInViewport({ ratio: 1 });
   await page.getByText('제목과 주제 더하기').click();
   await expect(page.getByLabel('제목', { exact: true })).toBeVisible();
+});
+
+test('갈 곳에서 확인된 장소를 살펴보고 거리순으로 찾은 뒤 목록만 공유한다', async ({ page, context }) => {
+  const rows = createCaptureRows();
+  const near = rows[0].places[0];
+  rows[1].places[0] = { ...rows[1].places[0], lat: 37.566, lng: 126.992 };
+  await mockAuthenticatedBackend(
+    page,
+    rows.map((row) => ({ ...row, image_url: '' })),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.setGeolocation({ latitude: near.lat!, longitude: near.lng! });
+  await context.grantPermissions(['geolocation']);
+  await page.route('**/api/guides', (route) =>
+    route.fulfill({ status: 201, json: { guide: { slug: 'my-list-test' } } }),
+  );
+  await page.goto('/dashboard');
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await click('주제');
+  await click('갈 곳 2개');
+  await expect(page.getByText('확인됨', { exact: true })).toHaveCount(2);
+  await page.getByText('공유할 내용 보기').click();
+  await expect(page.getByText(near.name, { exact: false }).first()).toBeVisible();
+  await click('근처 저장 장소 보기');
+  const list = page.getByRole('list', { name: '근처 저장 장소' });
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await click('10km');
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  const request = page.waitForRequest('**/api/guides');
+  await click('확인된 장소 2곳 공유');
+  const payload = (await request).postDataJSON();
+  expect(payload.visibility).toBe('unlisted');
+  expect(payload.guide.places).toHaveLength(2);
+  expect(JSON.stringify(payload)).not.toContain('image_url');
+  await expect(page.getByRole('link', { name: /my-list-test/ })).toBeVisible();
 });
