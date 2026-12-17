@@ -154,3 +154,5 @@ export { getPlaceStatus, summarizePlaceStatuses, correctPlace, PLACE_STATUS_LABE
 export { getEventEndDate, isEventEnded, type EventPeriodCapture } from './utils/event-period';
 export { APP_NAME, APP_NAME_KO, GUEST_DAILY_ANALYSES, LAUNCH_TAGLINE, ARCHIVE_PROMISE, FIRST_SAVE_PROMPT, TASTE_LINE, ACCOUNT_PLAN_LINE, INPUT_METHODS_LINE, PHOTO_PRIVACY_LINE, PHOTO_ACCESS_LINE, FREE_PLAN_LINE, FREE_PLAN_FULL_LINE, WEB_GUEST_PHOTO_LINE, WEB_ACCOUNT_PHOTO_LINE, MOBILE_INPUT_METHODS_LINE } from './utils/launch-copy';
 export { buildPlaceListGuide, buildPlaceListSlug, collectConfirmedPlaces, distanceMeters, formatDistance, nearbySavedPlaces, PLACE_LIST_MIN, PLACE_LIST_MAX, NEARBY_DEFAULT_RADIUS_KM, type ConfirmedPlace, type PlaceListCapture } from './utils/place-list';
+
+export { readScreenshotText } from './utils/screenshot-reading';

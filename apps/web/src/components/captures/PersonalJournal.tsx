@@ -923,6 +923,9 @@ export function PersonalJournal({
           {name === 'home' && (
             <>
               {extra}
+              {account && process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' && (
+                <a className="bookBatch" href="/settings/shortcut">아이폰 뒷면 탭으로 저장하기</a>
+              )}
               {!!removed.length && (
                 <button className="bookBatch" onClick={() => visit('trash')}>
                   이 기기 휴지통 · {removed.length}
