@@ -1,4 +1,4 @@
-import { fixMobileCapturePlace } from '../place-fix';
+import { fixMobileCapturePlace, requestMobileCaptureCoordinates } from '../place-fix';
 
 const capture = { id: 7, places: [{ name: '돌담카페', geocodedAt: '2026-12-16T00:00:00Z' }, { name: '그대로' }] };
 
@@ -34,4 +34,11 @@ it('로그인 토큰이 없으면 서버에 묻지 않습니다', async () => {
   const d = deps({ getToken: jest.fn(async () => null) });
   await fixMobileCapturePlace(capture, 0, { name: '제주 돌담 카페' }, d);
   expect(d.fetchImpl).not.toHaveBeenCalled();
+});
+
+it('저장 직후에도 같은 경로로 좌표를 찾아 달라고 요청합니다', async () => {
+  const d = deps();
+  const places = await requestMobileCaptureCoordinates(9, d);
+  expect(d.fetchImpl).toHaveBeenCalledWith('https://scrave.test/api/geocode/capture', expect.objectContaining({ body: JSON.stringify({ captureId: 9 }) }));
+  expect(places?.[0].lat).toBe(33.4);
 });

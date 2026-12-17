@@ -30,12 +30,15 @@ export interface GeocodeResult {
   placeId?: string;
 }
 
+const AREA_ONLY_TYPES = /^(political|country|locality|sublocality(_level_\d)?|administrative_area_level_\d|colloquial_area|neighborhood|postal_code)$/;
+
 export function parseGoogleGeocodeResponse(data: {
   status: string;
   results: Array<{
     geometry?: { location: { lat: number; lng: number } };
     formatted_address?: string;
     place_id?: string;
+    types?: string[];
   }>;
 }): GeocodeResult | null {
   if (data.status !== 'OK' || !data.results || data.results.length === 0) {
@@ -44,6 +47,10 @@ export function parseGoogleGeocodeResponse(data: {
 
   const first = data.results[0];
   if (!first.geometry?.location) {
+    return null;
+  }
+  // 가게·주소가 아니라 구·시·나라 같은 행정 구역만 맞은 결과는 위치를 찾은 것으로 보지 않습니다.
+  if (first.types?.length && first.types.every((type) => AREA_ONLY_TYPES.test(type))) {
     return null;
   }
 

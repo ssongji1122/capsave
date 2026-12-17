@@ -3,6 +3,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 const { getIosUrlSchemeGroups } = require('./config/google-oauth');
 
 const savePhotosPermission = '만든 취향 카드를 사진에 저장합니다.';
+const locationPermission = '저장한 장소 중 지금 위치에서 가까운 곳을 거리순으로 보여 주기 위해 위치를 사용해요. 위치는 이 기기에서만 쓰고 서버에 보내지 않아요.';
 const photosPermission = '선택한 범위에 따라 스크린샷이나 사진을 기기 안에서 모아 보여 드립니다.';
 
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
@@ -32,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       ],
       NSPhotoLibraryUsageDescription: photosPermission,
       NSPhotoLibraryAddUsageDescription: savePhotosPermission,
+      NSLocationWhenInUseUsageDescription: locationPermission,
       LSApplicationQueriesSchemes: [
         'nmap',
         'kakaomap',
@@ -63,6 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-image',
     'expo-sqlite',
     ['expo-media-library', { photosPermission, savePhotosPermission, granularPermissions: ['photo'] }],
+    ['expo-location', { locationWhenInUsePermission: locationPermission, isIosBackgroundLocationEnabled: false, isAndroidBackgroundLocationEnabled: false }],
     'expo-secure-store',
     'expo-web-browser',
     [

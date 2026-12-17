@@ -9,7 +9,7 @@ import {
 import { CaptureCategory, AnalysisResult } from '@/services/ai-analyzer';
 import Constants from 'expo-constants';
 import { useAuth } from './AuthContext';
-import { fixMobileCapturePlace } from '@/services/place-fix';
+import { fixMobileCapturePlace, requestMobileCaptureCoordinates } from '@/services/place-fix';
 import { supabase } from '@/services/supabase';
 import {
   MAX_FREE_CAPTURES,
@@ -47,6 +47,14 @@ interface CapturesContextValue {
 }
 
 const CapturesContext = createContext<CapturesContextValue | null>(null);
+
+const apiDeps = {
+  serverUrl:
+    (Constants.expoConfig?.extra?.serverUrl as string | undefined) ||
+    process.env.EXPO_PUBLIC_API_URL ||
+    'https://scrave.vercel.app',
+  getToken: async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
+};
 
 export function CapturesProvider({ children }: { children: React.ReactNode }) {
   const [captures, setCaptures] = useState<CaptureItem[]>([]);
@@ -118,6 +126,12 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
       await dbSaveCapture(analysis, imageUrl).catch(error => console.warn('Capture cache write failed:', error));
       setCapturesOwnerId(session.user.id);
       setCaptures((prev) => [mobileItem, ...prev]);
+      // 근처 저장 장소와 장소 확인 상태에 쓰도록 좌표를 미리 찾아 둡니다. 실패해도 저장은 끝난 상태입니다.
+      if (saved.places.length > 0) {
+        void requestMobileCaptureCoordinates(saved.id, apiDeps).then((places) => {
+          if (places) setCaptures((prev) => prev.map((c) => (c.id === saved.id ? { ...c, places } : c)));
+        });
+      }
       return saved.id;
     } catch (error) {
       if (error instanceof CaptureSaveLimitError) {
@@ -161,12 +175,8 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     if (!session || !capture) return null;
     try {
       const places = await fixMobileCapturePlace(capture, index, input, {
+        ...apiDeps,
         savePlaces: async (captureId, next) => (await supaUpdatePlaces(supabase, captureId, next)).places,
-        serverUrl:
-          (Constants.expoConfig?.extra?.serverUrl as string | undefined) ||
-          process.env.EXPO_PUBLIC_API_URL ||
-          'https://scrave.vercel.app',
-        getToken: async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
       });
       setCaptures((prev) => prev.map((c) => (c.id === id ? { ...c, places } : c)));
       return places;

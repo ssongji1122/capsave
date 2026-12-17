@@ -21,18 +21,29 @@ export async function fixMobileCapturePlace(
   { savePlaces, serverUrl, getToken, fetchImpl = fetch }: PlaceFixDeps,
 ): Promise<PlaceInfo[]> {
   const saved = await savePlaces(capture.id, correctPlace(capture.places, index, input));
+  return (await requestMobileCaptureCoordinates(capture.id, { serverUrl, getToken, fetchImpl })) ?? saved;
+}
+
+/**
+ * 웹과 같은 서버 경로로 캡처 한 건의 장소 좌표를 찾아 저장해 달라고 요청합니다.
+ * 로그인 토큰이 없거나 실패하면 null을 돌려주고 저장 흐름을 막지 않습니다.
+ */
+export async function requestMobileCaptureCoordinates(
+  captureId: number,
+  { serverUrl, getToken, fetchImpl = fetch }: Omit<PlaceFixDeps, 'savePlaces'>,
+): Promise<PlaceInfo[] | null> {
   const token = await getToken();
-  if (!token) return saved;
+  if (!token) return null;
   try {
     const res = await fetchImpl(`${serverUrl.replace(/\/$/, '')}/api/geocode/capture`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ captureId: capture.id }),
+      body: JSON.stringify({ captureId }),
     });
-    if (!res.ok) return saved;
+    if (!res.ok) return null;
     const body = await res.json();
-    return Array.isArray(body?.places) ? (body.places as PlaceInfo[]) : saved;
+    return Array.isArray(body?.places) ? (body.places as PlaceInfo[]) : null;
   } catch {
-    return saved;
+    return null;
   }
 }
