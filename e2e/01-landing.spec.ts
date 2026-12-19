@@ -14,7 +14,7 @@ test.describe('랜딩 페이지', () => {
   });
 
   test('히어로 — 메인 카피', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: '스크린샷 아카이브' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '인스타에서 저장한 맛집·카페, 지도 한 장에 모아 드려요' })).toBeVisible();
     await expect(page.getByText('SNS, 지도, 블로그 캡처를 선택하면 장소와 텍스트로 정리합니다.')).toBeVisible();
   });
 
@@ -25,7 +25,7 @@ test.describe('랜딩 페이지', () => {
   });
 
   test('게스트 체험 잔여 횟수 표시', async ({ page }) => {
-    await expect(page.getByText('체험 저장 3개 남음')).toBeVisible();
+    await expect(page.getByText('이 브라우저에 3개 더 보관')).toBeVisible();
     await expect(page.getByText('0 / 3')).toBeVisible();
   });
 
