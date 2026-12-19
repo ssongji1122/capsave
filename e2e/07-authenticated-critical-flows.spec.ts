@@ -61,7 +61,7 @@ test.describe('인증 사용자 핵심 플로우', () => {
     await expect(banner).toContainText('3일 뒤');
     await expect(banner).toContainText(near.title);
     const sections = page.getByRole('navigation', { name: '캡처 종류' });
-    await sections.getByRole('button', { name: '여행 0' }).click();
+    await sections.getByRole('button', { name: '여행·예약 0' }).click();
     const empty = page.getByRole('region', { name: '빈 보관함' });
     await expect(empty.getByRole('heading')).toHaveText('여행에서 꺼내 볼 일정을 모아 볼까요');
     await expect(empty.locator('img')).toHaveAttribute('src', '/illustrations/travel.webp');
