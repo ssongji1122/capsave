@@ -64,3 +64,8 @@ it('인스타그램 계정 이름과 장소 이름 일부를 섞어 찾아도 �
     ),
   ).toEqual([reel]);
 });
+
+it('사진 속 공간 특징으로도 찾습니다', () => {
+  const withSpace = [{ ...captures[0], id: 9, title: '이름 없는 카페 사진', spaceFeatures: ['통창', '우드톤'] }];
+  expect(selectArchiveCaptures(withSpace, {}, { query: '통창', lens: 'all', section: 'all' }).map((c) => c.id)).toEqual([9]);
+});

@@ -1,3 +1,4 @@
+import { normalizeSpaceFeatures } from '../utils/space-features';
 import { PENDING_ANALYSIS_TAG } from './pending-analysis';
 import { AnalysisResult, CaptureCategory, PlaceInfo, SourceApp } from '../types/capture';
 import { sanitizeUrl } from '../utils/url-validator';
@@ -107,6 +108,7 @@ function parseSingleResult(result: Record<string, unknown>): AnalysisResult {
     source: validateSource(result.source),
     confidence,
     sourceAccountId: typeof result.sourceAccountId === 'string' ? result.sourceAccountId : null,
+    spaceFeatures: normalizeSpaceFeatures(result.spaceFeatures),
     ...(Array.isArray(result.keyInsights) && { keyInsights: result.keyInsights as string[] }),
     ...(Array.isArray(result.relatedSearchTerms) && { relatedSearchTerms: result.relatedSearchTerms as string[] }),
     ...(Array.isArray(result.sourceIndices) && {

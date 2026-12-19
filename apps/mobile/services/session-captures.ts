@@ -32,6 +32,7 @@ export function toMobileCapture(item: SharedCaptureItem): MobileCaptureItem {
     extractedText: item.extractedText,
     links: item.links,
     tags: item.tags,
+    spaceFeatures: item.spaceFeatures ?? [],
     source: item.source,
     imageUri: item.imageUrl,
     confidence: item.confidence,

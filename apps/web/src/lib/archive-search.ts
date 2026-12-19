@@ -17,6 +17,7 @@ function getCaptureSearchText(capture: CaptureItem): string {
     capture.source,
     ...capture.links,
     ...capture.tags,
+    ...(capture.spaceFeatures ?? []),
     ...(capture.keyInsights ?? []),
     ...(capture.relatedSearchTerms ?? []),
     ...placeText,
@@ -62,6 +63,7 @@ function evidenceFields(capture: CaptureItem): { label: string; value: string }[
     { label: '요약', value: capture.summary },
     { label: '사진에서 읽은 글', value: capture.extractedText },
     ...capture.tags.map(value => ({ label: '태그', value })),
+    ...(capture.spaceFeatures ?? []).map(value => ({ label: '사진 속 공간', value })),
     ...capture.places.flatMap(place => [
       { label: '장소 이름', value: place.name },
       { label: '장소 주소', value: place.address },
