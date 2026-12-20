@@ -34,7 +34,7 @@ describe('출시 첫 화면 문구', () => {
   });
 
   it('사진이 어디로 가는지와 사진 전체 접근이 필요 없다는 점을 말합니다', () => {
-    expect(PHOTO_PRIVACY_LINE).toBe('분석을 위해 사진을 Google Gemini로 잠시 보내고, 자동 가져오기 사진은 서버에 저장하지 않아요.');
+    expect(PHOTO_PRIVACY_LINE).toBe('분석을 위해 사진을 Google Gemini로 보내요. 보낸 자료는 구글의 제품 개선에 쓰일 수 있어요. 자동 가져오기 사진은 우리 서버에 저장하지 않아요.');
     expect(PHOTO_ACCESS_LINE).toContain('사진 전체 접근');
   });
 
@@ -42,6 +42,7 @@ describe('출시 첫 화면 문구', () => {
     for (const line of [WEB_GUEST_PHOTO_LINE, WEB_ACCOUNT_PHOTO_LINE]) {
       expect(line).toContain('고른 사진만');
       expect(line).toContain('Google Gemini');
+      expect(line).toContain('제품 개선에 쓰일 수 있어요');
     }
     expect(WEB_GUEST_PHOTO_LINE).toContain('이 브라우저');
   });

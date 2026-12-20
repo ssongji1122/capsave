@@ -284,6 +284,7 @@ export function PersonalJournal({
     const photoHit = photoMatch(r.capture?.extractedText, q, r.title);
     const info = r.url ? domain(r) : r.source,
       match = q && [r.text, r.url, r.topic, r.source].find((x) => x?.toLowerCase().includes(q.toLowerCase())),
+      space = q && r.capture?.spaceFeatures?.find((x) => x.toLowerCase().includes(q.toLowerCase())),
       ended = !!r.capture && isEventEnded(r.capture, new Date());
     return (
       <article
@@ -313,6 +314,8 @@ export function PersonalJournal({
             <span className="preview">{hit(photoHit.line, photoHit.term)}</span>
           ) : match ? (
             <span className="preview">{hit(match, q)}</span>
+          ) : space ? (
+            <span className="preview">사진 속 공간 · {hit(space, q)}</span>
           ) : !brief && r.text && r.title !== r.text ? (
             <span className="preview">{r.text}</span>
           ) : null}

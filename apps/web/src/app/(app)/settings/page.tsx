@@ -1,6 +1,7 @@
 'use client';
 
 import { getMapLinks, MapProvider } from '@scrave/shared';
+import { SpaceBackfill } from '@/components/captures/SpaceBackfill';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 
 const NAV_OPTIONS = getMapLinks('preview', null);
@@ -56,6 +57,8 @@ export default function SettingsPage() {
           })}
         </div>
       </section>
+
+      <SpaceBackfill />
     </div>
   );
 }

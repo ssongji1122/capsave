@@ -80,3 +80,16 @@ it('무드와 링크 검색 범위를 바꾸고 선택한 자료를 엽니다', 
   fireEvent.click(screen.getByRole('button', { name: '조명 가게' }));
   expect(open).toHaveBeenCalledWith('1');
 });
+it('사진 속 공간의 모습으로 찾고 찾은 이유를 보여 줍니다', () => {
+  const capture = { ...SAMPLE_CAPTURES[0]!, spaceFeatures: ['통창', '우드톤'] };
+  render(
+    <PersonalJournal
+      items={[{ id: '1', title: '작은 카페', createdAt: '2026-12-16', section: 'places', note: '', capture }]}
+      onOpen={vi.fn()}
+      onAdd={vi.fn()}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: '검색' }));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '통창' } });
+  expect(screen.getByRole('button', { name: '작은 카페' }).textContent).toContain('사진 속 공간 · 통창');
+});

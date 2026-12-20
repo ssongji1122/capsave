@@ -1,5 +1,6 @@
 import { CaptureItem, CaptureRow, CaptureCategory } from '../types/capture';
 import { sanitizeUrl } from '../utils/url-validator';
+import { normalizeSpaceFeatures } from '../utils/space-features';
 
 function sanitizeLinks(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -36,6 +37,7 @@ export function mapRowToCapture(row: CaptureRow): CaptureItem {
     reclassifiedAt: row.reclassified_at,
     deletedAt: row.deleted_at,
     sourceAccountId: row.source_account_id,
+    spaceFeatures: normalizeSpaceFeatures(row.space_features),
   };
 }
 
@@ -55,5 +57,6 @@ export function mapCaptureToRow(item: Partial<CaptureItem>): Record<string, unkn
   if (item.reclassifiedAt !== undefined) row.reclassified_at = item.reclassifiedAt;
   if (item.deletedAt !== undefined) row.deleted_at = item.deletedAt;
   if (item.sourceAccountId !== undefined) row.source_account_id = item.sourceAccountId;
+  if (item.spaceFeatures !== undefined) row.space_features = normalizeSpaceFeatures(item.spaceFeatures);
   return row;
 }

@@ -23,6 +23,8 @@ export interface AnalysisResult {
   source: SourceApp;
   confidence: number;
   sourceAccountId: string | null;
+  /** 사진에 보이는 공간 특징(통창·루프탑 등). 검색에 씁니다. */
+  spaceFeatures?: string[];
   keyInsights?: string[];
   relatedSearchTerms?: string[];
   sourceIndices?: number[];  // 배치 분석: 이 결과가 어떤 이미지 인덱스들에서 왔는지
@@ -46,6 +48,7 @@ export interface CaptureItem {
   reclassifiedAt: string | null;
   deletedAt: string | null;
   sourceAccountId: string | null;
+  spaceFeatures?: string[];
   keyInsights?: string[];
   relatedSearchTerms?: string[];
 }
@@ -67,6 +70,7 @@ export interface CaptureRow {
   reclassified_at: string | null;
   deleted_at: string | null;
   source_account_id: string | null;
+  space_features?: string[] | null;
 }
 
 export interface ImageAnalyzer {

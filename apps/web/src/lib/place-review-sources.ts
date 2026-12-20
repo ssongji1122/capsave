@@ -1,9 +1,9 @@
 import {
-  AI_MODEL_ENDPOINT,
+  AI_THINKING_CONFIG,
   type PlaceReviewResult,
   type PlaceReviewVideo,
 } from '@scrave/shared';
-import { extractGeminiText } from '@/lib/gemini';
+import { extractGeminiText, postGemini } from '@/lib/gemini';
 import {
   NAVER_REVIEW_RULES,
   YOUTUBE_VIDEO_RULES,
@@ -196,19 +196,15 @@ async function checkScenes(
     for (const data of frames) parts.push({ inlineData: { mimeType: 'image/jpeg', data } });
   }
 
-  const response = await fetchImpl(`${AI_MODEL_ENDPOINT}?key=${geminiApiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: {
-        temperature: 0,
-        maxOutputTokens: 2048,
-        responseMimeType: 'application/json',
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-    }),
-  });
+  const response = await postGemini(geminiApiKey, {
+    contents: [{ parts }],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: 2048,
+      responseMimeType: 'application/json',
+      thinkingConfig: AI_THINKING_CONFIG,
+    },
+  }, fetchImpl);
   const data = await readJson<{ candidates?: Parameters<typeof extractGeminiText>[0] }>(response, 'Scene check');
   const text = extractGeminiText(data.candidates);
   if (!text) throw new Error('Scene check returned no text');

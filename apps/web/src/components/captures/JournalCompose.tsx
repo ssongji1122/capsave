@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import {
+  AI_DATA_USE_NOTICE,
   findDuplicate,
   classifyArchiveCapture,
   ARCHIVE_SECTIONS,
@@ -477,7 +478,7 @@ export function JournalCompose({
               : previewOnly || multi
                 ? '사진 속 글을 읽지 않고 고른 사진과 메모를 내 계정에 저장해요.'
                 : analyze
-                  ? '고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요.'
+                  ? `고른 사진만 내 계정에 저장해요. 분석할 사진이나 공개 게시물은 Google Gemini로 보내요. ${AI_DATA_USE_NOTICE}`
                   : '고른 사진만 내 계정에 저장해요. 내용은 분석하지 않아요.'}
           </small>
         )}

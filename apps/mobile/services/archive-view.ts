@@ -18,7 +18,12 @@ export const ARCHIVE_LENSES: { id: ArchiveLens; label: string }[] = [
   { id: 'rediscover', label: '다시 보기' },
 ];
 export function selectArchiveCaptures<
-  T extends ArchiveCapture & { id: number; source?: string; sourceAccountId?: string | null },
+  T extends ArchiveCapture & {
+    id: number;
+    source?: string;
+    sourceAccountId?: string | null;
+    spaceFeatures?: string[];
+  },
 >(
   captures: T[],
   metaMap: CaptureMetaMap,
@@ -35,6 +40,7 @@ export function selectArchiveCaptures<
       capture.summary,
       capture.extractedText,
       ...capture.tags,
+      ...(capture.spaceFeatures ?? []),
       ...capture.links,
       ...capture.places.map((p) =>
         [p.name, p.address, p.date, ...(p.links ?? [])].filter(Boolean).join(' '),

@@ -8,7 +8,7 @@ import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import type { PhotoScope } from '@/services/screenshot-import';
 import { Text } from '@/components/ScraveText';
 import { PhotoNote } from './PhotoNote';
-import { FREE_PLAN_FULL_LINE, PHOTO_ACCESS_LINE, PHOTO_PRIVACY_LINE } from '@scrave/shared';
+import { AI_DATA_USE_NOTICE, FREE_PLAN_FULL_LINE, PHOTO_ACCESS_LINE, PHOTO_PRIVACY_LINE } from '@scrave/shared';
 
 const choices = { screenshots: '스크린샷만', photos: '전체 사진', selected: '선택한 사진만' };
 const PICK_LIMIT = 10;
@@ -252,7 +252,7 @@ export function PhotoImport() {
       )}
       {!result?.scope && !disabled && (
         <Text style={styles.hint}>
-          기존 자동 분석을 사용 중이에요. 새 스크린샷은 Google Gemini로 전송돼요. 범위를 바꾸면 직접 고른
+          기존 자동 분석을 사용 중이에요. 새 스크린샷은 Google Gemini로 전송돼요. {AI_DATA_USE_NOTICE} 범위를 바꾸면 직접 고른
           사진만 분석해요.
         </Text>
       )}
@@ -301,7 +301,7 @@ export function PhotoImport() {
                   <Action label="닫기" onPress={() => open(false)} />
                 </View>
                 <Text style={styles.hint}>
-                  분석을 누르면 Google Gemini로 보내요. 분석 없이 저장하면 사진과 메모만 내 계정에 올려요.
+                  분석을 누르면 Google Gemini로 보내요. {AI_DATA_USE_NOTICE} 분석 없이 저장하면 사진과 메모만 내 계정에 올려요.
                 </Text>
               </View>
               <FlatList
