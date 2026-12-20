@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_MODEL_ENDPOINT, mapRowToCapture, type CaptureItem, type CaptureRow } from '@scrave/shared';
-import { extractGeminiText } from '@/lib/gemini';
+import { AI_THINKING_CONFIG, mapRowToCapture, type CaptureItem, type CaptureRow } from '@scrave/shared';
+import { extractGeminiText, postGemini } from '@/lib/gemini';
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -38,18 +38,14 @@ export function createGuideModelCaller(
   if (!apiKey) return null;
 
   return async (prompt) => {
-    const response = await fetchImpl(`${AI_MODEL_ENDPOINT}?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: GUIDE_MODEL_TEMPERATURE,
-          responseMimeType: 'application/json',
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
-    });
+    const response = await postGemini(apiKey, {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: GUIDE_MODEL_TEMPERATURE,
+        responseMimeType: 'application/json',
+        thinkingConfig: AI_THINKING_CONFIG,
+      },
+    }, fetchImpl);
 
     if (!response.ok) throw new Error(`Gemini returned ${response.status}`);
     const data = (await response.json()) as { candidates?: Parameters<typeof extractGeminiText>[0] };

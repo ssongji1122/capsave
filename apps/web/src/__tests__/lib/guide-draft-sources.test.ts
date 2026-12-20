@@ -77,7 +77,7 @@ describe('createGuideModelCaller', () => {
     expect(body.contents[0].parts[0].text).toBe('프롬프트');
     expect(body.generationConfig).toMatchObject({
       responseMimeType: 'application/json',
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: { thinkingLevel: 'minimal' },
     });
   });
 

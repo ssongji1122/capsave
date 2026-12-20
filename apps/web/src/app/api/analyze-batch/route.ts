@@ -3,11 +3,11 @@ import {
   SYSTEM_PROMPT,
   BATCH_ANALYSIS_INSTRUCTION,
   parseBatchAnalysisResult,
-  AI_MODEL_ENDPOINT,
+  AI_THINKING_CONFIG,
   countUserCaptures,
   MAX_FREE_CAPTURES,
 } from '@scrave/shared';
-import { extractGeminiText } from '@/lib/gemini';
+import { extractGeminiText, postGemini } from '@/lib/gemini';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import { createPendingAnalysisResult, shouldReturnPendingAnalysis } from '@/lib/analysis-fallback';
 import { consumeGuestRateLimit } from '@/lib/rate-limit';
@@ -80,24 +80,17 @@ export async function POST(request: NextRequest) {
       ...imageParts,
     ];
 
-    const response = await fetch(
-      `${AI_MODEL_ENDPOINT}?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }],
-          },
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 16384,
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
-      }
-    );
+    const response = await postGemini(apiKey, {
+      systemInstruction: {
+        parts: [{ text: SYSTEM_PROMPT }],
+      },
+      contents: [{ parts }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 16384,
+        thinkingConfig: AI_THINKING_CONFIG,
+      },
+    });
 
     if (!response.ok) {
       const errorText = await response.text();

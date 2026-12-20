@@ -1,24 +1,34 @@
-import { AI_MODEL_ENDPOINT, SYSTEM_PROMPT } from '@scrave/shared';
+import { AI_FALLBACK_MODEL_ENDPOINT, AI_MODEL_ENDPOINT, AI_THINKING_CONFIG, SYSTEM_PROMPT } from '@scrave/shared';
 
 export type GeminiInputPart = { text: string } | { inlineData: { mimeType: string; data: string } };
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
 
+type GeminiFetch = (url: string, init: RequestInit) => Promise<Response>;
+
+/**
+ * 최신 모델로 보내고, 모델이 바뀌어 요청을 받지 않으면(400·404) 확인된 버전으로 한 번 더 보냅니다.
+ * 요청 제한(429)이나 장애(5xx)는 다시 보내지 않습니다.
+ */
+export async function postGemini(apiKey: string, body: object, fetchImpl: GeminiFetch = fetch): Promise<Response> {
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+  const response = await fetchImpl(`${AI_MODEL_ENDPOINT}?key=${apiKey}`, init);
+  if (response.status !== 400 && response.status !== 404) return response;
+  console.warn('[gemini] latest model rejected the request, using the fallback model:', response.status);
+  return fetchImpl(`${AI_FALLBACK_MODEL_ENDPOINT}?key=${apiKey}`, init);
+}
+
 export function callGemini(parts: GeminiInputPart[], maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS, systemPrompt = SYSTEM_PROMPT): Promise<Response> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('Gemini API key not configured');
-  return fetch(`${AI_MODEL_ENDPOINT}?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts }],
-      generationConfig: {
-        temperature: 0.1,
-        maxOutputTokens,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-    }),
+  return postGemini(apiKey, {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ parts }],
+    generationConfig: { temperature: 0.1, maxOutputTokens, thinkingConfig: AI_THINKING_CONFIG },
   });
 }
 

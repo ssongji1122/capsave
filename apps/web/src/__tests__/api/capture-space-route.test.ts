@@ -96,6 +96,8 @@ describe('/api/capture-space', () => {
     expect(await (await POST(request('POST'))).json()).toMatchObject({ stopped: 'unavailable' });
     expect(updates).toHaveLength(0);
 
+    // 최신 모델과 대체 모델이 모두 거절해야 사진 오류로 봅니다.
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 400 }));
     fetchMock.mockResolvedValueOnce(new Response('', { status: 400 }));
     expect(await (await POST(request('POST'))).json()).toMatchObject({ failed: 1, stopped: null });
     expect(updates[0].values).toEqual({ space_features_attempts: 2 });

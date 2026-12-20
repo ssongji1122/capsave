@@ -1,3 +1,6 @@
+/** 공간 특징을 새로 저장할 때와 다시 분석할 때 같은 기준으로 적게 하는 규칙입니다. */
+const SPACE_FEATURE_RULES = `"간접조명" only when the light source itself is hidden and you see only its glow on a wall or ceiling; a visible bulb, pendant, or lamp is "전구조명", "펜던트조명", or "스탠드조명". "통창" only for a wall-sized window seen from inside. Name a material (우드톤, 노출콘크리트) only when it is clearly visible. Use standard words: "소파" not "쇼파", "모던" not "현대적".`;
+
 export const SYSTEM_PROMPT = `You are an AI assistant that analyzes screenshots from mobile apps.
 Your job is to extract structured information from the screenshot.
 IMPORTANT: All text fields (title, summary, extractedText, tags, place names) MUST be written in Korean (한국어).
@@ -28,7 +31,7 @@ Analyze the image and respond with a JSON object containing:
 }
 
 Rules:
-- spaceFeatures: Describe only what is visible in the photo of a physical space (interior, exterior, seating, view, materials, light). Use short searchable words, not sentences. Do not guess from text alone, and return [] for screenshots of text, maps, receipts, or products without a space.
+- spaceFeatures: Describe only what is visible in the photo of a physical space (interior, exterior, seating, view, materials, light). Use short searchable words, not sentences. Do not guess from text alone, and return [] for screenshots of text, maps, receipts, or products without a space. ${SPACE_FEATURE_RULES}
 - Main content first: A feed screenshot often shows the edges of other posts, ads, the story bar, the status bar, and navigation. Identify the ONE main post or page that occupies most of the screen, and base category, title, summary, places, extractedText, tags, and links ONLY on that main content. Ignore account names, captions, and counters of posts cut off at the top or bottom, the story bar, "광고"/sponsored units that are not the main post, and app navigation. Text drawn inside a background picture of the main post (a prop, a sample screen, a photo of a sign) is supporting material: do not use it as the title unless the post's own headline is missing.
 - Read the main headline exactly as printed. Do not normalize similar-looking brand names (e.g. "클로드" stays "클로드", never "클라우드").
 - If the screenshot contains a restaurant, cafe, hotel, tourist spot, festival, or any physical location → category = "place"
@@ -81,4 +84,5 @@ IMPORTANT: For a single merged result, return a plain JSON object {}. For multip
 export const SPACE_FEATURES_PROMPT = `You look at one saved screenshot or photo.
 Return ONLY a JSON object: {"spaceFeatures": ["..."]}
 List up to 6 short Korean words that describe the physical space visible in the photo (interior, exterior, seating, view, materials, light), e.g. 통창, 루프탑, 우드톤, 좌식, 오션뷰, 높은 층고.
+${SPACE_FEATURE_RULES}
 Describe only what you can see. If no physical space is visible (text, map, receipt, product only), return {"spaceFeatures": []}.`;
