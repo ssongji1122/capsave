@@ -36,3 +36,7 @@ GRANT EXECUTE ON FUNCTION search_user_captures(TEXT, INT, INT) TO authenticated;
 -- 공간 특징을 확인한 시각입니다. 다시 분석할 캡처를 고르고, 이미 본 캡처에 유료 호출을 반복하지 않게 합니다.
 ALTER TABLE captures
   ADD COLUMN IF NOT EXISTS space_features_checked_at TIMESTAMPTZ;
+
+-- 다시 분석에 실패한 횟수입니다. 3번 실패한 사진은 건너뛰어 나머지 사진을 막지 않게 합니다.
+ALTER TABLE captures
+  ADD COLUMN IF NOT EXISTS space_features_attempts SMALLINT NOT NULL DEFAULT 0;

@@ -4,6 +4,7 @@ import {
   GUIDE_DRAFT_DAILY_LIMIT,
   buildGuestRateLimitKey,
   buildGuideDraftLimitKey,
+  consumeSpaceBackfillLimitWithClient,
   consumeGuestRateLimitWithClient,
   consumeGuideDraftLimitWithClient,
 } from '@/lib/rate-limit';
@@ -166,4 +167,19 @@ describe('guide draft daily limit per user', () => {
 
 it('시험 종료 뒤 비로그인 체험은 하루 열 장으로 돌아갑니다',()=>{
  expect(GUEST_RATE_LIMIT_MAX_REQUESTS).toBe(10);
+});
+
+describe('사진 속 공간 다시 분석 한도', () => {
+  it('계정마다 하루 100장을 한 장씩 씁니다', async () => {
+    const { client, rpc } = createRpcClient({
+      data: { allowed: true, remaining: 99, reset_at: '2026-12-20T23:59:59.999Z' },
+    });
+    const result = await consumeSpaceBackfillLimitWithClient(client, 'user-1', new Date('2026-12-20T12:00:00.000Z'));
+    expect(rpc).toHaveBeenCalledWith('consume_guest_rate_limit', {
+      p_ip_key: 'space-backfill:user:user-1:2026-12-20',
+      p_max_requests: 100,
+      p_cost: 1,
+    });
+    expect(result.allowed).toBe(true);
+  });
 });
