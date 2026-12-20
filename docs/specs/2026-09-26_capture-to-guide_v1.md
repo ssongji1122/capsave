@@ -284,7 +284,7 @@ GRANT EXECUTE ON FUNCTION get_shared_guide(TEXT) TO anon, authenticated;
 
 ### 4.2 Gemini 프롬프트 초안
 
-호출 설정: `AI_GUIDE_MODEL_ENDPOINT`(Flash, 30초 제한)를 먼저 쓰고 실패하면 `AI_MODEL_ENDPOINT`(Flash-Lite)로 넘깁니다. `responseMimeType: 'application/json'`, `temperature: 0.2`. 이미지는 보내지 않고 **텍스트만** 보냅니다(캡처 분석은 이미 끝나 있으므로). 프롬프트 버전 상수 `GUIDE_PROMPT_VERSION = 'guide-v2'`을 `generation` 열에 남깁니다.
+호출 설정: `AI_GUIDE_MODEL_ENDPOINT`(Gemini Helium, 30초 제한)를 먼저 쓰고 실패하면 `AI_MODEL_ENDPOINT`(Flash-Lite)로 넘깁니다. `responseMimeType: 'application/json'`, `temperature: 0.2`. 이미지는 보내지 않고 **텍스트만** 보냅니다(캡처 분석은 이미 끝나 있으므로). 프롬프트 버전 상수 `GUIDE_PROMPT_VERSION = 'guide-v2'`을 `generation` 열에 남깁니다.
 
 ```text
 당신은 사용자가 저장한 장소들로 여행 동선을 짜는 편집자입니다.

@@ -38,8 +38,8 @@ export async function postGemini(apiKey: string, body: object, fetchImpl: Gemini
 }
 
 /**
- * 가이드 초안은 Flash로 먼저 보냅니다. 시간 초과·한도 초과·장애로 실패하면 Flash-Lite로 한 번 더 보냅니다.
- * AI_GUIDE_PROVIDER가 claude이면 Flash 대신 Claude로 먼저 보냅니다.
+ * 가이드 초안은 Helium으로 먼저 보냅니다. 시간 초과·한도 초과·장애로 실패하면 Flash-Lite로 한 번 더 보냅니다.
+ * AI_GUIDE_PROVIDER가 claude이면 Helium 대신 Claude로 먼저 보냅니다.
  */
 export async function postGuideGemini(
   apiKey: string,

@@ -86,7 +86,7 @@ describe('createGuideModelCaller', () => {
     ['503', async () => new Response('busy', { status: 503 })],
     ['429', async () => new Response('limit', { status: 429 })],
     ['시간 초과', async () => { throw new DOMException('timed out', 'TimeoutError'); }],
-  ])('Flash가 %s이면 Flash-Lite로 초안을 만듭니다', async (_name, first) => {
+  ])('첫 모델이 %s이면 Flash-Lite로 초안을 만듭니다', async (_name, first) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
       .mockImplementationOnce(first)

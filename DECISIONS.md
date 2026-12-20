@@ -1,5 +1,13 @@
 # Scrave 결정 원장
 
+## 2026-12-20 — 가이드 초안의 첫 모델을 Gemini Helium으로 바꿉니다
+
+- 결정: 대표가 2026-12-18에 나온 새 모델을 시험하자고 해, 같은 날 정한 Flash(`gemini-flash-latest`) 대신 `gemini-helium`을 먼저 씁니다. 실패하면 Flash-Lite로 넘기는 방식은 같습니다.
+- 근거: 같은 공개 가이드로 Helium은 3~10초에 답했고 Flash는 12~72초가 걸렸습니다. Neon은 유료 전용이라 무료 키에서 막혔습니다.
+- 남는 위험: `gemini-helium`은 최신 버전을 자동으로 따라가는 이름이 아닙니다. 서비스가 끝나면 Flash-Lite로 넘어갑니다.
+- 함께 고침: 동선 제목이 40자를 넘어 초안이 버려지는 일이 있어 지시문에 30자 제한을 더했습니다.
+- 상태: 구현 초안입니다.
+
 ## 2026-12-20 — Gemini와 Claude를 설정값으로 바꿔 쓸 수 있게 합니다
 
 - 결정: 대표 요청으로 두 회사의 모델을 모두 시험할 수 있게 합니다. `AI_VISION_PROVIDER`(사진 · 링크)와 `AI_GUIDE_PROVIDER`(가이드)에 `claude`를 넣고 `ANTHROPIC_API_KEY`가 있으면 Claude를 먼저 씁니다. 기본값은 모두 Gemini입니다.
