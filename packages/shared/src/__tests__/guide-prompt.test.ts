@@ -66,6 +66,6 @@ describe('buildGuidePrompt', () => {
   });
 
   it('has a version tag for generation records', () => {
-    expect(GUIDE_PROMPT_VERSION).toBe('guide-v1');
+    expect(GUIDE_PROMPT_VERSION).toBe('guide-v2');
   });
 });

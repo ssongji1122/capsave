@@ -1,4 +1,12 @@
-import { AI_FALLBACK_MODEL_ENDPOINT, AI_MODEL_ENDPOINT, AI_THINKING_CONFIG, SYSTEM_PROMPT } from '@scrave/shared';
+import {
+  AI_FALLBACK_MODEL_ENDPOINT,
+  AI_GUIDE_MODEL_ENDPOINT,
+  AI_GUIDE_THINKING_CONFIG,
+  AI_GUIDE_TIMEOUT_MS,
+  AI_MODEL_ENDPOINT,
+  AI_THINKING_CONFIG,
+  SYSTEM_PROMPT,
+} from '@scrave/shared';
 
 export type GeminiInputPart = { text: string } | { inlineData: { mimeType: string; data: string } };
 
@@ -20,6 +28,34 @@ export async function postGemini(apiKey: string, body: object, fetchImpl: Gemini
   if (response.status !== 400 && response.status !== 404) return response;
   console.warn('[gemini] latest model rejected the request, using the fallback model:', response.status);
   return fetchImpl(`${AI_FALLBACK_MODEL_ENDPOINT}?key=${apiKey}`, init);
+}
+
+/**
+ * 가이드 초안은 Flash로 먼저 보냅니다. 시간 초과·한도 초과·장애로 실패하면 Flash-Lite로 한 번 더 보냅니다.
+ */
+export async function postGuideGemini(
+  apiKey: string,
+  body: { contents: object[]; generationConfig: object },
+  fetchImpl: GeminiFetch = fetch,
+): Promise<Response> {
+  const withThinking = (thinkingConfig: object) => ({
+    ...body,
+    generationConfig: { ...body.generationConfig, thinkingConfig },
+  });
+  try {
+    const response = await fetchImpl(`${AI_GUIDE_MODEL_ENDPOINT}?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(withThinking(AI_GUIDE_THINKING_CONFIG)),
+      signal: AbortSignal.timeout(AI_GUIDE_TIMEOUT_MS),
+    });
+    if (response.ok) return response;
+    console.warn('[gemini] guide model failed, using the default model:', response.status);
+  } catch (error) {
+    // 오류 문구에 키가 든 주소가 섞일 수 있어 종류만 남깁니다.
+    console.warn('[gemini] guide model failed, using the default model:', error instanceof Error ? error.name : 'unknown');
+  }
+  return postGemini(apiKey, withThinking(AI_THINKING_CONFIG), fetchImpl);
 }
 
 export function callGemini(parts: GeminiInputPart[], maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS, systemPrompt = SYSTEM_PROMPT): Promise<Response> {

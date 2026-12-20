@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_THINKING_CONFIG, mapRowToCapture, type CaptureItem, type CaptureRow } from '@scrave/shared';
-import { extractGeminiText, postGemini } from '@/lib/gemini';
+import { mapRowToCapture, type CaptureItem, type CaptureRow } from '@scrave/shared';
+import { extractGeminiText, postGuideGemini } from '@/lib/gemini';
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -38,12 +38,11 @@ export function createGuideModelCaller(
   if (!apiKey) return null;
 
   return async (prompt) => {
-    const response = await postGemini(apiKey, {
+    const response = await postGuideGemini(apiKey, {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: GUIDE_MODEL_TEMPERATURE,
         responseMimeType: 'application/json',
-        thinkingConfig: AI_THINKING_CONFIG,
       },
     }, fetchImpl);
 

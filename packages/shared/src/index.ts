@@ -69,7 +69,7 @@ export type { MigrationPayload } from './utils/guest-migration';
 export { LOCAL_ASSET_PREFIX, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRef, extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
 
 // AI
-export { AI_MODEL, AI_FALLBACK_MODEL, AI_MODEL_ENDPOINT, AI_FALLBACK_MODEL_ENDPOINT, AI_THINKING_CONFIG } from './ai/config';
+export { AI_MODEL, AI_FALLBACK_MODEL, AI_MODEL_ENDPOINT, AI_FALLBACK_MODEL_ENDPOINT, AI_THINKING_CONFIG, AI_GUIDE_MODEL, AI_GUIDE_MODEL_ENDPOINT, AI_GUIDE_THINKING_CONFIG, AI_GUIDE_TIMEOUT_MS } from './ai/config';
 export { SYSTEM_PROMPT, BATCH_ANALYSIS_INSTRUCTION, SPACE_FEATURES_PROMPT } from './ai/prompts';
 export { PENDING_ANALYSIS_TITLE, PENDING_ANALYSIS_TAG, isPendingAnalysisResult } from './ai/pending-analysis';
 export {

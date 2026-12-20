@@ -7,8 +7,14 @@ export const AI_MODEL = 'gemini-flash-lite-latest';
 export const AI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 // 3.5 세대는 예전 설정(thinkingBudget: 0)을 400으로 거절합니다.
 export const AI_THINKING_CONFIG = { thinkingLevel: 'minimal' } as const;
+// 가이드 초안은 한국어 글과 날짜 배분이 중요해 한 등급 위인 Flash를 먼저 씁니다.
+// Flash는 'minimal'을 받지 않습니다. 시간 안에 답이 없으면 AI_MODEL로 넘깁니다.
+export const AI_GUIDE_MODEL = 'gemini-flash-latest';
+export const AI_GUIDE_THINKING_CONFIG = { thinkingLevel: 'low' } as const;
+export const AI_GUIDE_TIMEOUT_MS = 30_000;
 
 const modelEndpoint = (model: string) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 export const AI_MODEL_ENDPOINT = modelEndpoint(AI_MODEL);
 export const AI_FALLBACK_MODEL_ENDPOINT = modelEndpoint(AI_FALLBACK_MODEL);
+export const AI_GUIDE_MODEL_ENDPOINT = modelEndpoint(AI_GUIDE_MODEL);
