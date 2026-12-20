@@ -16,6 +16,9 @@ export const AI_GUIDE_TIMEOUT_MS = 30_000;
 export const AI_CLAUDE_VISION_MODEL = 'claude-haiku-5-5';
 export const AI_CLAUDE_GUIDE_MODEL = 'claude-sonnet-5-5';
 
+// Gemini 무료 등급의 자료 이용 조건입니다. 유료 등급으로 바꾸면 이 문구를 함께 고칩니다.
+export const AI_DATA_USE_NOTICE = '보낸 자료는 구글의 제품 개선에 쓰일 수 있어요.';
+
 const modelEndpoint = (model: string) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 export const AI_MODEL_ENDPOINT = modelEndpoint(AI_MODEL);

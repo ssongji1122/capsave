@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AI_DATA_USE_NOTICE } from '@scrave/shared';
 import { SPACE_BACKFILL_BATCH, type SpaceBackfillResult } from '@/lib/capture-space-backfill';
 
 interface SpaceCounts {
@@ -84,7 +85,7 @@ export function SpaceBackfill() {
             {running ? '분석하는 중이에요' : `사진 ${batch}장 분석하기`}
           </button>
           <p className="text-xs text-text-tertiary mt-2">
-            누르면 사진을 Google Gemini로 잠시 보내요. 하루 100장까지 분석할 수 있어요.
+            누르면 사진을 Google Gemini로 보내요. {AI_DATA_USE_NOTICE} 하루 100장까지 분석할 수 있어요.
           </p>
         </>
       )}

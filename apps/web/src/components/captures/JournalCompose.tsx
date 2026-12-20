@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import {
+  AI_DATA_USE_NOTICE,
   findDuplicate,
   type Duplicate,
   buildArchiveLinks,
@@ -420,7 +421,7 @@ export function JournalCompose({
               <input type="checkbox" checked={analyze} onChange={(e) => request(e.target.checked)} />
               사진·인스타그램·스레드 내용 분석
             </label>
-            {analyze && <small>분석할 사진이나 공개 게시물은 Google Gemini로 보내요.</small>}
+            {analyze && <small>분석할 사진이나 공개 게시물은 Google Gemini로 보내요. {AI_DATA_USE_NOTICE}</small>}
           </>
         )}
         {feedback}

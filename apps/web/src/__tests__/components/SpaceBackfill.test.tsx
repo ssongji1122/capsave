@@ -27,7 +27,7 @@ it('남은 장수를 보여 주고, 누를 때만 한 묶음을 분석합니다'
   const button = await screen.findByRole('button', { name: '사진 10장 분석하기' });
   expect(screen.getByText(/23장/)).toBeTruthy();
   expect(screen.getByText(/4장/)).toBeTruthy();
-  expect(screen.getByText(/Google Gemini/)).toBeTruthy();
+  expect(screen.getByText(/Google Gemini.*제품 개선에 쓰일 수 있어요/)).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledTimes(1);
 
   fetchMock.mockResolvedValueOnce(json({ processed: 9, failed: 1, stopped: null, remaining: 14, deviceOnly: 4 }));
