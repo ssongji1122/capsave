@@ -7,6 +7,7 @@ import {
   AI_THINKING_CONFIG,
   SYSTEM_PROMPT,
 } from '@scrave/shared';
+import { postClaude, usesClaude } from './claude';
 
 export type GeminiInputPart = { text: string } | { inlineData: { mimeType: string; data: string } };
 
@@ -18,7 +19,7 @@ type GeminiFetch = (url: string, init: RequestInit) => Promise<Response>;
  * 최신 모델로 보내고, 모델이 바뀌어 요청을 받지 않으면(400·404) 확인된 버전으로 한 번 더 보냅니다.
  * 요청 제한(429)이나 장애(5xx)는 다시 보내지 않습니다.
  */
-export async function postGemini(apiKey: string, body: object, fetchImpl: GeminiFetch = fetch): Promise<Response> {
+async function sendGemini(apiKey: string, body: object, fetchImpl: GeminiFetch): Promise<Response> {
   const init = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -30,8 +31,15 @@ export async function postGemini(apiKey: string, body: object, fetchImpl: Gemini
   return fetchImpl(`${AI_FALLBACK_MODEL_ENDPOINT}?key=${apiKey}`, init);
 }
 
+/** 사진과 링크 분석에 씁니다. AI_VISION_PROVIDER가 claude이면 Claude로 먼저 보내고 실패하면 Gemini로 넘깁니다. */
+export async function postGemini(apiKey: string, body: object, fetchImpl: GeminiFetch = fetch): Promise<Response> {
+  const claude = usesClaude('vision') ? await postClaude('vision', body, fetchImpl) : null;
+  return claude ?? sendGemini(apiKey, body, fetchImpl);
+}
+
 /**
  * 가이드 초안은 Flash로 먼저 보냅니다. 시간 초과·한도 초과·장애로 실패하면 Flash-Lite로 한 번 더 보냅니다.
+ * AI_GUIDE_PROVIDER가 claude이면 Flash 대신 Claude로 먼저 보냅니다.
  */
 export async function postGuideGemini(
   apiKey: string,
@@ -42,6 +50,10 @@ export async function postGuideGemini(
     ...body,
     generationConfig: { ...body.generationConfig, thinkingConfig },
   });
+  if (usesClaude('guide')) {
+    const claude = await postClaude('guide', body, fetchImpl);
+    return claude ?? sendGemini(apiKey, withThinking(AI_THINKING_CONFIG), fetchImpl);
+  }
   try {
     const response = await fetchImpl(`${AI_GUIDE_MODEL_ENDPOINT}?key=${apiKey}`, {
       method: 'POST',
@@ -55,7 +67,7 @@ export async function postGuideGemini(
     // 오류 문구에 키가 든 주소가 섞일 수 있어 종류만 남깁니다.
     console.warn('[gemini] guide model failed, using the default model:', error instanceof Error ? error.name : 'unknown');
   }
-  return postGemini(apiKey, withThinking(AI_THINKING_CONFIG), fetchImpl);
+  return sendGemini(apiKey, withThinking(AI_THINKING_CONFIG), fetchImpl);
 }
 
 export function callGemini(parts: GeminiInputPart[], maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS, systemPrompt = SYSTEM_PROMPT): Promise<Response> {

@@ -12,6 +12,9 @@ export const AI_THINKING_CONFIG = { thinkingLevel: 'minimal' } as const;
 export const AI_GUIDE_MODEL = 'gemini-flash-latest';
 export const AI_GUIDE_THINKING_CONFIG = { thinkingLevel: 'low' } as const;
 export const AI_GUIDE_TIMEOUT_MS = 30_000;
+// AI_VISION_PROVIDER · AI_GUIDE_PROVIDER를 claude로 두었을 때 쓰는 모델입니다.
+export const AI_CLAUDE_VISION_MODEL = 'claude-haiku-5-5';
+export const AI_CLAUDE_GUIDE_MODEL = 'claude-sonnet-5-5';
 
 const modelEndpoint = (model: string) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;

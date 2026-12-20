@@ -1,5 +1,13 @@
 # Scrave 결정 원장
 
+## 2026-12-20 — Gemini와 Claude를 설정값으로 바꿔 쓸 수 있게 합니다
+
+- 결정: 대표 요청으로 두 회사의 모델을 모두 시험할 수 있게 합니다. `AI_VISION_PROVIDER`(사진 · 링크)와 `AI_GUIDE_PROVIDER`(가이드)에 `claude`를 넣고 `ANTHROPIC_API_KEY`가 있으면 Claude를 먼저 씁니다. 기본값은 모두 Gemini입니다.
+- 안전장치: Claude가 실패하거나 답이 잘리면 Gemini Flash-Lite로 한 번 더 보냅니다. `GEMINI_API_KEY`는 계속 필요합니다.
+- 비교: 같은 샘플 사진 10장에서 Claude Haiku 5.5는 5장에 사진과 맞지 않는 공간 단어를 넣어 사진은 Gemini를 권합니다. 가이드 초안은 Haiku 5.5와 Sonnet 5.5 모두 날짜 수와 지명이 맞았습니다.
+- 조건: 실제 사용자의 자료에 Claude를 켜기 전에 동의 문구와 개인정보 안내에 Anthropic을 더합니다.
+- 상태: 구현 초안입니다. 실제 API 키로는 호출하지 않았습니다.
+
 ## 2026-12-20 — 기능마다 맞는 AI 모델을 나눠 씁니다
 
 - 결정: 대표 요청으로 사진 · 링크 분석, 공간 특징, 장소 후기 확인은 Flash-Lite(`gemini-flash-lite-latest`)를 유지하고, 가이드 초안은 Flash(`gemini-flash-latest`)를 먼저 씁니다.
