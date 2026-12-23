@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { APP_NAME, APP_NAME_KO, ARCHIVE_PROMISE, LAUNCH_TAGLINE } from '@scrave/shared';
 import { SITE_ORIGIN } from '@/lib/site-config';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: 'Scrave — AI 캡처 오거나이저',
-  description: '스크린샷을 AI가 자동 분석·분류·정리해주는 캡처 오거나이저',
+  title: `${APP_NAME} ${APP_NAME_KO} — ${LAUNCH_TAGLINE}`,
+  description: ARCHIVE_PROMISE,
   appleWebApp: { capable: true, title: 'Scrave', statusBarStyle: 'default' },
 };
 

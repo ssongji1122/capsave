@@ -75,6 +75,23 @@ describe('parseGoogleGeocodeResponse', () => {
     });
   });
 
+  it('treats a district-only match as not found so the reader fixes the place', () => {
+    // 2026-12-17 시험: 「블루보틀 해운대 부산 해운대구」가 가게가 아니라 해운대구 중심 좌표로만 돌아왔습니다.
+    const data = {
+      status: 'OK',
+      results: [{ geometry: { location: { lat: 35.1719, lng: 129.1741 } }, formatted_address: '대한민국 부산광역시 해운대구', types: ['political', 'sublocality', 'sublocality_level_1'] }],
+    };
+    expect(parseGoogleGeocodeResponse(data)).toBeNull();
+  });
+
+  it('keeps a shop or street address match', () => {
+    const data = {
+      status: 'OK',
+      results: [{ geometry: { location: { lat: 48.8542, lng: 2.3326 } }, formatted_address: '172 Bd Saint-Germain, 75006 Paris', types: ['cafe', 'establishment'] }],
+    };
+    expect(parseGoogleGeocodeResponse(data)?.lat).toBe(48.8542);
+  });
+
   it('returns null for empty results', () => {
     expect(parseGoogleGeocodeResponse({ status: 'OK', results: [] })).toBeNull();
   });

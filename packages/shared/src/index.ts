@@ -69,8 +69,8 @@ export type { MigrationPayload } from './utils/guest-migration';
 export { LOCAL_ASSET_PREFIX, toLocalAssetRef, parseLocalAssetRef, isLocalAssetRef, extractStoragePath, getSignedImageUrl, DEFAULT_SIGNED_URL_EXPIRY } from './utils/storage';
 
 // AI
-export { AI_MODEL, AI_MODEL_ENDPOINT } from './ai/config';
-export { SYSTEM_PROMPT, BATCH_ANALYSIS_INSTRUCTION } from './ai/prompts';
+export { AI_MODEL, AI_FALLBACK_MODEL, AI_MODEL_ENDPOINT, AI_FALLBACK_MODEL_ENDPOINT, AI_THINKING_CONFIG, AI_GUIDE_MODEL, AI_GUIDE_MODEL_ENDPOINT, AI_GUIDE_THINKING_CONFIG, AI_GUIDE_TIMEOUT_MS, AI_CLAUDE_VISION_MODEL, AI_CLAUDE_GUIDE_MODEL, AI_DATA_USE_NOTICE } from './ai/config';
+export { SYSTEM_PROMPT, BATCH_ANALYSIS_INSTRUCTION, SPACE_FEATURES_PROMPT } from './ai/prompts';
 export { PENDING_ANALYSIS_TITLE, PENDING_ANALYSIS_TAG, isPendingAnalysisResult } from './ai/pending-analysis';
 export {
   parseAnalysisResult,
@@ -111,7 +111,7 @@ export {
 } from './supabase/queries';
 export { mapRowToCapture, mapCaptureToRow } from './supabase/mappers';
 
-export { ARCHIVE_SECTIONS, classifyArchiveCapture, buildArchiveLinks, buildSourceQuery, safeArchiveUrl } from './utils/capture-archive';
+export { ARCHIVE_SECTIONS, ARCHIVE_SECTION_GUIDE, classifyArchiveCapture, buildArchiveLinks, buildSourceQuery, safeArchiveUrl } from './utils/capture-archive';
 export type { ArchiveSection, ArchiveCapture, ArchiveLink } from './utils/capture-archive';
 
 export { buildCaptureReviewTopic, type CaptureReviewTopic } from './utils/review-context';
@@ -146,3 +146,13 @@ export type {
 export * from './utils/capture-intent';
 export { cleanBodyText } from './utils/body-text';
 export { commonTags, cardRows, averageColor, arrangePhotos, describeTaste } from './utils/taste-card';
+export { findDuplicate, withPhotoDigest, digestHex } from './utils/capture-duplicate';
+export type { Duplicate } from './utils/capture-duplicate';
+
+// 출시 전 고객 반응(2026-12-17) 반영
+export { getPlaceStatus, summarizePlaceStatuses, correctPlace, PLACE_STATUS_LABELS, PLACE_STATUS_HINTS, type PlaceStatus, type PlaceCorrection } from './utils/place-status';
+export { getEventEndDate, isEventEnded, type EventPeriodCapture } from './utils/event-period';
+export { APP_NAME, APP_NAME_KO, GUEST_DAILY_ANALYSES, LAUNCH_TAGLINE, ARCHIVE_PROMISE, FIRST_SAVE_PROMPT, TASTE_LINE, ACCOUNT_PLAN_LINE, INPUT_METHODS_LINE, PHOTO_PRIVACY_LINE, PHOTO_ACCESS_LINE, FREE_PLAN_LINE, FREE_PLAN_FULL_LINE, WEB_GUEST_PHOTO_LINE, WEB_ACCOUNT_PHOTO_LINE, MOBILE_INPUT_METHODS_LINE } from './utils/launch-copy';
+export { buildPlaceListGuide, buildPlaceListSlug, collectConfirmedPlaces, distanceMeters, formatDistance, nearbySavedPlaces, PLACE_LIST_MIN, PLACE_LIST_MAX, NEARBY_DEFAULT_RADIUS_KM, type ConfirmedPlace, type PlaceListCapture } from './utils/place-list';
+export { readScreenshotText } from './utils/screenshot-reading';
+export { normalizeSpaceFeatures, SPACE_FEATURES_MAX } from './utils/space-features';

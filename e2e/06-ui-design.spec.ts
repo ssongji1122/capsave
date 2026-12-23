@@ -16,13 +16,13 @@ test.describe('UI & 반응형', () => {
     expect(bg).toMatch(/rgb\(255,\s*255,\s*255\)/);
   });
 
-  test('랜딩 — Scrave 로고가 Primary 색상', async ({ page }) => {
+  test('랜딩 — Scrave 로고가 새 보관함의 먹색', async ({ page }) => {
     await page.goto('/');
     const color = await page.locator('h1').first().evaluate(
       (el) => getComputedStyle(el).color
     );
-    // #526985 → rgb(82, 105, 133)
-    expect(color).toMatch(/rgb\(82,\s*105,\s*133\)/);
+    // #1d1e1b → rgb(29, 30, 27)
+    expect(color).toMatch(/rgb\(29,\s*30,\s*27\)/);
   });
 
   test('모바일(375px) — 레이아웃 오버플로우 없음', async ({ page }) => {

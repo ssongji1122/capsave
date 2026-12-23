@@ -140,7 +140,10 @@ export async function saveCapture(
     imageUrl,
     confidence: analysis.confidence,
     sourceAccountId: analysis.sourceAccountId,
+    ...(analysis.spaceFeatures ? { spaceFeatures: analysis.spaceFeatures } : {}),
   });
+  // 분석 모델이 공간 특징을 본 결과면 다시 분석 대상에서 뺍니다. 한도 때 붙는 분석 대기 결과는 비워 둡니다.
+  if (analysis.spaceFeatures) insertData.space_features_checked_at = new Date().toISOString();
 
   if (userId) {
     insertData.user_id = userId;

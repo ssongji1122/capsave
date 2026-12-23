@@ -1,3 +1,6 @@
+import { preparePhoto } from '@/services/photo-upload';
+import { findDuplicate } from '@scrave/shared';
+import { DuplicateNotice, type SavedMatch } from '@/components/DuplicateNotice';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Animated, Alert, StatusBar } from 'react-native';
 import { Text } from '@/components/ScraveText';
@@ -8,6 +11,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { analyzeImage, AnalysisResult, PlaceInfo } from '@/services/ai-analyzer';
 import { getMapLinks, openMap, openUrl } from '@/services/map-linker';
+import { useScreenshotImport } from '@/contexts/ScreenshotImportContext';
 import { useCaptures } from '@/contexts/CapturesContext';
 import { deleteImageFromStorage, supabase, uploadImageToStorage } from '@/services/supabase';
 import {
@@ -40,7 +44,9 @@ export default function AnalyzeScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
   const colors = Colors[colorScheme];
   const router = useRouter();
-  const { imageUri: imageUriParam } = useLocalSearchParams<{ imageUri?: string | string[] }>();
+  const [match, warn] = useState<SavedMatch>();
+  const { imageUri: imageUriParam, importId } = useLocalSearchParams<{ imageUri?: string | string[]; importId?: string }>();
+  const { reviewed } = useScreenshotImport();
   const imageUriState = getAnalyzeImageUriState(imageUriParam);
   const imageUri = imageUriState.imageUri;
   const { captures, refresh, saveCapture } = useCaptures();
@@ -50,7 +56,7 @@ export default function AnalyzeScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
-  const [storagePath, setStoragePath] = useState<string | null>(null);
+  const saving = useRef(false);
   const [uploadError, setUploadError] = useState('');
 
   const isAnalyzing = useRef(false);
@@ -80,10 +86,11 @@ export default function AnalyzeScreen() {
 
   // Auto-analyze on mount
   useEffect(() => {
+    warn(undefined);
     runAnalysis();
   }, [imageUri]);
 
-  const runUpload = async (): Promise<string | null> => {
+  const runUpload = async (owner: string, prepared: Awaited<ReturnType<typeof preparePhoto>>): Promise<string | null> => {
     if (!imageUri) {
       setUploadStatus('error');
       setUploadError(ANALYZE_IMAGE_URI_MISSING_ERROR);
@@ -91,7 +98,7 @@ export default function AnalyzeScreen() {
     }
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
-    if (!userId) {
+    if (!userId || owner !== userId) {
       setUploadStatus('error');
       setUploadError('로그인이 필요합니다.');
       return null;
@@ -99,8 +106,7 @@ export default function AnalyzeScreen() {
     setUploadStatus('uploading');
     setUploadError('');
     try {
-      const path = await uploadImageToStorage(imageUri, userId);
-      setStoragePath(path);
+      const path = await uploadImageToStorage(imageUri, userId, prepared);
       setUploadStatus('done');
       return path;
     } catch (e) {
@@ -137,8 +143,8 @@ export default function AnalyzeScreen() {
   };
 
   const handleSave = async () => {
-    if (!result) return;
-
+    if (!result || saving.current) return;
+    saving.current = true;
     setIsSaving(true);
     try {
       const { data } = await supabase.auth.getSession();
@@ -148,30 +154,40 @@ export default function AnalyzeScreen() {
         return;
       }
 
+      if (!imageUri) throw new Error(ANALYZE_IMAGE_URI_MISSING_ERROR);
+      const prepared = await preparePhoto(imageUri);
+      const found = findDuplicate(captures, result, prepared.digest);
+      if (found && found.item.id !== match?.item.id) {
+        warn(found);
+        return;
+      }
       const saved = await saveAnalyzedCapture({
         result,
         imageUri,
         userId,
         localCaptureCount: captures.length,
         maxCaptures: MAX_FREE_CAPTURES,
-        existingStoragePath: storagePath,
+        existingStoragePath: null,
         uploadStatus,
         countServerCaptures: (accountId) => countUserCaptures(supabase, accountId),
-        uploadImage: runUpload,
+        uploadImage: () => runUpload(userId, prepared),
         saveCapture,
         deleteUploadedImage: deleteImageFromStorage,
       });
       if (!saved.saved) return;
+      if (importId) await reviewed(importId);
 
       await refresh();
       router.back();
     } catch (error) {
+      setUploadStatus('idle');
       if (error instanceof CaptureSaveLimitError) {
         Alert.alert('저장 한도 도달', `무료 플랜은 최대 ${MAX_FREE_CAPTURES}개까지 저장할 수 있습니다.`);
         return;
       }
       Alert.alert('저장 실패', '캡처를 저장하는 중 오류가 발생했습니다.');
     } finally {
+      saving.current = false;
       setIsSaving(false);
     }
   };
@@ -203,7 +219,7 @@ export default function AnalyzeScreen() {
             <Image
               source={{ uri: imageUri }}
               style={styles.image}
-              contentFit="cover"
+              contentFit="contain"
               transition={200}
             />
           ) : (
@@ -380,13 +396,14 @@ export default function AnalyzeScreen() {
             {uploadStatus === 'error' && (
               <View style={[styles.uploadIndicator, { borderColor: colors.error }]}>
                 <Text style={[styles.uploadText, { color: colors.error }]}>{uploadError}</Text>
-                <TouchableOpacity onPress={runUpload} style={[styles.retryButton, { backgroundColor: colors.primary }]}>
+                <TouchableOpacity disabled={isSaving} onPress={handleSave} style={[styles.retryButton, { backgroundColor: colors.primary }]}>
                   <Ionicons name="refresh" size={16} color="#FFF" />
-                  <Text style={styles.retryText}>다시 업로드</Text>
+                  <Text style={styles.retryText}>다시 저장</Text>
                 </TouchableOpacity>
               </View>
             )}
 
+            {match && <DuplicateNotice match={match} busy={isSaving} open={id => router.replace(`/capture/${id}`)} />}
             {(uploadStatus === 'idle' || uploadStatus === 'done') && (
               <TouchableOpacity
                 style={[styles.saveButton, { backgroundColor: colors.primary }]}
@@ -398,7 +415,7 @@ export default function AnalyzeScreen() {
                 ) : (
                   <>
                     <Ionicons name="checkmark-circle" size={22} color="#FFF" />
-                    <Text style={styles.saveText}>저장하기</Text>
+                    <Text style={styles.saveText}>{match ? '따로 저장' : '저장하기'}</Text>
                   </>
                 )}
               </TouchableOpacity>

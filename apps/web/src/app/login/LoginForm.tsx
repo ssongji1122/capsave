@@ -2,11 +2,13 @@
 
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { FileText, ImagePlus, LockKeyhole, MapPin } from 'lucide-react';
+import { ImagePlus, Palette, Search } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { getAuthCallbackNextPath } from '@/lib/auth-redirect';
+import { APP_NAME_KO, ACCOUNT_PLAN_LINE, ARCHIVE_PROMISE, LAUNCH_TAGLINE } from '@scrave/shared';
 
 export default function LoginForm() {
+  const preview = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview';
   const searchParams = useSearchParams();
   const nextPath = getAuthCallbackNextPath(searchParams.get('next'));
 
@@ -19,33 +21,35 @@ export default function LoginForm() {
               <ImagePlus size={21} className="text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-3xl font-extrabold text-primary">Scrave</h1>
-              <p className="text-xs text-text-tertiary" style={{ fontFamily: 'var(--font-label)' }}>CAPTURE ARCHIVE</p>
+              <h1 className="text-3xl font-extrabold text-primary">Scrave <span className="text-xl font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
+              <p className="text-xs text-text-tertiary" style={{ fontFamily: 'var(--font-label)' }}>PERSONAL ARCHIVE</p>
             </div>
           </div>
           <h2 className="max-w-sm text-3xl font-extrabold leading-tight text-text-primary">
-            내 캡처 보관함으로 들어가기
+            {LAUNCH_TAGLINE}
           </h2>
+          <p className="mt-3 max-w-sm text-sm text-text-secondary">{ARCHIVE_PROMISE}</p>
+          <p className="mt-3 max-w-sm text-sm text-text-secondary">{ACCOUNT_PLAN_LINE}</p>
           <div className="mt-8 space-y-3">
             <div className="flex items-center gap-3 rounded-3xl border border-place-border bg-place-surface p-4">
-              <MapPin size={20} className="text-place-accent" aria-hidden="true" />
+              <ImagePlus size={20} className="text-place-accent" aria-hidden="true" />
               <div>
-                <p className="text-sm font-semibold text-text-primary">장소</p>
-                <p className="text-xs text-text-tertiary">맛집, 카페, 여행지</p>
+                <p className="text-sm font-semibold text-text-primary">모으기</p>
+                <p className="text-xs text-text-tertiary">캡처와 사진, 링크와 메모</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-3xl border border-text-border bg-text-surface p-4">
-              <FileText size={20} className="text-text-accent" aria-hidden="true" />
+              <Search size={20} className="text-text-accent" aria-hidden="true" />
               <div>
-                <p className="text-sm font-semibold text-text-primary">텍스트</p>
-                <p className="text-xs text-text-tertiary">링크, 메모, 긴 글</p>
+                <p className="text-sm font-semibold text-text-primary">다시 찾기</p>
+                <p className="text-xs text-text-tertiary">주제별로 보거나 단어로 검색하기</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-3xl border border-primary-border bg-primary-surface p-4">
-              <LockKeyhole size={20} className="text-primary" aria-hidden="true" />
+              <Palette size={20} className="text-primary" aria-hidden="true" />
               <div>
-                <p className="text-sm font-semibold text-text-primary">동기화</p>
-                <p className="text-xs text-text-tertiary">저장한 캡처 유지</p>
+                <p className="text-sm font-semibold text-text-primary">취향 보기</p>
+                <p className="text-xs text-text-tertiary">모아 둔 사진으로 만든 내 팔레트</p>
               </div>
             </div>
           </div>
@@ -56,8 +60,10 @@ export default function LoginForm() {
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-border bg-primary-surface">
               <ImagePlus size={22} className="text-primary" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-extrabold text-primary">Scrave</h1>
-            <p className="text-sm text-text-secondary">AI 캡처 오거나이저</p>
+            <h1 className="text-3xl font-extrabold text-primary">Scrave <span className="text-xl font-semibold text-text-secondary">{APP_NAME_KO}</span></h1>
+            <p className="mt-1 text-sm text-text-secondary [text-wrap:balance]">{LAUNCH_TAGLINE}</p>
+            <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed text-text-secondary [text-wrap:balance]">{ARCHIVE_PROMISE}</p>
+            <p className="mt-2 text-xs text-text-tertiary">{ACCOUNT_PLAN_LINE}</p>
           </div>
 
           <div className="mb-6 hidden lg:block">
@@ -75,7 +81,7 @@ export default function LoginForm() {
             href="/"
             className="mt-3 block w-full text-center text-sm text-text-tertiary transition-colors hover:text-primary"
           >
-            ← 체험하기
+            {preview ? '스크레이브 사용법' : '← 체험하기'}
           </Link>
         </div>
       </div>

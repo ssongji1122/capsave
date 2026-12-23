@@ -1,0 +1,1596 @@
+/* Hallmark · Scrave · editorial · app · 보관함의 사진과 한 줄 메모 */
+:root {
+  --journal-sans: BookSans, SUIT, sans-serif;
+  --journal-serif: BookSerif, serif;
+  --journal-white: #ffffff;
+  --journal-ink: #1d1e1b;
+  --journal-night: #1d1e1b;
+  --journal-dim: #50514c;
+  --journal-light: #c8c5bb;
+  --journal-line: #dadcd7;
+  --journal-wash: color-mix(in srgb, var(--color-text-secondary) 6%, var(--journal-white));
+  --journal-clay: #ac4326;
+  --journal-quote: #27241e;
+  --journal-accent: #a24126;
+  --journal-quote-meta: #555041;
+  --journal-accent-border: #b54829;
+  --journal-spine: #211f1a42;
+  --journal-cover-ink: #4a443a;
+  --journal-cover: #9e452c;
+  --journal-highlight: #f2d791;
+  --journal-alert: #9f4021;
+  --journal-backdrop: #151515;
+  --journal-photo-shadow: #1619150c;
+  --journal-muted-line: #211f1a22;
+  --journal-swatch-label: #3f3e36;
+  --journal-shadow: #211f1a0d;
+  --journal-action: #292a23;
+  --journal-print: #aaa595;
+}
+.scraveBook * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+main:has(.scraveBook) {
+  background: var(--journal-white);
+}
+.scraveBook {
+  font: 300 13.5px/1.65 var(--journal-sans);
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.scraveBook {
+  --background: var(--journal-white);
+  --ink: var(--journal-ink);
+  --sub: #626560;
+  --rule: var(--journal-line);
+  --red: var(--journal-clay);
+  container-type: inline-size;
+  max-width: 390px;
+  padding: calc(12px + env(safe-area-inset-top)) clamp(17px, 5.6vw, 22px)
+    calc(56px + env(safe-area-inset-bottom));
+  margin: auto;
+  min-height: 100svh;
+  background: var(--background);
+  color: var(--ink);
+}
+.scraveBook.night {
+  --background: var(--journal-night);
+  --ink: var(--journal-white);
+  --sub: var(--journal-light);
+  --rule: var(--journal-dim);
+}
+.scraveBook button,
+.scraveBook select,
+.scraveBook a {
+  border: 0;
+  border-radius: 0;
+  letter-spacing: inherit;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  min-width: 0;
+}
+.scraveBook button,
+.scraveBook a,
+.scraveBook .title,
+.scraveBook header,
+.scraveBook nav,
+.scraveBook .bar,
+.scraveBook .detailLine,
+.scraveBook .filter,
+.scraveBook .entry,
+.scraveBook .read small,
+.scraveBook .quote small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scraveBook button:active,
+.scraveBook a:active {
+  opacity: 0.68;
+}
+.scraveBook :focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+.scraveBook svg {
+  stroke-width: 1.4;
+  flex: none;
+}
+.scraveBook small,
+.scraveBook .bar,
+.scraveBook .mode,
+.scraveBook .title > span {
+  font-weight: 300;
+  font-size: 12px;
+  color: var(--sub);
+}
+.scraveBook strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.57;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.scraveBook b,
+.scraveBook h1 {
+  font: 300 31px/1 var(--journal-serif);
+  letter-spacing: -0.04em;
+}
+.scraveBook header {
+  height: 44px;
+  gap: 3px;
+  margin-right: -10px;
+}
+.scraveBook header button {
+  min-width: 40px;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook header button:first-child:not(.logo) {
+  margin-left: -11px;
+  min-width: 31px;
+}
+.scraveBook .logo {
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.073em;
+  font-weight: 500;
+  margin-right: auto;
+}
+.scraveBook .mode {
+  padding: 0 5px;
+  gap: 2px;
+}
+.scraveBook nav {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 3px;
+}
+.scraveBook nav button {
+  padding: 0 5px;
+  min-height: 44px;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  color: var(--sub);
+}
+.scraveBook nav [aria-current] {
+  font-weight: 400;
+  box-shadow: 0 1px currentColor;
+  color: var(--ink);
+}
+.scraveBook .title {
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 25px 0 11px;
+}
+.scraveBook h1 {
+  font-size: clamp(42px, 19cqw, 74px);
+  letter-spacing: -0.042em;
+}
+.scraveBook .title > span {
+  color: var(--ink);
+}
+.scraveBook .bar {
+  border-block: 1px solid var(--rule);
+  gap: 22px;
+  height: 44px;
+}
+.scraveBook .bar button {
+  height: 42px;
+}
+.scraveBook .bar .sel {
+  color: var(--ink);
+  font-weight: 400;
+}
+.scraveBook .end {
+  margin-left: auto;
+}
+.scraveBook .bar .end:has(svg) {
+  min-width: 36px;
+  justify-content: flex-end;
+}
+.scraveBook .day {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding: 21px 0 6px;
+}
+.scraveBook aside {
+  position: relative;
+  text-align: center;
+  padding-top: 2px;
+}
+.scraveBook aside b {
+  font-size: 29px;
+}
+.scraveBook aside small {
+  display: block;
+  margin-top: 1px;
+}
+.scraveBook .quote {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+  background: var(--paper);
+  padding: 14px 18px 12px;
+  color: var(--journal-quote);
+  position: relative;
+}
+.scraveBook .quote b {
+  display: block;
+  font-size: 50px;
+  color: var(--journal-accent);
+  height: 28px;
+  margin-top: 2px;
+  line-height: 1;
+}
+.scraveBook .quote small {
+  justify-content: space-between;
+  width: 100%;
+  color: var(--journal-quote-meta);
+}
+.scraveBook .quote small span {
+  display: flex;
+}
+.scraveBook .words {
+  font-size: 16px;
+  line-height: 1.72;
+  white-space: pre-line;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+.scraveBook .stroke {
+  position: relative;
+}
+.scraveBook .stroke:before {
+  content: '';
+  width: 105%;
+  border-top: 1px solid var(--journal-accent-border);
+  position: absolute;
+  bottom: -2px;
+  left: -1px;
+  transform: rotate(-3deg);
+  border-radius: 50%;
+  height: 2px;
+}
+.scraveBook .feature {
+  margin: 0 0 3px;
+}
+.scraveBook .feature small {
+  margin-top: 19px;
+}
+.scraveBook .entry {
+  position: relative;
+  align-items: flex-start;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.scraveBook .entry:last-child {
+  border: 0;
+}
+.scraveBook .entry:first-child .read {
+  padding-top: 0;
+}
+.scraveBook .entry:first-child .flag {
+  top: -8px;
+}
+.scraveBook .read {
+  flex: 1;
+  display: block;
+  padding: 15px 0 14px;
+}
+.scraveBook .read small {
+  font-size: 12px;
+  line-height: 1.65;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  padding-right: 24px;
+}
+.scraveBook .read small span {
+  opacity: 0.7;
+}
+.scraveBook i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+}
+.scraveBook .read strong {
+  margin: 5px 0 0;
+}
+.scraveBook .preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.7;
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--sub);
+}
+.scraveBook .flag {
+  position: absolute;
+  top: 8px;
+  right: -9px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--sub);
+}
+.scraveBook .hot {
+  color: var(--red);
+}
+.scraveBook .brief {
+  min-height: 64px;
+}
+.scraveBook .shelf {
+  width: 100%;
+  padding: 15px 17px;
+  gap: 21px;
+  margin-bottom: 6px;
+  color: var(--journal-ink);
+  min-height: 89px;
+}
+.scraveBook .shelf b {
+  font-size: 38px;
+  min-width: 45px;
+}
+.scraveBook .shelf span {
+  flex: 1;
+  border-left: 1px solid var(--journal-spine);
+  padding-left: 19px;
+}
+.scraveBook .shelf strong {
+  font-weight: 300;
+  font-size: 16px;
+}
+.scraveBook .shelf small {
+  color: var(--journal-cover-ink);
+}
+.scraveBook .shelf svg {
+  align-self: flex-start;
+}
+.scraveBook .filter {
+  position: relative;
+}
+.scraveBook select {
+  appearance: none;
+  height: 42px;
+  padding-right: 23px;
+}
+.scraveBook .filter svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.scraveBook .journalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 18px;
+}
+.scraveBook .slip .quote {
+  padding: 14px;
+  height: 100%;
+  min-height: 205px;
+  gap: 15px;
+}
+.scraveBook .slip .words {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.scraveBook .slip b {
+  font-size: 42px;
+  color: inherit;
+  height: 21px;
+}
+.scraveBook .slip small {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.scraveBook .slip:nth-child(5n + 3) {
+  grid-column: 1/-1;
+}
+.scraveBook .slip:nth-child(5n + 3) .quote {
+  min-height: 145px;
+}
+.scraveBook .slip:nth-child(5n + 3) .words {
+  font-size: 17px;
+  max-width: 90%;
+}
+.scraveBook .slip:nth-child(5n + 3) b {
+  margin-left: auto;
+}
+.scraveBook .slip:nth-child(5n + 3) .quote {
+  background: var(--journal-cover);
+  color: var(--journal-white);
+}
+.scraveBook .slip:nth-child(5n + 3) small {
+  color: var(--journal-white);
+}
+.scraveBook .links .entry {
+  gap: 15px;
+}
+.scraveBook .links .entry b {
+  min-width: 29px;
+  padding-top: 21px;
+  font-size: 25px;
+  color: var(--sub);
+}
+.scraveBook .links .entry:first-child .flag {
+  top: 10px;
+}
+.scraveBook .links .read {
+  padding: 17px 0;
+}
+.scraveBook .links strong {
+  margin: 4px 0;
+}
+.scraveBook .links small {
+  color: var(--journal-quote-meta);
+}
+.scraveBook .detailLine,
+.scraveBook .related,
+.scraveBook a,
+.scraveBook .submit {
+  width: 100%;
+  justify-content: space-between;
+}
+.scraveBook .detailLine {
+  margin: 22px 0 11px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.scraveBook .detailLine button {
+  min-height: 36px;
+}
+.scraveBook .detailLine .flag {
+  position: relative;
+  top: auto;
+}
+.scraveBook h2 {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.scraveBook .copy,
+.scraveBook .detailLine ~ .feature {
+  margin: 22px 0 28px;
+}
+.scraveBook .copy p {
+  font-size: 15px;
+  line-height: 1.88;
+  white-space: pre-wrap;
+  margin-bottom: 17px;
+}
+.scraveBook .copy small {
+  display: block;
+  margin-bottom: 8px;
+}
+.scraveBook .related {
+  border-block: 1px solid var(--rule);
+  min-height: 46px;
+  margin-top: 22px;
+  color: var(--red);
+}
+.scraveBook .topic {
+  margin: 20px 0 4px;
+  padding: 19px;
+}
+.scraveBook .topic small {
+  display: block;
+}
+.scraveBook .topic small:first-child {
+  font: 300 30px var(--journal-serif);
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.scraveBook .topic h2 {
+  margin: 14px 0 1px;
+}
+.scraveBook a {
+  background: var(--journal-wash);
+  margin-top: 17px;
+  padding: 14px 16px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.scraveBook a svg:last-child {
+  margin-left: auto;
+}
+.scraveBook mark {
+  background: var(--journal-highlight);
+  color: inherit;
+}
+.scraveBook .empty {
+  text-align: center;
+  padding: 50px 0;
+}
+.scraveBook .empty button {
+  margin: 24px auto;
+}
+.scraveBook .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scraveBook [role='alert'] {
+  color: var(--journal-alert);
+  background: var(--journal-wash);
+  padding: 10px;
+}
+@media (max-width: 355px) {
+  .scraveBook .slip .quote {
+    padding: 10px;
+  }
+  .scraveBook .slip small {
+    flex-wrap: wrap;
+  }
+  .scraveBook .words {
+    font-size: 15px;
+  }
+  .scraveBook .day {
+    gap: 11px;
+  }
+  .scraveBook .feature .quote {
+    padding: 13px;
+  }
+  .scraveBook .shelf {
+    gap: 12px;
+  }
+  .scraveBook .links .entry {
+    gap: 8px;
+  }
+}
+@media (min-width: 391px) and (max-width: 499px) {
+  .scraveBook {
+    max-width: none;
+  }
+}
+.scraveBook .links .entry:first-child .read {
+  padding-top: 17px;
+}
+.scraveBook .slip .words {
+  text-wrap: balance;
+  white-space: normal;
+}
+.scraveBook .feature .words,
+.scraveBook .copy p {
+  text-wrap: pretty;
+}
+.scraveBook .feature:not(article) .quote {
+  padding-block: 22px 27px;
+}
+.scraveBook .slip:nth-child(5n + 3) .words {
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.scraveBook .stroke:before {
+  width: 103%;
+  transform: rotate(-2deg);
+  height: 2px;
+}
+@media (max-width: 350px) {
+  .scraveBook .slip .words {
+    font-size: 13.5px;
+  }
+}
+.scraveBook img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
+}
+.scraveBook .bar {
+  gap: 16px;
+}
+.scraveBook .bar .end {
+  margin-left: auto;
+}
+.scraveBook .density {
+  width: 22px;
+  justify-content: flex-end;
+}
+.scraveBook .photo,
+.scraveBook .feature,
+.scraveBook .pair,
+.scraveBook .memoPair {
+  min-width: 0;
+}
+.scraveBook .pair,
+.scraveBook .memoPair {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 4px;
+}
+.scraveBook .shot {
+  display: block;
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 1.48;
+}
+.scraveBook .shot img {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+  margin-bottom: 7px;
+}
+.scraveBook .shot span {
+  display: block;
+}
+.scraveBook .shot small {
+  display: block;
+  margin-top: 1px;
+}
+.scraveBook .pair .feature {
+  margin-bottom: 0;
+}
+.scraveBook .pair .quote {
+  min-height: 51cqw;
+  height: 100%;
+  padding: 12px 11px 11px;
+}
+.scraveBook .pair .quote .words {
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: -0.022em;
+}
+.scraveBook .pair .quote b,
+.scraveBook .wall .quote b {
+  font-size: 40px;
+  height: 24px;
+}
+.scraveBook .pair .quote small,
+.scraveBook .wall .quote small {
+  margin-top: 7px;
+}
+.scraveBook .pair .photo {
+  display: flex;
+  align-items: flex-start;
+}
+.scraveBook .memoPair .read {
+  padding: 0;
+}
+.scraveBook .memoPair .flag {
+  top: -8px;
+}
+.scraveBook .memoPair .entry {
+  align-self: start;
+}
+.scraveBook .memoPair .preview {
+  -webkit-line-clamp: 4;
+}
+.scraveBook .memoPair strong {
+  font-size: 14px;
+}
+.scraveBook .bookBlock > .photo {
+  width: calc((100% - 7px) / 2);
+  padding: 10px 0 15px;
+}
+.scraveBook .bookBlock > .photo:first-child {
+  padding-top: 0;
+}
+.scraveBook .bookBlock > .entry + .feature,
+.scraveBook .bookBlock > .entry + .pair,
+.scraveBook .bookBlock > .entry + .memoPair {
+  margin-top: 16px;
+}
+.scraveBook .bookBlock > .entry:last-child,
+.scraveBook .bookBlock > .entry:has(+ .feature),
+.scraveBook .bookBlock > .entry:has(+ .pair) {
+  border-bottom: 0;
+}
+.scraveBook .bookBlock > .feature:last-child,
+.scraveBook .bookBlock > .pair:last-child,
+.scraveBook .bookBlock > .memoPair:last-child {
+  margin-bottom: 13px;
+}
+.scraveBook .bookBlock > .feature + .feature {
+  margin-top: 8px;
+}
+.scraveBook .bookBlock > .feature + .pair {
+  margin-top: 12px;
+}
+.scraveBook .pair + .pair {
+  margin-top: 12px;
+}
+.scraveBook .bookBlock > .entry:first-child {
+  min-height: 0;
+}
+.scraveBook .entry.thumb .read img {
+  float: left;
+  width: 55px;
+  height: 59px;
+  margin-right: 12px;
+}
+.scraveBook .entry.thumb .read {
+  padding-right: 14px;
+}
+.scraveBook .entry.thumb .read small {
+  padding-right: 9px;
+}
+.scraveBook .entry.thumb .read strong {
+  font-size: 14px;
+}
+.scraveBook .day {
+  padding-top: 18px;
+}
+.scraveBook .day .read strong {
+  font-size: 14px;
+  font-weight: 400;
+}
+.scraveBook .day .read {
+  padding-block: 12px;
+}
+.scraveBook .day .entry:first-child .read,
+.scraveBook .memoPair .entry .read {
+  padding-top: 0;
+}
+.scraveBook .day .preview {
+  margin-top: 3px;
+}
+.scraveBook .day .flag {
+  top: 4px;
+}
+.scraveBook .day .entry:first-child .flag,
+.scraveBook .memoPair .entry .flag {
+  top: -9px;
+}
+.scraveBook .original {
+  width: 100%;
+  position: relative;
+  margin-top: 20px;
+}
+.scraveBook .original img {
+  object-fit: contain;
+  max-height: 56vh;
+}
+.scraveBook .original svg,
+.scraveBook .zoom svg {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 7px;
+  background: var(--journal-white);
+  width: 31px;
+  height: 31px;
+}
+.scraveBook .zoom {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--journal-backdrop);
+  z-index: 5;
+}
+.scraveBook .zoom img {
+  object-fit: contain;
+}
+.scraveBook .zoom svg {
+  bottom: auto;
+  top: 20px;
+  right: 16px;
+}
+.scraveBook .bookcase,
+.scraveBook .wall,
+.scraveBook .samples {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.scraveBook .volume {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  color: var(--journal-ink);
+  min-width: 0;
+}
+.scraveBook .volume > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: 12px 13px;
+}
+.scraveBook .volume strong {
+  font-size: 14px;
+  font-weight: 300;
+}
+.scraveBook .volume small {
+  color: inherit;
+}
+.scraveBook .volume b {
+  text-align: right;
+  font-family: var(--journal-sans);
+  font-weight: 200;
+  font-size: 16cqw;
+  letter-spacing: -0.08em;
+  padding: 8px 12px 5px;
+}
+.scraveBook .volume img,
+.scraveBook .sampleText {
+  width: 100%;
+  height: 31cqw;
+}
+.scraveBook .volume .sampleText {
+  background: var(--journal-photo-shadow);
+  justify-content: flex-end;
+  text-align: right;
+  align-items: end;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+.scraveBook .volume:has(.sampleText) b {
+  border-bottom: 1px solid var(--journal-muted-line);
+}
+.scraveBook .topicFeed {
+  margin-top: 14px;
+}
+.scraveBook .wall {
+  margin: 15px 0;
+  gap: 4px;
+}
+.scraveBook .wall .panel {
+  aspect-ratio: 4 / 5;
+  align-self: start;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+.scraveBook .wall .feature {
+  margin: 0;
+  min-height: 55cqw;
+}
+.scraveBook .panel {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.scraveBook .panel img {
+  position: absolute;
+  inset: 0;
+  transition: filter 0.25s;
+}
+.scraveBook .wall .quote {
+  height: 100%;
+  padding: 16px 14px;
+  min-height: 55cqw;
+}
+.scraveBook .wall .quote .words {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.scraveBook .wall .quote small {
+  color: var(--journal-swatch-label);
+}
+.scraveBook.night .bar button.sel {
+  box-shadow: inset 0 -1px var(--ink);
+}
+.scraveBook .swatches {
+  display: flex;
+  margin: 8px 0 4px;
+  overflow-x: auto;
+}
+.scraveBook .swatches button {
+  gap: 0;
+  flex-basis: 0;
+  min-width: 28px;
+  min-height: 44px;
+  outline-offset: -2px;
+  position: relative;
+}
+.scraveBook .swatches span {
+  flex: 1;
+  height: 24px;
+}
+.scraveBook .swatches:has([aria-pressed='true']) [aria-pressed='false'] span {
+  opacity: .2;
+}
+.scraveBook .swatches [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.scraveBook .albumBar {
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-right: -10px;
+  font-size: 13px;
+}
+.scraveBook .albumBar span {
+  flex: 1;
+}
+.scraveBook .albumBar button {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.scraveBook .albumBar .clear {
+  margin-right: 14px;
+  color: var(--sub);
+}
+.scraveBook .samples {
+  gap: 18px 8px;
+}
+.scraveBook .samples button {
+  display: block;
+  align-self: start;
+}
+.scraveBook .samples img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.scraveBook .samples button > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 7px;
+  font-size: 13px;
+}
+.scraveBook .samples i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+@media (max-width: 355px) {
+  .scraveBook .pair .quote {
+    padding: 10px 8px;
+  }
+  .scraveBook .pair .quote .words {
+    font-size: 12.5px;
+  }
+  .scraveBook .pair .quote b {
+    font-size: 34px;
+  }
+  .scraveBook .wall .quote {
+    padding: 12px;
+  }
+  .scraveBook .bar {
+    gap: 11px;
+  }
+  .scraveBook .bar .end:has(svg) {
+    min-width: 17px;
+  }
+  .scraveBook .volume > span {
+    padding-inline: 10px;
+  }
+}
+
+.scraveBook .bookBlock > .pair + .memoPair,
+.scraveBook .bookBlock > .memoPair + .pair,
+.scraveBook .bookBlock > .memoPair + .memoPair {
+  margin-top: 16px;
+}
+.scraveBook .wall > .feature:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.scraveBook.night .wall .feature .words {
+  text-wrap: balance;
+}
+@media (max-width: 355px) {
+  .scraveBook .memoPair .preview {
+    -webkit-line-clamp: 3;
+  }
+  .scraveBook .wall .quote .words {
+    font-size: 13px;
+  }
+}
+.scraveBook .resultsRule {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.scraveBook .localOnly {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+}
+.scraveBook .resultsRule ~ .entry .read {
+  text-align: left;
+}
+.scraveBook .resultsRule ~ .entry .preview {
+  overflow: hidden;
+}
+.scraveBook header:has([aria-label='뒤로']) .mode {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+@font-face {
+  font-family: BookSerif;
+  src: url('/fonts/Newsreader-Light.ttf');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: BookSans;
+  src: url('/fonts/SUIT-Light.woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+.scraveBook {
+  font-family: var(--journal-sans);
+  max-width: 620px;
+}
+.scraveBook h1,
+.scraveBook b {
+  font-family: var(--journal-serif);
+}
+.scraveBook header button,
+.scraveBook header button:first-child:not(.logo) {
+  min-width: 44px;
+}
+.scraveBook input:not([type='checkbox']),
+.scraveBook textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--journal-line);
+  padding: 10px;
+  font-size: 16px;
+  background: transparent;
+  border-radius: 3px;
+}
+.scraveBook .kinds {
+  display: flex;
+  padding: 4px;
+  background: var(--journal-shadow);
+  margin: 12px 0;
+}
+.scraveBook .kinds button {
+  flex: 1;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook .kinds [aria-checked='true'] {
+  background: var(--journal-white);
+}
+.scraveBook .bookForm fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.scraveBook .bookForm label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.scraveBook .bookForm .checkbox {
+  display: flex;
+  min-height: 35px;
+}
+.scraveBook .checkbox input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--journal-action);
+}
+.scraveBook .bookForm button[type='submit'] {
+  justify-content: center;
+  min-height: 48px;
+  color: var(--journal-white);
+  background: var(--journal-action);
+  border-radius: 3px;
+}
+.scraveBook .bookForm .photoChoice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scraveBook .photoChoice img {
+  width: 58px;
+  height: 64px;
+  object-fit: contain;
+}
+.scraveBook .photoChoice label {
+  min-width: 0;
+  flex: 1;
+}
+.scraveBook .bookDetail > img {
+  height: auto;
+  object-fit: contain;
+  width: 100%;
+  margin: 18px 0;
+}
+.scraveBook .bookDetail p {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+.scraveBook .bookDetail button,
+.scraveBook .empty button {
+  min-height: 44px;
+}
+.scraveBook .bookDetail .meta {
+  margin-top: 20px;
+}
+.scraveBook [role='status'] {
+  padding: 12px 0;
+}
+.scraveBook .bar {
+  min-height: 44px;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 3px clamp(8px, 4vw, 22px);
+}
+.scraveBook .read {
+  min-width: 0;
+}
+.scraveBook .bookBlock {
+  min-width: 0;
+}
+.scraveBook .duplicate {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  background: var(--journal-wash);
+  scroll-margin-bottom: 72px;
+}
+.scraveBook .duplicate p {
+  color: var(--red);
+}
+.scraveBook .duplicate strong {
+  font-weight: 500;
+}
+.scraveBook .bookForm .duplicate + button[type='submit'] {
+  position: static;
+}
+.scraveBook .duplicate button {
+  justify-self: start;
+  min-height: 44px;
+}
+@media (max-width: 1023px) {
+  body:has(.scraveBook) nav[aria-label='하단 메뉴'] {
+    display: none;
+  }
+}
+
+.scraveBook .bookBatch {
+  min-height: 44px;
+  color: var(--sub);
+  margin: 18px auto;
+}
+
+.scraveBook .detailLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scraveBook .detailLine button {
+  min-height: 44px;
+}
+.scraveBook .bookForm .photoChoice label {
+  position: relative;
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  padding: 14px 4px;
+  gap: clamp(8px, 4cqw, 16px);
+  border-block: 1px solid var(--rule);
+  cursor: pointer;
+}
+.scraveBook .photoText {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 400;
+}
+.scraveBook .photoText small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.scraveBook .photoChoice svg {
+  color: var(--red);
+  flex-shrink: 0;
+}
+.scraveBook .photoChoice label:focus-within {
+  outline: 2px solid var(--ink);
+}
+.scraveBook .photoChoice input[type='file'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.scraveBook .bookForm .title {
+  margin-top: 20px;
+}
+.scraveBook .bookForm fieldset {
+  gap: 8px;
+}
+.scraveBook .bookForm textarea {
+  resize: vertical;
+  min-height: 110px;
+  border: 0;
+  padding: 12px 0;
+  line-height: 1.8;
+  scroll-margin-bottom: 84px;
+}
+.scraveBook .bookForm .checkbox {
+  min-height: 44px;
+}
+.scraveBook .bookForm button[type='submit'] {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 1;
+}
+.scraveBook .bookForm label:not(.photoChoice label) {
+  gap: 3px;
+}
+
+.scraveBook .bookForm .checkbox[hidden] {
+  display: none;
+}
+.scraveBook .photoText,
+.scraveBook .pickGrid small {
+  overflow-wrap: anywhere;
+}
+.scraveBook .pickReview {
+  padding-block: 8px;
+}
+.scraveBook .pickReview small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.scraveBook .pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin-top: 12px;
+}
+.scraveBook .pickGrid label {
+  align-content: start;
+  cursor: pointer;
+}
+.scraveBook .pickGrid span {
+  position: relative;
+  aspect-ratio: 4/5;
+  background: var(--rule);
+}
+.scraveBook .pickGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.scraveBook .pickGrid span:has(input:not(:checked)) img {
+  opacity: 0.45;
+}
+.scraveBook .pickGrid input {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.scraveBook .pickGrid small {
+  white-space: normal;
+}
+.scraveBook .bookForm fieldset {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scraveBook .bookForm textarea:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -1px var(--sub);
+}
+.scraveBook .bookForm textarea::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+.scraveBook .bookForm .photoChoice {
+  border-block: 1px solid var(--rule);
+}
+.scraveBook .bookForm .photoChoice label {
+  border: 0;
+}
+.scraveBook .photoChoice button,
+.scraveBook .bookForm button[type='button'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+.scraveBook .journalExtras {
+  border-top: 1px solid var(--rule);
+}
+.scraveBook .journalExtras summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  color: var(--sub);
+  cursor: pointer;
+  list-style: none;
+}
+.scraveBook .journalExtras summary::-webkit-details-marker {
+  display: none;
+}
+.scraveBook .journalExtras summary svg:last-child {
+  margin-left: auto;
+}
+.scraveBook .journalExtras[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.scraveBook .journalExtras[open] {
+  padding-bottom: 12px;
+}
+.scraveBook .journalExtras label + label {
+  margin-top: 12px;
+}
+.scraveBook .bookForm .journalExtras input:not([type='checkbox']) {
+  background: var(--journal-wash);
+  border: none;
+  border-radius: 8px;
+}
+.scraveBook .bookForm button[type='submit'] {
+  margin-top: 16px;
+  border-radius: 10px;
+}
+.scraveBook .bookForm button:disabled {
+  color: var(--sub);
+  background: var(--journal-wash);
+  cursor: not-allowed;
+}
+.scraveBook .bookForm .checkbox {
+  min-height: 44px;
+  gap: 8px;
+}
+.scraveBook .bookForm .duplicate {
+  color: var(--ink);
+  margin-top: 14px;
+  border-radius: 10px;
+}
+.scraveBook .bookForm .duplicate button:last-child {
+  font-weight: 500;
+  color: var(--red);
+}
+.scraveBook .pickGrid label {
+  min-width: 0;
+}
+.scraveBook .pickGrid small:empty {
+  display: none;
+}
+.scraveBook .bookForm .pickGrid label {
+  gap: 4px;
+}
+.scraveBook .bookForm input,
+.scraveBook .bookForm summary {
+  scroll-margin-bottom: 84px;
+}
+.scraveBook h1 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.scraveBook .wall.three {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.scraveBook .moodTools {
+  min-height: 50px;
+}
+.scraveBook .photo[data-ended] { opacity: .55; }
+.scraveBook .paletteShortcut {
+  width: 100%;
+  min-height: 56px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  gap: 16px;
+}
+.scraveBook .paletteShortcut span {
+  display: flex;
+  flex: 1;
+  height: 24px;
+}
+.scraveBook .paletteShortcut i { flex: 1; height: 100%; }
+.scraveBook .firstRecord {
+  padding: 36px 0;
+  display: grid;
+  gap: 14px;
+}
+.scraveBook .firstRecord h2,
+.scraveBook .archiveGroup h2 {
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -.045em;
+}
+.scraveBook .firstRecord button,
+.scraveBook a.mapLink {
+  border-block: 1px solid var(--rule);
+  min-height: 48px;
+  justify-content: space-between;
+}
+.scraveBook.night .title:has(+ .bookcase) h1 {
+  font-family: var(--journal-sans);
+  letter-spacing: -.075em;
+  font-size: 17cqw;
+}
+.scraveBook .volume[data-section='places'] { background: #39472e; color: #e1eacb; }
+.scraveBook .volume[data-section='questions'] { background: #a74b2f; color: var(--journal-white); }
+.scraveBook .volume[data-section='shopping'] { background: #cbc9db; }
+.scraveBook .volume[data-section='travel'] { background: #a0bfcf; }
+.scraveBook .volume b { line-height: 1; font-size: 14cqw; padding: 10px; }
+.scraveBook .volume img { object-fit: cover; }
+.scraveBook .volume strong { font-size: 13px; }
+.scraveBook .volume .sampleText {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 12px;
+  text-align: left;
+}
+.scraveBook .topicList { margin-top: 22px; }
+.scraveBook .topicList summary,
+.scraveBook .topicList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  min-height: 50px;
+  width: 100%;
+  cursor: pointer;
+}
+.scraveBook .topicList p {
+  color: var(--sub);
+  margin-top: 18px;
+}
+.scraveBook .archiveGroup h2 { margin: 24px 0; }
+.scraveBook .archiveGroup section[aria-label='장소 목록 도구'] {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+  padding-block: 10px;
+}
+.scraveBook .archiveGroup section button,
+.scraveBook .archiveGroup summary {
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 6px;
+}
+.scraveBook .archiveGroup summary { align-content: center; }
+.scraveBook .archiveGroup section button[aria-pressed=true] { text-decoration: underline; }
+.scraveBook .archiveGroup section p { color: var(--sub); font-size: 12px; line-height: 1.65; }
+.scraveBook .archiveGroup section li { padding-block: 7px; }
+.scraveBook .archiveGroup section button:disabled { opacity: .45; }
+.scraveBook .archiveGroup section [role='alert'] { color: var(--red); }
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] {
+  border-block: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] p {
+  font-size: 13px;
+  margin: 5px 0;
+  white-space: normal;
+  line-height: 1.6;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] li {
+  border: 0;
+  padding-block: 9px;
+}
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] form { display: grid; gap: 10px; }
+.scraveBook .bookDetail section[aria-label='장소 확인 상태'] button { min-height: 44px; }
+html:has(.saveSheet[open]) { overflow: hidden; }
+.scraveBook .saveSheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto auto 0;
+  width: min(100%, 620px);
+  max-width: 100%;
+  max-height: 92dvh;
+  background: var(--journal-white);
+  color: var(--journal-ink);
+  --ink: var(--journal-ink);
+  --sub: #626560;
+  --rule: var(--journal-line);
+  border: none;
+  border-radius: 20px 20px 0 0;
+  padding: 15px 22px calc(28px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.scraveBook .saveSheet::backdrop { background: rgb(16 18 15 / 33%); }
+.scraveBook .saveSheet::before {
+  content: '';
+  display: block;
+  margin: 0 auto;
+  height: 3px;
+  width: 34px;
+  border-radius: 3px;
+  background: var(--rule);
+}
+.scraveBook .sheetClose {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.scraveBook .saveSheet .title { margin: 16px 0 0; }
+.scraveBook .saveSheet h1 { font-size: 42px; }
+.scraveBook .saveSheet .bookForm textarea { min-height: 78px; padding: 6px 0; resize: none; }
+.scraveBook .saveSheet .bookForm .photoChoice { border-bottom: 0; }
+.scraveBook .saveSheet .bookForm .photoChoice label {
+  min-height: 48px;
+  padding: 6px 0;
+  gap: 6px;
+}
+.scraveBook .saveSheet .photoText {
+  display:flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.scraveBook .saveSheet .photoChoice svg { color: var(--ink); }
+
+.scraveBook .saveSheet .bookForm button[type='submit'] {
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--journal-white);
+  position: static;
+}
+.scraveBook .saveSheet .bookForm button[type='submit']:disabled { opacity: .45; }
+.scraveBook #photo-privacy { display: block; padding: 6px 0; line-height: 1.6; }
+.scraveBook .saveSheet .bookForm fieldset {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scraveBook .saveSheet fieldset > * { grid-column: 1 / -1; }
+.scraveBook .saveSheet fieldset > .photoChoice:not([data-picked]),
+.scraveBook .saveSheet fieldset > details:not([open]) {
+  grid-column: auto;
+  min-width: 0;
+}
+.scraveBook .saveSheet .journalExtras:not([open]) summary,
+.scraveBook .saveSheet .photoChoice:not([data-picked]) label {
+  justify-content: center;
+  font-size: 12px;
+  gap: 5px;
+  color: var(--ink);
+}
+.scraveBook .saveSheet .photoChoice:not([data-picked]) .photoText { flex: none; font-size: 12px; }
+.scraveBook .saveSheet .photoChoice:not([data-picked]) small,
+.scraveBook .saveSheet .photoChoice:not([data-picked]) .photoText + svg,
+.scraveBook .saveSheet .journalExtras:not([open]) summary svg:last-child { display: none; }
+.scraveBook .saveSheet fieldset:has(details[open], [data-picked]) > :is(.photoChoice,details) {
+  grid-column: 1 / -1;
+}
+.scraveBook .saveSheet .bookForm .checkbox { display: flex; align-items: center; gap: 8px; }
+.scraveBook .saveSheet .bookForm input[type='checkbox'] { flex: none; }
+@media (max-width: 360px) {
+  .scraveBook .saveSheet .journalExtras:not([open]) summary svg { display: none; }
+}

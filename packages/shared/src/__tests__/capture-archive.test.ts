@@ -62,3 +62,29 @@ it('keeps command-line terminal instructions out of travel',()=>{
  expect(classifyArchiveCapture({...base,title:'Artemis',extractedText:'터미널에서 아래 입력 git clone'})).toBe('questions');
  expect(classifyArchiveCapture({...base,title:'인천공항 1터미널'})).toBe('travel');
 });
+
+it.each(['가격 비교', '가격비교'])('메모에 %s가 있으면 제목으로만 쇼핑을 검색한다', summary => {
+  const links = buildArchiveLinks({ ...base, title: '창가 독서등', summary: summary + ' #거실' });
+  const compare = links.find(link => link.kind === 'shopping');
+  expect(compare).toBeDefined();
+  expect(new URL(compare!.url).searchParams.get('query')).toBe('창가 독서등');
+});
+
+it.each([
+  'https://smartstore.naver.com/sample/products/872761234',
+  'https://www.coupang.com/vp/products/123456789?itemId=555',
+])('저장한 상품 주소 %s와 비교 검색을 따로 제공한다', url => {
+  const links = buildArchiveLinks({ ...base, title: '창가 독서등', links: [url] });
+  expect(links.find(link => link.kind === 'source')?.url).toBe(url);
+  expect(links.some(link => link.kind === 'shopping')).toBe(true);
+});
+
+it('일반 가격 정보와 상품 주소를 흉내 낸 링크는 쇼핑으로 분류하지 않는다', () => {
+  const links = ['https://example.org/?next=https://www.coupang.com/vp/products/123',
+    'https://smartstore.naver.com.example.org/a/products/123', 'https://www.coupang.com/'];
+  expect(classifyArchiveCapture({ ...base, title: '카페 메뉴 가격', places: [{name: '카페'}], links })).toBe('places');
+});
+it('플러그인을 인테리어 러그와 구별한다', () => {
+  expect(classifyArchiveCapture({ ...base, extractedText: '디자인 플러그인' })).toBe('questions');
+  expect(classifyArchiveCapture({ ...base, title: '거실 러그' })).toBe('shopping');
+});

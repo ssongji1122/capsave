@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AI_MODEL_ENDPOINT } from '@scrave/shared';
+import { AI_GUIDE_MODEL_ENDPOINT, AI_MODEL_ENDPOINT } from '@scrave/shared';
 import { createGuideModelCaller, getUserCapturesByIds } from '@/lib/guide-draft-sources';
 
 const ROW = {
@@ -61,7 +61,7 @@ describe('createGuideModelCaller', () => {
     expect(createGuideModelCaller(undefined)).toBeNull();
   });
 
-  it('posts a JSON-only, no-thinking request and returns the text part', async () => {
+  it('posts a JSON-only request to the guide model and returns the text part', async () => {
     const fetchImpl = vi.fn(async () =>
       new Response(
         JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"order": []}' }] } }] }),
@@ -72,13 +72,35 @@ describe('createGuideModelCaller', () => {
 
     await expect(call('프롬프트')).resolves.toBe('{"order": []}');
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(`${AI_MODEL_ENDPOINT}?key=key-1`);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(url).toBe(`${AI_GUIDE_MODEL_ENDPOINT}?key=key-1`);
     const body = JSON.parse(String(init.body));
     expect(body.contents[0].parts[0].text).toBe('프롬프트');
     expect(body.generationConfig).toMatchObject({
       responseMimeType: 'application/json',
-      thinkingConfig: { thinkingBudget: 0 },
+      thinkingConfig: { thinkingLevel: 'low' },
     });
+  });
+
+  it.each([
+    ['503', async () => new Response('busy', { status: 503 })],
+    ['429', async () => new Response('limit', { status: 429 })],
+    ['시간 초과', async () => { throw new DOMException('timed out', 'TimeoutError'); }],
+  ])('첫 모델이 %s이면 Flash-Lite로 초안을 만듭니다', async (_name, first) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetchImpl = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
+      .mockImplementationOnce(first)
+      .mockResolvedValueOnce(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{}' }] } }] })));
+
+    await expect(createGuideModelCaller('key-1', fetchImpl)!('x')).resolves.toBe('{}');
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      `${AI_GUIDE_MODEL_ENDPOINT}?key=key-1`,
+      `${AI_MODEL_ENDPOINT}?key=key-1`,
+    ]);
+    expect(JSON.parse(String(fetchImpl.mock.calls[1]![1]!.body)).generationConfig.thinkingConfig)
+      .toEqual({ thinkingLevel: 'minimal' });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('key-1');
+    warn.mockRestore();
   });
 
   it('throws on a failed response', async () => {

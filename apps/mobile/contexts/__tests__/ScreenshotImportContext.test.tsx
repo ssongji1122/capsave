@@ -64,3 +64,33 @@ it('백그라운드 가져오기의 저장은 알림창을 띄우지 않는 조�
   listener.mockRestore();
   AppState.currentState = previousState;
 });
+
+it('직접 선택은 전체 접근을 요청하지 않으며 권한 거절 시 자동 수집을 시작하지 않습니다',async()=>{
+  const store = {configure:jest.fn(),readMeta:jest.fn().mockResolvedValue({enabled:false})};
+  (openScreenshotImportStore as jest.Mock).mockResolvedValue(store);
+  (runScreenshotImport as jest.Mock).mockReset().mockResolvedValue({state:'disabled',analyzed:0});
+  (media.requestPermissionsAsync as jest.Mock).mockReset().mockResolvedValue({granted:false,canAskAgain:true});
+  jest.replaceProperty(Platform,'OS','ios');
+  const previous = AppState.currentState;
+  jest.spyOn(AppState,'addEventListener').mockReturnValue({remove:jest.fn()});
+  AppState.currentState='active';
+  let value!: ReturnType<typeof useScreenshotImport>;
+  function Consumer(){ value=useScreenshotImport(); return null; }
+  let tree:any;
+  try {
+    await renderer.act(async()=>{tree=renderer.create(<ScreenshotImportProvider userId="u"><Consumer/></ScreenshotImportProvider>)});
+    await renderer.act(async()=>value.configure('selected','new'));
+    expect(media.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(store.configure).toHaveBeenCalledWith('selected',expect.any(Number));
+    await renderer.act(async()=>value.configure('photos','history'));
+    expect(store.configure).toHaveBeenCalledTimes(1);
+    expect(value.error).toContain('사진 접근');
+    (media.requestPermissionsAsync as jest.Mock).mockResolvedValue({granted:true});
+    await renderer.act(async()=>value.configure('photos','history'));
+    expect(store.configure).toHaveBeenCalledWith('photos',0);
+  }finally{
+    await renderer.act(async()=>tree.unmount());
+    AppState.currentState=previous;
+    jest.restoreAllMocks();
+  }
+});

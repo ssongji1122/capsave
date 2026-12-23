@@ -28,6 +28,8 @@ export interface CaptureItem {
   places: PlaceInfo[];
   extractedText: string;
   links: string[];
+  /** 사진에 보이는 공간 특징(통창·루프탑 등). 서버 저장분만 있습니다. */
+  spaceFeatures?: string[];
   tags: string[];
   source: string;
   imageUri: string;

@@ -7,6 +7,9 @@ import { parseJsonBody } from '@/lib/http-json';
 import { GUIDE_DRAFT_DAILY_LIMIT, consumeGuideDraftLimit } from '@/lib/rate-limit';
 import { createRequestClient } from '@/lib/supabase/request-client';
 
+// 첫 모델을 30초까지 기다린 뒤 Flash-Lite로 넘기는 과정을 최대 두 번 합니다.
+export const maxDuration = 120;
+
 /**
  * Builds a guide draft from 2-10 of the signed-in user's place captures.
  * Gemini orders the places and writes relative visit windows; when it is

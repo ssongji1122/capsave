@@ -1,9 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { GUEST_DAILY_ANALYSES } from '@scrave/shared';
 
-// 비로그인 분석 하루 한도(2026-12-01 결정). 2026-12-07~12-18 시험 기간의 300회는 끝났다(DECISIONS.md).
-export const GUEST_RATE_LIMIT_MAX_REQUESTS = 10;
+// 비로그인 체험 한도입니다. 첫 화면 문구와 같은 상수를 씁니다.
+export const GUEST_RATE_LIMIT_MAX_REQUESTS = GUEST_DAILY_ANALYSES;
 // Guide drafts per signed-in user per UTC day (decision D5, approved 2026-09-26).
 export const GUIDE_DRAFT_DAILY_LIMIT = 5;
+// 사진 속 공간 다시 분석은 계정마다 UTC 하루 100장까지입니다(2026-12-20 대표 승인).
+export const SPACE_BACKFILL_DAILY_LIMIT = 100;
 
 let _supabase: SupabaseClient | null = null;
 function getSupabase(): SupabaseClient {
@@ -56,6 +59,10 @@ export function buildGuestRateLimitKey(ip: string, now: Date = new Date()): stri
 // Guide drafts reuse the atomic counter from migration 011; the RPC takes any text key.
 export function buildGuideDraftLimitKey(userId: string, now: Date = new Date()): string {
   return `guide-draft:user:${userId}:${getUtcDay(now)}`;
+}
+
+export function buildSpaceBackfillLimitKey(userId: string, now: Date = new Date()): string {
+  return `space-backfill:user:${userId}:${getUtcDay(now)}`;
 }
 
 async function consumeDailyLimitWithClient(
@@ -119,10 +126,28 @@ export function consumeGuideDraftLimitWithClient(
   );
 }
 
+export function consumeSpaceBackfillLimitWithClient(
+  client: GuestRateLimitRpcClient,
+  userId: string,
+  now: Date = new Date()
+): Promise<RateLimitResult> {
+  return consumeDailyLimitWithClient(
+    client,
+    buildSpaceBackfillLimitKey(userId, now),
+    SPACE_BACKFILL_DAILY_LIMIT,
+    now,
+    1
+  );
+}
+
 export function consumeGuestRateLimit(ip: string, cost = 1): Promise<RateLimitResult> {
   return consumeGuestRateLimitWithClient(getSupabase() as unknown as GuestRateLimitRpcClient, ip, new Date(), cost);
 }
 
 export function consumeGuideDraftLimit(userId: string): Promise<RateLimitResult> {
   return consumeGuideDraftLimitWithClient(getSupabase() as unknown as GuestRateLimitRpcClient, userId);
+}
+
+export function consumeSpaceBackfillLimit(userId: string): Promise<RateLimitResult> {
+  return consumeSpaceBackfillLimitWithClient(getSupabase() as unknown as GuestRateLimitRpcClient, userId);
 }

@@ -92,7 +92,7 @@ describe('dashboard search results', () => {
     expect(screen.getAllByRole('heading', { name: recent.title })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: '궁금한 정보 1' }));
     expect(coverTitle()).toBe(old.title);
-    fireEvent.click(screen.getByRole('button', { name: '여행 0' }));
+    fireEvent.click(screen.getByRole('button', { name: '여행·예약 0' }));
     expect(coverTitle()).toBeUndefined();
   });
 

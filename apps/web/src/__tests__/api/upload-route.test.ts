@@ -76,6 +76,7 @@ describe('POST /api/upload', () => {
 
     expect(response.status).toBe(200);
     expect(body.path).toMatch(/^user-1\/.+\.png$/);
+    expect(body.path).toContain('_039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81.png');
     expect(mocks.upload).toHaveBeenCalledTimes(1);
   });
 

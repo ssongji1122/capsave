@@ -4,6 +4,8 @@ import { getAuthUserAndTouch, getRequestSupabaseClient } from '@/lib/api-auth';
 import { getJsonRecord, parseJsonBody } from '@/lib/http-json';
 import { inspectInstagramOriginal } from '@/lib/instagram-original';
 import { canonicalThreadsPost, inspectThreadsOriginal } from '@/lib/threads-original';
+import { publicPost } from '@/lib/public-post';
+import { publicPostPreview } from '@/lib/public-post-preview';
 import { analyzeSocialPost } from '@/lib/analyze-link';
 
 const INVALID_LINK = '인스타그램이나 스레드 게시물 주소를 넣어 주세요.';
@@ -14,15 +16,24 @@ export async function POST(request: NextRequest) {
     const user = await getAuthUserAndTouch(request);
     if (!user) return NextResponse.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     const body = await parseJsonBody(request);
-    const url = body.valid && getJsonRecord(body.body).url;
+    const params=body.valid?getJsonRecord(body.body):{};
+    const url=params.url;
+    const metadataOnly=params.metadataOnly===true || process.env.VERCEL_ENV==='preview';
+    const preview=metadataOnly && typeof url==='string' && publicPost(url);
     const instagram = typeof url === 'string' && canonicalInstagramPost(url);
     const threads = typeof url === 'string' && canonicalThreadsPost(url);
-    const canonical = instagram || threads;
+    const canonical = instagram || threads || (preview && preview.url);
     if (!canonical) return NextResponse.json({ error: INVALID_LINK }, { status: 400 });
 
     const client = await getRequestSupabaseClient(request);
     if (await countUserCaptures(client, user.id) >= MAX_FREE_CAPTURES) {
       return NextResponse.json({ error: `무료 플랜 저장 한도(${MAX_FREE_CAPTURES}개)에 도달했습니다` }, { status: 403 });
+    }
+
+    if(metadataOnly){
+      if(!preview)return NextResponse.json({error:INVALID_LINK},{status:400});
+      const result=await publicPostPreview(preview,params.skipCover===true).catch(()=>null);
+      return result?NextResponse.json(result):NextResponse.json({error:UNREADABLE},{status:502});
     }
 
     const post = await (instagram ? inspectInstagramOriginal(instagram) : inspectThreadsOriginal(canonical))

@@ -17,9 +17,11 @@ import {
   mapRowToCapture,
   MAX_FREE_CAPTURES,
 } from '@scrave/shared';
+import { correctPlace, type PlaceCorrection } from '@scrave/shared';
 import { createClient } from '@/lib/supabase/browser';
 import { showErrorToast } from '@/lib/notifications';
 import { requestCaptureCoordinates } from '@/lib/capture-coordinates';
+import { updateJournalEntry, type JournalPatch } from '@/lib/journal-entry';
 import { getRealUserId } from '@/lib/auth-user';
 import {
   applyRealtimeCaptureDelete,
@@ -30,6 +32,8 @@ import {
 export { MAX_FREE_CAPTURES };
 
 interface CapturesContextValue {
+  accountId: string | null;
+  editCapture: (id: number, patch: JournalPatch) => Promise<CaptureItem>;
   captures: CaptureItem[];
   isLoading: boolean;
   hasMore: boolean;
@@ -50,7 +54,9 @@ interface CapturesContextValue {
     places: PlaceInfo[] | null
   ) => Promise<CaptureItem | null>;
   updateCapturePlaces?: (id: number, places: PlaceInfo[]) => Promise<CaptureItem | null>;
-  saveCapture: (result: AnalysisResult, imageUrl: string) => Promise<CaptureItem>;
+  /** 장소 하나의 이름·주소를 고쳐 저장하고 지도에서 다시 찾습니다. 실패하면 null입니다. */
+  fixCapturePlace?: (id: number, index: number, input: PlaceCorrection) => Promise<PlaceInfo[] | null>;
+  saveCapture: (result: AnalysisResult, imageUrl: string, enrich?:boolean) => Promise<CaptureItem>;
 }
 
 interface RealtimeCapturePayload {
@@ -93,7 +99,7 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     try {
       setIsLoading(true);
       setLoadError(null);
-      const result = await getAllCaptures(client);
+      const result = await getAllCaptures(client, {limit:MAX_FREE_CAPTURES});
       setCaptures(result.items);
       setHasMore(result.hasMore);
       setNextCursor(result.nextCursor);
@@ -164,6 +170,13 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     };
   }, [client, userId]);
 
+  const editCapture = useCallback(async (id:number,patch:JournalPatch)=>{
+    if(!userId)throw Error('로그인이 필요합니다.');
+    const changed=await updateJournalEntry(client,userId,id,patch);
+    setCaptures(previous=>previous.map(item=>item.id===changed.id?changed:item));
+    return changed;
+  },[client,userId]);
+
   const handleDelete = useCallback(async (id: number) => {
     try {
       await deleteCaptureQuery(client, id);
@@ -224,7 +237,22 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     }
   }, [client, userId]);
 
-  const handleSave = useCallback(async (result: AnalysisResult, imageUrl: string) => {
+  const handleFixPlace = useCallback(async (id: number, index: number, input: PlaceCorrection) => {
+    const capture = captures.find((c) => c.id === id);
+    if (!userId || !capture) return null;
+    try {
+      const corrected = await updateCapturePlacesQuery(client, id, correctPlace(capture.places, index, input));
+      setCaptures((prev) => applyRealtimeCaptureUpdate(prev, corrected, userId));
+      const places = (await requestCaptureCoordinates(id)) ?? corrected.places;
+      setCaptures((prev) => prev.map((c) => (c.id === id ? { ...c, places } : c)));
+      return places;
+    } catch (error) {
+      console.warn('Failed to fix capture place:', error);
+      return null;
+    }
+  }, [captures, client, userId]);
+
+  const handleSave = useCallback(async (result: AnalysisResult, imageUrl: string, enrich=true) => {
     if (!userId) {
       showErrorToast('로그인이 필요합니다.');
       throw new Error('AUTH_REQUIRED');
@@ -241,9 +269,9 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
         ...(result.keyInsights && { keyInsights: result.keyInsights }),
         ...(result.relatedSearchTerms && { relatedSearchTerms: result.relatedSearchTerms }),
       };
-      setCaptures((prev) => [enriched, ...prev]);
-      // Source discovery is bounded and free; analysis remains the existing single paid call.
-      try {
+      setCaptures((prev) => [enriched, ...prev.filter(item=>item.id!==enriched.id)]);
+      // Handwritten notes and pasted URLs are private. Do not send them to a source search.
+      if (enrich && imageUrl) try {
         const response = await fetch('/api/capture-enrich', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({captureId:newCapture.id})});
         if (response.ok) {
           const source = await response.json();
@@ -270,6 +298,8 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
     <CapturesContext.Provider
       value={{
         captures,
+        accountId:userId,
+        editCapture,
         isLoading,
         hasMore,
         isLoadingMore,
@@ -285,12 +315,18 @@ export function CapturesProvider({ children }: { children: React.ReactNode }) {
         getCapturesByCategory: handleGetByCategory,
         reclassifyCapture: handleReclassify,
         updateCapturePlaces: handleUpdateCapturePlaces,
+        fixCapturePlace: handleFixPlace,
         saveCapture: handleSave,
       }}
     >
       {children}
     </CapturesContext.Provider>
   );
+}
+
+/** 보관함 밖(비로그인 첫 화면 등)에서도 쓰는 구성 요소를 위해 없으면 null을 돌려줍니다. */
+export function useOptionalCaptures() {
+  return useContext(CapturesContext);
 }
 
 export function useCaptures() {

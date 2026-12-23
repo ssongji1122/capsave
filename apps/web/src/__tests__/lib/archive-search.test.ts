@@ -148,3 +148,11 @@ it('maps case-expanded and non-BMP text back to the saved characters', () => {
   expect(rows[0].excerpt).toContain('연무장길');
   expect(rows[0].excerpt).not.toContain('�');
 });
+
+describe('사진 속 공간 검색', () => {
+  it('글자가 없는 공간 사진도 공간 특징으로 찾고 근거를 보여 줍니다', () => {
+    const items = [capture(1, '이름 없는 카페 사진', { spaceFeatures: ['통창', '우드톤'] }), capture(2, '메모')];
+    expect(filterCapturesByArchiveQuery(items, '통창').map((c) => c.id)).toEqual([1]);
+    expect(getCaptureSearchEvidence(items[0], '우드톤')[0]?.label).toBe('사진 속 공간');
+  });
+});

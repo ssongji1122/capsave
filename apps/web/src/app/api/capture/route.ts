@@ -3,12 +3,12 @@ import sharp from 'sharp';
 import {
   SYSTEM_PROMPT,
   parseAnalysisResult,
-  AI_MODEL_ENDPOINT,
+  AI_THINKING_CONFIG,
   countUserCaptures,
   MAX_FREE_CAPTURES,
 } from '@scrave/shared';
 import { createClient } from '@/lib/supabase/server';
-import { extractGeminiText } from '@/lib/gemini';
+import { extractGeminiText, postGemini } from '@/lib/gemini';
 import { getAuthUserAndTouch } from '@/lib/api-auth';
 import {
   ANALYZE_MAX_WIDTH,
@@ -80,30 +80,26 @@ export async function POST(request: NextRequest) {
     const base64Image = analyzeBuffer.toString('base64');
 
     // Call Gemini
-    const geminiResponse = await fetch(`${AI_MODEL_ENDPOINT}?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [
-          {
-            parts: [
-              { text: 'Analyze this screenshot and extract structured information.' },
-              {
-                inlineData: {
-                  mimeType: 'image/jpeg',
-                  data: base64Image,
-                },
+    const geminiResponse = await postGemini(apiKey, {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [
+        {
+          parts: [
+            { text: 'Analyze this screenshot and extract structured information.' },
+            {
+              inlineData: {
+                mimeType: 'image/jpeg',
+                data: base64Image,
               },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 4096,
-          thinkingConfig: { thinkingBudget: 0 },
+            },
+          ],
         },
-      }),
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 4096,
+        thinkingConfig: AI_THINKING_CONFIG,
+      },
     });
 
     const result = geminiResponse.ok

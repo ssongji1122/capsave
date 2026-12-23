@@ -15,3 +15,11 @@ it('isolates inner gallery keyboard navigation from card-to-card navigation',()=
  render(<CaptureGallery images={[{imageUrl:'one',label:'캡처',captureId:1},{imageUrl:'two',label:'원본',captureId:1}]} title="서울" onOpen={()=>{}}/>);
  fireEvent.keyDown(screen.getByRole('group'),{key:'ArrowRight'});expect(screen.getByRole('status').textContent).toContain('2 / 2');
 });
+
+it('갤러리에서만 잘라 보여주고 누르면 같은 원본을 연다',()=>{
+ const onOpen=vi.fn();
+ render(<CaptureGallery thumbnail images={[{imageUrl:'one',label:'캡처',captureId:1}]} title="서울" onOpen={onOpen}/>);
+ expect(screen.getByRole('img').className).toContain('object-cover');
+ fireEvent.click(screen.getByRole('img'));
+ expect(onOpen).toHaveBeenCalledWith(0);
+});

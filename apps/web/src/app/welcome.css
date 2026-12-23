@@ -1,0 +1,124 @@
+@font-face {
+  font-family: WelcomeLight;
+  src: url('/fonts/SUIT-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+.welcomeHeader,
+.welcomeArchive {
+  width: min(100%, 620px);
+  margin-inline: auto;
+  padding-inline: 22px;
+  color: #1d1e1b;
+  font:
+    300 14px/1.65 WelcomeLight,
+    SUIT,
+    sans-serif;
+  word-break: keep-all;
+}
+.welcomeHeader,
+.welcomeLimit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcomeHeader {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.welcomeHeader h1 {
+  font:
+    500 25px SUIT,
+    sans-serif;
+  letter-spacing: -0.075em;
+  text-transform: lowercase;
+}
+.welcomeHeader span {
+  margin-left: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.welcomeHeader a,
+.welcomePlan a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.welcomeIntro {
+  margin-top: 14px;
+  border-top: 1px solid #dadcd7;
+}
+.welcomeIntro h2 {
+  margin: 32px 0 14px;
+  max-width: 17em;
+  text-wrap: pretty;
+  font-size: clamp(23px, 6.6vw, 32px);
+  line-height: 1.4;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-break: strict;
+}
+.welcomeIntro > p,
+.welcomePlan,
+.welcomeGuide {
+  font-size: 13px;
+  color: #626560;
+}
+.welcomePicker {
+  margin: 28px 0 12px;
+}
+.welcomeStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 19px;
+}
+.welcomeStart,
+.welcomePicker [role='button'] {
+  background: #fff;
+  border: solid #dadcd7;
+  border-width: 1px 0;
+  padding: 24px 0;
+  border-radius: 0;
+  text-align: left;
+}
+.welcomePicker [role='button'] > div:first-child {
+  float: right;
+  background: transparent;
+  border: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin-left: 10px;
+}
+.welcomePicker [role='button'] p {
+  margin-inline: 0;
+  font-weight: 300;
+  color: inherit;
+}
+.welcomePicker [role='button'] p:first-of-type {
+  font-size: 19px;
+}
+.welcomePicker [role='button'] > div:last-of-type {
+  justify-content: start;
+}
+.welcomePicker [role='button'] > div:last-of-type span {
+  border: 0;
+  padding: 0 14px 0 0;
+}
+.welcomeArchive summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.welcomeLimit {
+  padding: 6px 0 18px;
+}
+.welcomeGuide {
+  border-top: 1px solid #dadcd7;
+  padding-bottom: 48px;
+}
+.welcomeGuide p,
+.welcomePlan details p {
+  padding-bottom: 10px;
+}
