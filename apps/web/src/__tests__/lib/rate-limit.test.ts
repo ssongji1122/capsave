@@ -9,6 +9,12 @@ import {
   consumeGuideDraftLimitWithClient,
 } from '@/lib/rate-limit';
 
+describe('GUEST_RATE_LIMIT_MAX_REQUESTS', () => {
+  it('비로그인 분석 한도는 하루 10회입니다 (2026-12-01 결정, 시험 기간 300회는 2026-12-14 종료)', () => {
+    expect(GUEST_RATE_LIMIT_MAX_REQUESTS).toBe(10);
+  });
+});
+
 function createRpcClient(response: {
   data?: {
     allowed: boolean;
